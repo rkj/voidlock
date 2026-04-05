@@ -81,6 +81,15 @@ Steps are processed as a sequential state machine (current step index). Only the
 
 Platform is detected at tutorial start. The appropriate directive text set (desktop or mobile) is loaded. The step engine and completion conditions are identical across platforms.
 
+## 2.9 Tutorial Resilience (ADR 0062)
+
+To prevent soft-locks and account for game state divergence, the tutorial system implements several resilience behaviors:
+
+- **Auto-Skip Pre-conditions**: Before entering any step, the system checks if the completion condition is *already* met. If so, the step is immediately marked as completed without being displayed.
+- **Global Forward-Completion**: The system periodically scans *all future steps*. If a future step's condition is met (e.g., player performs a later task early), the tutorial jumps forward to the step immediately following the highest met condition. Jumps are forward-only.
+- **Recovery Timeouts**: Passive steps (Observe, UI Tour, Doors, etc.) have a maximum duration. If the trigger doesn't fire within the timeout (e.g., unit gets stuck), the tutorial advances anyway to maintain momentum.
+- **State Integrity Enforcement**: If the mission is lost or all units are dead, the tutorial shows a specialized "Mission Failed" advisor message with a "Restart Tutorial" button instead of the standard failure screen.
+
 ## 3. Mission 2: The Ready Room (Equipment & Roster)
 
 After surviving the prologue, the player returns to the ship.
