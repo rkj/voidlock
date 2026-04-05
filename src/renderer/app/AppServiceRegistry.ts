@@ -158,6 +158,11 @@ export class AppServiceRegistry {
         this.advisorOverlay.showMessage(msg, onDismiss);
       },
       getRenderer: () => config.getRenderer(),
+      onRestart: () => {
+        if (this.missionRunner) {
+          this.missionRunner.launchMission();
+        }
+      },
     });
     this.menuController.setTutorialManager(this.tutorialManager);
     this.tutorialManager.enable();

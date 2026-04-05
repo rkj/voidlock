@@ -86,11 +86,10 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     expect(manager.getCurrentStepId()).toBe("ui_tour");
 
     state.t = 400; // Step 1 now met (400 - 200 > 100)
-    listener(state); // Advances Step 1 -> Step 2 -> Step 3 -> Step 4 (combat)
+    listener(state); // Advances Step 1 -> Step 4 (combat)
     // Step 1 was met, so it advances. 
-    // enterStep(2) sees Step 2 is met, calls advanceStep(3).
-    // enterStep(3) sees Step 3 is met, calls advanceStep(4).
-    // enterStep(4) sees Step 4 is NOT met, stays.
+    // Step 2 (pause) and Step 3 (doors) were already met in state setup above.
+    // So it skips them and lands on Step 4.
     
     expect(manager.getCurrentStepId()).toBe("combat");
   });
@@ -111,7 +110,7 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     state.map.doors = [{ id: "d1", state: "Open" } as any];
     
     listener(state); // Advances to Step 1
-    state.t = 400; // Meet ui_tour
+    state.t = 400; // Meet ui_tour condition
     listener(state); // Advances to Step 4
     expect(manager.getCurrentStepId()).toBe("combat");
 
@@ -161,5 +160,116 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
 
     // Should be at step 1 (ui_tour) because it skipped 0 but 1 is forceDisplay.
     expect(manager.getCurrentStepId()).toBe("ui_tour");
+  });
+
+  it("should advance step after timeoutMs", () => {
+    vi.useFakeTimers();
+    manager.enable();
+    const state = createBaseState();
+    const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
+
+    listener(state);
+    expect(manager.getCurrentStepId()).toBe("observe");
+
+    // Fast-forward - should advance to ui_tour
+    vi.advanceTimersByTime(30000);
+    expect(manager.getCurrentStepId()).toBe("ui_tour");
+
+    vi.useRealTimers();
+  });
+
+  it("should clear timer on manual advanceStep", () => {
+    vi.useFakeTimers();
+    const spy = vi.spyOn(window, "clearTimeout");
+    manager.enable();
+    const state = createBaseState();
+    const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
+
+    listener(state);
+    expect(manager.getCurrentStepId()).toBe("observe");
+
+    // Manually meet condition
+    state.units[0].pos = { x: 5, y: 1 };
+    listener(state);
+
+    // Timer for Step 0 should be cleared
+    expect(spy).toHaveBeenCalled();
+    expect(manager.getCurrentStepId()).toBe("ui_tour");
+
+    // Fast-forward 5s - should NOT advance past ui_tour yet (its timeout is 10s)
+    vi.advanceTimersByTime(5000);
+    expect(manager.getCurrentStepId()).toBe("ui_tour");
+
+    vi.useRealTimers();
+  });
+
+  it("should show failure message on integrity failure (all units dead)", () => {
+    manager.enable();
+    const state = createBaseState();
+    const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
+
+    // Start prologue
+    listener(state);
+    expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "start" }), expect.any(Function));
+
+    // All units die
+    state.units.forEach(u => u.state = "Dead");
+    listener(state);
+
+    expect(onMessage).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+            id: "tutorial_failed",
+            actions: expect.arrayContaining([
+                expect.objectContaining({ label: expect.any(String) })
+            ])
+        })
+    );
+  });
+
+  it("should show failure message on integrity failure (status Lost)", () => {
+    manager.enable();
+    const state = createBaseState();
+    const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
+
+    // Start prologue
+    listener(state);
+    
+    // Mission lost
+    state.status = "Lost";
+    listener(state);
+
+    expect(onMessage).toHaveBeenLastCalledWith(
+        expect.objectContaining({ id: "tutorial_failed" })
+    );
+  });
+
+  it("should call onRestart when restart button is clicked", () => {
+    const onRestart = vi.fn();
+    manager = new TutorialManager({
+        gameClient: gameClient,
+        campaignManager: { getState: () => ({ history: [] }) } as any,
+        menuController: { menuState: "UNIT_SELECT" } as any,
+        onMessage: onMessage,
+        getRenderer: () => null,
+        onRestart: onRestart
+    });
+
+    manager.enable();
+    const state = createBaseState();
+    const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
+
+    listener(state); // start message
+    state.status = "Lost";
+    listener(state); // failure message
+
+    // Get the message actions from the LAST call
+    const calls = onMessage.mock.calls;
+    const message = calls[calls.length - 1][0];
+    const restartAction = message.actions.find((a: any) => a.onClick);
+    
+    restartAction.onClick();
+
+    expect(onRestart).toHaveBeenCalled();
+    expect(manager.getCurrentStepId()).toBeNull(); // reset() was called
   });
 });

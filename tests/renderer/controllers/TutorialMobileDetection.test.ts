@@ -7,7 +7,13 @@ import { TutorialManager } from "../../../src/renderer/controllers/TutorialManag
 describe("TutorialManager Mobile Detection", () => {
   it("should detect mobile via innerWidth", () => {
     // @ts-ignore
-    const manager = new TutorialManager({}, {}, {}, () => {}, () => null, {});
+    const manager = new TutorialManager({
+      gameClient: {} as any,
+      campaignManager: {} as any,
+      menuController: {} as any,
+      onMessage: () => {},
+      getRenderer: () => null,
+    });
     
     // Desktop size
     // @ts-ignore
@@ -23,7 +29,13 @@ describe("TutorialManager Mobile Detection", () => {
 
   it("should detect mobile via mobile-touch class", () => {
     // @ts-ignore
-    const manager = new TutorialManager({}, {}, {}, () => {}, () => null, {});
+    const manager = new TutorialManager({
+      gameClient: {} as any,
+      campaignManager: {} as any,
+      menuController: {} as any,
+      onMessage: () => {},
+      getRenderer: () => null,
+    });
     
     // Large screen with touch
     // @ts-ignore

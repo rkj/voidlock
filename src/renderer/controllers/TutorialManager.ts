@@ -18,6 +18,11 @@ interface TutorialMenuController {
   pendingMode: unknown;
 }
 
+export interface AdvisorAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface AdvisorMessage {
   id: string;
   text: string;
@@ -26,6 +31,7 @@ export interface AdvisorMessage {
   portrait?: string;
   duration?: number;
   blocking?: boolean;
+  actions?: AdvisorAction[];
 }
 
 export interface TutorialStep {
@@ -42,6 +48,7 @@ export interface TutorialStep {
     allowedActions: string[];
   };
   forceDisplay?: boolean;
+  timeoutMs?: number;
 }
 
 export interface TutorialManagerConfig {
@@ -50,6 +57,7 @@ export interface TutorialManagerConfig {
   menuController: TutorialMenuController;
   onMessage: (msg: AdvisorMessage, onDismiss?: () => void) => void;
   getRenderer: () => Renderer | null;
+  onRestart?: () => void;
 }
 
 export class TutorialManager {
@@ -58,12 +66,14 @@ export class TutorialManager {
   private menuController: TutorialMenuController;
   private onMessage: (msg: AdvisorMessage, onDismiss?: () => void) => void;
   private getRenderer: () => Renderer | null;
+  private onRestart?: () => void;
 
   private isActive: boolean = false;
   private isPrologueActive: boolean = false;
   private currentStepIndex: number = -1;
   private completedSteps: Set<string> = new Set();
   private isBlockingMessageActive: boolean = false;
+  private isIntegrityFailure: boolean = false;
 
   private highlightedElementSelector: string | null = null;
   private highlightedElement: HTMLElement | null = null;
@@ -76,6 +86,7 @@ export class TutorialManager {
   private uiTourStartTick: number = -1;
   private lastMenuState: string | null = null;
   private lastSelectionHash: string | null = null;
+  private timeoutTimer: number | null = null;
 
   
   private get prologueSteps(): TutorialStep[] {
@@ -96,7 +107,8 @@ export class TutorialManager {
         onEnter: (manager, state) => {
             manager.captureInitialPositions(state);
         },
-        inputGate: { allowedActions: [] }
+        inputGate: { allowedActions: [] },
+        timeoutMs: 30000,
       },
       {
         id: "ui_tour",
@@ -107,7 +119,8 @@ export class TutorialManager {
             manager.startUITourTimer(state);
         },
         inputGate: { allowedActions: [] },
-        forceDisplay: true
+        forceDisplay: true,
+        timeoutMs: 10000,
       },
       {
         id: "pause",
@@ -120,7 +133,8 @@ export class TutorialManager {
         id: "doors",
         directive: t(I18nKeys.tutorial.prologue.step_doors_directive),
         condition: (state, manager) => manager.checkDoorOpened(state),
-        inputGate: { allowedActions: [] }
+        inputGate: { allowedActions: [] },
+        timeoutMs: 20000,
       },
       {
         id: "combat",
@@ -228,6 +242,7 @@ export class TutorialManager {
     this.menuController = config.menuController;
     this.onMessage = config.onMessage;
     this.getRenderer = config.getRenderer;
+    this.onRestart = config.onRestart;
   }
   public highlightElement(selector: string) {
     if (this.highlightedElementSelector === selector && (this.highlightedElement || document.querySelector(".tutorial-highlight"))) {
@@ -324,12 +339,17 @@ export class TutorialManager {
   }
 
   public reset() {
+    if (this.timeoutTimer !== null) {
+      window.clearTimeout(this.timeoutTimer);
+      this.timeoutTimer = null;
+    }
     this.completedSteps.clear();
     this.hasMoved = false;
     this.initialPositions.clear();
     this.isPrologueActive = false;
     this.currentStepIndex = -1;
     this.uiTourStartTick = -1;
+    this.isIntegrityFailure = false;
     this.clearState();
     this.clearDirective();
     this.clearHighlight();
@@ -409,6 +429,9 @@ export class TutorialManager {
   private onGameStateUpdate = (state: GameState) => {
     try {
         if (!this.isActive || this.isBlockingMessageActive) return;
+
+        this.validateIntegrity(state);
+        if (this.isIntegrityFailure) return;
 
         if (state.t % 160 === 0) {
             Logger.info(`Tutorial: onGameStateUpdate tick=${state.t}, step=${this.currentStepIndex}, active=${this.isActive}, blocking=${this.isBlockingMessageActive}`);
@@ -509,6 +532,43 @@ export class TutorialManager {
     }
   };
 
+  private validateIntegrity(state: GameState) {
+    if (this.isIntegrityFailure || !this.isActive || !this.isPrologueActive) return;
+
+    const allUnitsDead = state.units.length > 0 && state.units.every(u => u.state === "Dead");
+    const isLost = state.status === "Lost" || allUnitsDead;
+
+    if (isLost) {
+        Logger.warn("Tutorial: Mission integrity failure detected.");
+        this.isIntegrityFailure = true;
+        this.onMessage({
+            id: "tutorial_failed",
+            title: t(I18nKeys.tutorial.prologue.failed_title),
+            text: t(I18nKeys.tutorial.prologue.failed_text),
+            portrait: "logo_gemini",
+            blocking: true,
+            actions: [
+                {
+                    label: t(I18nKeys.tutorial.prologue.restart_button),
+                    onClick: () => this.restartTutorial()
+                }
+            ]
+        });
+    }
+  }
+
+  private restartTutorial() {
+    Logger.info("Tutorial: Restarting tutorial mission.");
+    this.isIntegrityFailure = false;
+    this.reset();
+    if (this.onRestart) {
+        this.onRestart();
+    } else {
+        // Fallback: This should ideally be handled by onRestart callback from AppServiceRegistry
+        Logger.warn("Tutorial: No onRestart callback provided.");
+    }
+  }
+
   private updateDynamicHighlight(state: GameState, step: TutorialStep) {
       if (!step.dynamicHighlight) return;
 
@@ -553,6 +613,11 @@ export class TutorialManager {
   }
 
   private advanceStep(state: GameState) {
+      if (this.timeoutTimer !== null) {
+          window.clearTimeout(this.timeoutTimer);
+          this.timeoutTimer = null;
+      }
+
       const currentStep = this.prologueSteps[this.currentStepIndex];
       if (currentStep?.onComplete) {
           currentStep.onComplete(this, state);
@@ -570,6 +635,11 @@ export class TutorialManager {
   }
 
   private enterStep(index: number, state: GameState) {
+      if (this.timeoutTimer !== null) {
+          window.clearTimeout(this.timeoutTimer);
+          this.timeoutTimer = null;
+      }
+
       const step = this.prologueSteps[index];
       if (!step) return;
 
@@ -581,6 +651,13 @@ export class TutorialManager {
       }
 
       Logger.info(`Entering Tutorial Step: ${step.id}`);
+
+      if (step.timeoutMs) {
+          this.timeoutTimer = window.setTimeout(() => {
+              Logger.info(`Tutorial: Step ${step.id} timed out after ${step.timeoutMs}ms. Advancing.`);
+              this.advanceStep(state);
+          }, step.timeoutMs);
+      }
       
       const isMobile = this.isMobile();
       const directiveText = (isMobile && step.directiveMobile) ? step.directiveMobile : step.directive;

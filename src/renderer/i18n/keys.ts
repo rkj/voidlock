@@ -547,6 +547,9 @@ export const I18nKeys = {
       step_extract_title: "tutorial.prologue.step_extract_title",
       step_extract_text: "tutorial.prologue.step_extract_text",
       rescue_text: "tutorial.prologue.rescue_text",
+      failed_title: "tutorial.prologue.failed_title",
+      failed_text: "tutorial.prologue.failed_text",
+      restart_button: "tutorial.prologue.restart_button",
     },
     events: {
       ready_room_title: "tutorial.events.ready_room_title",
