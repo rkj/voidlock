@@ -484,10 +484,25 @@ export class MapFactory {
 
   public static fromAscii(asciiMap: string): MapDefinition {
     const lines = asciiMap.split("\n").filter((line) => line.length > 0);
+    if (lines.length === 0) {
+      throw new Error("Invalid ASCII map: empty input");
+    }
     const expandedHeight = lines.length;
     const expandedWidth = lines[0].length;
+
+    // Validate rectangular shape
+    for (let i = 1; i < lines.length; i++) {
+      if (lines[i].length !== expandedWidth) {
+        throw new Error(`Invalid ASCII map: line ${i} has length ${lines[i].length}, expected ${expandedWidth}`);
+      }
+    }
+
     const height = Math.floor((expandedHeight - 1) / 2);
     const width = Math.floor((expandedWidth - 1) / 2);
+
+    if (height <= 0 || width <= 0) {
+      throw new Error(`Invalid ASCII map: dimensions too small (${width}x${height})`);
+    }
 
     const cells: Cell[] = [];
     const ctx = {

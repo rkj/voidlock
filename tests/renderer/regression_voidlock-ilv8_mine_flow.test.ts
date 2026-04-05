@@ -91,12 +91,12 @@ describe("Regression voidlock-ilv8 - Landmine Flow", () => {
     // 2. Item Select -> Landmine (1)
     controller.handleMenuInput("1", mockState);
     expect(controller.menuState).toBe("UNIT_SELECT");
-    expect(controller.pendingItemId).toBe("mine");
+    expect(controller.selection.pendingItemId).toBe("mine");
 
     // 3. Unit Select -> Unit 1 (1)
     controller.handleMenuInput("1", mockState);
     expect(controller.menuState).toBe("TARGET_SELECT");
-    expect(controller.pendingUnitIds).toEqual(["u1"]);
+    expect(controller.selection.pendingUnitIds).toEqual(["u1"]);
 
     // 4. Target Select -> Room 1 (1)
     controller.handleMenuInput("1", mockState);
@@ -121,7 +121,7 @@ describe("Regression voidlock-ilv8 - Landmine Flow", () => {
     // 3. Unit Select -> ALL UNITS (3)
     controller.handleMenuInput("3", mockState);
     expect(controller.menuState).toBe("TARGET_SELECT");
-    expect(controller.pendingUnitIds).toEqual(["u1", "u2"]);
+    expect(controller.selection.pendingUnitIds).toEqual(["u1", "u2"]);
 
     // 4. Target Select -> Room 1 (1)
     controller.handleMenuInput("1", mockState);
@@ -173,6 +173,6 @@ describe("Regression voidlock-ilv8 - Landmine Flow", () => {
 
     controller.goBack();
     expect(controller.menuState).toBe("UNIT_SELECT");
-    expect(controller.pendingUnitIds).toBeNull();
+    expect(controller.selection.pendingUnitIds).toBeNull();
   });
 });

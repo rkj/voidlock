@@ -52,7 +52,7 @@ describe("MenuController Shift Queueing", () => {
   });
 
   it("should set queue: true when isShiftHeld is true", () => {
-    controller.isShiftHeld = true;
+    controller.selection.isShiftHeld = true;
 
     // Select Order: EXPLORE (1 -> 3)
     controller.handleMenuInput("1", mockState); // ORDERS
@@ -68,7 +68,7 @@ describe("MenuController Shift Queueing", () => {
   });
 
   it("should set queue: false (or undefined/false) when isShiftHeld is false", () => {
-    controller.isShiftHeld = false;
+    controller.selection.isShiftHeld = false;
 
     // Select Order: EXPLORE (1 -> 3)
     controller.handleMenuInput("1", mockState); // ORDERS

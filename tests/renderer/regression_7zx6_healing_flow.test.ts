@@ -75,7 +75,7 @@ describe("Regression 7zx6 - Healing Flow", () => {
     // 2. Item Select -> Medkit (1)
     controller.handleMenuInput("1", mockState);
     expect(controller.menuState).toBe("UNIT_SELECT");
-    expect(controller.pendingItemId).toBe("medkit");
+    expect(controller.selection.pendingItemId).toBe("medkit");
 
     // 3. Unit Select -> Unit 1 (1)
     controller.handleMenuInput("1", mockState);
@@ -120,7 +120,7 @@ describe("Regression 7zx6 - Healing Flow", () => {
     // 2. Item Select -> Frag Grenade (1)
     controller.handleMenuInput("1", mockState);
     expect(controller.menuState).toBe("TARGET_SELECT");
-    expect(controller.pendingItemId).toBe("frag_grenade");
+    expect(controller.selection.pendingItemId).toBe("frag_grenade");
 
     // 3. Target Select -> Room 1 (1)
     controller.handleMenuInput("1", mockState);

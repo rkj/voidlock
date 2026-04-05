@@ -65,14 +65,14 @@ describe("MenuController Repro voidlock-dibl", () => {
     menuController.handleMenuInput("1", gameState); // Move to Room
 
     expect(menuController.menuState).toBe("TARGET_SELECT");
-    expect(menuController.pendingAction).toBe(CommandType.MOVE_TO);
+    expect(menuController.selection.pendingAction).toBe(CommandType.MOVE_TO);
 
     // Go back to ACTION_SELECT
     menuController.handleMenuInput("0", gameState); // Back to ORDERS_SELECT
     menuController.handleMenuInput("0", gameState); // Back to ACTION_SELECT
 
     expect(menuController.menuState).toBe("ACTION_SELECT");
-    expect(menuController.pendingAction).toBeNull();
+    expect(menuController.selection.pendingAction).toBeNull();
   });
 
   it("should clear everything when starting a new action flow from ACTION_SELECT", () => {
@@ -116,7 +116,7 @@ describe("MenuController Repro voidlock-dibl", () => {
     menuController.handleCanvasClick({ x: 5, y: 5 }, gameState); // Pick target, transitions to UNIT_SELECT
 
     expect(menuController.menuState).toBe("UNIT_SELECT");
-    expect(menuController.pendingTargetLocation).toEqual({ x: 5, y: 5 });
+    expect(menuController.selection.pendingTargetLocation).toEqual({ x: 5, y: 5 });
 
     // 2. Go back to ACTION_SELECT manually (simulate changing mind)
     menuController.goBack(); // Back to TARGET_SELECT
@@ -124,7 +124,7 @@ describe("MenuController Repro voidlock-dibl", () => {
     menuController.goBack(); // Back to ACTION_SELECT
 
     expect(menuController.menuState).toBe("ACTION_SELECT");
-    expect(menuController.pendingTargetLocation).toBeNull(); // Should be cleared by reset() in goBack()
+    expect(menuController.selection.pendingTargetLocation).toBeNull(); // Should be cleared by reset() in goBack()
   });
 
   it("should reset menu controller when reset() is called externally (simulating HUD unit change)", () => {
@@ -173,7 +173,7 @@ describe("MenuController Repro voidlock-dibl", () => {
     menuController.reset();
 
     expect(menuController.menuState).toBe("ACTION_SELECT");
-    expect(menuController.pendingAction).toBeNull();
-    expect(menuController.pendingTargetLocation).toBeNull();
+    expect(menuController.selection.pendingAction).toBeNull();
+    expect(menuController.selection.pendingTargetLocation).toBeNull();
   });
 });

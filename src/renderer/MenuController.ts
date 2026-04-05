@@ -1,5 +1,4 @@
 import type {
-  EngagementPolicy,
   GameState,
   MapDefinition,
   OverlayOption,
@@ -44,7 +43,7 @@ export interface RenderableMenuState {
 
 export class MenuController {
   private stateMachine: MenuStateMachine;
-  private selection: SelectionManager;
+  public selection: SelectionManager;
   private discovery: RoomDiscoveryManager;
   private lastFullMap: MapDefinition | null = null;
   private tutorialManager: TutorialManager | null = null;
@@ -64,30 +63,6 @@ export class MenuController {
     return this.stateMachine.state;
   }
 
-  get pendingAction(): CommandType | null {
-    return this.selection.pendingAction;
-  }
-
-  get pendingItemId(): string | null {
-    return this.selection.pendingItemId;
-  }
-
-  get pendingTargetId(): string | null {
-    return this.selection.pendingTargetId;
-  }
-
-  get pendingMode(): EngagementPolicy | null {
-    return this.selection.pendingMode;
-  }
-
-  get pendingTargetLocation(): Vector2 | null {
-    return this.selection.pendingTargetLocation;
-  }
-
-  get pendingUnitIds(): string[] | null {
-    return this.selection.pendingUnitIds;
-  }
-
   get overlayOptions(): OverlayOption[] {
     if (
       this.stateMachine.state === "TARGET_SELECT" &&
@@ -97,14 +72,6 @@ export class MenuController {
       this.populateOverlays(this.rehydrateState(this.lastState));
     }
     return this.selection.overlayOptions;
-  }
-
-  get isShiftHeld(): boolean {
-    return this.selection.isShiftHeld;
-  }
-
-  set isShiftHeld(value: boolean) {
-    this.selection.isShiftHeld = value;
   }
 
   public isActionAllowed(action: CommandType | string): boolean {

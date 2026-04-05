@@ -12,10 +12,12 @@ import type { Renderer } from "../Renderer";
 
 interface TutorialMenuController {
   menuState: string;
-  pendingAction: unknown;
-  pendingItemId: unknown;
-  pendingTargetId: unknown;
-  pendingMode: unknown;
+  selection: {
+    pendingAction: unknown;
+    pendingItemId: unknown;
+    pendingTargetId: unknown;
+    pendingMode: unknown;
+  };
 }
 
 export interface AdvisorAction {
@@ -574,10 +576,10 @@ export class TutorialManager {
 
       const menuState = this.menuController.menuState;
       const selection = {
-          pendingAction: this.menuController.pendingAction,
-          pendingItemId: this.menuController.pendingItemId,
-          pendingTargetId: this.menuController.pendingTargetId,
-          pendingMode: this.menuController.pendingMode,
+          pendingAction: this.menuController.selection.pendingAction,
+          pendingItemId: this.menuController.selection.pendingItemId,
+          pendingTargetId: this.menuController.selection.pendingTargetId,
+          pendingMode: this.menuController.selection.pendingMode,
       };
 
       const selectionHash = JSON.stringify(selection);

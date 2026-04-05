@@ -61,14 +61,14 @@ describe("MenuController", () => {
   it("should transition to MODE_SELECT when ENGAGEMENT (2) is selected", () => {
     controller.handleMenuInput("2", mockState);
     expect(controller.menuState).toBe("MODE_SELECT");
-    expect(controller.pendingAction).toBe(CommandType.SET_ENGAGEMENT);
+    expect(controller.selection.pendingAction).toBe(CommandType.SET_ENGAGEMENT);
   });
 
   it("should transition to UNIT_SELECT when ENGAGE mode (1) is selected", () => {
     controller.handleMenuInput("2", mockState); // Select Action: Engagement
     controller.handleMenuInput("1", mockState); // Select Mode: Engage
     expect(controller.menuState).toBe("UNIT_SELECT");
-    expect(controller.pendingMode).toBe("ENGAGE");
+    expect(controller.selection.pendingMode).toBe("ENGAGE");
   });
 
   it("should send command when ALL UNITS are selected", () => {
@@ -107,7 +107,7 @@ describe("MenuController", () => {
     expect(controller.menuState).toBe("MODE_SELECT");
     controller.goBack();
     expect(controller.menuState).toBe("ACTION_SELECT");
-    expect(controller.pendingAction).toBeNull();
+    expect(controller.selection.pendingAction).toBeNull();
   });
 
   it("should return correct renderable state for ACTION_SELECT", () => {

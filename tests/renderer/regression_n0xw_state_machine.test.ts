@@ -97,7 +97,7 @@ describe("MenuController State Machine Refactor (n0xw)", () => {
     expect(controller.menuState).toBe("ORDERS_SELECT");
     controller.goBack();
     expect(controller.menuState).toBe("ACTION_SELECT");
-    expect(controller.pendingAction).toBeNull();
+    expect(controller.selection.pendingAction).toBeNull();
   });
 
   it("should execute and reset when a healing item unit is selected", () => {
@@ -128,7 +128,7 @@ describe("MenuController State Machine Refactor (n0xw)", () => {
 
     controller.goBack();
     expect(controller.menuState).toBe("UNIT_SELECT");
-    expect(controller.pendingUnitIds).toBeNull();
+    expect(controller.selection.pendingUnitIds).toBeNull();
 
     controller.goBack();
     expect(controller.menuState).toBe("ITEM_SELECT");

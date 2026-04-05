@@ -235,7 +235,7 @@ export class InputManager implements InputContext {
 
   public handleMouseDown(e: MouseEvent): boolean {
     if (this.config.isDebriefing()) return false;
-    this.config.menuController.isShiftHeld = e.shiftKey;
+    this.config.menuController.selection.isShiftHeld = e.shiftKey;
 
     const target = e.target as HTMLElement;
     if (target.id !== "game-canvas") return false;
