@@ -41,6 +41,7 @@ export interface TutorialStep {
   inputGate?: {
     allowedActions: string[];
   };
+  forceDisplay?: boolean;
 }
 
 export interface TutorialManagerConfig {
@@ -105,7 +106,8 @@ export class TutorialManager {
         onEnter: (manager, state) => {
             manager.startUITourTimer(state);
         },
-        inputGate: { allowedActions: [] }
+        inputGate: { allowedActions: [] },
+        forceDisplay: true
       },
       {
         id: "pause",
@@ -457,13 +459,50 @@ export class TutorialManager {
             this.highlightElement(this.highlightedElementSelector);
         }
 
-        // Check current step completion
+        // Check for forward-completion (Resilience)
+        let latestMetIndex = -1;
+        for (let i = this.currentStepIndex; i < this.prologueSteps.length; i++) {
+            const step = this.prologueSteps[i];
+            if (step.forceDisplay && i > this.currentStepIndex) {
+                // We can complete the current step even if it's forceDisplay,
+                // but we can't jump OVER a future forceDisplay step.
+                break;
+            }
+            if (step.condition(state, this)) {
+                latestMetIndex = i;
+            }
+            if (step.forceDisplay) {
+                // If the current step is forceDisplay and it's NOT met, we stop scanning.
+                if (latestMetIndex < i) break;
+            }
+        }
+
+        if (latestMetIndex >= this.currentStepIndex) {
+            Logger.info(`Tutorial: Forward-completing to step after index ${latestMetIndex} (${this.prologueSteps[latestMetIndex].id})`);
+            
+            // Advance steps until we've moved past the latest met condition
+            while (this.currentStepIndex <= latestMetIndex) {
+                const step = this.prologueSteps[this.currentStepIndex];
+                if (step.onComplete) {
+                    step.onComplete(this, state);
+                }
+                this.currentStepIndex++;
+            }
+            
+            this.saveState();
+            if (this.currentStepIndex < this.prologueSteps.length) {
+                this.enterStep(this.currentStepIndex, state);
+            } else {
+                this.clearDirective();
+                this.clearHighlight();
+            }
+            return;
+        }
+
+        // If no skip, we still need to update dynamic highlight for the current step
         const currentStep = this.prologueSteps[this.currentStepIndex];
         if (currentStep) {
             this.updateDynamicHighlight(state, currentStep);
-            if (currentStep.condition(state, this)) {
-                this.advanceStep(state);
-            }
         }
     } catch (e) {
         Logger.error("Tutorial: Error in onGameStateUpdate", e);
@@ -533,6 +572,13 @@ export class TutorialManager {
   private enterStep(index: number, state: GameState) {
       const step = this.prologueSteps[index];
       if (!step) return;
+
+      // Resilience: Skip if already met and not forced
+      if (step.condition(state, this) && !step.forceDisplay) {
+          Logger.info(`Tutorial: Step ${step.id} already met on enter, skipping.`);
+          this.advanceStep(state);
+          return;
+      }
 
       Logger.info(`Entering Tutorial Step: ${step.id}`);
       
