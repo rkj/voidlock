@@ -168,7 +168,7 @@ export class VipAI {
         
         return { pos: c, score };
       })
-      .sort((a, b) => b.score - a.score)[0];
+      .reduce((best, curr) => (curr.score > best.score ? curr : best));
     
     if (result) {
         return result.pos;

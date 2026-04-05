@@ -156,10 +156,11 @@ function handleLootCollection(ctx: ActionContext): boolean {
 
   if (items.length === 0) return false;
 
-  const closest = items.sort(
-    (a, b) =>
-      MathUtils.getDistance(unit.pos, a.pos) - MathUtils.getDistance(unit.pos, b.pos),
-  )[0];
+  const closest = items.reduce((prev, curr) => {
+    const prevDistSq = MathUtils.getDistanceSquared(unit.pos, prev.pos);
+    const currDistSq = MathUtils.getDistanceSquared(unit.pos, curr.pos);
+    return currDistSq < prevDistSq ? curr : prev;
+  });
 
   if (closest.type === "objective") {
     context.claimedObjectives.set(closest.id, unit.id);

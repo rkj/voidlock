@@ -116,7 +116,7 @@ function handleRetreat(params: SafetyActionParams): BehaviorResult | null {
       ...cell,
       dist: MathUtils.getDistance(unit.pos, { x: cell.x + 0.5, y: cell.y + 0.5 }),
     }))
-    .sort((a, b) => a.dist - b.dist)[0];
+    .reduce((best, curr) => (curr.dist < best.dist ? curr : best));
 
   const isSameTarget =
     unit.state === UnitState.Moving &&
@@ -298,9 +298,11 @@ function handleGroupUp(params: SafetyActionParams): BehaviorResult | null {
 
   if (otherUnits.length === 0) return null;
 
-  const closestAlly = otherUnits.sort(
-    (a, b) => MathUtils.getDistance(unit.pos, a.pos) - MathUtils.getDistance(unit.pos, b.pos),
-  )[0];
+  const closestAlly = otherUnits.reduce((prev, curr) => {
+    const prevDistSq = MathUtils.getDistanceSquared(unit.pos, prev.pos);
+    const currDistSq = MathUtils.getDistanceSquared(unit.pos, curr.pos);
+    return currDistSq < prevDistSq ? curr : prev;
+  });
 
   const isSameTarget =
     unit.state === UnitState.Moving &&
