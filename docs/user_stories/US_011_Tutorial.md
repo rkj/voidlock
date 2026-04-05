@@ -73,7 +73,3 @@ As a new player, I want to be guided through my first mission so that I learn th
 - Objective list updates from ○ to ✔ upon collection.
 - No tutorial steps get stuck or skip unexpectedly.
 - All directive text fits within the directive bar without truncation.
-
-## Known Issues
-
-- **voidlock-tut01**: Pickup step gets stuck because objective id "obj-1" is not recognized as carryable by the engine. The tutorial condition checks `carriedObjectiveId` which is never set.
