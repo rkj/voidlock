@@ -122,7 +122,7 @@ function handleRetreatProfile(params: ProfileHandlerParams): BehaviorResult | nu
         primaryThreat.pos,
       ),
     }))
-    .reduce((best, curr) => (curr.dist > best.dist ? curr : best), undefined as any);
+    .reduce((best, curr) => (!best || curr.dist > best.dist ? curr : best), undefined as any);
 
   if (!bestRetreat || bestRetreat.dist <= dist) return null;
 

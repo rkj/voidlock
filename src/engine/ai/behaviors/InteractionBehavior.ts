@@ -98,7 +98,14 @@ function handleObjectiveInteraction(
 
     Logger.info(`InteractionBehavior: Unit ${unit.id} at target for objective ${obj.id}. Starting Pickup/Collect.`);
 
-    const needsCarrying = obj.id.includes("artifact") || obj.id.includes("prologue-disk");
+    const isPrologueRecover =
+      state.missionType === MissionType.Prologue &&
+      (obj.id.startsWith("obj-") || obj.kind === "Recover");
+
+    const needsCarrying =
+      obj.id.includes("artifact") ||
+      obj.id.includes("prologue-disk") ||
+      isPrologueRecover;
     const baseTime = needsCarrying ? ITEMS.BASE_PICKUP_TIME : ITEMS.BASE_COLLECT_TIME;
     const duration = calcChannelDuration(unit, baseTime);
     const updated = startChanneling(unit, needsCarrying ? "Pickup" : "Collect", duration, obj.id);

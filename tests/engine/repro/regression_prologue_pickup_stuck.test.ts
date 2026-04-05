@@ -85,7 +85,8 @@ describe("Regression: Prologue pickup step stuck — obj-1 id not recognized as 
     // The unit should be channeling (or already finished if fast enough)
     if (channelingUnit.state === UnitState.Channeling) {
       // Run enough ticks to complete the channeling (3s = ~60 ticks at 20tps)
-      for (let i = 0; i < 80; i++) {
+      // Assault unit speed is 20, normalization is 30, so 3s * (30/20) = 4.5s
+      for (let i = 0; i < 100; i++) {
         engine.update(50);
       }
     }

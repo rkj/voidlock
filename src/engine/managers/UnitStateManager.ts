@@ -4,6 +4,7 @@ import type {
 import {
   UnitState,
   CommandType,
+  MissionType,
 } from "../../shared/types";
 import type { CommandExecutor } from "./CommandExecutor";
 import type { StatsManager } from "./StatsManager";
@@ -154,7 +155,15 @@ export class UnitStateManager {
     if (targetId) {
       const obj = state.objectives.find((o) => o.id === targetId);
       if (obj) {
-        if (obj.id.startsWith("artifact")) {
+        const isPrologueRecover =
+          state.missionType === MissionType.Prologue &&
+          (obj.id.startsWith("obj-") || obj.kind === "Recover");
+
+        if (
+          obj.id.startsWith("artifact") ||
+          obj.id === "prologue-disk" ||
+          isPrologueRecover
+        ) {
           currentUnit = { ...currentUnit, carriedObjectiveId: obj.id };
           currentUnit = this.statsManager.recalculateStats(currentUnit);
         } else {
