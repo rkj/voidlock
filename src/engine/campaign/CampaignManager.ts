@@ -394,6 +394,9 @@ export class CampaignManager {
 
   public spendScrap(amount: number): void {
     if (!this.state) return;
+    if (isNaN(amount) || amount < 0) {
+      throw new Error(`Invalid scrap amount: ${amount}`);
+    }
     if (this.state.scrap < amount) throw new Error("Insufficient scrap");
     this.state.scrap -= amount;
     this.save();

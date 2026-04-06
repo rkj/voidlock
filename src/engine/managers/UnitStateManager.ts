@@ -14,7 +14,7 @@ import type { IDirector } from "../interfaces/IDirector";
 export interface ProcessChannelingParams {
   unit: Unit;
   state: GameState;
-  realDt: number;
+  channelDt: number;
   lootManager: LootManager;
   director?: IDirector;
 }
@@ -65,7 +65,7 @@ export class UnitStateManager {
   public processChanneling({
     unit,
     state,
-    realDt,
+    channelDt,
     lootManager,
     director,
   }: ProcessChannelingParams): Unit {
@@ -93,7 +93,7 @@ export class UnitStateManager {
     }
 
     // 2. Progress channeling time
-    channeling.remaining -= realDt;
+    channeling.remaining -= channelDt;
 
     // 3. Handle completion
     if (channeling.remaining <= 0) {

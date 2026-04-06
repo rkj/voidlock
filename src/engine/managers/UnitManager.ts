@@ -43,7 +43,7 @@ export interface UnitUpdateParams {
   prng: PRNG;
   lootManager: LootManager;
   director?: IDirector;
-  realDt?: number;
+  channelDt?: number;
 }
 
 interface UpdateUnitMovementParams {
@@ -72,7 +72,7 @@ interface InvalidationContext {
 interface SingleUnitUpdateContext {
   state: GameState;
   dt: number;
-  realDt: number;
+  channelDt: number;
   doors: Map<string, Door>;
   prng: PRNG;
   lootManager: LootManager;
@@ -170,7 +170,7 @@ export class UnitManager {
    */
   public update(params: UnitUpdateParams) {
     const { state, dt, doors, prng, lootManager, director } = params;
-    const realDt = params.realDt ?? dt;
+    const channelDt = params.channelDt ?? dt;
 
     // 0. Update global tracking for invalidation triggers (ADR 0056)
     const discoveredCells = state.discoveredCells || [];
@@ -240,7 +240,7 @@ export class UnitManager {
     const unitUpdateCtx: SingleUnitUpdateContext = {
       state,
       dt,
-      realDt,
+      channelDt,
       doors,
       prng,
       lootManager,
@@ -256,7 +256,7 @@ export class UnitManager {
   }
 
   private updateSingleUnit(unit: Unit, ctx: SingleUnitUpdateContext): Unit {
-    const { state, dt, realDt, doors, prng, lootManager, director, aiContext, escortData, invalidationCtx } = ctx;
+    const { state, dt, channelDt, doors, prng, lootManager, director, aiContext, escortData, invalidationCtx } = ctx;
 
     if (unit.state === UnitState.Extracted || unit.hp <= 0) return unit;
 
@@ -269,7 +269,7 @@ export class UnitManager {
     currentUnit = this.applyEscortLogic(currentUnit, escortData);
 
     // C. CHANNELING (Handle timed actions)
-    currentUnit = this.unitStateManager.processChanneling({ unit: currentUnit, state, realDt, lootManager, director });
+    currentUnit = this.unitStateManager.processChanneling({ unit: currentUnit, state, channelDt, lootManager, director });
 
     // Early exit if unit extracted or still channeling
     if (currentUnit.state === UnitState.Extracted || currentUnit.state === UnitState.Channeling) {
