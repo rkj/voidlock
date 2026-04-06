@@ -4,7 +4,7 @@
 
 ## Context
 
-The current implementation of Line of Sight (LOS) and Line of Fire (LOF) in `LineOfSight.ts` uses a center-to-center raycast on a cell-by-cell basis (Amanatides-Woo algorithm). While this is efficient for grid traversal, it lacks the precision required for high-fidelity tactical combat as defined in `spec/ui.md#8.13`:
+The current implementation of Line of Sight (LOS) and Line of Fire (LOF) in `LineOfSight.ts` uses a center-to-center raycast on a cell-by-cell basis (Amanatides-Woo algorithm). While this is efficient for grid traversal, it lacks the precision required for high-fidelity tactical combat as defined in `spec/ui/rendering.md` (Geometric LOS/LOF Constraints):
 
 1. **Door Struts**: Doors only occupy the middle 1/3 of a cell boundary. The outer 1/3 segments (struts) MUST always block LOS/LOF, even when the door is open. The renderer (`MapLayer.ts`) already visualizes these struts, but the simulation ignores them.
 1. **Unit Radius**: Units have a physical radius (approx. 0.3 cells). A single center-ray LOS check allows units to see through gaps smaller than themselves or shoot "impossible" shots that clip through wall corners.

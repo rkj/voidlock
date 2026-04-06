@@ -10,7 +10,7 @@ For detailed specifications, refer to:
 
 - [Simulation & Protocol](spec/simulation.md)
 - [World Model & Map](spec/map.md)
-- [User Interface](spec/ui.md)
+- [User Interface](spec/ui/index.md)
 - [Command System & AI](spec/commands.md)
 - [Architecture Decision Records](adr/)
 

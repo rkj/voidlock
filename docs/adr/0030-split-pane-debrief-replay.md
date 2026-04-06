@@ -47,4 +47,4 @@ The control bar will provide the following interactions:
 ## References
 
 - [ADR 0004: Mission Replay & Debrief](./0004-mission-replay-and-debrief.md)
-- [Spec: UI Layout Reorganization](./../spec/ui.md#8.4.1)
+- [Spec: Debrief Screen](./../spec/ui/debrief.md)

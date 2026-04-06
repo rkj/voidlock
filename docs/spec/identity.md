@@ -7,8 +7,8 @@ You are a **corporate operator** — a mid-level employee of a resource extracti
 This framing accomplishes three things:
 
 1. **Justifies the UI**: Menus, keyboard commands, and top-down map view are the corporate terminal. This IS the interface. The player isn't abstracting away from a rich 3D world — they're seeing exactly what their character sees.
-2. **Justifies autonomous soldiers**: The marines are physically present and competent. They explore, breach, and fight without waiting for your input. Your role is strategic intervention — redirecting, changing engagement policy, calling extraction. They don't need you. Until they do.
-3. **Justifies the art style**: Simple 2D rendering, fog of war, minimal animation — these aren't budget constraints. This is a low-fidelity remote operations feed on corporate-issue hardware. The aesthetic IS the fiction.
+1. **Justifies autonomous soldiers**: The marines are physically present and competent. They explore, breach, and fight without waiting for your input. Your role is strategic intervention — redirecting, changing engagement policy, calling extraction. They don't need you. Until they do.
+1. **Justifies the art style**: Simple 2D rendering, fog of war, minimal animation — these aren't budget constraints. This is a low-fidelity remote operations feed on corporate-issue hardware. The aesthetic IS the fiction.
 
 ## 2. Tone & Voice
 
@@ -34,12 +34,15 @@ Examples:
 The advisor AI ("MOTHER" — a nod to Alien's MU-TH-UR 6000) uses a **detached, procedural tone**. She's helpful but not warm. She delivers information like a corporate onboarding module.
 
 Tutorial example:
+
 > "OPERATOR NOTICE: Asset deployment initialized. Your assigned biological assets have standing orders to explore and secure the operational area. Observe their progress on the tactical feed. Intervention commands are available via the right-panel terminal. Quarterly performance review pending."
 
 Combat advisor:
+
 > "ALERT: Hostile biological contact detected. Assets are engaging per standard ROE. Threat index updated. Note: asset replacement costs will be reflected in your next budget cycle."
 
 Extraction:
+
 > "NOTICE: Recovery target secured. Initiate asset retrieval via EXTRACT command. Reminder: incomplete retrievals incur a 30% operational surcharge."
 
 ### Narrative Events
@@ -61,22 +64,26 @@ Campaign events keep the corporate wrapper but let dark humor bleed through:
 The game is presented as a **corporate remote operations terminal**. The existing green-on-dark palette (`#0f0` primary, `#1a1a1a` background) already supports this. Enhancements:
 
 **CRT Effects (CSS overlay, no renderer changes):**
+
 - Scanline overlay: horizontal lines at 2px intervals, 5-8% opacity
 - Subtle phosphor glow on primary-colored text (green/amber text-shadow)
 - Very subtle screen curvature via border-radius on the outer container
 - Optional: slight flicker on state transitions (0.02s opacity pulse)
 
 **Color Modes:**
+
 - **Green Phosphor** (default): `#0f0` primary — classic terminal
 - **Amber Phosphor** (alt): `#ffb000` primary — warm CRT variant
-- These map to the existing theme system (`docs/spec/ui.md` Section 8.1 "Environment Theme")
+- These map to the existing theme system (`docs/spec/ui/sector-map.md` Section 8.1.1 "Environment Theme")
 
 **Typography:**
+
 - Monospace throughout for data readouts (already largely in place)
 - ALL CAPS for system messages, status labels, alert text
 - Mixed case for narrative/advisor text only
 
 **UI Chrome:**
+
 - Thin border frames around panels (single-pixel, primary color)
 - Corner decorations suggesting terminal window chrome (optional: `┌─┐` style)
 - Status bar / header styled as terminal title bar: `VOIDLOCK REMOTE OPS TERMINAL v0.xxx.xx — OPERATOR: [callsign]`
@@ -84,6 +91,7 @@ The game is presented as a **corporate remote operations terminal**. The existin
 ### Map Rendering
 
 The canvas tactical view already reads as a terminal feed. Enhancements to consider:
+
 - Grid overlay with subtle coordinate labels
 - Unit markers as simple geometric shapes with designator labels
 - "FEED LOST" overlay on fully fogged areas instead of black
@@ -123,6 +131,7 @@ The canvas tactical view already reads as a terminal feed. Enhancements to consi
 > **VOIDLOCK** is a deterministic real-time tactics game with autonomous squad AI. Issue commands through a menu-driven terminal interface. Change engagement rules. Redirect squads. Trigger extraction before the swarm overruns the corridor. Or don't — replacement assets are cheaper than you'd think.
 >
 > **Features:**
+>
 > - **Autonomous Marines**: Your soldiers think for themselves. You intervene when it matters.
 > - **Terminal Interface**: Keyboard-driven menu commands. No click-to-move. This is a remote operations feed, not a video game.
 > - **Deterministic Simulation**: Every run is reproducible. Same seed, same outcome. Blame yourself, not RNG.
@@ -142,12 +151,12 @@ The canvas tactical view already reads as a terminal feed. Enhancements to consi
 The README should function as a landing page:
 
 1. **Title**: "Voidlock — Terminal Assets" + tagline (one line)
-2. **Screenshot** (terminal aesthetic, in-mission)
-3. **Pitch** (3 sentences max — the short pitch)
-4. **Key Features** (bulleted, in-universe language)
-5. **Play Now** (link to hosted version if applicable)
-6. **Development** (collapsed/minimal — install, dev, test commands)
-7. **Documentation** (links to specs)
+1. **Screenshot** (terminal aesthetic, in-mission)
+1. **Pitch** (3 sentences max — the short pitch)
+1. **Key Features** (bulleted, in-universe language)
+1. **Play Now** (link to hosted version if applicable)
+1. **Development** (collapsed/minimal — install, dev, test commands)
+1. **Documentation** (links to specs)
 
 ## 6. Tutorial Reframe
 
@@ -185,6 +194,7 @@ The tutorial (ADR 0058) step sequence and mechanics are unchanged. Only the narr
 ### Do NOT Rename
 
 Some things keep their current names for clarity:
+
 - Fog of War (universally understood)
 - Engagement / Orders / Pickup / Extract (menu labels — these are terminal commands, they should sound like terminal commands)
 - Room names (Corridor, Cargo Bay, etc. — these are structural labels on a schematic)

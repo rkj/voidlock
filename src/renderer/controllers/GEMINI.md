@@ -12,6 +12,12 @@ This directory contains decoupled logic managers for the tactical UI, following 
 - `ReplayController.ts`: Manages the lifecycle and playback logic for mission replays on the Debrief Screen, including integration with the `GameClient` and rendering to a dedicated canvas. Features seek throttling to prevent engine worker flooding during rapid scrubbing.
 - `CommandBuilder.ts`: A static utility for constructing `Command` objects from the current selection context.
 
+## Relevant Specs
+
+- [Mission screen](../../../docs/spec/ui/mission.md) — command menu state machine, HUD layout, speed control
+- [Controls & input](../../../docs/spec/ui/input.md) — global keyboard/mouse/touch patterns
+- [Tutorial](../../../docs/spec/tutorial.md) — prologue step sequence, gating rules
+
 ## Architecture
 
 These managers are used as delegates by the `MenuController`, which acts as a facade for the tactical UI. This decoupling allows for easier unit testing of UI logic without requiring a full DOM or Canvas environment.

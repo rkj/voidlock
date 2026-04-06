@@ -29,6 +29,11 @@ Voidlock uses CSS custom properties (variables) for all visual colors and styles
 - `--color-text`: Primary text color.
 - `--color-text-dim`: Dimmed/muted text color.
 
+## Relevant Specs
+
+- [Visual style](../../docs/spec/ui/style.md) — typography, casing, scrollbars, CRT effects, themes, transitions
+- [Creative identity](../../docs/spec/identity.md) — terminal aesthetic, color modes, corporate tone
+
 ## Related ADRs
 
 - [ADR 0061: CSS Theming via Variables](../../docs/adr/0061-css-theming-variables.md)

@@ -18,6 +18,11 @@ This directory contains the layered rendering system for Voidlock (ADR 0018).
 
 The system follows a compositor pattern. The `GameRenderer` maintains a stack of layers and calls their `draw` method in sequence. This allows for better separation of concerns and facilitates future optimizations like layer-specific caching.
 
+## Relevant Specs
+
+- [Rendering rules](../../../docs/spec/ui/rendering.md) — layer stacking order, fog of war, asset scale, LOS/LOF visual constraints
+- [Debug overlay](../../../docs/spec/ui/debug.md) — debug affordances, world state export
+
 ## Related ADRs
 
 - [ADR 0018: Layered Renderer Architecture](../../docs/adr/0018-layered-renderer-architecture.md)

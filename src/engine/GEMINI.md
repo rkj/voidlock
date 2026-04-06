@@ -29,4 +29,5 @@ Core simulation logic for Voidlock. Deterministic, tick-based, runs in a Web Wor
 - Fixed-timestep loop with time scaling (0.1x to 10.0x).
 - Communicates with main thread via JSON-based protocol (Commands/Observations).
 - See `docs/ARCHITECTURE.md` for full system overview, relevant ADRs for specific decisions.
+- See `docs/SPEC.md` for spec organization. Engine specs: `docs/spec/simulation.md`, `docs/spec/combat_units.md`, `docs/spec/ai.md`, `docs/spec/commands.md`.
 - **Unified Movement (ADR 0054):** All movable entities (Units, Enemies) share the same `MovementManager` instance for physics, speed normalization, and door interactions.

@@ -77,6 +77,13 @@ As part of the migration to a modern, declarative UI system without external fra
 - **CSS Theming (ADR 0061)**: All UI components (HUD, Modals, Soldier Inspector) have been migrated to use CSS variables for colors and styles. This ensures consistent theming across different visual modes (Default, Industrial, Hive) and allows for easy palette swaps without modifying TypeScript code.
 - **Event Handling**: Manages clicks on soldier items and menu options.
 
+## Relevant Specs
+
+- [Mission HUD & controls](../../../docs/spec/ui/mission.md) — HUD layout, command menu, speed control, deployment UI
+- [Visual style](../../../docs/spec/ui/style.md) — typography, casing, modals, CRT effects, i18n
+- [Input model](../../../docs/spec/ui/input.md) — keyboard/mouse/touch, focus management, a11y
+- [Rendering rules](../../../docs/spec/ui/rendering.md) — layer stacking, fog, asset scale
+
 ## Related ADRs
 
 - [ADR 0008: Renderer & UI Separation](../../../docs/adr/0008-renderer-ui-separation.md)

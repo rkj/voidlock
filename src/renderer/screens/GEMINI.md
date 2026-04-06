@@ -21,6 +21,20 @@ All screens implement a standard interface including `show()` and `hide()` metho
 - `campaign/`: Specialized campaign setup and management components.
 - `tests/`: Tests for individual screens.
 
+## Relevant Specs
+
+Each screen has a corresponding spec file in `docs/spec/ui/`:
+
+| Screen Class | Spec File |
+|---|---|
+| `MainMenuScreen` | [main-menu.md](../../../docs/spec/ui/main-menu.md) |
+| `CampaignScreen` | [sector-map.md](../../../docs/spec/ui/sector-map.md) |
+| `MissionSetupScreen` / `EquipmentScreen` | [mission-config.md](../../../docs/spec/ui/mission-config.md) |
+| `DebriefScreen` | [debrief.md](../../../docs/spec/ui/debrief.md) |
+| `StatisticsScreen` | [statistics.md](../../../docs/spec/ui/statistics.md) |
+
+Cross-cutting specs: [style.md](../../../docs/spec/ui/style.md) (themes, typography, i18n), [input.md](../../../docs/spec/ui/input.md) (keyboard/mouse/touch, focus, a11y).
+
 ## Related ADRs
 
 - [ADR 0008: Renderer & UI Separation](../../../docs/adr/0008-renderer-ui-separation.md)

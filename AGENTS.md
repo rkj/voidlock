@@ -31,6 +31,7 @@ npm run balance-sim      # Headless simulation stats
 | What you need | Where to find it |
 |---|---|
 | Architecture & module boundaries | `docs/ARCHITECTURE.md` |
+| Spec organization & quality bar | `docs/SPEC.md` |
 | Game design & behavior specs | `docs/spec/*.md` (start with `docs/spec/index.md`) |
 | Architecture decisions & rationale | `docs/adr/*.md` (57+ ADRs) |
 | Per-directory context | `GEMINI.md` in each directory |
@@ -97,8 +98,8 @@ docs/                # Specs, ADRs, guides
 After **every** code modification:
 
 1. `npm run lint` — 0 TypeScript errors
-2. `npx vitest run <path>` — targeted tests pass
-3. Fix issues immediately, don't leave for later
+1. `npx vitest run <path>` — targeted tests pass
+1. Fix issues immediately, don't leave for later
 
 ## Version Control: Jujutsu (jj), NOT git
 
@@ -114,6 +115,7 @@ jj squash          # Squash into parent
 ```
 
 Key differences from git:
+
 - No staging area. All file changes are automatically part of the working copy.
 - No `git add`, `git commit`, `git push`. Use `jj commit`.
 - **Do NOT use `jj describe`** — it sets the message but doesn't start a new change, easy to forget `jj new` afterward.
@@ -146,10 +148,10 @@ Priorities: `0` (critical) → `4` (backlog). Default: `2`.
 ### Workflow
 
 1. `br ready` — find unblocked work
-2. `br update <id> --claim` — claim it
-3. Implement, test, document
-4. `br close <id> --reason="Done"` — complete it
-5. `jj commit` — captures updated JSONL with your code changes
+1. `br update <id> --claim` — claim it
+1. Implement, test, document
+1. `br close <id> --reason="Done"` — complete it
+1. `jj commit` — captures updated JSONL with your code changes
 
 ### Beads in jj Workspaces
 
@@ -171,38 +173,40 @@ Priorities: `0` (critical) → `4` (backlog). Default: `2`.
 This means the local SQLite cache (`.beads/beads.db`) is corrupted. The JSONL is the source of truth; the DB is just a cache. Fix:
 
 ```bash
-rm -f .beads/beads.db
+rm -rf .beads/beads.db .beads/beads.db-wal .beads/dolt .beads/dolt-server.* .beads/.br_history .beads/.br_recovery
 br init --prefix voidlock --force
 ```
 
-Common causes:
-- Manual SQL modifications to the DB
-- Partial or interrupted `br init`
-- DB schema mismatch after `br` version upgrade
+Common causes (in order of likelihood):
 
-The `config` and `metadata` tables lack UNIQUE constraints on `key`, so duplicate rows can cause this error. A clean re-init from JSONL always resolves it.
+1. **Stale dolt artifacts**: Old `.beads/dolt/` directory, `dolt-server.pid`, `dolt-server.lock` from the pre-`br` era confuse the import. Remove them.
+1. **WAL file corruption**: A stale `beads.db-wal` can make the DB inconsistent even after deleting `beads.db`. Always delete both.
+1. **Manual SQL modifications** to the DB or partial `br init`.
+1. **DB schema mismatch** after `br` version upgrade.
+
+The nuclear fix above removes all cached/derived state. The JSONL is the source of truth; everything else is regenerated.
 
 **`br` commands fail after rebasing**
 
-The JSONL may have changed underneath the DB cache. Same fix: `rm .beads/beads.db && br init --prefix voidlock --force`.
+The JSONL may have changed underneath the DB cache. Same fix as above.
 
 **Issues added manually to JSONL**
 
-If you append JSON directly to `issues.jsonl` (e.g., because `br create` is broken), make sure to delete the DB and re-init afterward so `br` picks up the new entries.
+If you append JSON directly to `issues.jsonl` (e.g., because `br create` is broken), delete the DB and re-init afterward so `br` picks up the new entries.
 
 ## Quick Start for Agents
 
 1. Read `docs/ARCHITECTURE.md` for the big picture
-2. Read `docs/spec/index.md` to find the relevant spec for your task
-3. Read the `GEMINI.md` in the directory you're working in
-4. Check `docs/adr/` for any relevant architecture decisions
-5. `br ready` — check for assigned work
-6. `npm run lint` after changes
-7. `npx vitest run <path>` for targeted tests
+1. Read `docs/spec/index.md` to find the relevant spec for your task
+1. Read the `GEMINI.md` in the directory you're working in
+1. Check `docs/adr/` for any relevant architecture decisions
+1. `br ready` — check for assigned work
+1. `npm run lint` after changes
+1. `npx vitest run <path>` for targeted tests
 
 ## Landing the Plane (Session Completion)
 
 1. **File issues for remaining work** — `br create` for anything needing follow-up
-2. **Run quality gates** (if code changed) — tests, linters, builds
-3. **Update issue status** — close finished work, update in-progress items
-4. **Commit** — `jj commit -m "..."` to capture everything
+1. **Run quality gates** (if code changed) — tests, linters, builds
+1. **Update issue status** — close finished work, update in-progress items
+1. **Commit** — `jj commit -m "..."` to capture everything

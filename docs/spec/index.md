@@ -1,20 +1,9 @@
-# Voidlock Specifications
+# Voidlock — Game Design Document
 
 **Version:** 1.3
 **Core Concept:** Single-player, Real-Time with Pause (RTwP) tactical squad combat in a claustrophobic spaceship environment.
 
-This document serves as the **Game Design Document (GDD)** and the index for all detailed specifications.
-
-______________________________________________________________________
-
-## 0. Documentation Standards (Meta-Spec)
-
-The files in `docs/spec/` are **Living Documents**, not Changelogs.
-
-1. **Current State Only:** They describe the system **as it exists (or is actively being built)**.
-1. **No History:** Do not document "Removed" features or "Old" behaviors. If a feature is removed, delete its section.
-1. **No Code:** Specs describe **Behavior** and **Rules**, not Implementation details (Classes, Functions).
-1. **Source of Truth:** If the Code contradicts the Spec, **the Code is a Bug** (unless the Spec is outdated, in which case update the Spec first).
+For spec organization principles, quality standards, and agent navigation guide, see [SPEC.md](../SPEC.md).
 
 ______________________________________________________________________
 
@@ -89,11 +78,10 @@ Agents and developers should consult the specific files below for implementation
   - Commander Abilities (Instant)
   - Tactical Actions (Timed/Unit-Driven)
 
-- **[User Interface](ui.md)**
+- **[User Interface](ui/index.md)**
 
-  - Screen Flow & Layout
-  - Control Scheme (Keyboard/Mouse)
-  - Mission Configuration
+  - Cross-cutting: [Style](ui/style.md), [Input](ui/input.md), [Rendering](ui/rendering.md), [Debug](ui/debug.md)
+  - Screens: [Main Menu](ui/main-menu.md), [Sector Map](ui/sector-map.md), [Mission Config](ui/mission-config.md), [Mission](ui/mission.md), [Debrief](ui/debrief.md), [Statistics](ui/statistics.md)
 
 - **[Tutorial & Prologue](tutorial.md)**
 

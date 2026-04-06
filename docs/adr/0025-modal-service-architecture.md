@@ -7,7 +7,7 @@ The game currently relies on native browser `alert()` and `confirm()` dialogs fo
 1. **Visual Inconsistency:** They use the browser's default UI, which clashes with the game's tactical, cyberpunk aesthetic.
 1. **Execution Blocking:** `alert()` and `confirm()` are synchronous and block the main thread, which can interfere with the engine-renderer communication and game loop.
 1. **Limited Customization:** They do not allow for custom styling, layout, or rich content (e.g., icons, formatted text).
-1. **Requirement:** Section 8.10 of `spec/ui.md` explicitly mandates the replacement of native dialogs with a themed custom implementation.
+1. **Requirement:** Section 8.10 of `spec/ui/index.md` explicitly mandates the replacement of native dialogs with a themed custom implementation.
 
 ## Decision
 

@@ -54,7 +54,7 @@ To bridge the two systems, a dedicated `InputManager` coordinates interactions.
 
 ## References
 
-- [User Interface Specification](../../spec/ui.md)
+- [User Interface Specification](../../spec/ui/index.md)
 - `src/renderer/Renderer.ts`: Canvas rendering implementation.
 - `src/renderer/ui/HUDManager.ts`: DOM-based HUD management.
 - `src/renderer/ScreenManager.ts`: Management of UI screens.

@@ -88,4 +88,4 @@ Separation ensures that:
 
 - [ADR 0033: Zod Runtime Schema Validation](../0033-zod-runtime-validation.md)
 - [ADR 0034: Firebase Cloud Save](../0034-firebase-cloud-save.md)
-- [Spec 8.1: Squad Configuration](../../spec/ui.md#8.1)
+- [Spec: Screen Flow Architecture](../../spec/ui/index.md)

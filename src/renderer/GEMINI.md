@@ -33,3 +33,4 @@ Main thread rendering logic and user interface for Voidlock.
 - No simulation logic — purely presentation.
 - Vanilla TypeScript + custom JSX (no React/Vue/Angular).
 - See `docs/ARCHITECTURE.md` for full system overview, relevant ADRs for specific decisions.
+- See `docs/SPEC.md` for spec organization. UI specs are in `docs/spec/ui/` — start with `docs/spec/ui/index.md`.

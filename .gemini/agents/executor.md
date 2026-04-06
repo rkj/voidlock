@@ -6,12 +6,18 @@ tools:
   - write_file
   - replace
   - grep_search
+  - glob
+  - list_directory
+  - search_file_content
   - run_shell_command
   - mcp_chrome-devtools_navigate_page
   - mcp_chrome-devtools_take_screenshot
   - mcp_chrome-devtools_evaluate_script
+  - mcp_chrome-devtools_click
+  - mcp_chrome-devtools_fill
+  - mcp_chrome-devtools_wait_for
+max_turns: 40
 model: gemini-3-flash-preview
-max_turns: 20
 ---
 
 # Executor Agent (The Worker)
