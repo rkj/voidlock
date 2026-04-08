@@ -1482,7 +1482,7 @@ label {
   flex-grow: 1;
   position: relative;
   overflow: auto;
-  padding: 100px;
+  padding: 0;
   background-image: var(--campaign-bg, url("/assets/station.jpg"));
   background-size: cover;
   background-position: center;
@@ -1509,10 +1509,10 @@ label {
 }
 
 .node-icon {
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1520,12 +1520,22 @@ label {
 }
 
 .node-icon svg {
-  width: 24px !important;
-  height: 24px !important;
-  min-width: 24px !important;
-  min-height: 24px !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
   display: block !important;
   flex-shrink: 0 !important;
+}
+
+@keyframes pulse-animation {
+  0% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 5px var(--color-accent)); opacity: 1; }
+  50% { transform: translateX(-50%) scale(1.1); filter: drop-shadow(0 0 15px var(--color-accent)); opacity: 0.8; }
+  100% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 5px var(--color-accent)); opacity: 1; }
+}
+
+.pulse-animation {
+  animation: pulse-animation 2s infinite ease-in-out;
 }
 
 .campaign-node.revealed {

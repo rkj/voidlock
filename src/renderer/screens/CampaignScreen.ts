@@ -35,6 +35,12 @@ export class CampaignScreen {
   private onShowSummary?: () => void;
   private wizard: NewCampaignWizard | null = null;
 
+  private onResize = () => {
+    if (this.container.style.display !== "none") {
+      this.render();
+    }
+  };
+
   constructor(config: CampaignScreenConfig) {
     const {
       containerId,
@@ -61,6 +67,8 @@ export class CampaignScreen {
     this.onMainMenu = onMainMenu;
     this.onCampaignStart = onCampaignStart;
     this.onShowSummary = onShowSummary;
+
+    window.addEventListener("resize", this.onResize);
   }
 
   public show() {
@@ -72,6 +80,7 @@ export class CampaignScreen {
   public hide() {
     this.container.style.display = "none";
     this.inputDispatcher.popContext("campaign");
+    // We keep the resize listener for the lifetime of the app as screens are reused
   }
 
   private pushInputContext() {
@@ -169,8 +178,8 @@ export class CampaignScreen {
     scanline.className = "scanline";
     viewport.appendChild(scanline);
 
-    this.renderMap(viewport, state);
     this.container.appendChild(viewport);
+    this.renderMap(viewport, state);
 
     // Terminate Contract button (Subtle, in the corner)
     const abandonBtn = document.createElement("button");
@@ -211,20 +220,44 @@ export class CampaignScreen {
   }
 
   private renderMap(container: HTMLElement, state: CampaignState) {
-    let maxY = 0;
-    let maxX = 0;
     const nodes = state.nodes;
-    nodes.forEach(n => { 
-        if (n.position.y > maxY) maxY = n.position.y; 
-        if (n.position.x > maxX) maxX = n.position.x;
-    });
+    const viewportWidth = container.clientWidth;
+    const viewportHeight = container.clientHeight;
 
-    // Create a wrapper for nodes to ensure scroll area expansion
+    const isMobile = viewportWidth < 768;
+    const paddingX = 80;
+    const paddingY = 60;
+
+    // Use 800x600 as the reference size for current node positions (from SectorMapGenerator)
+    const refWidth = 800;
+    const refHeight = 600;
+
+    let targetWidth = viewportWidth - paddingX * 2;
+    let targetHeight = viewportHeight - paddingY * 2;
+
+    if (isMobile) {
+      // On mobile, ensure horizontal scrolling if it's too cramped
+      const rankCount = Math.max(...nodes.map((n) => n.rank)) + 1;
+      const minRankSpacing = 160;
+      targetWidth = Math.max(targetWidth, rankCount * minRankSpacing);
+      // Keep height fitting the viewport (minus padding)
+      targetHeight = Math.max(targetHeight, 400); // Ensure some minimum height
+    } else {
+        // Desktop: fill viewport but don't shrink too small
+        targetWidth = Math.max(targetWidth, 600);
+        targetHeight = Math.max(targetHeight, 400);
+    }
+
+    const scaleX = targetWidth / refWidth;
+    const scaleY = targetHeight / refHeight;
+
     const mapContent = document.createElement("div");
     mapContent.className = "campaign-map-content";
     mapContent.style.position = "relative";
-    mapContent.style.width = `${maxX + 100}px`;
-    mapContent.style.height = `${maxY + 100}px`;
+    mapContent.style.width = `${targetWidth + paddingX * 2}px`;
+    mapContent.style.height = `${targetHeight + paddingY * 2}px`;
+    mapContent.style.minWidth = "100%";
+    mapContent.style.minHeight = "100%";
     container.appendChild(mapContent);
 
     // Canvas for connections
@@ -240,14 +273,14 @@ export class CampaignScreen {
     setTimeout(() => {
       canvas.width = mapContent.scrollWidth;
       canvas.height = mapContent.scrollHeight;
-      this.drawConnections(canvas, nodes);
+      this.drawConnections(canvas, nodes, scaleX, scaleY, paddingX, paddingY);
     }, 0);
 
     nodes.forEach((node) => {
-      mapContent.appendChild(this.createNodeElement(node, state));
+      mapContent.appendChild(this.createNodeElement(node, state, scaleX, scaleY, paddingX, paddingY));
     });
 
-    // Auto-focus current node to ensure keyboard navigation starts from a known state (Spec 8.3)
+    // Auto-focus current node (Spec 8.3)
     if (state.currentNodeId) {
       setTimeout(() => {
         const currentEl = mapContent.querySelector(`[data-id="${state.currentNodeId}"]`) as HTMLElement;
@@ -262,39 +295,69 @@ export class CampaignScreen {
     }
   }
 
-  private createNodeElement(node: CampaignNode, state: CampaignState): HTMLElement {
+  private createNodeElement(
+    node: CampaignNode,
+    state: CampaignState,
+    scaleX: number,
+    scaleY: number,
+    paddingX: number,
+    paddingY: number,
+  ): HTMLElement {
     const isCurrent = state.currentNodeId === node.id;
     const nodeEl = document.createElement("div");
     nodeEl.className = `campaign-node ${node.status.toLowerCase()}`;
     if (isCurrent) nodeEl.classList.add("current");
-    nodeEl.style.left = `${node.position.x}px`;
-    nodeEl.style.top = `${node.position.y}px`;
+    
+    // Scale position
+    const posX = node.position.x * scaleX + paddingX;
+    const posY = node.position.y * scaleY + paddingY;
+    
+    nodeEl.style.left = `${posX}px`;
+    nodeEl.style.top = `${posY}px`;
     nodeEl.dataset.id = node.id;
     nodeEl.setAttribute("data-focus-id", `campaign-node-${node.id}`);
-    nodeEl.title = t(I18nKeys.screen.campaign.node_tooltip, { type: node.type, difficulty: node.difficulty });
-    nodeEl.tabIndex = (node.status === "Accessible" || isCurrent) ? 0 : -1;
+    nodeEl.title = t(I18nKeys.screen.campaign.node_tooltip, {
+      type: node.type,
+      difficulty: node.difficulty,
+    });
+    nodeEl.tabIndex = node.status === "Accessible" || isCurrent ? 0 : -1;
+
+    // Boss nodes are larger (Spec 8.1.1)
+    if (node.type === "Boss") {
+        nodeEl.style.width = "60px";
+        nodeEl.style.height = "60px";
+        nodeEl.style.marginLeft = "-8px"; // Center relative to 44px
+        nodeEl.style.marginTop = "-8px";
+    }
 
     const icon = document.createElement("div");
     icon.className = "node-icon";
-    icon.appendChild(this.createNodeIcon(node.type));
+    // Icon size is 28px per spec
+    icon.appendChild(this.createNodeIcon(node.type, 28));
     nodeEl.appendChild(icon);
 
     if (isCurrent) {
       const indicator = document.createElement("div");
       indicator.style.position = "absolute";
-      indicator.style.top = "-22px";
+      indicator.style.top = node.type === "Boss" ? "-36px" : "-28px";
       indicator.style.left = "50%";
       indicator.style.transform = "translateX(-50%)";
-      indicator.style.width = "20px";
-      indicator.style.height = "20px";
+      indicator.style.width = "28px";
+      indicator.style.height = "28px";
       indicator.style.color = "var(--color-accent)";
-      indicator.appendChild(this.createSVG({ pathData: "M12 21l-12-18h24z", width: 20, height: 20 }));
-      indicator.style.filter = "drop-shadow(0 0 8px var(--color-accent))";
+      // Pulsing ship/marker icon (triangle for now, but 28px)
+      indicator.appendChild(
+        this.createSVG({ pathData: "M12 21l-12-18h24z", width: 28, height: 28 }),
+      );
+      indicator.style.filter = "drop-shadow(0 0 10px var(--color-accent))";
       indicator.style.zIndex = "10";
+      indicator.classList.add("pulse-animation");
       nodeEl.appendChild(indicator);
     }
 
-    const showLoot = (state.rules.difficulty === "Simulation" || state.rules.difficulty === "Clone") && node.bonusLootCount > 0;
+    const showLoot =
+      (state.rules.difficulty === "Simulation" || state.rules.difficulty === "Clone") &&
+      node.bonusLootCount > 0;
     if (showLoot) {
       nodeEl.appendChild(this.createLootPips(node.bonusLootCount));
     }
@@ -315,7 +378,10 @@ export class CampaignScreen {
   private createLootPips(count: number): HTMLElement {
     const pipsContainer = document.createElement("div");
     pipsContainer.className = "pips-container flex-row justify-center";
-    pipsContainer.title = t(I18nKeys.screen.campaign.node_bonus_loot, { count, plural: count > 1 ? "s" : "" });
+    pipsContainer.title = t(I18nKeys.screen.campaign.node_bonus_loot, {
+      count,
+      plural: count > 1 ? "s" : "",
+    });
     pipsContainer.style.position = "absolute";
     pipsContainer.style.bottom = "-12px";
     pipsContainer.style.width = "100%";
@@ -336,8 +402,11 @@ export class CampaignScreen {
   }
 
   private createSVG(params: {
-    pathData: string; width: number; height: number;
-    stroke?: string; fill?: string;
+    pathData: string;
+    width: number;
+    height: number;
+    stroke?: string;
+    fill?: string;
   }): SVGElement {
     const { pathData, width, height, stroke = "currentColor", fill = "none" } = params;
     const svgNamespace = "http://www.w3.org/2000/svg";
@@ -360,25 +429,29 @@ export class CampaignScreen {
     return svg;
   }
 
-  private createNodeIcon(type: string): SVGElement | Text {
+  private createNodeIcon(type: string, size: number = 28): SVGElement | Text {
     let path = "";
     switch (type) {
       case "Combat":
-        path = "M13 2L3 14h9l-1 8 10-12h-9l1-8z";
+        // Crossed Swords (Spec 8.1.1)
+        path = "M20 2l-2 2-6 6 2 2 6-6 2-2zM4 2l2-2 16 16-2 2zM4 22l-2-2 16-16 2 2z"; // Simplified crossed lines
         break;
       case "Elite":
-        path = "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z";
+        // Skull (Spec 8.1.1)
+        path = "M12 2a7 7 0 00-7 7c0 3 2 5 2 5s0 3 2 5h6c2-2 2-5 2-5s2-2 2-5a7 7 0 00-7-7zm-3 5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM9 16h6v2H9v-2z";
         break;
       case "Boss":
-        path = "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5";
+        // Crown (Spec 8.1.1)
+        path = "M5 22h14l2-12-4 3-5-7-5 7-4-3 2 12z";
         break;
       case "Shop":
+        // Shopping bag (Spec 8.1.1)
         path = "M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6zM3 6h18M16 10a4 4 0 01-8 0";
         break;
       case "Event":
+        // Question mark in circle (Spec 8.1.1)
         path = "M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01";
-        // Special case for Event: circle + path
-        const svg = this.createSVG({ pathData: path, width: 24, height: 24 });
+        const svg = this.createSVG({ pathData: path, width: size, height: size });
         const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         circle.setAttribute("cx", "12");
         circle.setAttribute("cy", "12");
@@ -390,9 +463,9 @@ export class CampaignScreen {
     }
 
     if (path) {
-      return this.createSVG({ pathData: path, width: 24, height: 24 });
+      return this.createSVG({ pathData: path, width: size, height: size });
     }
-    
+
     return document.createTextNode("?");
   }
 
@@ -404,7 +477,7 @@ export class CampaignScreen {
     svg.setAttribute("height", "12");
     svg.setAttribute("fill", "var(--color-warning)");
     svg.setAttribute("stroke", "none");
-    
+
     svg.style.width = "12px";
     svg.style.height = "12px";
     svg.style.display = "block";
@@ -424,11 +497,18 @@ export class CampaignScreen {
     return svg;
   }
 
-  private drawConnections(canvas: HTMLCanvasElement, nodes: CampaignNode[]) {
+  private drawConnections(
+    canvas: HTMLCanvasElement,
+    nodes: CampaignNode[],
+    scaleX: number,
+    scaleY: number,
+    paddingX: number,
+    paddingY: number,
+  ) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Resolve CSS variables for canvas (canvas doesn't support var() syntax)
+    // Resolve CSS variables for canvas
     const colorActive = this.themeManager.getColor("--color-connection-active");
     const colorCleared = this.themeManager.getColor("--color-connection-cleared");
     const colorDefault = this.themeManager.getColor("--color-connection-default");
@@ -440,8 +520,26 @@ export class CampaignScreen {
         const target = nodes.find((n) => n.id === connId);
         if (target) {
           ctx.beginPath();
-          ctx.moveTo(node.position.x + 20, node.position.y + 20);
-          ctx.lineTo(target.position.x + 20, target.position.y + 20);
+          
+          const startX = node.position.x * scaleX + paddingX + 22;
+          const startY = node.position.y * scaleY + paddingY + 22;
+          const endX = target.position.x * scaleX + paddingX + 22;
+          const endY = target.position.y * scaleY + paddingY + 22;
+          
+          ctx.moveTo(startX, startY);
+
+          // Cubic Bezier for smooth curves between ranks (Spec 8.1.1)
+          const cpX1 = startX + (endX - startX) / 2;
+          const cpY1 = startY;
+          const cpX2 = startX + (endX - startX) / 2;
+          const cpY2 = endY;
+          
+          if (ctx.bezierCurveTo) {
+            ctx.bezierCurveTo(cpX1, cpY1, cpX2, cpY2, endX, endY);
+          } else {
+            // Fallback for jsdom/headless environments without full canvas support
+            ctx.lineTo(endX, endY);
+          }
 
           if (node.status === "Cleared" && target.status === "Accessible") {
             ctx.strokeStyle = colorActive;
@@ -453,7 +551,7 @@ export class CampaignScreen {
             ctx.lineWidth = 2;
           } else {
             ctx.strokeStyle = colorDefault;
-            ctx.setLineDash([4, 4]);
+            ctx.setLineDash([6, 4]); // Dash spec [6, 4]
             ctx.lineWidth = 1.5;
           }
 
