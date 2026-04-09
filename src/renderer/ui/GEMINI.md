@@ -9,7 +9,7 @@ As part of the migration to a modern, declarative UI system without external fra
 ### TSX Components
 
 - `HUD.tsx`: Exports `HUDTopBar`, `HUDSoldierPanel`, `HUDRightPanel`, `HUDMobileActionPanel`, and `HUDTutorialDirective`. These functional components provide the tactical mission UI structure.
-- `CampaignShellUI.tsx`: Exports `CampaignShellTopBar` and `CampaignShellFooter`. Used by `CampaignShell.ts` to render the strategic layer navigation and meta-stats.
+- `CampaignShellUI.tsx`: Exports `CampaignShellTopBar` and `CampaignShellFooter`. Used by `CampaignShell.ts` to render the strategic layer navigation and meta-stats. **Improvement (voidlock-22rox):** Ensuring the global resource header (Scrap/Intel) is always visible in the `CampaignShellTopBar` when in campaign mode, regardless of viewport width.
 
 ## Files
 

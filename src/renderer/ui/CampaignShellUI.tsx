@@ -60,7 +60,7 @@ export function CampaignShellTopBar({
 
       <div class="shell-controls-right flex-row align-center gap-20" style={{ flexShrink: "1", minWidth: "0", overflow: "visible", maxWidth: "100%" }}>
         {mode === "campaign" && state && (
-          <div class="shell-resources flex-row gap-15" style={window.innerWidth < 600 ? { display: "none" } : {}}>
+          <div class="shell-resources flex-row gap-15">
             <div class="resource-item" title={t(I18nKeys.hud.credits)}>
               <span style={{ color: "var(--color-text-dim)" }}>{t(I18nKeys.hud.credits)}</span>
               <span style={{ color: "var(--color-primary)", fontWeight: "bold" }}>{scrap}</span>

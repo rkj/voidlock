@@ -305,7 +305,7 @@ export class CampaignScreen {
   ): HTMLElement {
     const isCurrent = state.currentNodeId === node.id;
     const nodeEl = document.createElement("div");
-    nodeEl.className = `campaign-node ${node.status.toLowerCase()}`;
+    nodeEl.className = `campaign-node ${node.status.toLowerCase()} ${node.type.toLowerCase()}`;
     if (isCurrent) nodeEl.classList.add("current");
     
     // Scale position
@@ -355,9 +355,7 @@ export class CampaignScreen {
       nodeEl.appendChild(indicator);
     }
 
-    const showLoot =
-      (state.rules.difficulty === "Simulation" || state.rules.difficulty === "Clone") &&
-      node.bonusLootCount > 0;
+    const showLoot = node.bonusLootCount > 0;
     if (showLoot) {
       nodeEl.appendChild(this.createLootPips(node.bonusLootCount));
     }

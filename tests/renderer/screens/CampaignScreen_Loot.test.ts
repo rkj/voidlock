@@ -120,7 +120,7 @@ describe("CampaignScreen Bonus Loot Pips", () => {
     expect(pips?.length).toBe(2);
   });
 
-  it("should NOT render loot pips for Standard difficulty", () => {
+  it("should render loot pips for Standard difficulty", () => {
     manager.startNewCampaign(12345, "Standard");
     const state = manager.getState()!;
     state.nodes[0].bonusLootCount = 3;
@@ -139,10 +139,10 @@ describe("CampaignScreen Bonus Loot Pips", () => {
 
     const nodeEl = container.querySelector(`[data-id="${state.nodes[0].id}"]`);
     const pips = nodeEl?.querySelectorAll(".loot-pip");
-    expect(pips?.length).toBe(0);
+    expect(pips?.length).toBe(3);
   });
 
-  it("should NOT render loot pips for Ironman difficulty", () => {
+  it("should render loot pips for Ironman difficulty", () => {
     manager.startNewCampaign(12345, "Ironman");
     const state = manager.getState()!;
     state.nodes[0].bonusLootCount = 3;
@@ -161,6 +161,6 @@ describe("CampaignScreen Bonus Loot Pips", () => {
 
     const nodeEl = container.querySelector(`[data-id="${state.nodes[0].id}"]`);
     const pips = nodeEl?.querySelectorAll(".loot-pip");
-    expect(pips?.length).toBe(0);
+    expect(pips?.length).toBe(3);
   });
 });

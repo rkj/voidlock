@@ -784,6 +784,32 @@ label {
 }
 
 /* Campaign Map */
+.campaign-node.combat {
+  border-color: var(--color-white);
+  color: var(--color-white);
+}
+
+.campaign-node.elite {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.campaign-node.boss {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  box-shadow: 0 0 15px var(--color-danger-glow);
+}
+
+.campaign-node.shop {
+  border-color: #ffd700; /* Gold */
+  color: #ffd700;
+}
+
+.campaign-node.event {
+  border-color: #9932cc; /* Dark Orchid / Purple */
+  color: #9932cc;
+}
+
 .campaign-node:hover {
   transform: scale(1.2);
   z-index: 10 !important;
