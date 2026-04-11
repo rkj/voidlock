@@ -1,6 +1,7 @@
 ---
 name: executor
 description: Specialized implementation agent. Executes task implementation, writes code, and verifies with tests.
+model: gemini-3-flash-preview
 tools:
   - read_file
   - write_file
@@ -10,14 +11,22 @@ tools:
   - list_directory
   - search_file_content
   - run_shell_command
-  - mcp_chrome-devtools_navigate_page
-  - mcp_chrome-devtools_take_screenshot
-  - mcp_chrome-devtools_evaluate_script
   - mcp_chrome-devtools_click
+  - mcp_chrome-devtools_close_page
+  - mcp_chrome-devtools_drag
+  - mcp_chrome-devtools_evaluate_script
   - mcp_chrome-devtools_fill
+  - mcp_chrome-devtools_fill_form
+  - mcp_chrome-devtools_get_console_message
+  - mcp_chrome-devtools_handle_dialog
+  - mcp_chrome-devtools_press_key
+  - mcp_chrome-devtools_list_pages
+  - mcp_chrome-devtools_navigate_page
+  - mcp_chrome-devtools_new_page
+  - mcp_chrome-devtools_take_screenshot
+  - mcp_chrome-devtools_take_snapshot
   - mcp_chrome-devtools_wait_for
 max_turns: 40
-model: gemini-3-flash-preview
 ---
 
 # Executor Agent (The Worker)

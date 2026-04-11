@@ -18,10 +18,14 @@ priority = 100
 modes = ["autoEdit"]
 
 [[rule]]
-toolName = "run_shell_command"
-commandPrefix = [
-  "./scripts/dispatch_agent.sh",
-  "scripts/dispatch_agent.sh",
+toolName = [
+  "executor",
+  "mcp_chrome-devtools_navigate_page",
+  "mcp_chrome-devtools_take_screenshot",
+  "mcp_chrome-devtools_evaluate_script",
+  "mcp_chrome-devtools_click",
+  "mcp_chrome-devtools_fill",
+  "mcp_chrome-devtools_wait_for",
 ]
 decision = "allow"
 priority = 100
