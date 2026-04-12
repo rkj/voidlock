@@ -51,11 +51,11 @@ describe("Enemy Door Interaction Regression", () => {
     // Two rooms connected by a door
     // Room 1: (0,0) to (2,2)
     // Room 2: (4,0) to (6,2)
-    // Door at (3,1) between (2,1) and (4,1)
+    // Door at (3,1) between (3,1) and (4,1)
     const cells: any[] = [];
     for (let y = 0; y < 3; y++) {
       for (let x = 0; x < 7; x++) {
-        if (x !== 3) {
+        if (x !== 3 || y === 1) { // x=3 is Floor only at y=1 (the corridor)
           cells.push({ x, y, type: CellType.Floor });
         }
       }
@@ -66,12 +66,12 @@ describe("Enemy Door Interaction Regression", () => {
       height: 3,
       cells,
       boundaries: [
-        { x1: 2, y1: 1, x2: 4, y2: 1, type: BoundaryType.Door, doorId: "door-1" }
+        { x1: 3, y1: 1, x2: 4, y2: 1, type: BoundaryType.Door, doorId: "door-1" }
       ],
       doors: [
         {
           id: "door-1",
-          segment: [{ x: 2, y: 1 }, { x: 4, y: 1 }],
+          segment: [{ x: 3, y: 1 }, { x: 4, y: 1 }],
           orientation: "Vertical",
           state: "Closed",
           hp: 100,

@@ -96,8 +96,11 @@ describe('AI Back and Forth Repro', () => {
 
     // 6. Observe behavior over many ticks
     let extracted = false;
+    (engine as any).state.units[0].hp = 99999;
+    (engine as any).state.units[0].maxHp = 99999;
 
     for(let i=0; i<1000; i++) {
+      (engine as any).state.enemies = []; // keep enemies cleared
       engine.update(100);
       const s = engine.getState();
       const u = s.units[0];

@@ -58,10 +58,7 @@ export class SwarmMeleeAI implements IEnemyAI {
 
   private handleAttackMode(enemy: Enemy, target: Unit, pathfinder: Pathfinder): void {
     const targetPos = target.pos;
-    const path = pathfinder.findPath(
-      { x: Math.floor(enemy.pos.x), y: Math.floor(enemy.pos.y) },
-      { x: Math.floor(targetPos.x), y: Math.floor(targetPos.y) },
-    );
+    const path = pathfinder.findPath({ x: Math.floor(enemy.pos.x), y: Math.floor(enemy.pos.y) }, { x: Math.floor(targetPos.x), y: Math.floor(targetPos.y) }, true);
     if (path && path.length > 0) {
       enemy.path = path;
       enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);
@@ -78,7 +75,7 @@ export class SwarmMeleeAI implements IEnemyAI {
       const tx = prng.nextInt(Math.max(0, currentX - roamRadius), Math.min(grid.width - 1, currentX + roamRadius));
       const ty = prng.nextInt(Math.max(0, currentY - roamRadius), Math.min(grid.height - 1, currentY + roamRadius));
       if (grid.isWalkable(tx, ty) && (tx !== currentX || ty !== currentY)) {
-        const path = pathfinder.findPath({ x: currentX, y: currentY }, { x: tx, y: ty });
+        const path = pathfinder.findPath({ x: currentX, y: currentY }, { x: tx, y: ty }, true);
         if (path && path.length > 0) {
           enemy.path = path;
           enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);

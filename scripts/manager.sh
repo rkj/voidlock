@@ -24,7 +24,7 @@ while true; do
 
   echo "Running with model: $MODEL"
 
-  gemini -i "@manager Proceed" \
+  gemini -p "@manager Proceed" \
     --output-format stream-json \
     --model "$MODEL" \
     --policy ".gemini/policies/" \
