@@ -634,11 +634,9 @@ export class CoreEngine {
     this.missionManager.updateObjectives(this.state);
 
     // 5. Units (Now uses dt for all timers)
-    const channelDt = dt;
     this.unitManager.update({
       state: this.state,
       dt,
-      channelDt,
       doors: this.doorManager.getDoors(),
       prng: this.prng,
       lootManager: this.lootManager,

@@ -26,7 +26,7 @@ Core simulation logic for Voidlock. Deterministic, tick-based, runs in a Web Wor
 ## Architecture
 
 - Deterministic: seeded PRNG, no `Math.random()`.
-- Fixed-timestep loop with time scaling (0.1x to 10.0x).
+- Fixed-timestep loop with time scaling (0.1x to 10.0x). Uses a single, frequency-scaled `dt` for all simulation logic, ensuring consistent time scaling for movement, combat, and timed actions (voidlock-1nra9).
 - Communicates with main thread via JSON-based protocol (Commands/Observations).
 - See `docs/ARCHITECTURE.md` for full system overview, relevant ADRs for specific decisions.
 - See `docs/SPEC.md` for spec organization. Engine specs: `docs/spec/simulation.md`, `docs/spec/combat_units.md`, `docs/spec/ai.md`, `docs/spec/commands.md`.
