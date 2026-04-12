@@ -69,6 +69,3 @@ export function createElement(
 
   return element;
 }
-
-window.createElement = createElement;
-window.Fragment = Fragment;

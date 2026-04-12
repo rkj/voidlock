@@ -78,7 +78,7 @@ export class EquipmentScreen {
     this.manager = campaignManager;
     this.inputDispatcher = inputDispatcher;
     this.modalService = modalService;
-    this.config = JSON.parse(JSON.stringify(currentSquad)); // Deep copy (Vitest mock safe)
+    this.config = structuredClone(currentSquad); // Deep copy (Vitest mock safe)
     if (!this.config.inventory) this.config.inventory = {};
     this.applyDefaults();
     this.onBack = onBack;
@@ -199,7 +199,7 @@ export class EquipmentScreen {
   }
 
   public updateConfig(config: SquadConfig) {
-    this.config = JSON.parse(JSON.stringify(config));
+    this.config = structuredClone(config);
     if (!this.config.inventory) this.config.inventory = {};
     this.applyDefaults();
     this.selectedSoldierIndex = 0;
@@ -487,7 +487,7 @@ export class EquipmentScreen {
     const available = state.roster.filter((s) => s.status === "Healthy" && !squadIds.has(s.id));
     const deadSoldiers = state.roster.filter(s => s.status === "Dead");
 
-    const items: any[] = available.map((soldier) => {
+    const items: (HTMLElement | DocumentFragment)[] = available.map((soldier) => {
       const item = SoldierWidget.render(soldier, {
         context: "roster",
         onClick: () => {

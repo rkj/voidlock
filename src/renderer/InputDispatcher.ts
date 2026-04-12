@@ -1,4 +1,5 @@
 import type { InputContext, ShortcutInfo } from "@src/shared/types";
+import { Logger } from "@src/shared/Logger";
 
 export class InputDispatcher {
   
@@ -49,7 +50,7 @@ export class InputDispatcher {
   private handleWheelBound: (e: WheelEvent) => void;
 
   public destroy() {
-    console.log("[InputDispatcher] destroy");
+    Logger.debug("[InputDispatcher] destroy");
     window.removeEventListener("keydown", this.handleKeyDownBound, true);
     window.removeEventListener("touchstart", this.handleTouchStartBound);
     window.removeEventListener("touchmove", this.handleTouchMoveBound);
@@ -63,7 +64,7 @@ export class InputDispatcher {
   }
 
   public pushContext(context: InputContext) {
-    console.log("[InputDispatcher] pushContext:", context.id, "stack before:", this.contextStack.map(c => c.id));
+    Logger.debug("[InputDispatcher] pushContext:", context.id, "stack before:", this.contextStack.map(c => c.id));
     context._order = this.nextOrder++;
 
     const existingIndex = this.contextStack.findIndex(
@@ -119,7 +120,7 @@ export class InputDispatcher {
   }
 
   private handleKeyDown(e: KeyboardEvent) {
-    console.log("[InputDispatcher] handleKeyDown:", e.key, "stack:", this.contextStack.map(c => c.id));
+    Logger.debug("[InputDispatcher] handleKeyDown:", e.key, "stack:", this.contextStack.map(c => c.id));
     const topFocusTrap = this.contextStack.find(
       (c) => c.trapsFocus && c.container,
     );

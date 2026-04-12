@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import { MetaManager } from "@src/renderer/campaign/MetaManager";
 import { MockStorageProvider } from "../../../src/engine/persistence/MockStorageProvider";
@@ -50,15 +50,12 @@ describe("CampaignManager Prologue Integration", () => {
       nodeId: firstNode.id,
       seed: firstNode.mapSeed,
       result: "Won",
-      won: true,
       aliensKilled: 1,
-      kills: 1,
       scrapGained: 100,
       intelGained: 5,
       timeSpent: 100,
       soldierResults: [],
-      casualties: [],
-    } as any);
+    });
 
     // Verify meta stats are updated
     expect(metaManager.getStats().totalMissionsPlayed).toBeGreaterThanOrEqual(1);

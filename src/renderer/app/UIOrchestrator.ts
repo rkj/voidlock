@@ -103,7 +103,7 @@ export class UIOrchestrator {
   }
 
   public togglePause() {
-    console.log("[UIOrch] togglePause");
+    Logger.debug("[UIOrch] togglePause");
     this.deps.gameClient.togglePause();
   }
 

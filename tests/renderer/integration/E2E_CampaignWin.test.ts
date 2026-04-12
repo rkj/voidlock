@@ -397,16 +397,14 @@ describe("E2E Campaign Happy Path", () => {
     // Simulate boss mission win via reconciler
     cm.reconcileMission({
       nodeId: bossNode!.id,
+      seed: 0,
       result: "Won",
-      won: true,
-      kills: 50,
       aliensKilled: 50,
       scrapGained: 1000,
       intelGained: 5,
       timeSpent: 200,
       soldierResults: [],
-      casualties: [],
-    } as any);
+    });
 
     expect(cm.getState()?.status).toBe("Victory");
   }, 30000);

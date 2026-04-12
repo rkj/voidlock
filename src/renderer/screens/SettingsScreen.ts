@@ -296,7 +296,7 @@ export class SettingsScreen {
     availableLocales.forEach((loc) => {
       const opt = document.createElement("option");
       opt.value = loc;
-      const key = localeKeys[loc] as any;
+      const key = localeKeys[loc];
       opt.textContent = key ? t(key) : loc;
       if (loc === global.locale) opt.selected = true;
       langSelect.appendChild(opt);

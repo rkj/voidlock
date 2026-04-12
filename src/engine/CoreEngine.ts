@@ -17,6 +17,7 @@ import {
   CommandType,
 } from "@src/shared/types";
 import { PRNG } from "../shared/PRNG";
+import { Logger } from "@src/shared/Logger";
 import { MathUtils } from "../shared/utils/MathUtils";
 import { MapUtils } from "../shared/utils/MapUtils";
 import { GameGrid } from "./GameGrid";
@@ -595,165 +596,173 @@ export class CoreEngine {
   }
 
   private simulationStep(dt: number) {
-    // Command Playback in Replay Mode or Catch-up Phase
-    if (this.state.settings.mode === EngineMode.Replay || this.isCatchingUp) {
-      while (
-        this.replayIndex < this.commandLog.length &&
-        this.commandLog[this.replayIndex].tick <= this.state.t
-      ) {
-        this.commandHandler.applyCommand(
-          this.state,
-          this.commandLog[this.replayIndex].command,
-        );
-        this.replayIndex++;
-      }
-    }
-
-    // Use a fresh reference for the tick update
-    this.state = {
-      ...this.state,
-      t: this.state.t + dt,
-      stats: {
-        ...this.state.stats,
-        threatLevel: this.director.getThreatLevel(),
-      },
-    };
-
-    // 1. Director & Spawn (Uses dt to follow game speed and pause)
-    this.director.update(dt);
-    // Re-sync threat level after director update
-    this.state.stats.threatLevel = this.director.getThreatLevel();
-
-    // 2. Doors
-    this.doorManager.update(this.state, dt);
-
-    // 3. Visibility
-    this.visibilityManager.updateVisibility(this.state);
-
-    // 4. Mission (Objectives Visibility)
-    this.missionManager.updateObjectives(this.state);
-
-    // 5. Units (Now uses dt for all timers)
-    this.unitManager.update({
-      state: this.state,
-      dt,
-      doors: this.doorManager.getDoors(),
-      prng: this.prng,
-      lootManager: this.lootManager,
-      director: this.director,
-    });
-
-    // 6. Enemies
-    this.enemyManager.update({
-      state: this.state,
-      dt,
-      gameGrid: this.gameGrid,
-      pathfinder: this.pathfinder,
-      los: this.los,
-      prng: this.prng,
-      combatManager: this.unitManager.getCombatManager(),
-      doors: this.doorManager.getDoors(),
-    });
-
-    // 7. Turrets
-    this.turretManager.update(
-      this.state,
-      dt,
-      this.prng,
-      this.unitManager.getCombatManager(),
-    );
-
-    // 7.5. Scripted Rescue (Prologue only)
-    if (this.state.missionType === MissionType.Prologue) {
-      let rescued = false;
-      const nextUnits = this.state.units.map((u) => {
-        if (u.hp <= 0 && u.state !== UnitState.Dead && u.state !== UnitState.Extracted) {
-          rescued = true;
-          return {
-            ...u,
-            hp: Math.floor(u.innateMaxHp * 0.5), // Heal to 50%
-            state: UnitState.Idle,
-          };
+    try {
+      // Command Playback in Replay Mode or Catch-up Phase
+      if (this.state.settings.mode === EngineMode.Replay || this.isCatchingUp) {
+        while (
+          this.replayIndex < this.commandLog.length &&
+          this.commandLog[this.replayIndex].tick <= this.state.t
+        ) {
+          this.commandHandler.applyCommand(
+            this.state,
+            this.commandLog[this.replayIndex].command,
+          );
+          this.replayIndex++;
         }
-        return u;
+      }
+
+      // Use a fresh reference for the tick update
+      this.state = {
+        ...this.state,
+        t: this.state.t + dt,
+        stats: {
+          ...this.state.stats,
+          threatLevel: this.director.getThreatLevel(),
+        },
+      };
+
+      // 1. Director & Spawn (Uses dt to follow game speed and pause)
+      this.director.update(dt);
+      // Re-sync threat level after director update
+      this.state.stats.threatLevel = this.director.getThreatLevel();
+
+      // 2. Doors
+      this.doorManager.update(this.state, dt);
+
+      // 3. Visibility
+      this.visibilityManager.updateVisibility(this.state);
+
+      // 4. Mission (Objectives Visibility)
+      this.missionManager.updateObjectives(this.state);
+
+      // 5. Units (Now uses dt for all timers)
+      this.unitManager.update({
+        state: this.state,
+        dt,
+        doors: this.doorManager.getDoors(),
+        prng: this.prng,
+        lootManager: this.lootManager,
+        director: this.director,
       });
 
-      if (rescued) {
-        this.state.units = nextUnits;
-        this.state.stats.prologueRescues = (this.state.stats.prologueRescues || 0) + 1;
-      }
-    }
+      // 6. Enemies
+      this.enemyManager.update({
+        state: this.state,
+        dt,
+        gameGrid: this.gameGrid,
+        pathfinder: this.pathfinder,
+        los: this.los,
+        prng: this.prng,
+        combatManager: this.unitManager.getCombatManager(),
+        doors: this.doorManager.getDoors(),
+      });
 
-    // 8. Cleanup Death (Must be after both Unit and Enemy updates)
-    let statsChanged = false;
-    let newCasualties = this.state.stats.casualties;
+      // 7. Turrets
+      this.turretManager.update(
+        this.state,
+        dt,
+        this.prng,
+        this.unitManager.getCombatManager(),
+      );
 
-    const nextUnits = this.state.units.map((unit) => {
-      if (unit.hp <= 0 && unit.state !== UnitState.Dead) {
-        statsChanged = true;
-        newCasualties++;
+      // 7.5. Scripted Rescue (Prologue only)
+      if (this.state.missionType === MissionType.Prologue) {
+        let rescued = false;
+        const nextUnits = this.state.units.map((u) => {
+          if (u.hp <= 0 && u.state !== UnitState.Dead && u.state !== UnitState.Extracted) {
+            rescued = true;
+            return {
+              ...u,
+              hp: Math.floor(u.innateMaxHp * 0.5), // Heal to 50%
+              state: UnitState.Idle,
+            };
+          }
+          return u;
+        });
 
-        const updatedUnit = {
-          ...unit,
-          state: UnitState.Dead,
-          carriedObjectiveId: undefined,
-        };
-
-        if (unit.carriedObjectiveId) {
-          const objectiveId = unit.carriedObjectiveId;
-          this.state.objectives = this.state.objectives.map((o) => {
-            if (o.id === objectiveId) {
-              const updatedObj = {
-                ...o,
-                state: "Pending" as const,
-                targetCell: MathUtils.toCellCoord(unit.pos),
-              };
-
-              if (objectiveId.startsWith("artifact")) {
-                this.lootManager.spawnLoot(
-                  this.state,
-                  "artifact_heavy",
-                  unit.pos,
-                  o.id,
-                );
-              }
-              return updatedObj;
-            }
-            return o;
-          });
+        if (rescued) {
+          this.state.units = nextUnits;
+          this.state.stats.prologueRescues = (this.state.stats.prologueRescues || 0) + 1;
         }
-        return updatedUnit;
       }
-      return unit;
-    });
 
-    this.state.units = nextUnits;
+      // 8. Cleanup Death (Must be after both Unit and Enemy updates)
+      let statsChanged = false;
+      let newCasualties = this.state.stats.casualties;
 
-    if (statsChanged) {
-      this.state.stats = {
-        ...this.state.stats,
-        casualties: newCasualties,
+      const nextUnits = this.state.units.map((unit) => {
+        if (unit.hp <= 0 && unit.state !== UnitState.Dead) {
+          statsChanged = true;
+          newCasualties++;
+
+          const updatedUnit = {
+            ...unit,
+            state: UnitState.Dead,
+            carriedObjectiveId: undefined,
+          };
+
+          if (unit.carriedObjectiveId) {
+            const objectiveId = unit.carriedObjectiveId;
+            this.state.objectives = this.state.objectives.map((o) => {
+              if (o.id === objectiveId) {
+                const updatedObj = {
+                  ...o,
+                  state: "Pending" as const,
+                  targetCell: MathUtils.toCellCoord(unit.pos),
+                };
+
+                if (objectiveId.startsWith("artifact")) {
+                  this.lootManager.spawnLoot(
+                    this.state,
+                    "artifact_heavy",
+                    unit.pos,
+                    o.id,
+                  );
+                }
+                return updatedObj;
+              }
+              return o;
+            });
+          }
+          return updatedUnit;
+        }
+        return unit;
+      });
+
+      this.state.units = nextUnits;
+
+      if (statsChanged) {
+        this.state.stats = {
+          ...this.state.stats,
+          casualties: newCasualties,
+        };
+      }
+
+      // 8. Win/Loss
+      this.missionManager.checkWinLoss(this.state);
+
+      // 9. Debug Snapshots
+      const interval = this.state.settings.debugSnapshotInterval || 0;
+      const shouldSnapshot =
+        (this.state.settings.debugSnapshots || interval > 0) &&
+        !this.isCatchingUp;
+
+      if (shouldSnapshot) {
+        const snapshotIntervalMs = interval > 0 ? interval * 16 : 1600; // Default to 100 ticks if only boolean is set
+        if (
+          this.lastSnapshotTick === -1 ||
+          this.state.t >= this.lastSnapshotTick + snapshotIntervalMs
+        ) {
+          this.snapshots.push(this.getState(false, false));
+          this.lastSnapshotTick = this.state.t;
+        }
+      }
+    } catch (error) {
+      Logger.error("CRITICAL: Error during simulationStep", error);
+      this.state = {
+        ...this.state,
+        status: "Error",
       };
-    }
-
-    // 8. Win/Loss
-    this.missionManager.checkWinLoss(this.state);
-
-    // 9. Debug Snapshots
-    const interval = this.state.settings.debugSnapshotInterval || 0;
-    const shouldSnapshot =
-      (this.state.settings.debugSnapshots || interval > 0) &&
-      !this.isCatchingUp;
-
-    if (shouldSnapshot) {
-      const snapshotIntervalMs = interval > 0 ? interval * 16 : 1600; // Default to 100 ticks if only boolean is set
-      if (
-        this.lastSnapshotTick === -1 ||
-        this.state.t >= this.lastSnapshotTick + snapshotIntervalMs
-      ) {
-        this.snapshots.push(this.getState(false, false));
-        this.lastSnapshotTick = this.state.t;
-      }
     }
   }
 }

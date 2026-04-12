@@ -1,6 +1,8 @@
 import type {
   CampaignState,
-  CampaignNode} from "../../shared/campaign_types";
+  CampaignNode,
+  MissionReport,
+  SoldierMissionResult} from "../../shared/campaign_types";
 import {
   calculateLevel,
   STAT_BOOSTS,
@@ -16,9 +18,9 @@ export class MissionReconciler {
    */
   public static reconcile(
     state: CampaignState,
-    report: any, // MissionReport structure
+    report: MissionReport,
   ): void {
-    const won = report.result === "Won" || report.won === true;
+    const won = report.result === "Won";
     const reportResult = won ? "Won" : "Lost";
 
     // 1. Update node status
@@ -61,7 +63,7 @@ export class MissionReconciler {
     });
 
     if (report.soldierResults) {
-        report.soldierResults.forEach((res: any) => {
+        report.soldierResults.forEach((res: SoldierMissionResult) => {
           const soldier = state.roster.find((s) => s.id === res.soldierId);
           if (soldier) {
             res.xpBefore = soldier.xp;
@@ -118,12 +120,6 @@ export class MissionReconciler {
             }
           }
         });
-    } else if (report.casualties) {
-        // Fallback for simpler reports
-        report.casualties.forEach((id: string) => {
-            const s = state.roster.find(soldier => soldier.id === id);
-            if (s) s.status = "Dead";
-        });
     }
 
     // 4. Record history
@@ -172,7 +168,7 @@ export class MissionReconciler {
       intelGained,
       timeSpent: 0,
       soldierResults: [],
-    } as any);
+    });
   }
 
   /**

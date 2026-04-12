@@ -1,6 +1,7 @@
 import type {
   CampaignNode,
-  CampaignNodeType} from "../../shared/types";
+  CampaignNodeType,
+  GameRules} from "../../shared/types";
 import {
   MissionType,
 } from "../../shared/types";
@@ -25,7 +26,7 @@ export class SectorMapGenerator {
    */
   public static generate(params: {
     seed: number;
-    rules: any;
+    rules: GameRules;
     rankCount?: number;
     options?: SectorMapOptions;
   }): CampaignNode[] {
@@ -48,7 +49,7 @@ export class SectorMapGenerator {
   private static populateGrid(params: {
     prng: PRNG;
     layers: number;
-    rules: any;
+    rules: GameRules;
     width: number;
     height: number;
   }): { nodes: CampaignNode[]; grid: CampaignNode[][] } {

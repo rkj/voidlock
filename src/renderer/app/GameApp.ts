@@ -3,7 +3,9 @@ import type {
   MapGeneratorType,
   SquadSoldierConfig,
   Unit,
-  SquadConfig} from "@src/shared/types";
+  SquadConfig,
+  GameState,
+  ReplayData} from "@src/shared/types";
 import {
   MissionType,
   CommandType,
@@ -228,6 +230,7 @@ export class GameApp {
     this.missionSetupScreen = new MissionSetupScreen({
       containerId: "screen-mission-setup",
       inputDispatcher: this.registry.inputDispatcher,
+      missionSetupManager: this.registry.missionSetupManager,
       onBack: () => {
         this.registry.screenManager.goBack();
       },
@@ -498,12 +501,7 @@ export class GameApp {
     this.registry.missionSetupManager.currentMapWidth = width;
     this.registry.missionSetupManager.currentMapHeight = height;
     this.registry.missionSetupManager.currentSpawnPointCount = calculateSpawnPoints(width);
-    const spInput = document.getElementById("map-spawn-points") as HTMLInputElement;
-    const spValue = document.getElementById("map-spawn-points-value");
-    if (spInput) {
-      spInput.value = this.registry.missionSetupManager.currentSpawnPointCount.toString();
-      if (spValue) spValue.textContent = spInput.value;
-    }
+    this.registry.missionSetupManager.syncUI();
     this.registry.missionSetupManager.saveCurrentConfig();
   }
 
@@ -549,8 +547,7 @@ export class GameApp {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private buildReportFromState(currentState: any): MissionReport {
+  private buildReportFromState(currentState: GameState): MissionReport {
     return {
       nodeId: "custom",
       seed: currentState.seed,
@@ -572,8 +569,7 @@ export class GameApp {
     };
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private buildReportFromReplay(replayData: any): MissionReport {
+  private buildReportFromReplay(replayData: ReplayData): MissionReport {
     return {
       nodeId: "custom",
       seed: replayData.seed || 0,

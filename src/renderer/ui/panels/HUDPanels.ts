@@ -16,8 +16,47 @@ import { I18nKeys } from "../../i18n/keys";
  * All panels follow Title Case standard for labels and headers.
  */
 
+export class MobileControlsPanel {
+  constructor(
+    private callbacks: {
+      onAbortMission: () => void;
+      getBinder: () => UIBinder;
+    }
+  ) {}
+
+  public update(container: HTMLElement, options: { title: string; speedLabel: string }) {
+    let controlsDiv = container.querySelector(".mission-controls") as HTMLElement;
+    if (!controlsDiv) {
+      controlsDiv = document.createElement("div");
+      controlsDiv.className = "mission-controls mobile-only";
+      controlsDiv.innerHTML = `
+        <h3 class="game-over-panel-title">${options.title}</h3>
+        <div class="control-group" style="border:none; padding-top:0; display: flex; flex-direction: column; gap: 10px;">
+          <label style="margin-top:0;">${options.speedLabel} <span class="mobile-speed-value" data-bind-text="settings" data-bind-transform="speedText">1.0x</span></label>
+          <input type="range" class="mobile-speed-slider" min="0" max="100" step="1" value="50" data-bind-value="settings.targetTimeScale" data-bind-transform="speedSlider" data-bind-min="settings.allowTacticalPause|minSpeedValue">
+          <button class="mobile-abort-button back-button" style="width: 100%; margin: 10px 0 0 0;">${t(I18nKeys.hud.abort_operation)}</button>
+        </div>
+      `;
+      const abortBtn = controlsDiv.querySelector(".mobile-abort-button") as HTMLButtonElement;
+      if (abortBtn) {
+        abortBtn.addEventListener("click", () => this.callbacks.onAbortMission());
+      }
+
+      const deploymentDiv = container.querySelector(".deployment-summary");
+      if (deploymentDiv) {
+        container.insertBefore(controlsDiv, deploymentDiv);
+      } else {
+        container.appendChild(controlsDiv);
+      }
+
+      this.callbacks.getBinder().initialize(container);
+    }
+  }
+}
+
 export class DeploymentPanel {
   private lastDeploymentHash = "";
+  private mobileControls: MobileControlsPanel;
 
   constructor(
     private callbacks: {
@@ -29,7 +68,12 @@ export class DeploymentPanel {
       getBinder: () => UIBinder;
       getSelectedUnitId: () => string | null;
     }
-  ) {}
+  ) {
+    this.mobileControls = new MobileControlsPanel({
+      onAbortMission: this.callbacks.onAbortMission,
+      getBinder: this.callbacks.getBinder
+    });
+  }
 
   public update(container: HTMLElement, state: GameState) {
     let deploymentDiv = container.querySelector(".deployment-summary") as HTMLElement;
@@ -90,26 +134,10 @@ export class DeploymentPanel {
     }
 
     // Operation Controls (Speed Slider for mobile) during deployment
-    let controlsDiv = container.querySelector(".mission-controls") as HTMLElement;
-    if (!controlsDiv) {
-      controlsDiv = document.createElement("div");
-      controlsDiv.className = "mission-controls mobile-only";
-      controlsDiv.innerHTML = `
-        <h3 class="game-over-panel-title">${t(I18nKeys.hud.operation_controls)}</h3>
-        <div class="control-group" style="border:none; padding-top:0; display: flex; flex-direction: column; gap: 10px;">
-          <label style="margin-top:0;">${t(I18nKeys.hud.terminal_speed)} <span class="mobile-speed-value" data-bind-text="settings" data-bind-transform="speedText">1.0x</span></label>
-          <input type="range" class="mobile-speed-slider" min="0" max="100" step="1" value="50" data-bind-value="settings.targetTimeScale" data-bind-transform="speedSlider" data-bind-min="settings.allowTacticalPause|minSpeedValue">
-          <button class="mobile-abort-button back-button" style="width: 100%; margin: 10px 0 0 0;">${t(I18nKeys.hud.abort_operation)}</button>
-        </div>
-      `;
-      const abortBtn = controlsDiv.querySelector(".mobile-abort-button") as HTMLButtonElement;
-      if (abortBtn) {
-        abortBtn.addEventListener("click", () => this.callbacks.onAbortMission());
-      }
-
-      container.insertBefore(controlsDiv, deploymentDiv);
-      this.callbacks.getBinder().initialize(container);
-    }
+    this.mobileControls.update(container, {
+      title: t(I18nKeys.hud.operation_controls),
+      speedLabel: t(I18nKeys.hud.terminal_speed)
+    });
 
     const units = state.units.filter((u) => u.archetypeId !== "vip");
     const selectedUnitId = this.callbacks.getSelectedUnitId();
@@ -189,6 +217,7 @@ export class DeploymentPanel {
 
 export class CommandMenuPanel {
   private lastMenuHtml = "";
+  private mobileControls: MobileControlsPanel;
 
   constructor(
     private callbacks: {
@@ -197,29 +226,18 @@ export class CommandMenuPanel {
       onAbortMission: () => void;
       getBinder: () => UIBinder;
     }
-  ) {}
+  ) {
+    this.mobileControls = new MobileControlsPanel({
+      onAbortMission: this.callbacks.onAbortMission,
+      getBinder: this.callbacks.getBinder
+    });
+  }
 
   public update(container: HTMLElement, state: GameState) {
-    let controlsDiv = container.querySelector(".mission-controls") as HTMLElement;
-    if (!controlsDiv) {
-      controlsDiv = document.createElement("div");
-      controlsDiv.className = "mission-controls mobile-only";
-      controlsDiv.innerHTML = `
-        <h3 class="game-over-panel-title">${t(I18nKeys.hud.mission_controls)}</h3>
-        <div class="control-group" style="border:none; padding-top:0; display: flex; flex-direction: column; gap: 10px;">
-          <label style="margin-top:0;">${t(I18nKeys.hud.game_speed)} <span class="mobile-speed-value" data-bind-text="settings" data-bind-transform="speedText">1.0x</span></label>
-          <input type="range" class="mobile-speed-slider" min="0" max="100" step="1" value="50" data-bind-value="settings.targetTimeScale" data-bind-transform="speedSlider" data-bind-min="settings.allowTacticalPause|minSpeedValue">
-          <button class="mobile-abort-button back-button" style="width: 100%; margin: 10px 0 0 0;">${t(I18nKeys.hud.abort_operation)}</button>
-        </div>
-      `;
-      const abortBtn = controlsDiv.querySelector(".mobile-abort-button") as HTMLButtonElement;
-      if (abortBtn) {
-        abortBtn.addEventListener("click", () => this.callbacks.onAbortMission());
-      }
-
-      container.appendChild(controlsDiv);
-      this.callbacks.getBinder().initialize(container);
-    }
+    this.mobileControls.update(container, {
+      title: t(I18nKeys.hud.mission_controls),
+      speedLabel: t(I18nKeys.hud.game_speed)
+    });
 
     let menuDiv = container.querySelector(".command-menu") as HTMLElement;
     if (!menuDiv) {
@@ -236,6 +254,7 @@ export class CommandMenuPanel {
       container.appendChild(menuDiv);
       this.lastMenuHtml = "";
     }
+
 
     const menuRenderState = this.callbacks.menuController.getRenderableState(state);
     const menuHtml = MenuRenderer.renderMenu(menuRenderState);

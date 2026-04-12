@@ -126,6 +126,7 @@ export interface MissionReport {
   seed: number;
   result: "Won" | "Lost";
   aliensKilled: number;
+  elitesKilled?: number;
   scrapGained: number;
   intelGained: number;
   timeSpent: number; // Duration in milliseconds

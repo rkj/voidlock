@@ -297,15 +297,15 @@ describe("Full Campaign Flow Integration", () => {
         // hard to test in jsdom. We verify campaign state progression instead.
         cm.reconcileMission({
           nodeId: mission2Node.id,
-          won: true,
-          kills: 10,
+          seed: 456,
+          result: "Won",
+          aliensKilled: 10,
           elitesKilled: 0,
           scrapGained: 50,
           intelGained: 5,
-          casualties: [],
-          xpGained: new Map(),
+          timeSpent: 2000,
           soldierResults: [],
-        } as any);
+        });
       }
 
       // 5. Verify Boss Win triggers Victory screen

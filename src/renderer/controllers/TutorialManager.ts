@@ -10,14 +10,16 @@ import type { Vector2 } from "@src/shared/types/geometry";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { Renderer } from "../Renderer";
 
+export interface TutorialSelection {
+  pendingAction: unknown;
+  pendingItemId: unknown;
+  pendingTargetId: unknown;
+  pendingMode: unknown;
+}
+
 interface TutorialMenuController {
   menuState: string;
-  selection: {
-    pendingAction: unknown;
-    pendingItemId: unknown;
-    pendingTargetId: unknown;
-    pendingMode: unknown;
-  };
+  selection: TutorialSelection;
 }
 
 export interface AdvisorAction {
@@ -41,7 +43,7 @@ export interface TutorialStep {
   directive: string;
   directiveMobile?: string;
   highlightTarget?: { selector?: string; cell?: { x: number; y: number } };
-  dynamicHighlight?: (state: GameState, menuState: string, selection: any) => { selector?: string; cell?: { x: number; y: number } } | null;
+  dynamicHighlight?: (state: GameState, menuState: string, selection: TutorialSelection) => { selector?: string; cell?: { x: number; y: number } } | null;
   condition: (state: GameState, manager: TutorialManager) => boolean;
   message?: AdvisorMessage;
   onEnter?: (manager: TutorialManager, state: GameState) => void;

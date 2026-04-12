@@ -180,11 +180,11 @@ export class NewCampaignWizard {
     const themeKey = themeId === "industrial" ? I18nKeys.screen.settings.theme_industrial 
                    : themeId === "hive" ? I18nKeys.screen.settings.theme_hive 
                    : I18nKeys.screen.settings.theme_default;
-    const themeName = t(themeKey as any);
+    const themeName = t(themeKey);
 
     const styleKey = this.selectedUnitStyle === UnitStyle.Sprites ? I18nKeys.screen.settings.unit_style_sprites 
                     : I18nKeys.screen.settings.unit_style_tactical;
-    const styleName = t(styleKey as any);
+    const styleName = t(styleKey);
 
     const statusText = document.createElement("div");
     statusText.className = "global-status-text";

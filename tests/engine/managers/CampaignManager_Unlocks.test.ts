@@ -41,13 +41,15 @@ describe("CampaignManager Unlocks", () => {
     campaignManager.selectNode(nodeId);
 
     campaignManager.reconcileMission({
-      won: true,
-      kills: 10,
+      nodeId,
+      seed: 12345,
+      result: "Won",
+      aliensKilled: 10,
       elitesKilled: 0,
       scrapGained: 100,
       intelGained: 50,
-      casualties: [],
-      xpGained: new Map(),
+      timeSpent: 1000,
+      soldierResults: [],
     });
 
     expect(metaManager.getStats().currentIntel).toBe(50);

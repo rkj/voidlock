@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
+import { createElement, Fragment } from "@src/renderer/jsx";
 
 describe("Vanilla JSX Factory", () => {
   it("should create a basic element", () => {

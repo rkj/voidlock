@@ -1,4 +1,4 @@
-import type { CampaignSoldier, CampaignState, CampaignNode, CampaignOverrides } from "@src/shared/campaign_types";
+import type { CampaignSoldier, CampaignState, CampaignNode, CampaignOverrides, MissionReport } from "@src/shared/campaign_types";
 import type { GameRules } from "@src/shared/campaign_types";
 import { PRNG } from "@src/shared/PRNG";
 import { MapGeneratorType } from "@src/shared/types";
@@ -315,38 +315,34 @@ export class CampaignManager {
     this.save();
   }
 
-  public processMissionResult(result: any): void {
-    this.reconcileMission(result);
+  public processMissionResult(report: MissionReport): void {
+    this.reconcileMission(report);
   }
 
-  public reconcileMission(result: {
-    nodeId?: string;
-    won: boolean;
-    kills: number;
-    elitesKilled: number;
-    scrapGained: number;
-    intelGained: number;
-    casualties: string[];
-    xpGained: Map<string, number>;
-  }): void {
+  public reconcileMission(report: MissionReport): void {
     if (!this.state) return;
 
     // Use report nodeId if currentNodeId is missing (Fixes voidlock-fxlcc)
-    if (!this.state.currentNodeId && result.nodeId) {
-      this.state.currentNodeId = result.nodeId;
+    if (!this.state.currentNodeId && report.nodeId) {
+      this.state.currentNodeId = report.nodeId;
     }
 
     if (!this.state.currentNodeId) return;
 
-    MissionReconciler.reconcile(this.state, result);
+    MissionReconciler.reconcile(this.state, report);
     
     // Record globally
+    const won = report.result === "Won";
+    const casualties = report.soldierResults 
+        ? report.soldierResults.filter(r => r.status === "Dead").length
+        : 0;
+
     this.metaManager.recordMissionResult({
-      kills: result.kills,
-      casualties: result.casualties ? result.casualties.length : 0,
-      won: result.won,
-      scrapGained: result.scrapGained,
-      intelGained: result.intelGained
+      kills: report.aliensKilled,
+      casualties,
+      won,
+      scrapGained: report.scrapGained,
+      intelGained: report.intelGained
     });
 
     this.save();

@@ -93,6 +93,9 @@ vi.mock("@src/renderer/ConfigManager", () => {
       getDefault: vi.fn().mockReturnValue({
           fogOfWarEnabled: true,
           debugOverlayEnabled: false,
+          losOverlayEnabled: false,
+          agentControlEnabled: true,
+          allowTacticalPause: true,
           squadConfig: { soldiers: [] },
           mapWidth: 10,
           mapHeight: 10,
@@ -100,6 +103,12 @@ vi.mock("@src/renderer/ConfigManager", () => {
           lastSeed: 123,
           mapGeneratorType: "DenseShip",
           missionType: "Default" as any,
+          startingThreatLevel: 0,
+          baseEnemyCount: 3,
+          enemyGrowthPerMission: 1,
+          bonusLootCount: 0,
+          debugSnapshotInterval: 0,
+          manualDeployment: false,
       }),
     },
   };

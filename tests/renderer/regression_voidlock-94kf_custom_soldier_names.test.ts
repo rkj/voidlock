@@ -9,6 +9,40 @@ import { ArchetypeLibrary } from "@src/shared/types/units";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 
+vi.mock("@src/renderer/ConfigManager", () => {
+  const defaults = {
+    mapWidth: 10,
+    mapHeight: 10,
+    spawnPointCount: 3,
+    fogOfWarEnabled: true,
+    debugOverlayEnabled: false,
+    losOverlayEnabled: false,
+    agentControlEnabled: true,
+    allowTacticalPause: true,
+    mapGeneratorType: "DenseShip",
+    missionType: "Default",
+    lastSeed: 12345,
+    startingThreatLevel: 0,
+    baseEnemyCount: 3,
+    enemyGrowthPerMission: 1,
+    bonusLootCount: 0,
+    debugSnapshotInterval: 0,
+    manualDeployment: true,
+    squadConfig: { soldiers: [], inventory: {} },
+  };
+  return {
+    ConfigManager: {
+      getDefault: vi.fn().mockReturnValue(defaults),
+      loadCustom: vi.fn().mockReturnValue(defaults),
+      loadCampaign: vi.fn().mockReturnValue(defaults),
+      loadGlobal: vi.fn().mockReturnValue({ unitStyle: "TacticalIcons", themeId: "default" }),
+      saveCustom: vi.fn(),
+      saveCampaign: vi.fn(),
+      saveGlobal: vi.fn(),
+    },
+  };
+});
+
 describe("Regression voidlock-94kf: Custom Soldier Names", () => {
   let context: any;
   let container: HTMLElement;

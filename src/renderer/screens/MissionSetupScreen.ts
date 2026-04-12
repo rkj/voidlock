@@ -4,15 +4,19 @@ import { UIUtils } from "../utils/UIUtils";
 import { t, applyLocale } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
 
+import type { MissionSetupManager } from "../app/MissionSetupManager";
+
 export interface MissionSetupScreenConfig {
   containerId: string;
   inputDispatcher: InputDispatcher;
+  missionSetupManager: MissionSetupManager;
   onBack: () => void;
 }
 
 export class MissionSetupScreen {
   private container: HTMLElement;
   private inputDispatcher: InputDispatcher;
+  private missionSetupManager: MissionSetupManager;
   private onBack: () => void;
 
   constructor(config: MissionSetupScreenConfig) {
@@ -20,11 +24,13 @@ export class MissionSetupScreen {
     if (!el) throw new Error(`Container #${config.containerId} not found`);
     this.container = el;
     this.inputDispatcher = config.inputDispatcher;
+    this.missionSetupManager = config.missionSetupManager;
     this.onBack = config.onBack;
   }
 
   public show() {
     this.container.style.display = "flex";
+    this.missionSetupManager.attachEventListeners();
     this.localize();
     this.pushInputContext();
 

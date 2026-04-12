@@ -3,6 +3,7 @@ import type { SharedRendererState } from "./SharedRendererState";
 import type { GameState } from "@src/shared/types";
 import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { Logger } from "@src/shared/Logger";
 
 export class MapEntityLayer implements RenderLayer {
   private get theme() {
@@ -191,7 +192,7 @@ export class MapEntityLayer implements RenderLayer {
 
       const isVisible = isCellVisible(state, cell.x, cell.y);
       const isDiscovered = isCellDiscovered(state, cell.x, cell.y);
-      console.log(`[MapEntityLayer] renderSpawnPoints: ${sp.id}, cell: ${cell.x},${cell.y}, isVisible: ${isVisible}, isDiscovered: ${isDiscovered}`);
+      Logger.debug(`[MapEntityLayer] renderSpawnPoints: ${sp.id}, cell: ${cell.x},${cell.y}, isVisible: ${isVisible}, isDiscovered: ${isDiscovered}`);
 
       if (!isVisible && !isDiscovered && !state.settings.debugOverlayEnabled)
         return;

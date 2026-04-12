@@ -1,11 +1,6 @@
 import { GameApp } from "./app/GameApp";
 import { Logger } from "@src/shared/Logger";
-import { createElement, Fragment } from "@src/renderer/jsx";
 import { applyLocale } from "./i18n";
-
-// Ensure JSX factory is available globally for TSX components
-(window as any).createElement = createElement;
-(window as any).Fragment = Fragment;
 
 // Global Error Handling (Spec 8.12)
 window.onerror = (message, source, lineno, colno, error) => {

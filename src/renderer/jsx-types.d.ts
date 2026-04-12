@@ -2,14 +2,6 @@
  * Type definitions for Vanilla TSX
  */
 
-declare function createElement(
-  tag: string | Function,
-  props: Record<string, any> | null,
-  ...children: any[]
-): HTMLElement | DocumentFragment;
-
-declare function Fragment({ children }: { children?: any }): DocumentFragment;
-
 declare namespace JSX {
   type Element = HTMLElement | DocumentFragment;
 

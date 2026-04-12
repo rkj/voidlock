@@ -42,7 +42,7 @@ export type ReplayData = {
   themeId?: string;
 };
 
-export type GameStatus = "Deployment" | "Playing" | "Won" | "Lost";
+export type GameStatus = "Deployment" | "Playing" | "Won" | "Lost" | "Error";
 
 export type AttackEvent = {
   attackerId: string;

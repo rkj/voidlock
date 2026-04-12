@@ -48,6 +48,13 @@ export class MissionSetupManager {
   public currentSpawnPointCount = ConfigManager.getDefault().spawnPointCount;
   public currentCampaignNode: CampaignNode | null = null;
 
+  public startingThreatLevel = 0;
+  public baseEnemyCount = 3;
+  public enemyGrowthPerMission = 1;
+  public bonusLootCount = 0;
+
+  private isAttached = false;
+
   public isCampaign(): boolean {
     return this.currentCampaignNode !== null;
   }
@@ -73,6 +80,68 @@ export class MissionSetupManager {
     return false;
   }
 
+  /**
+   * Attaches event listeners to the DOM elements.
+   * This should be called once when the Mission Setup screen is initialized.
+   */
+  public attachEventListeners() {
+    if (this.isAttached) return;
+
+    const addListener = <T extends HTMLElement>(id: string, event: string, handler: (el: T) => void) => {
+      const el = document.getElementById(id) as T | null;
+      if (el) {
+        el.addEventListener(event, () => handler(el));
+      }
+    };
+
+    addListener("map-seed", "input", (el: HTMLInputElement) => {
+      this.currentSeed = parseInt(el.value) || 0;
+    });
+    addListener("map-width", "input", (el: HTMLInputElement) => {
+      this.currentMapWidth = parseInt(el.value) || 10;
+    });
+    addListener("map-height", "input", (el: HTMLInputElement) => {
+      this.currentMapHeight = parseInt(el.value) || 10;
+    });
+    addListener("map-spawn-points", "input", (el: HTMLInputElement) => {
+      this.currentSpawnPointCount = parseInt(el.value) || 1;
+      this.syncUI(); // Update display value
+    });
+    addListener("map-generator-type", "change", (el: HTMLSelectElement) => {
+      this.currentMapGeneratorType = el.value as MapGeneratorType;
+    });
+    addListener("mission-type", "change", (el: HTMLSelectElement) => {
+      this.currentMissionType = el.value as MissionType;
+    });
+    addListener("map-base-enemies", "input", (el: HTMLInputElement) => {
+      this.baseEnemyCount = parseInt(el.value) || 0;
+      this.syncUI();
+    });
+    addListener("map-enemy-growth", "input", (el: HTMLInputElement) => {
+      this.enemyGrowthPerMission = parseFloat(el.value) || 0;
+      this.syncUI();
+    });
+    addListener("map-starting-threat", "input", (el: HTMLInputElement) => {
+      this.startingThreatLevel = parseInt(el.value) || 0;
+      this.syncUI();
+    });
+
+    const addToggleListener = (id: string, prop: keyof this) => {
+      addListener(id, "change", (el: HTMLInputElement) => {
+        (this as any)[prop] = el.checked;
+      });
+    };
+
+    addToggleListener("toggle-fog-of-war", "fogOfWarEnabled");
+    addToggleListener("toggle-debug-overlay", "debugOverlayEnabled");
+    addToggleListener("toggle-los-overlay", "losOverlayEnabled");
+    addToggleListener("toggle-agent-control", "agentControlEnabled");
+    addToggleListener("toggle-manual-deployment", "manualDeployment");
+    addToggleListener("toggle-allow-tactical-pause", "allowTacticalPause");
+
+    this.isAttached = true;
+  }
+
   public prepareMissionSetup(
     node: CampaignNode,
     size: number,
@@ -88,78 +157,24 @@ export class MissionSetupManager {
     this.currentMapHeight = size;
     this.currentSpawnPointCount = spawnPoints;
 
-    const mapSeedInput = document.getElementById(
-      "map-seed",
-    ) as HTMLInputElement;
-    if (mapSeedInput) mapSeedInput.value = this.currentSeed.toString();
-
-    const wInput = document.getElementById("map-width") as HTMLInputElement;
-    const hInput = document.getElementById("map-height") as HTMLInputElement;
-    if (wInput) wInput.value = this.currentMapWidth.toString();
-    if (hInput) hInput.value = this.currentMapHeight.toString();
-
-    const spInput = document.getElementById(
-      "map-spawn-points",
-    ) as HTMLInputElement;
-    if (spInput) {
-      spInput.value = this.currentSpawnPointCount.toString();
-      const spVal = document.getElementById("map-spawn-points-value");
-      if (spVal) spVal.textContent = spInput.value;
-    }
-
+    this.syncUI();
     this.saveCurrentConfig();
   }
 
-  private readMapDimensions() {
-    const wInput = document.getElementById("map-width") as HTMLInputElement;
-    const hInput = document.getElementById("map-height") as HTMLInputElement;
-    if (wInput && hInput) {
-      this.currentMapWidth = parseInt(wInput.value) || 10;
-      this.currentMapHeight = parseInt(hInput.value) || 10;
-    }
-    const spInput = document.getElementById("map-spawn-points") as HTMLInputElement;
-    if (spInput) this.currentSpawnPointCount = parseInt(spInput.value) || 1;
-  }
-
-  private readEnemyParams(): { baseEnemyCount: number; enemyGrowthPerMission: number; startingThreatLevel: number } {
-    const baseEnemiesInput = document.getElementById("map-base-enemies") as HTMLInputElement;
-    const growthInput = document.getElementById("map-enemy-growth") as HTMLInputElement;
-    const threatInput = document.getElementById("map-starting-threat") as HTMLInputElement;
-    const baseEnemyCount = baseEnemiesInput ? parseInt(baseEnemiesInput.value) || 3 : 3;
-    const enemyGrowthPerMission = growthInput ? parseFloat(growthInput.value) || 1 : 1;
-    const startingThreatLevel = threatInput ? parseInt(threatInput.value) || 0 : 0;
-    return { baseEnemyCount, enemyGrowthPerMission, startingThreatLevel };
-  }
-
-  private applyCampaignRules(params: { baseEnemyCount: number; enemyGrowthPerMission: number }) {
+  private applyCampaignRules() {
     const campaignState = this.campaignManager.getState();
-    if (!campaignState) return params;
+    if (!campaignState) return;
     this.allowTacticalPause = campaignState.rules.allowTacticalPause;
     this.currentMapGeneratorType = campaignState.rules.mapGeneratorType;
-    return {
-      baseEnemyCount: campaignState.rules.baseEnemyCount,
-      enemyGrowthPerMission: campaignState.rules.enemyGrowthPerMission,
-    };
+    this.baseEnemyCount = campaignState.rules.baseEnemyCount;
+    this.enemyGrowthPerMission = campaignState.rules.enemyGrowthPerMission;
   }
 
   public saveCurrentConfig() {
     Logger.debug("[MissionSetupManager] saveCurrentConfig, hasNode:", !!this.currentCampaignNode);
-    const mapSeedInput = document.getElementById(
-      "map-seed",
-    ) as HTMLInputElement;
-    if (mapSeedInput && !mapSeedInput.disabled) {
-      const val = parseInt(mapSeedInput.value);
-      this.currentSeed = !isNaN(val) ? val : this.currentSeed;
-    }
-
-    this.readMapDimensions();
-    let { baseEnemyCount, enemyGrowthPerMission } = this.readEnemyParams();
-    const { startingThreatLevel } = this.readEnemyParams();
-
+    
     if (this.currentCampaignNode) {
-      const updated = this.applyCampaignRules({ baseEnemyCount, enemyGrowthPerMission });
-      baseEnemyCount = updated.baseEnemyCount;
-      enemyGrowthPerMission = updated.enemyGrowthPerMission;
+      this.applyCampaignRules();
     }
 
     const config: GameConfig = {
@@ -176,9 +191,9 @@ export class MissionSetupManager {
       missionType: this.currentMissionType,
       lastSeed: this.currentSeed,
       squadConfig: this.currentSquad,
-      startingThreatLevel,
-      baseEnemyCount,
-      enemyGrowthPerMission,
+      startingThreatLevel: this.startingThreatLevel,
+      baseEnemyCount: this.baseEnemyCount,
+      enemyGrowthPerMission: this.enemyGrowthPerMission,
       debugSnapshotInterval: this.debugSnapshotInterval,
       campaignNodeId: this.currentCampaignNode?.id,
       bonusLootCount: this.currentCampaignNode?.bonusLootCount || 0,
@@ -200,9 +215,6 @@ export class MissionSetupManager {
   }
 
   public loadAndApplyConfig(isCampaign: boolean = false) {
-    this.updateContextHeader(isCampaign);
-    this.updateSetupUIVisibility(isCampaign);
-
     const global = ConfigManager.loadGlobal();
     this.unitStyle = global.unitStyle;
     this.currentThemeId = global.themeId;
@@ -210,7 +222,6 @@ export class MissionSetupManager {
     const config = isCampaign ? ConfigManager.loadCampaign() : ConfigManager.loadCustom();
     if (config) {
       this.applyConfigValues(config, global, isCampaign);
-      this.updateSetupUIFromConfig(config);
     } else {
       this.applyDefaultValues(global, isCampaign);
     }
@@ -222,32 +233,8 @@ export class MissionSetupManager {
     } else {
       this.hydrateCustomSoldiers();
     }
-  }
 
-  private updateContextHeader(isCampaign: boolean) {
-    const contextHeader = document.getElementById("mission-setup-context");
-    if (!contextHeader) return;
-    if (isCampaign) {
-      const state = this.campaignManager.getState();
-      if (state) {
-        const missionNum = state.history.length + 1;
-        const sectorNum = state.currentSector;
-        const difficulty = state.rules.difficulty;
-        const difficultyCased = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
-        contextHeader.textContent = `Campaign: ${difficultyCased} | Mission ${missionNum} | Sector ${sectorNum}`;
-      }
-    } else {
-      contextHeader.textContent = "Custom Simulation";
-    }
-  }
-
-  private updateSetupUIVisibility(isCampaign: boolean) {
-    const mapConfigSection = document.getElementById("map-config-section");
-    if (mapConfigSection) mapConfigSection.style.display = isCampaign ? "none" : "block";
-    const setupTitle = document.getElementById("mission-setup-title");
-    if (setupTitle) setupTitle.textContent = isCampaign ? "Mission Briefing" : "Mission Configuration";
-    const equipmentBtn = document.getElementById("btn-goto-equipment");
-    if (equipmentBtn) equipmentBtn.style.display = isCampaign ? "none" : "block";
+    this.syncUI(isCampaign);
   }
 
   private applyConfigValues(config: GameConfig, global: { debugSnapshotInterval: number }, isCampaign: boolean) {
@@ -266,6 +253,10 @@ export class MissionSetupManager {
     this.currentSeed = (isCampaign && this.currentCampaignNode)
       ? this.currentCampaignNode.mapSeed
       : config.lastSeed;
+    this.startingThreatLevel = config.startingThreatLevel || 0;
+    this.baseEnemyCount = config.baseEnemyCount ?? 3;
+    this.enemyGrowthPerMission = config.enemyGrowthPerMission ?? 1;
+    this.bonusLootCount = config.bonusLootCount || 0;
     
     if (config.squadConfig) {
       this.currentSquad = config.squadConfig;
@@ -290,7 +281,10 @@ export class MissionSetupManager {
       ? this.currentCampaignNode.mapSeed
       : defaults.lastSeed;
     this.currentSquad = structuredClone(defaults.squadConfig);
-    this.updateSetupUIFromConfig(defaults);
+    this.startingThreatLevel = defaults.startingThreatLevel;
+    this.baseEnemyCount = defaults.baseEnemyCount;
+    this.enemyGrowthPerMission = defaults.enemyGrowthPerMission;
+    this.bonusLootCount = defaults.bonusLootCount;
   }
 
   private applyCampaignStateOverrides() {
@@ -299,13 +293,9 @@ export class MissionSetupManager {
 
     if (state.rules.mapGeneratorType) {
       this.currentMapGeneratorType = state.rules.mapGeneratorType;
-      const mapGenSelect = document.getElementById("map-generator-type") as HTMLSelectElement;
-      if (mapGenSelect) mapGenSelect.value = this.currentMapGeneratorType;
     }
     if (state.rules.allowTacticalPause !== undefined) {
       this.allowTacticalPause = state.rules.allowTacticalPause;
-      const allowPauseCheck = document.getElementById("toggle-allow-tactical-pause") as HTMLInputElement;
-      if (allowPauseCheck) allowPauseCheck.checked = this.allowTacticalPause;
     }
 
     if (this.currentCampaignNode) {
@@ -323,21 +313,6 @@ export class MissionSetupManager {
     this.currentSpawnPointCount = calculateSpawnPoints(this.currentMapWidth);
     this.currentSeed = this.currentCampaignNode.mapSeed;
     this.currentMissionType = this.currentCampaignNode.missionType || MissionType.Default;
-
-    const seedInput = document.getElementById("map-seed") as HTMLInputElement;
-    if (seedInput) seedInput.value = this.currentSeed.toString();
-    const wInput = document.getElementById("map-width") as HTMLInputElement;
-    if (wInput) wInput.value = this.currentMapWidth.toString();
-    const hInput = document.getElementById("map-height") as HTMLInputElement;
-    if (hInput) hInput.value = this.currentMapHeight.toString();
-    const spInput = document.getElementById("map-spawn-points") as HTMLInputElement;
-    if (spInput) {
-      spInput.value = this.currentSpawnPointCount.toString();
-      const spVal = document.getElementById("map-spawn-points-value");
-      if (spVal) spVal.textContent = spInput.value;
-    }
-    const missionSelect = document.getElementById("mission-type") as HTMLSelectElement;
-    if (missionSelect) missionSelect.value = this.currentMissionType;
   }
 
   private syncCampaignSquad(state: CampaignState) {
@@ -397,55 +372,89 @@ export class MissionSetupManager {
     });
   }
 
-  public updateSetupUIFromConfig(config: GameConfig | Partial<GameConfig>) {
+  /**
+   * Synchronizes the DOM elements with the current internal state.
+   * This is a write-only operation to the DOM.
+   */
+  public syncUI(isCampaignOverride?: boolean) {
+    const isCampaign = isCampaignOverride ?? this.isCampaign();
+    
+    this.updateContextHeader(isCampaign);
+    this.updateSetupUIVisibility(isCampaign);
     this.updateMapSelectors();
-    this.updateMapSizeInputs(config);
-    this.updateEnemyInputs(config);
+    this.updateMapSizeInputs();
+    this.updateEnemyInputs();
     this.updateToggleInputs();
 
     const mapGenSelect = document.getElementById("map-generator-type") as HTMLSelectElement;
     if (mapGenSelect) mapGenSelect.dispatchEvent(new Event("change"));
   }
 
+  private updateContextHeader(isCampaign: boolean) {
+    const contextHeader = document.getElementById("mission-setup-context");
+    if (!contextHeader) return;
+    if (isCampaign) {
+      const state = this.campaignManager.getState();
+      if (state) {
+        const missionNum = state.history.length + 1;
+        const sectorNum = state.currentSector;
+        const difficulty = state.rules.difficulty;
+        const difficultyCased = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+        contextHeader.textContent = `Campaign: ${difficultyCased} | Mission ${missionNum} | Sector ${sectorNum}`;
+      }
+    } else {
+      contextHeader.textContent = "Custom Simulation";
+    }
+  }
+
+  private updateSetupUIVisibility(isCampaign: boolean) {
+    const mapConfigSection = document.getElementById("map-config-section");
+    if (mapConfigSection) mapConfigSection.style.display = isCampaign ? "none" : "block";
+    const setupTitle = document.getElementById("mission-setup-title");
+    if (setupTitle) setupTitle.textContent = isCampaign ? "Mission Briefing" : "Mission Configuration";
+    const equipmentBtn = document.getElementById("btn-goto-equipment");
+    if (equipmentBtn) equipmentBtn.style.display = isCampaign ? "none" : "block";
+  }
+
   private updateMapSelectors() {
     const missionSelect = document.getElementById("mission-type") as HTMLSelectElement;
     if (missionSelect) missionSelect.value = this.currentMissionType;
     const mapSeedInput = document.getElementById("map-seed") as HTMLInputElement;
-    if (mapSeedInput) mapSeedInput.value = this.currentSeed.toString();
+    if (mapSeedInput) mapSeedInput.value = (this.currentSeed ?? 0).toString();
     const mapGenSelect = document.getElementById("map-generator-type") as HTMLSelectElement;
     if (mapGenSelect) mapGenSelect.value = this.currentMapGeneratorType;
   }
 
-  private updateMapSizeInputs(config: GameConfig | Partial<GameConfig>) {
+  private updateMapSizeInputs() {
     const wInput = document.getElementById("map-width") as HTMLInputElement;
     const hInput = document.getElementById("map-height") as HTMLInputElement;
     const spInput = document.getElementById("map-spawn-points") as HTMLInputElement;
     const threatInput = document.getElementById("map-starting-threat") as HTMLInputElement;
 
-    if (wInput) wInput.value = this.currentMapWidth.toString();
-    if (hInput) hInput.value = this.currentMapHeight.toString();
+    if (wInput) wInput.value = (this.currentMapWidth ?? 10).toString();
+    if (hInput) hInput.value = (this.currentMapHeight ?? 10).toString();
     if (spInput) {
-      spInput.value = this.currentSpawnPointCount.toString();
+      spInput.value = (this.currentSpawnPointCount ?? 1).toString();
       const spVal = document.getElementById("map-spawn-points-value");
       if (spVal) spVal.textContent = spInput.value;
     }
     if (threatInput) {
-      threatInput.value = (config.startingThreatLevel || 0).toString();
+      threatInput.value = (this.startingThreatLevel ?? 0).toString();
       const threatVal = document.getElementById("map-starting-threat-value");
       if (threatVal) threatVal.textContent = threatInput.value;
     }
   }
 
-  private updateEnemyInputs(config: GameConfig | Partial<GameConfig>) {
+  private updateEnemyInputs() {
     const baseEnemiesInput = document.getElementById("map-base-enemies") as HTMLInputElement;
     if (baseEnemiesInput) {
-      baseEnemiesInput.value = (config.baseEnemyCount ?? 3).toString();
+      baseEnemiesInput.value = (this.baseEnemyCount ?? 3).toString();
       const valDisp = document.getElementById("map-base-enemies-value");
       if (valDisp) valDisp.textContent = baseEnemiesInput.value;
     }
     const growthInput = document.getElementById("map-enemy-growth") as HTMLInputElement;
     if (growthInput) {
-      growthInput.value = (config.enemyGrowthPerMission ?? 1).toString();
+      growthInput.value = (this.enemyGrowthPerMission ?? 1).toString();
       const valDisp = document.getElementById("map-enemy-growth-value");
       if (valDisp) valDisp.textContent = growthInput.value;
     }

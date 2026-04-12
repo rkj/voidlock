@@ -57,13 +57,15 @@ describe("MetaManager", () => {
     campaign.selectNode(accessibleNode.id);
 
     campaign.reconcileMission({
-      won: true,
-      kills: 10,
+      nodeId: accessibleNode.id,
+      seed: 123,
+      result: "Won",
+      aliensKilled: 10,
       elitesKilled: 0,
       scrapGained: 100,
       intelGained: 10,
-      casualties: [],
-      xpGained: new Map(),
+      timeSpent: 1000,
+      soldierResults: [],
     });
 
     expect(meta.getStats().totalKills).toBe(10);

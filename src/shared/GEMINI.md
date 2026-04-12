@@ -9,7 +9,7 @@ This directory contains types, constants, and utilities that are shared between 
 - `constants.ts`: Global simulation constants shared between Engine and Renderer.
 - `PRNG.ts`: A deterministic Pseudo-Random Number Generator implementation.
 - `VisibilityUtils.ts`: Optimized utilities for visibility and discovery checks using bitsets.
-- `Logger.ts`: Centralized logging utility with configurable levels (DEBUG, INFO, WARN, ERROR, NONE). Supports environment-based defaults and runtime adjustment. (ADR 0036)
+- `Logger.ts`: Centralized logging utility with configurable levels (DEBUG, INFO, WARN, ERROR, NONE). Supports environment-based defaults and runtime adjustment. (ADR 0036). **Prefer `Logger.debug` over `console.log`** to ensure consistent log filtering and avoid production noise.
 
 ## Subdirectories
 

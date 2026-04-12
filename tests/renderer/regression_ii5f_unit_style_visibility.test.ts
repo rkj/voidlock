@@ -36,6 +36,7 @@ describe("MissionSetupManager - Visual Style Visibility (regression_ii5f)", () =
     const screen = new MissionSetupScreen({
       containerId: "screen-mission-setup",
       inputDispatcher: mockInput as any,
+      missionSetupManager: { attachEventListeners: vi.fn(), syncUI: vi.fn() } as any,
       onBack: onBack
     });
     screen.show();
@@ -59,6 +60,7 @@ describe("MissionSetupManager - Visual Style Visibility (regression_ii5f)", () =
     const screen = new MissionSetupScreen({
       containerId: "screen-mission-setup",
       inputDispatcher: mockInput as any,
+      missionSetupManager: { attachEventListeners: vi.fn(), syncUI: vi.fn() } as any,
       onBack: onBack
     });
     screen.show();

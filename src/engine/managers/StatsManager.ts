@@ -1,5 +1,4 @@
-import type {
-  Unit} from "../../shared/types";
+import type { Unit, UnitStats } from "../../shared/types";
 import {
   ArchetypeLibrary,
   ItemLibrary,
@@ -51,7 +50,7 @@ export class StatsManager {
       }
     }
 
-    const nextStats = {
+    const nextStats: UnitStats = {
       ...unit.stats,
       speed: arch.speed + speedBonus,
       equipmentAccuracyBonus,
@@ -82,7 +81,7 @@ export class StatsManager {
     // Check if anything actually changed
     if (
       unit.maxHp === nextMaxHp &&
-      JSON.stringify(unit.stats) === JSON.stringify(nextStats)
+      this.compareStats(unit.stats, nextStats)
     ) {
       return unit;
     }
@@ -92,5 +91,21 @@ export class StatsManager {
       maxHp: nextMaxHp,
       stats: nextStats,
     };
+  }
+
+  /**
+   * Performs an efficient deep equality check on UnitStats properties.
+   * Since UnitStats is flat and numeric, this is much faster than JSON.stringify.
+   */
+  private compareStats(a: UnitStats, b: UnitStats): boolean {
+    return (
+      a.damage === b.damage &&
+      a.fireRate === b.fireRate &&
+      a.accuracy === b.accuracy &&
+      a.soldierAim === b.soldierAim &&
+      a.attackRange === b.attackRange &&
+      a.speed === b.speed &&
+      a.equipmentAccuracyBonus === b.equipmentAccuracyBonus
+    );
   }
 }

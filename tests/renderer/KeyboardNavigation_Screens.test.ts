@@ -46,6 +46,7 @@ describe("Screen Keyboard Navigation Integration", () => {
     const screen = new MissionSetupScreen({
       containerId: "screen-mission-setup",
       inputDispatcher: dispatcher,
+      missionSetupManager: { attachEventListeners: vi.fn() } as any,
       onBack: () => {},
     });
 

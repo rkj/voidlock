@@ -472,10 +472,7 @@ export class UnitManager {
         !MathUtils.sameCellPosition(updatedUnit.targetPos, targetCell)
       ) {
         const path = this.pathfinder.findPath(
-          {
-            x: Math.floor(updatedUnit.pos.x),
-            y: Math.floor(updatedUnit.pos.y),
-          },
+          MathUtils.toCellCoord(updatedUnit.pos),
           targetCell,
           true,
         );
