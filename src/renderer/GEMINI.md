@@ -17,7 +17,7 @@ Main thread rendering logic and user interface for Voidlock.
 
 ## Subdirectories
 
-- `app/`: Application lifecycle — GameApp (central orchestrator), AppContext, InputBinder.
+- `app/`: Application lifecycle — GameApp (central orchestrator), InputBinder.
 - `campaign/`: Campaign UI layer and state persistence.
 - `components/`: Reusable UI components (SquadBuilder, etc.).
 - `controllers/`: Decoupled logic managers (StateMachine, Selection, CommandBuilder, RoomDiscovery, TargetOverlay).
