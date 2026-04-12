@@ -1485,10 +1485,10 @@
   ],
   "spawnPoints": [
     {
-      "id": "spawn-1",
+      "id": "sp-enemy-1",
       "pos": {
-        "x": 4,
-        "y": 7
+        "x": 1,
+        "y": 1
       },
       "radius": 1
     }
@@ -1520,8 +1520,8 @@
       "id": "obj-1",
       "kind": "Recover",
       "targetCell": {
-        "x": 5,
-        "y": 5
+        "x": 4,
+        "y": 7
       }
     }
   ]

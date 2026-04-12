@@ -5393,34 +5393,34 @@
   ],
   "spawnPoints": [
     {
-      "id": "spawn-1",
+      "id": "sp-enemy-1",
       "pos": {
-        "x": 5,
-        "y": 0
+        "x": 2,
+        "y": 9
       },
       "radius": 1
     },
     {
-      "id": "spawn-2",
+      "id": "sp-enemy-2",
       "pos": {
-        "x": 11,
-        "y": 0
+        "x": 15,
+        "y": 4
       },
       "radius": 1
     },
     {
-      "id": "spawn-3",
+      "id": "sp-enemy-3",
       "pos": {
         "x": 12,
-        "y": 10
+        "y": 9
       },
       "radius": 1
     },
     {
-      "id": "spawn-4",
+      "id": "sp-enemy-4",
       "pos": {
-        "x": 9,
-        "y": 5
+        "x": 5,
+        "y": 1
       },
       "radius": 1
     }
@@ -5452,8 +5452,8 @@
       "id": "obj-1",
       "kind": "Recover",
       "targetCell": {
-        "x": 7,
-        "y": 0
+        "x": 13,
+        "y": 10
       }
     }
   ]

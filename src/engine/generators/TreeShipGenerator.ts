@@ -13,6 +13,7 @@ import {
 import { PRNG } from "../../shared/PRNG";
 import { MapSanitizer } from "../map/MapSanitizer";
 import { PlacementValidator, OccupantType } from "./PlacementValidator";
+import { GeneratorUtils } from "./GeneratorUtils";
 import { MathUtils } from "../../shared/utils/MathUtils";
 
 interface PlaceRoomParams {
@@ -453,107 +454,26 @@ export class TreeShipGenerator {
 
   private placeEnemySpawns(floors: Cell[], spawnPointCount: number): void {
     const allRoomsMap = this.getRoomsInCells(floors);
-    const otherRoomIds = Array.from(allRoomsMap.keys()).filter(
-      (rid) => !this.placementValidator.isRoomOccupied(rid),
-    );
-    this.prng.shuffle(otherRoomIds);
-
-    let enemiesPlaced = 0;
-    while (otherRoomIds.length > 0 && enemiesPlaced < spawnPointCount) {
-      const rid = otherRoomIds.pop();
-      if (!rid) break;
-      const enemyCells = allRoomsMap.get(rid);
-      if (!enemyCells || enemyCells.length === 0) continue;
-      const c = enemyCells[0];
-      this.spawnPoints.push({
-        id: `spawn-${enemiesPlaced + 1}`,
-        pos: { x: c.x, y: c.y },
-        radius: 1,
-      });
-      this.placementValidator.occupy(c, OccupantType.EnemySpawn, rid);
-      enemiesPlaced++;
-    }
-
-    if (enemiesPlaced < spawnPointCount) {
-      const available = floors.filter(
-        (c) => !this.placementValidator.isCellOccupied(c),
-      );
-      this.prng.shuffle(available);
-      for (const c of available) {
-        if (enemiesPlaced >= spawnPointCount) break;
-        const rid = `room-forced-enemy-${enemiesPlaced}-${c.x}-${c.y}`;
-        c.roomId = rid;
-        this.spawnPoints.push({
-          id: `spawn-${enemiesPlaced + 1}`,
-          pos: { x: c.x, y: c.y },
-          radius: 1,
-        });
-        this.placementValidator.occupy(c, OccupantType.EnemySpawn, rid);
-        enemiesPlaced++;
-      }
-    }
-
-    if (enemiesPlaced === 0 && spawnPointCount > 0) {
-      const available =
-        floors.find((c) => !this.placementValidator.isCellOccupied(c)) ??
-        floors[floors.length - 1];
-
-      const rid = `room-forced-enemy-fallback-${available.x}-${available.y}`;
-      if (!available.roomId) available.roomId = rid;
-
-      this.spawnPoints.push({
-        id: `spawn-1`,
-        pos: { x: available.x, y: available.y },
-        radius: 1,
-      });
-
-      if (!this.placementValidator.isCellOccupied(available)) {
-        this.placementValidator.occupy(
-          available,
-          OccupantType.EnemySpawn,
-          available.roomId,
-          false,
-        );
-      }
-    }
+    GeneratorUtils.placeEnemies({
+      prng: this.prng,
+      placementValidator: this.placementValidator,
+      spawnPoints: this.spawnPoints,
+      roomsMap: allRoomsMap,
+      floors,
+      count: spawnPointCount,
+    });
   }
 
   private placeObjectives(floors: Cell[]): void {
     const allRoomsMap = this.getRoomsInCells(floors);
-    const remainingRoomIds = Array.from(allRoomsMap.keys()).filter(
-      (rid) => !this.placementValidator.isRoomOccupied(rid),
-    );
-    this.prng.shuffle(remainingRoomIds);
-
-    if (remainingRoomIds.length > 0) {
-      const rid = remainingRoomIds[0];
-      const objCells = allRoomsMap.get(rid);
-      if (!objCells || objCells.length === 0) return;
-      const c = objCells[0];
-      this.objectives.push({
-        id: "obj-1",
-        kind: "Recover",
-        targetCell: { x: c.x, y: c.y },
-      });
-      this.placementValidator.occupy(c, OccupantType.Objective, rid);
-      return;
-    }
-
-    const available = floors.filter(
-      (c) => !this.placementValidator.isCellOccupied(c),
-    );
-    this.prng.shuffle(available);
-    if (available.length > 0) {
-      const c = available[0];
-      const rid = `room-forced-obj-${c.x}-${c.y}`;
-      c.roomId = rid;
-      this.objectives.push({
-        id: "obj-1",
-        kind: "Recover",
-        targetCell: { x: c.x, y: c.y },
-      });
-      this.placementValidator.occupy(c, OccupantType.Objective, rid);
-    }
+    GeneratorUtils.placeObjectives({
+      prng: this.prng,
+      placementValidator: this.placementValidator,
+      objectives: this.objectives,
+      roomsMap: allRoomsMap,
+      floors,
+      count: 1,
+    });
   }
 
   private placeFeatures(spawnPointCount: number) {
