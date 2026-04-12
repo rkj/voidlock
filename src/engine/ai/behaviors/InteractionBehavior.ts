@@ -3,7 +3,7 @@ import {
   CommandType,
   MissionType
 } from "../../../shared/types";
-import type { Unit, GameState } from "../../../shared/types";
+import type { Unit, GameState, AIPlan } from "../../../shared/types";
 import type { BehaviorContext } from "../../interfaces/AIContext";
 import { MathUtils } from "../../../shared/utils/MathUtils";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
@@ -160,7 +160,12 @@ function handleExtractionInteraction(
 }
 
 export class InteractionBehavior implements Behavior<BehaviorContext> {
+  public readonly name = "Interaction";
   constructor(private gameGrid: GameGrid) {}
+
+  public ownsPlan(plan: AIPlan): boolean {
+    return ["Pickup", "Collect", "Extract"].includes(plan.behavior);
+  }
 
   public evaluate({
     unit,

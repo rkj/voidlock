@@ -78,14 +78,15 @@ export class UnitAI {
     // 3. Sequential behavior evaluation
     for (let i = 0; i < this.behaviors.length; i++) {
       const behavior = this.behaviors[i];
-      const behaviorName = (behavior as unknown as { constructor: { name: string } }).constructor.name;
       const priority = i; // Priorities are 0 to 4 based on index
 
       // Plan Commitment Guard (ADR 0056)
+      // Allow the behavior to run if it matches the activePlan behavior (ownership)
       if (
         currentUnit.activePlan &&
         state.t < currentUnit.activePlan.committedUntil &&
-        priority >= currentUnit.activePlan.priority
+        priority >= currentUnit.activePlan.priority &&
+        !behavior.ownsPlan(currentUnit.activePlan)
       ) {
         continue;
       }
@@ -101,7 +102,7 @@ export class UnitAI {
       });
       if (result.handled) {
         Logger.debug(
-          `UnitAI: unit ${currentUnit.id} handled by ${behaviorName}`,
+          `UnitAI: unit ${currentUnit.id} handled by ${behavior.name}`,
         );
       }
       currentUnit = result.unit;

@@ -1,4 +1,4 @@
-import type { GameState, Unit, Door } from "../../../shared/types";
+import type { GameState, Unit, Door, AIPlan } from "../../../shared/types";
 import type { BehaviorContext } from "../../interfaces/AIContext";
 import type { PRNG } from "../../../shared/PRNG";
 import type { IDirector } from "../../interfaces/IDirector";
@@ -19,5 +19,7 @@ export interface BehaviorEvalParams<TContext extends BehaviorContext = BehaviorC
 }
 
 export interface Behavior<TContext extends BehaviorContext = BehaviorContext> {
+  readonly name: string;
+  ownsPlan(plan: AIPlan): boolean;
   evaluate(params: BehaviorEvalParams<TContext>): BehaviorResult;
 }

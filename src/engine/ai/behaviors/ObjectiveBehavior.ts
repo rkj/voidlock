@@ -3,7 +3,8 @@ import type {
   Vector2,
   Objective,
   Unit,
-  GameState} from "../../../shared/types";
+  GameState,
+  AIPlan} from "../../../shared/types";
 import {
   UnitState,
   CommandType,
@@ -333,7 +334,12 @@ function handleExtraction(ctx: ActionContext): boolean {
 }
 
 export class ObjectiveBehavior implements Behavior<ObjContext> {
+  public readonly name = "Objective";
   constructor(private gameGrid: GameGrid) {}
+
+  public ownsPlan(_plan: AIPlan): boolean {
+    return false; // Objective should stay locked
+  }
 
   public evaluate({
     unit,

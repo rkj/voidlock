@@ -2,12 +2,13 @@ import type {
   Vector2,
   Unit,
   GameState,
-  Door} from "../../../shared/types";
+  Door,
+  AIPlan} from "../../../shared/types";
 import {
   UnitState,
   CommandType
 } from "../../../shared/types";
-import type { BehaviorContext } from "../../interfaces/AIContext";
+import type { BehaviorContext, AIContext } from "../../interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import type { IDirector } from "../../interfaces/IDirector";
 import { isCellVisible, isCellDiscovered } from "../../../shared/VisibilityUtils";
@@ -323,8 +324,13 @@ function handleGroupUp(params: SafetyActionParams): BehaviorResult | null {
   return { unit, handled: unit.state === UnitState.Moving };
 }
 
-export class SafetyBehavior implements Behavior<BehaviorContext> {
+export class SafetyBehavior implements Behavior<AIContext> {
+  public readonly name = "Safety";
   constructor(private gameGrid: GameGrid, private los: LineOfSight) {}
+
+  public ownsPlan(_plan: AIPlan): boolean {
+    return false; // Safety should stay locked if it committed to something
+  }
 
   public evaluate({
     unit,

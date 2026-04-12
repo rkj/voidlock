@@ -2,7 +2,7 @@ import {
   UnitState,
   CommandType
 } from "../../../shared/types";
-import type { Unit, GameState, Door, Vector2 } from "../../../shared/types";
+import type { Unit, GameState, Door, Vector2, AIPlan } from "../../../shared/types";
 import type { BehaviorContext, ExplorationContext } from "../../interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import type { IDirector } from "../../interfaces/IDirector";
@@ -97,7 +97,9 @@ function handleDifferentTarget(
     return { unit, handled: true };
   }
 
-  if (currentUnit.activePlan) {
+  // If we decided NOT to switch, but we have a plan, we should still refresh it 
+  // to show we maintained the target during re-evaluation.
+  if (currentUnit.activePlan && currentUnit.activePlan.behavior === "Exploring") {
     const plan = currentUnit.activePlan;
     const unit: Unit = { ...currentUnit, activePlan: { ...plan, committedUntil: state.t + 1000 } };
     return { unit, handled: true };
@@ -161,7 +163,8 @@ function handleTargetReevaluation(
   const idleResult = handleSameTargetIdle({ ...params, director });
   if (idleResult) return idleResult;
 
-  if (currentUnit.activePlan) {
+  // If same target and not idle, refresh the plan commitment
+  if (currentUnit.activePlan && currentUnit.activePlan.behavior === "Exploring") {
     const plan = currentUnit.activePlan;
     const unit: Unit = { ...currentUnit, activePlan: { ...plan, committedUntil: state.t + 1000 } };
     return { unit, handled: true };
@@ -196,7 +199,7 @@ function shouldReevaluateTarget(
   if (
     currentCheck > lastCheck ||
     unit.state === UnitState.Idle ||
-    unit.activePlan?.behavior === "Exploring"
+    (unit.activePlan && state.t >= unit.activePlan.committedUntil)
   ) {
     Logger.debug(
       `ExplorationBehavior: reevaluating target due to timer, idle, or expired plan (state=${unit.state})`,
@@ -208,7 +211,12 @@ function shouldReevaluateTarget(
 }
 
 export class ExplorationBehavior implements Behavior<ExplContext> {
+  public readonly name = "Exploration";
   constructor(private gameGrid: GameGrid) {}
+
+  public ownsPlan(plan: AIPlan): boolean {
+    return plan.behavior === "Exploring";
+  }
 
   public evaluate({
     unit,

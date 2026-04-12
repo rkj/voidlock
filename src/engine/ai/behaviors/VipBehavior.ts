@@ -4,12 +4,19 @@ import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import type { LineOfSight } from "../../LineOfSight";
 import type { VipAI } from "../VipAI";
 import { MathUtils } from "../../../shared/utils/MathUtils";
+import type { AIPlan } from "../../../shared/types";
 
 export class VipBehavior implements Behavior<BehaviorContext> {
+  public readonly name = "Vip";
+
   constructor(
     private vipAi: VipAI,
     private los: LineOfSight,
   ) {}
+
+  public ownsPlan(_plan: AIPlan): boolean {
+    return false;
+  }
 
   public evaluate({
     unit,
@@ -48,6 +55,16 @@ export class VipBehavior implements Behavior<BehaviorContext> {
           isManual: false,
           director,
         });
+
+        if (currentUnit.state === UnitState.Moving && vipCommand.label) {
+          currentUnit.activePlan = {
+            behavior: vipCommand.label,
+            goal: currentUnit.targetPos || currentUnit.pos,
+            committedUntil: state.t + 1000,
+            priority: 1, // VIP plans are high priority
+          };
+        }
+
         return { unit: currentUnit, handled: true };
       }
     }

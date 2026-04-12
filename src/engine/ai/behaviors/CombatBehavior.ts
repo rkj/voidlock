@@ -2,7 +2,7 @@ import {
   UnitState,
   CommandType
 } from "../../../shared/types";
-import type { Unit, GameState, Door, Enemy } from "../../../shared/types";
+import type { Unit, GameState, Door, Enemy, AIPlan } from "../../../shared/types";
 import type { BehaviorContext } from "../../interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import type { GameGrid } from "../../GameGrid";
@@ -142,7 +142,12 @@ function handleDefaultEngageProfile(params: ProfileHandlerParams): BehaviorResul
 }
 
 export class CombatBehavior implements Behavior<BehaviorContext> {
+  public readonly name = "Combat";
   constructor(private gameGrid: GameGrid) {}
+
+  public ownsPlan(_plan: AIPlan): boolean {
+    return false; // Combat should stay locked to prevent oscillation
+  }
 
   public evaluate({
     unit,
