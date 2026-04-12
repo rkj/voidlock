@@ -21,6 +21,7 @@ export function isMapFullyDiscovered(
   totalFloorCells: number,
   gameGrid: GameGrid,
 ): boolean {
+  if (totalFloorCells <= 0) return false;
   if (state.gridState) {
     let discoveredFloors = 0;
     const width = state.map.width;

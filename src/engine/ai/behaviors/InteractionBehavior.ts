@@ -9,6 +9,8 @@ import { MathUtils } from "../../../shared/utils/MathUtils";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import { SPEED_NORMALIZATION_CONST, ITEMS } from "../../config/GameConstants";
 import { Logger } from "../../../shared/Logger";
+import type { GameGrid } from "../../GameGrid";
+import { isMapFullyDiscovered } from "./BehaviorUtils";
 
 function calcChannelDuration(unit: Unit, baseTime: number): number {
   return baseTime * (SPEED_NORMALIZATION_CONST / unit.stats.speed);
@@ -123,6 +125,7 @@ function handleExtractionInteraction(
   unit: Unit,
   state: GameState,
   context: BehaviorContext,
+  gameGrid: GameGrid,
 ): BehaviorResult | null {
   if (!state.map.extraction) return null;
 
@@ -141,11 +144,12 @@ function handleExtractionInteraction(
     unit.activeCommand?.type === CommandType.EXTRACT ||
     unit.activeCommand?.label === "Extracting";
   const isLowHP = unit.hp < unit.maxHp * 0.25;
-  const isMapFullyDiscovered = state.discoveredCells.length >= context.totalFloorCells;
+  
+  const isMapDiscovered = isMapFullyDiscovered(state, context.totalFloorCells, gameGrid);
 
   const shouldExtract =
     isAtExtraction &&
-    ((allObjectivesReady && (isMapFullyDiscovered || !unit.aiEnabled)) ||
+    ((allObjectivesReady && (isMapDiscovered || !unit.aiEnabled)) ||
      isVipAtExtraction || isExplicitExtract || isLowHP);
 
   if (!shouldExtract) return null;
@@ -156,7 +160,7 @@ function handleExtractionInteraction(
 }
 
 export class InteractionBehavior implements Behavior<BehaviorContext> {
-  constructor() {}
+  constructor(private gameGrid: GameGrid) {}
 
   public evaluate({
     unit,
@@ -178,7 +182,7 @@ export class InteractionBehavior implements Behavior<BehaviorContext> {
     const objResult = handleObjectiveInteraction(currentUnit, state, context);
     if (objResult) return objResult;
 
-    const extResult = handleExtractionInteraction(currentUnit, state, context);
+    const extResult = handleExtractionInteraction(currentUnit, state, context, this.gameGrid);
     if (extResult) return extResult;
 
     if (currentUnit.activeCommand?.type === CommandType.USE_ITEM) {

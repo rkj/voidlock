@@ -5,7 +5,8 @@ import { Unit, GameState, UnitState, CommandType, MissionType } from "@src/share
 
 describe("ObjectiveBehavior Prologue Gating (ADR 0058)", () => {
   it("should handle objectives in non-Prologue mission types", () => {
-    const behavior = new ObjectiveBehavior();
+    const mockGameGrid: any = { isWalkable: () => true };
+    const behavior = new ObjectiveBehavior(mockGameGrid);
     const prng = new PRNG(123);
 
     const unit: Unit = {

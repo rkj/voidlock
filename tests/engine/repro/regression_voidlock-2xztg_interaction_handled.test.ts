@@ -4,7 +4,10 @@ import { UnitState, MissionType, CommandType } from '@src/shared/types';
 import { createMockUnit } from '@src/engine/tests/utils/MockFactory';
 
 describe('InteractionBehavior Handled Status (voidlock-2xztg)', () => {
-  const behavior = new InteractionBehavior();
+  const mockGameGrid: any = {
+    isWalkable: () => true,
+  };
+  const behavior = new InteractionBehavior(mockGameGrid);
 
   it('should return handled: true when unit is already channeling', () => {
     const unit = {

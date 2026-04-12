@@ -19,6 +19,8 @@ import {
 import { MathUtils } from "../../../shared/utils/MathUtils";
 import { MapUtils } from "../../../shared/utils/MapUtils";
 import { Logger } from "../../../shared/Logger";
+import type { GameGrid } from "../../GameGrid";
+import { isMapFullyDiscovered as checkIsMapFullyDiscovered } from "./BehaviorUtils";
 
 type ObjContext = BehaviorContext & ObjectiveContext;
 
@@ -27,6 +29,7 @@ interface ActionContext {
   state: GameState;
   context: ObjContext;
   director: IDirector | undefined;
+  gameGrid: GameGrid;
 }
 
 function issuePickup(
@@ -289,12 +292,12 @@ function handleObjectivePickupAtTarget(ctx: ActionContext, obj: Objective): bool
 }
 
 function handleExtraction(ctx: ActionContext): boolean {
-  const { unit, state, context } = ctx;
+  const { unit, state, context, gameGrid } = ctx;
 
   const objectivesComplete =
     state.objectives && state.objectives.length > 0 &&
     state.objectives.every((o) => o.state !== "Pending");
-  const isMapFullyDiscovered = state.discoveredCells.length >= context.totalFloorCells;
+  const isMapFullyDiscovered = checkIsMapFullyDiscovered(state, context.totalFloorCells, gameGrid);
 
   if (!objectivesComplete && !isMapFullyDiscovered) return false;
   if (!state.map.extraction) return false;
@@ -330,6 +333,8 @@ function handleExtraction(ctx: ActionContext): boolean {
 }
 
 export class ObjectiveBehavior implements Behavior<ObjContext> {
+  constructor(private gameGrid: GameGrid) {}
+
   public evaluate({
     unit,
     state,
@@ -358,7 +363,7 @@ export class ObjectiveBehavior implements Behavior<ObjContext> {
     }
 
     // Use a mutable ctx object so sub-functions can update unit
-    const ctx: ActionContext = { unit: currentUnit, state, context, director };
+    const ctx: ActionContext = { unit: currentUnit, state, context, director, gameGrid: this.gameGrid };
 
     if (handleLootCollection(ctx)) {
       return { unit: ctx.unit, handled: true };

@@ -42,9 +42,9 @@ export class UnitAI {
     // Ordered by priority
     this.behaviors = [
       new SafetyBehavior(gameGrid, los),
-      new InteractionBehavior(),
+      new InteractionBehavior(gameGrid),
       new CombatBehavior(gameGrid),
-      new ObjectiveBehavior(),
+      new ObjectiveBehavior(gameGrid),
       new ExplorationBehavior(gameGrid),
     ] as Behavior<AIContext>[];
   }

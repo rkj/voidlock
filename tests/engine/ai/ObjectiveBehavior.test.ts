@@ -5,7 +5,8 @@ import { Unit, GameState, UnitState, CommandType } from "@src/shared/types";
 
 describe("ObjectiveBehavior", () => {
   it("should prioritize extraction when in extraction cell and objectives are complete", () => {
-    const behavior = new ObjectiveBehavior();
+    const mockGameGrid: any = { isWalkable: () => true };
+    const behavior = new ObjectiveBehavior(mockGameGrid);
     const prng = new PRNG(123);
 
     const unit: Unit = {
