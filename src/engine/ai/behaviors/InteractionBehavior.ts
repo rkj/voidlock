@@ -165,6 +165,9 @@ export class InteractionBehavior implements Behavior<BehaviorContext> {
     director,
   }: BehaviorEvalParams<BehaviorContext>): BehaviorResult {
     let currentUnit = { ...unit };
+    if (currentUnit.state === UnitState.Channeling) {
+      return { unit: currentUnit, handled: true };
+    }
     if (currentUnit.state !== UnitState.Idle && currentUnit.state !== UnitState.Attacking) {
       return { unit: currentUnit, handled: false };
     }
