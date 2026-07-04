@@ -18,15 +18,21 @@ const locales: Record<string, LocaleData> = {
 let currentLocaleId = "en-corporate";
 let currentLocaleData = locales[currentLocaleId];
 
+function resolvePath(obj: any, path: string): any {
+  return path.split(".").reduce((acc, part) => {
+    return acc && acc[part] !== undefined ? acc[part] : undefined;
+  }, obj);
+}
+
 /**
  * Translates a key to the current locale.
  */
-export function t(key: I18nKey, params?: Record<string, string | number>): string {
-  let text = currentLocaleData[key] || key;
+export function t(key: I18nKey, params?: Record<string, any>): string {
+  let text = currentLocaleData[key] || (enStandard as LocaleData)[key] || key;
   if (params) {
-    Object.keys(params).forEach((p) => {
-      const val = params[p];
-      text = text.replace(`{${p}}`, val !== undefined && val !== null ? String(val) : "");
+    text = text.replace(/\{([^}]+)\}/g, (match: string, path: string) => {
+      const val = resolvePath(params, path);
+      return val !== undefined && val !== null ? String(val) : match;
     });
   }
   return text;

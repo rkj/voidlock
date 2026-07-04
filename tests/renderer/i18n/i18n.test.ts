@@ -4,6 +4,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { t, setLocale, getCurrentLocale, getAvailableLocales, applyLocale } from "@src/renderer/i18n/index";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { pl } from "@src/renderer/i18n/locales/pl";
 
 describe("i18n system", () => {
   beforeEach(() => {
@@ -84,5 +85,26 @@ describe("i18n system", () => {
     setLocale("pl");
     applyLocale();
     expect(document.getElementById("btn-menu-campaign")?.textContent).toBe("Kampania");
+  });
+
+  it("should fall back to en-standard translation if key is missing in current locale", () => {
+    const key = I18nKeys.menu.campaign;
+    const originalValue = pl[key];
+    
+    // Temporarily delete the key from pl locale
+    delete (pl as any)[key];
+    
+    setLocale("pl");
+    // Should fall back to en-standard's value: "Campaign"
+    expect(t(key)).toBe("Campaign");
+    
+    // Restore the key
+    (pl as any)[key] = originalValue;
+  });
+
+  it("should support parameter interpolation for nested property paths", () => {
+    const template = "Hello {u.name} with HP {u.stats.hp}";
+    const result = t(template as any, { u: { name: "Bob", stats: { hp: 100 } } });
+    expect(result).toBe("Hello Bob with HP 100");
   });
 });
