@@ -358,6 +358,7 @@ export class CoreEngine {
 
     this.isCatchingUp = true;
     while (this.state.t + 16 <= finalCatchupTick) {
+      this.state.attackEvents = [];
       this.simulationStep(16);
     }
     this.isCatchingUp = false;
