@@ -3,6 +3,7 @@ import { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import { MetaManager } from "@src/renderer/campaign/MetaManager";
 import { MissionReport } from "@src/shared/campaign_types";
 import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
+import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 
 describe("Campaign Victory Trigger (voidlock-iq1b)", () => {
   let manager: CampaignManager;
@@ -41,7 +42,7 @@ describe("Campaign Victory Trigger (voidlock-iq1b)", () => {
     expect(state.status).toBe("Victory");
 
     // Verify it's saved
-    const savedState = storage.load<any>("voidlock_campaign_state");
+    const savedState = storage.load<any>(CAMPAIGN_DEFAULTS.STORAGE_KEY);
     expect(savedState.status).toBe("Victory");
   });
 

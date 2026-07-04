@@ -8,8 +8,9 @@ import { RosterManager } from "./RosterManager";
 import { MissionReconciler } from "./MissionReconciler";
 import { EventManager } from "./EventManager";
 import { MetaManager } from "./MetaManager";
+import { CAMPAIGN_DEFAULTS } from "../config/CampaignDefaults";
 
-const STORAGE_KEY = "voidlock_campaign_state";
+const STORAGE_KEY: string = CAMPAIGN_DEFAULTS.STORAGE_KEY;
 
 export class CampaignManager {
   private metaManager: MetaManager;
@@ -33,6 +34,15 @@ export class CampaignManager {
    * Loads the campaign state from storage.
    */
   public load(): boolean {
+    const oldKey = "voidlock_campaign_state";
+    if (STORAGE_KEY !== oldKey) {
+      const oldData = this.storage.load(oldKey);
+      if (oldData && !this.storage.load(STORAGE_KEY)) {
+        this.storage.save(STORAGE_KEY, oldData);
+        this.storage.remove(oldKey);
+      }
+    }
+
     const data = this.storage.load(STORAGE_KEY);
     if (data) {
       this.state = data as CampaignState;
@@ -40,6 +50,34 @@ export class CampaignManager {
         this.storage.save(STORAGE_KEY, this.state);
       }
       return true;
+    }
+    return false;
+  }
+
+  /**
+   * Loads the campaign state from storage and performs a cloud sync check if supported.
+   */
+  public async loadWithSync(): Promise<boolean> {
+    const oldKey = "voidlock_campaign_state";
+    if (STORAGE_KEY !== oldKey) {
+      const oldData = this.storage.load(oldKey);
+      if (oldData && !this.storage.load(STORAGE_KEY)) {
+        this.storage.save(STORAGE_KEY, oldData);
+        this.storage.remove(oldKey);
+      }
+    }
+
+    if (this.storage.loadWithSync) {
+      const data = await this.storage.loadWithSync<CampaignState>(STORAGE_KEY);
+      if (data) {
+        this.state = data;
+        if (this.migrateNodePositions()) {
+          this.storage.save(STORAGE_KEY, this.state);
+        }
+        return true;
+      }
+    } else {
+      return this.load();
     }
     return false;
   }

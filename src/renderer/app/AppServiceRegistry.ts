@@ -117,7 +117,11 @@ export class AppServiceRegistry {
     this.cloudSync = saveManager.getCloudSync();
     await this.cloudSync.initialize();
 
-    this.campaignManager.load();
+    if (this.campaignManager.loadWithSync) {
+      await this.campaignManager.loadWithSync();
+    } else {
+      this.campaignManager.load();
+    }
     this.tooltipManager = new TooltipManager();
     this.modalService = new ModalService(this.inputDispatcher);
     this.screenManager = new ScreenManager(config.onScreenChange);
