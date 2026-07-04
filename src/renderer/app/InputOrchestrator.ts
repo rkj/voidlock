@@ -168,11 +168,18 @@ export class InputOrchestrator {
     }
   }
 
-  public handleCanvasClick(worldPos: Vector2) {
+  public handleCanvasClick(eventOrPos: MouseEvent | Vector2) {
     const renderer = this.getRenderer();
     if (!renderer) return;
     const state = this.missionRunner.getCurrentGameState();
     if (!state) return;
+
+    let worldPos: Vector2;
+    if (typeof eventOrPos === "object" && eventOrPos !== null && "clientX" in eventOrPos && "clientY" in eventOrPos) {
+      worldPos = renderer.getWorldCoordinates(eventOrPos.clientX, eventOrPos.clientY);
+    } else {
+      worldPos = eventOrPos as Vector2;
+    }
 
     const clickedCell = { x: Math.floor(worldPos.x), y: Math.floor(worldPos.y) };
 
