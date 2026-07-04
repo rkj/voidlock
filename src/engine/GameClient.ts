@@ -204,6 +204,9 @@ export class GameClient {
       allowTacticalPause: effectiveAllowTacticalPause, mode: p.mode, initialCommandLog: p.commandLog,
       initialSnapshots: p.initialSnapshots, targetTick: p.targetTick, nodeType: p.nodeType,
       campaignNodeId: p.campaignNodeId, skipDeployment: p.skipDeployment,
+      sessionId: this.currentSessionId ?? undefined,
+      startPaused: p.startPaused,
+      targetTimeScale: this.currentScale,
     });
 
     if (p.mode === EngineMode.Simulation && typeof localStorage !== "undefined") {

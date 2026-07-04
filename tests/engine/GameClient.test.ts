@@ -179,6 +179,25 @@ describe("GameClient", () => {
     });
   });
 
+  it("should propagate sessionId, startPaused, and targetTimeScale to worker in INIT message", () => {
+    client.init({
+      seed: 888,
+      mapGeneratorType: MapGeneratorType.DenseShip,
+      squadConfig: { soldiers: [], inventory: {} },
+      startPaused: true,
+      initialTimeScale: 2.0,
+    });
+
+    expect(postMessageMock).toHaveBeenCalledWith({
+      type: "INIT",
+      payload: expect.objectContaining({
+        sessionId: expect.any(String),
+        startPaused: true,
+        targetTimeScale: 2.0,
+      }),
+    });
+  });
+
   it("should pass snapshots and disable tactical pause in Replay mode seek", () => {
     const snapshots = [{ t: 0 } as any, { t: 100 } as any];
     client.loadReplay({
