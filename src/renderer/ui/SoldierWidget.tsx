@@ -495,15 +495,35 @@ export class SoldierWidget {
   }
 
   private static applyClickHandlers(container: HTMLElement, options: SoldierWidgetOptions) {
+    (container as any).__soldierWidgetOptions = options;
     if (!options.onClick) return;
-    container.classList.add("clickable");
-    container.addEventListener("click", (e) => options.onClick?.(e));
-    if (options.onDoubleClick) {
-      container.addEventListener("dblclick", (e) => options.onDoubleClick?.(e));
+
+    if ((container as any).__soldierWidgetListenersAttached) {
+      return;
     }
+
+    (container as any).__soldierWidgetListenersAttached = true;
+    container.classList.add("clickable");
     container.tabIndex = 0;
+
+    container.addEventListener("click", (e) => {
+      const currentOptions = (container as any).__soldierWidgetOptions;
+      currentOptions?.onClick?.(e);
+    });
+
+    container.addEventListener("dblclick", (e) => {
+      const currentOptions = (container as any).__soldierWidgetOptions;
+      currentOptions?.onDoubleClick?.(e);
+    });
+
     container.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { options.onClick?.(e); e.preventDefault(); }
+      if (e.key === "Enter" || e.key === " ") {
+        const currentOptions = (container as any).__soldierWidgetOptions;
+        if (currentOptions?.onClick) {
+          currentOptions.onClick(e);
+          e.preventDefault();
+        }
+      }
     });
   }
 
