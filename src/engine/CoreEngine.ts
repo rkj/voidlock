@@ -260,7 +260,7 @@ export class CoreEngine {
 
     // Reveal spawn area and update initial visibility
     this.revealSpawnArea(p.map);
-    this.visibilityManager.updateVisibility(this.state);
+    this.visibilityManager.updateVisibility(this.state, this.doorManager);
   }
 
   private spawnVIPsWithReveal(map: MapDefinition): void {
@@ -631,7 +631,7 @@ export class CoreEngine {
       this.doorManager.update(this.state, dt);
 
       // 3. Visibility
-      this.visibilityManager.updateVisibility(this.state);
+      this.visibilityManager.updateVisibility(this.state, this.doorManager);
 
       // 4. Mission (Objectives Visibility)
       this.missionManager.updateObjectives(this.state);

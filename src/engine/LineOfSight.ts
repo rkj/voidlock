@@ -68,7 +68,7 @@ export class LineOfSight {
     width,
     height,
     range,
-  }: UpdateVisibleCellsParams): void {
+  }: UpdateVisibleCellsParams): number[] {
     const originCellX = Math.floor(origin.x);
     const originCellY = Math.floor(origin.y);
 
@@ -79,6 +79,8 @@ export class LineOfSight {
     const maxX = Math.min(width - 1, originCellX + searchRange);
     const minY = Math.max(0, originCellY - searchRange);
     const maxY = Math.min(height - 1, originCellY + searchRange);
+
+    const visibleIndices: number[] = [];
 
     for (let y = minY; y <= maxY; y++) {
       for (let x = minX; x <= maxX; x++) {
@@ -91,11 +93,14 @@ export class LineOfSight {
 
         if (distSq <= actualRange * actualRange) {
           if (this.hasLineOfSight(origin, { x: cellCenterX, y: cellCenterY })) {
-            gridState[y * width + x] |= 3; // bit 0: visible, bit 1: discovered
+            const idx = y * width + x;
+            gridState[idx] |= 3; // bit 0: visible, bit 1: discovered
+            visibleIndices.push(idx);
           }
         }
       }
     }
+    return visibleIndices;
   }
 
   /**

@@ -1,15 +1,25 @@
-import type { GameState} from "../../shared/types";
+import type { GameState } from "../../shared/types";
 import { UnitState } from "../../shared/types";
 import type { LineOfSight } from "../LineOfSight";
+import { DoorManager } from "./DoorManager";
+
+interface UnitVisibilityCache {
+  lastX: number;
+  lastY: number;
+  lastDoorsVersion: number;
+  visibleIndices: number[];
+}
 
 export class VisibilityManager {
+  private unitCache = new Map<string, UnitVisibilityCache>();
+
   constructor(private los: LineOfSight) {}
 
   /**
    * Updates the global visibility bitset (gridState) based on the positions of all active units.
    * bit 0: currently visible, bit 1: discovered (persistent fog-of-war).
    */
-  public updateVisibility(state: GameState) {
+  public updateVisibility(state: GameState, doorManager?: DoorManager) {
     const width = state.map.width;
     const height = state.map.height;
     const size = width * height;
@@ -45,6 +55,8 @@ export class VisibilityManager {
       gridState[i] &= ~1;
     }
 
+    const currentDoorsVersion = doorManager ? doorManager.doorsVersion : -1;
+
     state.units.forEach((unit) => {
       if (
         unit.hp > 0 &&
@@ -52,12 +64,36 @@ export class VisibilityManager {
         unit.state !== UnitState.Dead &&
         unit.isDeployed !== false
       ) {
-        this.los.updateVisibleCells({
-          origin: unit.pos,
-          gridState,
-          width,
-          height,
-        });
+        const cacheKey = unit.id;
+        const cached = this.unitCache.get(cacheKey);
+
+        if (
+          cached &&
+          cached.lastX === unit.pos.x &&
+          cached.lastY === unit.pos.y &&
+          cached.lastDoorsVersion === currentDoorsVersion
+        ) {
+          // Cache hit: apply cached visible indices directly without running expensive LOS checks
+          const visibleIndices = cached.visibleIndices;
+          for (let i = 0; i < visibleIndices.length; i++) {
+            gridState[visibleIndices[i]] |= 3; // bit 0: visible, bit 1: discovered
+          }
+        } else {
+          // Cache miss: compute visibility
+          const visibleIndices = this.los.updateVisibleCells({
+            origin: unit.pos,
+            gridState,
+            width,
+            height,
+          });
+
+          this.unitCache.set(cacheKey, {
+            lastX: unit.pos.x,
+            lastY: unit.pos.y,
+            lastDoorsVersion: currentDoorsVersion,
+            visibleIndices,
+          });
+        }
       }
     });
 

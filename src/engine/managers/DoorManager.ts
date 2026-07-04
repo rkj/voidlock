@@ -5,6 +5,7 @@ import { MathUtils } from "../../shared/utils/MathUtils";
 
 export class DoorManager {
   private doors: Map<string, Door>;
+  public doorsVersion = 0;
 
   constructor(
     mapDoors: Door[] = [],
@@ -81,6 +82,7 @@ export class DoorManager {
   }
 
   public updateDoorBoundary(door: Door) {
+    this.doorsVersion++;
     const graph = this.gameGrid.getGraph();
     if (door.segment.length === 2) {
       const c1 = door.segment[0];
