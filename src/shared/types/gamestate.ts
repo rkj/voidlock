@@ -75,14 +75,15 @@ export type MissionStats = {
   prologueRescues?: number;
 };
 
-export enum MissionType {
-  Default = "Default",
-  ExtractArtifacts = "ExtractArtifacts",
-  DestroyHive = "DestroyHive",
-  EscortVIP = "EscortVIP",
-  RecoverIntel = "RecoverIntel",
-  Prologue = "Prologue",
-}
+export const MissionType = {
+  Default: "Default",
+  ExtractArtifacts: "ExtractArtifacts",
+  DestroyHive: "DestroyHive",
+  EscortVIP: "EscortVIP",
+  RecoverIntel: "RecoverIntel",
+  Prologue: "Prologue",
+} as const;
+export type MissionType = (typeof MissionType)[keyof typeof MissionType];
 
 export type GameState = {
   t: number;

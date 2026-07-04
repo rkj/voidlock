@@ -1,15 +1,17 @@
-import type { Vector2, WallDefinition } from "./geometry";
+import type { Vector2 } from "./geometry";
 
-export enum CellType {
-  Void = "Void",
-  Floor = "Floor",
-}
+export const CellType = {
+  Void: "Void",
+  Floor: "Floor",
+} as const;
+export type CellType = (typeof CellType)[keyof typeof CellType];
 
-export enum BoundaryType {
-  Open = "Open",
-  Wall = "Wall",
-  Door = "Door",
-}
+export const BoundaryType = {
+  Open: "Open",
+  Wall: "Wall",
+  Door: "Door",
+} as const;
+export type BoundaryType = (typeof BoundaryType)[keyof typeof BoundaryType];
 
 export type BoundaryDefinition = {
   x1: number;
@@ -39,12 +41,13 @@ export type Door = {
   targetState?: "Open" | "Closed" | "Locked"; // State door is transitioning to
 };
 
-export enum MapGeneratorType {
-  Procedural = "Procedural",
-  Static = "Static",
-  TreeShip = "TreeShip",
-  DenseShip = "DenseShip",
-}
+export const MapGeneratorType = {
+  Procedural: "Procedural",
+  Static: "Static",
+  TreeShip: "TreeShip",
+  DenseShip: "DenseShip",
+} as const;
+export type MapGeneratorType = (typeof MapGeneratorType)[keyof typeof MapGeneratorType];
 
 export interface MapGenerationConfig {
   seed: number;
@@ -55,21 +58,10 @@ export interface MapGenerationConfig {
   bonusLootCount?: number; // Optional, defaults to 0
 }
 
-export type MapDefinition = {
-  width: number;
-  height: number;
-  generatorName?: string;
-  cells: Cell[];
-  walls?: WallDefinition[]; // Array of Wall boundaries
-  boundaries?: BoundaryDefinition[];
-  doors?: Door[]; // Array of Door entities
-  spawnPoints?: SpawnPoint[];
-  squadSpawn?: Vector2;
-  squadSpawns?: Vector2[];
-  extraction?: Vector2;
-  objectives?: ObjectiveDefinition[];
-  bonusLoot?: Vector2[];
-};
+import { MapDefinitionSchema } from "../schemas/map";
+import { z } from "zod";
+
+export type MapDefinition = z.infer<typeof MapDefinitionSchema>;
 
 export type SpawnPoint = {
   id: string;

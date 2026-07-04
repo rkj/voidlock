@@ -1,38 +1,29 @@
-import type {
-  MapGeneratorType,
-  MissionType,
-  EquipmentState,
-  Vector2,
-} from "./types";
+import type { MapGeneratorType } from "./types";
+
+import { z } from "zod";
+import {
+  CampaignDifficultySchema,
+  GameRulesSchema,
+  CampaignSoldierSchema,
+  CampaignNodeTypeSchema,
+  CampaignNodeStatusSchema,
+  CampaignNodeSchema,
+  SoldierMissionResultSchema,
+  MissionReportSchema,
+  CampaignStateSchema,
+  CampaignSummarySchema,
+  MetaStatsSchema,
+} from "./schemas/campaign";
 
 /**
  * Difficulty presets for the campaign.
  */
-export type CampaignDifficulty =
-  | "Simulation"
-  | "Clone"
-  | "Standard"
-  | "Ironman";
+export type CampaignDifficulty = z.infer<typeof CampaignDifficultySchema>;
 
 /**
  * Difficulty and gameplay settings for the campaign.
  */
-export interface GameRules {
-  mode: "Custom" | "Preset";
-  difficulty: CampaignDifficulty;
-  deathRule: "Iron" | "Clone" | "Simulation";
-  allowTacticalPause: boolean;
-  mapGeneratorType: MapGeneratorType;
-  difficultyScaling: number; // Multiplier for enemy density/stats
-  resourceScarcity: number; // Multiplier for scrap rewards
-  startingScrap: number; // NEW: Initial funds
-  mapGrowthRate: number; // NEW: +MapSize per rank
-  baseEnemyCount: number; // NEW: Starting wave size
-  enemyGrowthPerMission: number; // NEW: Wave size growth per rank
-  economyMode: "Open" | "Limited";
-  skipPrologue: boolean;
-  customSeed?: number;
-}
+export type GameRules = z.infer<typeof GameRulesSchema>;
 
 /**
  * Advanced rule overrides for starting a new campaign.
@@ -55,134 +46,47 @@ export interface CampaignOverrides {
 /**
  * Persistent data for a soldier in the campaign roster.
  */
-export interface CampaignSoldier {
-  id: string;
-  name: string;
-  archetypeId: string;
-  hp: number;
-  maxHp: number;
-  soldierAim: number;
-  xp: number;
-  level: number;
-  kills: number;
-  missions: number;
-  status: "Healthy" | "Wounded" | "Dead";
-  equipment: EquipmentState;
-  recoveryTime?: number; // Missions remaining until available if wounded
-}
+export type CampaignSoldier = z.infer<typeof CampaignSoldierSchema>;
 
 /**
  * Represents a node on the campaign sector map.
  */
-export type CampaignNodeType = "Combat" | "Elite" | "Shop" | "Event" | "Boss";
+export type CampaignNodeType = z.infer<typeof CampaignNodeTypeSchema>;
 
 /**
  * Represents a node on the campaign sector map.
  */
-export type CampaignNodeStatus =
-  | "Hidden"
-  | "Revealed"
-  | "Accessible"
-  | "Cleared"
-  | "Skipped";
+export type CampaignNodeStatus = z.infer<typeof CampaignNodeStatusSchema>;
 
 /**
  * A node in the Sector Map DAG.
  */
-export interface CampaignNode {
-  id: string;
-  type: CampaignNodeType;
-  status: CampaignNodeStatus;
-  difficulty: number;
-  rank: number; // NEW: Layer/Depth in the DAG
-  mapSeed: number;
-  connections: string[]; // IDs of child nodes in the DAG
-  position: Vector2;
-  missionType?: MissionType;
-  bonusLootCount: number; // NEW: 0-3 optional scrap crates
-}
+export type CampaignNode = z.infer<typeof CampaignNodeSchema>;
 
 /**
  * Result of a single soldier's performance in a mission.
  */
-export interface SoldierMissionResult {
-  soldierId: string;
-  name?: string;
-  tacticalNumber?: number;
-  xpBefore: number;
-  xpGained: number;
-  kills: number;
-  promoted: boolean;
-  newLevel?: number;
-  status: "Healthy" | "Wounded" | "Dead";
-  recoveryTime?: number;
-}
+export type SoldierMissionResult = z.infer<typeof SoldierMissionResultSchema>;
 
 /**
  * A detailed report of a completed mission.
  */
-export interface MissionReport {
-  nodeId: string;
-  seed: number;
-  result: "Won" | "Lost";
-  aliensKilled: number;
-  elitesKilled?: number;
-  scrapGained: number;
-  intelGained: number;
-  timeSpent: number; // Duration in milliseconds
-  soldierResults: SoldierMissionResult[];
-}
+export type MissionReport = z.infer<typeof MissionReportSchema>;
 
 /**
  * The root object for a campaign run's state.
  */
-export interface CampaignState {
-  version: string;
-  saveVersion: number;
-  lastModifiedAt: number;
-  seed: number;
-  status: "Active" | "Victory" | "Defeat";
-  rules: GameRules;
-  scrap: number;
-  intel: number;
-  currentSector: number;
-  currentNodeId: string | null;
-  nodes: CampaignNode[];
-  roster: CampaignSoldier[];
-  history: MissionReport[];
-  unlockedArchetypes: string[];
-  unlockedItems: string[];
-}
+export type CampaignState = z.infer<typeof CampaignStateSchema>;
 
 /**
  * A brief summary of a campaign for listing purposes.
  */
-export interface CampaignSummary {
-  campaignId: string;
-  updatedAt: number; // Timestamp in milliseconds
-  sector: number;
-  difficulty: CampaignDifficulty;
-  status: "Active" | "Victory" | "Defeat";
-  soldierCount: number;
-}
+export type CampaignSummary = z.infer<typeof CampaignSummarySchema>;
 
 /**
  * Global statistics tracked across all campaigns.
  */
-export interface MetaStats {
-  totalCampaignsStarted: number;
-  campaignsWon: number;
-  campaignsLost: number;
-  totalKills: number;
-  totalCasualties: number;
-  totalMissionsPlayed: number;
-  totalMissionsWon: number;
-  totalScrapEarned: number;
-  currentIntel: number;
-  unlockedArchetypes: string[];
-  unlockedItems: string[];
-  prologueCompleted: boolean;
-}
+export type MetaStats = z.infer<typeof MetaStatsSchema>;
 
 /**
  * A choice within a narrative event.

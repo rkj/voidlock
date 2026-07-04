@@ -532,7 +532,8 @@ export type Command =
   | UndeployUnitCommand
   | StartMissionCommand;
 
-export enum UnitStyle {
-  Sprites = "Sprites",
-  TacticalIcons = "TacticalIcons",
-}
+export const UnitStyle = {
+  Sprites: "Sprites",
+  TacticalIcons: "TacticalIcons",
+} as const;
+export type UnitStyle = (typeof UnitStyle)[keyof typeof UnitStyle];

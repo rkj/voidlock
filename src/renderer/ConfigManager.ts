@@ -1,41 +1,12 @@
 import { MapGeneratorType, MissionType, UnitStyle } from "@src/shared/types";
-import type { SquadConfig, SquadSoldierConfig } from "@src/shared/types";
+import type { SquadSoldierConfig } from "@src/shared/types";
 import { GameConfigSchema, GlobalConfigSchema } from "@src/shared/schemas";
 import { Logger } from "@src/shared/Logger";
 
-export interface GameConfig {
-  mapWidth: number;
-  mapHeight: number;
-  spawnPointCount: number;
-  fogOfWarEnabled: boolean;
-  debugOverlayEnabled: boolean;
-  losOverlayEnabled: boolean;
-  agentControlEnabled: boolean;
-  allowTacticalPause: boolean;
-  mapGeneratorType: MapGeneratorType;
-  missionType: MissionType;
-  lastSeed: number;
-  startingThreatLevel: number;
-  baseEnemyCount: number;
-  enemyGrowthPerMission: number;
-  bonusLootCount: number;
-  debugSnapshotInterval: number;
-  manualDeployment: boolean;
-  campaignNodeId?: string;
-  squadConfig: SquadConfig;
-}
+import { z } from "zod";
 
-export interface GlobalConfig {
-  unitStyle: UnitStyle;
-  themeId: string;
-  phosphor: "green" | "amber";
-  logLevel: "DEBUG" | "INFO" | "WARN" | "ERROR" | "NONE";
-  debugSnapshots: boolean;
-  debugSnapshotInterval: number;
-  debugOverlayEnabled: boolean;
-  cloudSyncEnabled: boolean;
-  locale: string;
-}
+export type GameConfig = z.infer<typeof GameConfigSchema>;
+export type GlobalConfig = z.infer<typeof GlobalConfigSchema>;
 
 const CUSTOM_STORAGE_KEY = "voidlock_custom_config";
 const CAMPAIGN_STORAGE_KEY = "voidlock_campaign_config";
