@@ -407,7 +407,7 @@ export class CoreEngine {
 
     // Re-initialize dynamic managers with snapshot state
     if (snapshot.map.doors) {
-      this.doorManager = new DoorManager(snapshot.map.doors, this.gameGrid);
+      this.doorManager.setDoors(snapshot.map.doors);
     }
 
     // Advance replayIndex to the correct position for the snapshot time

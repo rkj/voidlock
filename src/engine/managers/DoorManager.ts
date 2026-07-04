@@ -18,6 +18,14 @@ export class DoorManager {
     return this.doors;
   }
 
+  public setDoors(mapDoors: Door[]): void {
+    this.doors.clear();
+    for (const door of mapDoors) {
+      this.doors.set(door.id, door);
+    }
+    this.doors.forEach((door) => this.updateDoorBoundary(door));
+  }
+
   public update(state: GameState, dt: number) {
     for (const [id, door] of this.doors.entries()) {
       if (door.state === "Destroyed") continue;
