@@ -10,6 +10,7 @@ export default defineConfig({
   test: {
     environment: "node",
     globals: true,
+    include: ["tests/**/*.test.ts"],
     exclude: ["node_modules", "dist", "tests/e2e"],
     // The suite is currently unstable at higher parallelism on this machine:
     // workers can hit `[vitest-worker]: Timeout calling "onTaskUpdate"`.

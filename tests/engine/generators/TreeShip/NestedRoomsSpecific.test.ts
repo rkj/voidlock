@@ -16,8 +16,7 @@ describe("TreeShipGenerator Nested Room Specific", () => {
     const ascii = MapGenerator.toAscii(map);
     const json = JSON.stringify(map, null, 2);
 
-    const jsonPath = path.join(__dirname, "NestedRoomsSpecific.map.json");
-    fs.writeFileSync(jsonPath, json);
+
 
     await expect(ascii).toMatchFileSnapshot(
       "./snapshots/NestedRoomsSpecific.ascii.txt",
