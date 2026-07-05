@@ -61,8 +61,8 @@ export class CommandHandler {
         cmd.type === CommandType.START_MISSION
       ) {
         this.registry.handle(state, cmd);
-        return;
       }
+      return;
     }
 
     this.registry.handle(state, cmd);
