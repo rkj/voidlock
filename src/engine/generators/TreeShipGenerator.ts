@@ -56,8 +56,8 @@ export class TreeShipGenerator {
 
   constructor(seed: number, width: number, height: number) {
     this.prng = new PRNG(seed);
-    this.width = Math.min(width, 16);
-    this.height = Math.min(height, 16);
+    this.width = width;
+    this.height = height;
   }
 
   private getBoundaryKey(
