@@ -17,14 +17,35 @@ const DIRS: { dx: number; dy: number; d: Direction }[] = [
 ];
 
 function computeReachable(graph: Graph, map: MapDefinition): Set<string> {
-  const { width, height, spawnPoints } = map;
+  const { width, height, spawnPoints, squadSpawn, squadSpawns } = map;
   const reachable = new Set<string>();
   const queue: { x: number; y: number }[] = [];
 
+  const addSeed = (pos?: { x: number; y: number }) => {
+    if (!pos) return;
+    const x = Math.floor(pos.x);
+    const y = Math.floor(pos.y);
+    // Boundary check for seeds
+    if (x >= 0 && x < width && y >= 0 && y < height) {
+      const key = `${x},${y}`;
+      if (!reachable.has(key)) {
+        reachable.add(key);
+        queue.push({ x, y });
+      }
+    }
+  };
+
   if (spawnPoints) {
     for (const sp of spawnPoints) {
-      queue.push(sp.pos);
-      reachable.add(`${sp.pos.x},${sp.pos.y}`);
+      addSeed(sp.pos);
+    }
+  }
+
+  addSeed(squadSpawn);
+
+  if (squadSpawns) {
+    for (const sp of squadSpawns) {
+      addSeed(sp);
     }
   }
 
@@ -87,7 +108,7 @@ export class MapSanitizer {
   public static sanitize(map: MapDefinition): void {
     const graph = new Graph(map);
 
-    // 1. Identify all reachable Floor cells from SpawnPoints
+    // 1. Identify all reachable Floor cells from Seeds (squad spawns + enemy spawns)
     const reachable = computeReachable(graph, map);
 
     // 2. Filter unreachable and Omit Void cells
@@ -114,6 +135,44 @@ export class MapSanitizer {
         const [s1, s2] = door.segment;
         return reachable.has(`${s1.x},${s1.y}`) && reachable.has(`${s2.x},${s2.y}`);
       });
+    }
+
+    // 5. Clean up features whose cells were removed / made unreachable
+    const isReachable = (pos?: { x: number; y: number }): boolean => {
+      if (!pos) return false;
+      return reachable.has(`${Math.floor(pos.x)},${Math.floor(pos.y)}`);
+    };
+
+    if (map.squadSpawn && !isReachable(map.squadSpawn)) {
+      map.squadSpawn = undefined;
+    }
+
+    if (map.squadSpawns) {
+      map.squadSpawns = map.squadSpawns.filter(isReachable);
+      if (map.squadSpawns.length === 0) {
+        map.squadSpawns = undefined;
+      }
+    }
+
+    if (map.extraction && !isReachable(map.extraction)) {
+      map.extraction = undefined;
+    }
+
+    if (map.spawnPoints) {
+      map.spawnPoints = map.spawnPoints.filter((sp) => isReachable(sp.pos));
+    }
+
+    if (map.objectives) {
+      map.objectives = map.objectives.filter((obj) => {
+        if (obj.targetCell) {
+          return isReachable(obj.targetCell);
+        }
+        return true;
+      });
+    }
+
+    if (map.bonusLoot) {
+      map.bonusLoot = map.bonusLoot.filter(isReachable);
     }
   }
 }

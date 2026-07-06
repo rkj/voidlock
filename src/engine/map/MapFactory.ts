@@ -24,7 +24,6 @@ import type { GraphCell } from "../Graph";
 import { MapSanitizer } from "./MapSanitizer";
 import { MapValidator } from "./MapValidator";
 import { PRNG } from "../../shared/PRNG";
-import { Logger } from "../../shared/Logger";
 import {
   PlacementValidator,
   OccupantType,
@@ -86,7 +85,7 @@ export class MapFactory {
     // Auto-validate after generation
     const validation = MapValidator.validate(map);
     if (!validation.isValid) {
-      Logger.warn("Generated map has validation issues:", validation.issues);
+      throw new Error("Generated map has validation issues: " + validation.issues.join(", "));
     }
 
     return map;
