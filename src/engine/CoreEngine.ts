@@ -755,7 +755,7 @@ export class CoreEngine {
           this.lastSnapshotTick === -1 ||
           this.state.t >= this.lastSnapshotTick + snapshotIntervalMs
         ) {
-          this.snapshots.push(this.getState(false, false));
+          this.snapshots.push(this.cloneStateForSnapshot(this.getState(false, false)));
           this.lastSnapshotTick = this.state.t;
         }
       }
@@ -766,5 +766,44 @@ export class CoreEngine {
         status: "Error",
       };
     }
+  }
+
+  private cloneStateForSnapshot(state: GameState): GameState {
+    return {
+      ...state,
+      units: state.units.map((u) => ({
+        ...u,
+        pos: { ...u.pos },
+        path: u.path ? u.path.map((p) => ({ ...p })) : undefined,
+        commandQueue: u.commandQueue.map((c) => ({ ...c })),
+        channeling: u.channeling ? { ...u.channeling } : undefined,
+      })),
+      enemies: state.enemies.map((e) => ({
+        ...e,
+        pos: { ...e.pos },
+      })),
+      loot: state.loot.map((l) => ({
+        ...l,
+        pos: { ...l.pos },
+      })),
+      mines: state.mines.map((m) => ({
+        ...m,
+        pos: { ...m.pos },
+      })),
+      turrets: state.turrets.map((t) => ({
+        ...t,
+        pos: { ...t.pos },
+      })),
+      attackEvents: state.attackEvents ? state.attackEvents.map((ae) => ({ ...ae })) : [],
+      objectives: state.objectives.map((o) => ({ ...o })),
+      visibleCells: [...state.visibleCells],
+      visibleCellsSet: state.visibleCellsSet ? new Set(state.visibleCellsSet) : undefined,
+      discoveredCells: [...state.discoveredCells],
+      discoveredCellsSet: state.discoveredCellsSet ? new Set(state.discoveredCellsSet) : undefined,
+      gridState: state.gridState ? new Uint8Array(state.gridState) : undefined,
+      stats: { ...state.stats },
+      settings: { ...state.settings },
+      squadInventory: { ...state.squadInventory },
+    };
   }
 }
