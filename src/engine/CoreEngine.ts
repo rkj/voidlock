@@ -210,6 +210,7 @@ export class CoreEngine {
         sessionId: p.sessionId,
       },
       squadInventory: p.squadConfig.inventory || {},
+      entityIdCounter: 0,
     };
   }
 

@@ -2,8 +2,6 @@ import type { GameState, Vector2 } from "../../shared/types";
 import { SCRAP_REWARDS, MISSION_SCALING } from "../config/GameConstants";
 
 export class LootManager {
-  private lootIdCounter: number = 0;
-
   /**
    * Spawns a loot item on the map at the given position.
    */
@@ -13,7 +11,9 @@ export class LootManager {
     pos: Vector2,
     objectiveId?: string,
   ) {
-    const id = `loot-${this.lootIdCounter++}`;
+    const idNum = state.entityIdCounter ?? 0;
+    state.entityIdCounter = idNum + 1;
+    const id = `loot-${idNum}`;
     state.loot = [
       ...(state.loot || []),
       {

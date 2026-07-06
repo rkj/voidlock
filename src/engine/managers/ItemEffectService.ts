@@ -125,10 +125,12 @@ export class ItemEffectService implements ItemEffectHandler {
 
   private handleMine(state: GameState, cmd: UseItemCommand): void {
     if (!cmd.target) return;
+    const idNum = state.entityIdCounter ?? 0;
+    state.entityIdCounter = idNum + 1;
     state.mines = [
       ...state.mines,
       {
-        id: `mine-${state.t}`,
+        id: `mine-${state.t}-${idNum}`,
         pos: { ...cmd.target },
         damage: ITEMS.MINE_DAMAGE,
         radius: ITEMS.MINE_RADIUS,
@@ -143,10 +145,12 @@ export class ItemEffectService implements ItemEffectHandler {
     item: { damage?: number; fireRate?: number; accuracy?: number; range?: number },
   ): void {
     if (!cmd.target) return;
+    const idNum = state.entityIdCounter ?? 0;
+    state.entityIdCounter = idNum + 1;
     state.turrets = [
       ...state.turrets,
       {
-        id: `turret-${state.t}`,
+        id: `turret-${state.t}-${idNum}`,
         pos: { ...cmd.target },
         damage: item.damage || ITEMS.SENTRY_DEFAULT_DAMAGE,
         fireRate: item.fireRate || ITEMS.SENTRY_DEFAULT_FIRE_RATE,

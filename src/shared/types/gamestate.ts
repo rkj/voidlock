@@ -116,6 +116,7 @@ export type GameState = {
   mines: Mine[];
   turrets: Turret[];
   snapshots?: GameState[];
+  entityIdCounter?: number;
 };
 
 export interface CoreEngineConfig {
