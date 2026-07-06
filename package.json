@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:e2e": "vitest run --config vitest.config.e2e.ts",
     "screenshot:update": "UPDATE_SNAPSHOTS=1 vitest run --config vitest.config.e2e.ts",
+    "test:coverage": "vitest run --coverage",
     "lint": "tsc --noEmit",
     "lint:quality": "eslint src/",
     "preview": "vite preview",
