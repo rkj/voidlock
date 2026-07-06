@@ -27,6 +27,16 @@ import { isCellVisible } from "../../shared/VisibilityUtils";
 import { MathUtils } from "../../shared/utils/MathUtils";
 import { MapUtils } from "../../shared/utils/MapUtils";
 import { MOVEMENT } from "../config/GameConstants";
+import { isMapFullyDiscovered } from "../ai/behaviors/BehaviorUtils";
+
+const PERSISTENT_COMMAND_TYPES = new Set([
+  CommandType.PICKUP,
+  CommandType.ESCORT_UNIT,
+  CommandType.EXPLORE,
+  CommandType.OVERWATCH_POINT,
+  CommandType.USE_ITEM,
+  CommandType.EXTRACT,
+]);
 
 export interface UnitManagerConstructorParams {
   gameGrid: GameGrid;
@@ -221,9 +231,12 @@ export class UnitManager {
       }
     }
 
+    const isFullyDiscovered = isMapFullyDiscovered(state, this.totalFloorCells, this.gameGrid);
+
     const aiContext: AIContext = {
       agentControlEnabled: this.agentControlEnabled,
       totalFloorCells: this.totalFloorCells,
+      isMapFullyDiscovered: isFullyDiscovered,
       gridState: state.gridState,
       claimedObjectives,
       explorationClaims,
@@ -340,6 +353,13 @@ export class UnitManager {
    */
   private calculateClaimedObjectives(state: GameState): Map<string, string> {
     const claimedObjectives = new Map<string, string>();
+    const objectivePositions = new Map<string, { x: number; y: number } | null>();
+    if (state.objectives) {
+      for (const o of state.objectives) {
+        objectivePositions.set(o.id, MapUtils.resolveObjectivePosition(o, state.enemies));
+      }
+    }
+
     for (const u of state.units) {
       if (u.state === UnitState.Dead || u.state === UnitState.Extracted)
         continue;
@@ -367,7 +387,7 @@ export class UnitManager {
       ) {
         const target = activeCommand.target;
         const obj = state.objectives?.find((o) => {
-          const pos = MapUtils.resolveObjectivePosition(o, state.enemies);
+          const pos = objectivePositions.get(o.id);
           return pos && MathUtils.sameCellPosition(pos, target);
         });
         if (obj) claimedObjectives.set(obj.id, u.id);
@@ -563,16 +583,8 @@ export class UnitManager {
     let updatedUnit = { ...unit, state: UnitState.Idle };
     // Clear non-persistent active commands if Idle
     const activeCmdType = updatedUnit.activeCommand?.type;
-    const persistentTypes = [
-      CommandType.PICKUP,
-      CommandType.ESCORT_UNIT,
-      CommandType.EXPLORE,
-      CommandType.OVERWATCH_POINT,
-      CommandType.USE_ITEM,
-      CommandType.EXTRACT,
-    ];
 
-    if (activeCmdType && !persistentTypes.includes(activeCmdType)) {
+    if (activeCmdType && !PERSISTENT_COMMAND_TYPES.has(activeCmdType)) {
       updatedUnit = { ...updatedUnit, activeCommand: undefined };
     }
     return updatedUnit;

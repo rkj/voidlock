@@ -18,6 +18,7 @@ export interface VisibleItem {
 export interface BehaviorContext {
   agentControlEnabled: boolean;
   totalFloorCells: number;
+  isMapFullyDiscovered: boolean;
   claimedObjectives: Map<string, string>; // objectiveId -> unitId
   executeCommand: (params: {
     unit: Unit;

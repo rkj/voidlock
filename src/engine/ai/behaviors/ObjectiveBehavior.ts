@@ -21,7 +21,6 @@ import { MathUtils } from "../../../shared/utils/MathUtils";
 import { MapUtils } from "../../../shared/utils/MapUtils";
 import { Logger } from "../../../shared/Logger";
 import type { GameGrid } from "../../GameGrid";
-import { isMapFullyDiscovered as checkIsMapFullyDiscovered } from "./BehaviorUtils";
 
 type ObjContext = BehaviorContext & ObjectiveContext;
 
@@ -293,12 +292,12 @@ function handleObjectivePickupAtTarget(ctx: ActionContext, obj: Objective): bool
 }
 
 function handleExtraction(ctx: ActionContext): boolean {
-  const { unit, state, context, gameGrid } = ctx;
+  const { unit, state, context } = ctx;
 
   const objectivesComplete =
     state.objectives && state.objectives.length > 0 &&
     state.objectives.every((o) => o.state !== "Pending");
-  const isMapFullyDiscovered = checkIsMapFullyDiscovered(state, context.totalFloorCells, gameGrid);
+  const isMapFullyDiscovered = context.isMapFullyDiscovered;
 
   if (!objectivesComplete && !isMapFullyDiscovered) return false;
   if (!state.map.extraction) return false;

@@ -7,7 +7,6 @@ import type { BehaviorContext, ExplorationContext } from "../../interfaces/AICon
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import type { IDirector } from "../../interfaces/IDirector";
 import {
-  isMapFullyDiscovered,
   findClosestUndiscoveredCell,
 } from "./BehaviorUtils";
 import type { GameGrid } from "../../GameGrid";
@@ -241,7 +240,7 @@ export class ExplorationBehavior implements Behavior<ExplContext> {
       return { unit: currentUnit, handled: false };
     }
 
-    if (isMapFullyDiscovered(state, context.totalFloorCells, this.gameGrid)) {
+    if (context.isMapFullyDiscovered) {
       return { unit: currentUnit, handled: false };
     }
 

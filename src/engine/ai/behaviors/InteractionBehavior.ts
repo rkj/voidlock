@@ -10,7 +10,6 @@ import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import { SPEED_NORMALIZATION_CONST, ITEMS } from "../../config/GameConstants";
 import { Logger } from "../../../shared/Logger";
 import type { GameGrid } from "../../GameGrid";
-import { isMapFullyDiscovered } from "./BehaviorUtils";
 
 function calcChannelDuration(unit: Unit, baseTime: number): number {
   return baseTime * (SPEED_NORMALIZATION_CONST / unit.stats.speed);
@@ -125,7 +124,6 @@ function handleExtractionInteraction(
   unit: Unit,
   state: GameState,
   context: BehaviorContext,
-  gameGrid: GameGrid,
 ): BehaviorResult | null {
   if (!state.map.extraction) return null;
 
@@ -145,7 +143,7 @@ function handleExtractionInteraction(
     unit.activeCommand?.label === "Extracting";
   const isLowHP = unit.hp < unit.maxHp * 0.25;
   
-  const isMapDiscovered = isMapFullyDiscovered(state, context.totalFloorCells, gameGrid);
+  const isMapDiscovered = context.isMapFullyDiscovered;
 
   const shouldExtract =
     isAtExtraction &&
@@ -161,7 +159,7 @@ function handleExtractionInteraction(
 
 export class InteractionBehavior implements Behavior<BehaviorContext> {
   public readonly name = "Interaction";
-  constructor(private gameGrid: GameGrid) {}
+  constructor(_gameGrid: GameGrid) {}
 
   public ownsPlan(plan: AIPlan): boolean {
     return ["Pickup", "Collect", "Extract"].includes(plan.behavior);
@@ -187,7 +185,7 @@ export class InteractionBehavior implements Behavior<BehaviorContext> {
     const objResult = handleObjectiveInteraction(currentUnit, state, context);
     if (objResult) return objResult;
 
-    const extResult = handleExtractionInteraction(currentUnit, state, context, this.gameGrid);
+    const extResult = handleExtractionInteraction(currentUnit, state, context);
     if (extResult) return extResult;
 
     if (currentUnit.activeCommand?.type === CommandType.USE_ITEM) {
