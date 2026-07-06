@@ -117,17 +117,17 @@ describe("Tactical AI Reproduction Tests", () => {
     let unit = state.units[0];
     let enemy = state.enemies[0];
 
-    // Unit should be attacking while moving
-    expect(unit.state).toBe(UnitState.Attacking); 
+    // Unit should be moving and NOT attacking
+    expect(unit.state).toBe(UnitState.Moving); 
     expect(unit.pos.x).toBeGreaterThan(0.5); // Should have moved
     
-    // Update more to ensure damage is dealt
+    // Update more to ensure no damage is dealt
     for(let i=0; i<10; i++) engine.update(100);
     
     unit = engine.getState().units[0];
-    enemy = state.enemies[0];
+    enemy = engine.getState().enemies[0];
 
-    expect(enemy.hp).toBeLessThan(initialHP); 
+    expect(enemy.hp).toBe(initialHP); 
     expect(unit.pos.x).toBeGreaterThan(1.1); // 0.5 + 0.688 = 1.188 (Scout speed 30)
   });
 

@@ -84,7 +84,10 @@ export class CombatManager {
       currentUnit.archetypeId !== "vip" &&
       targetEnemy &&
       !isExtracting &&
-      (policy === "ENGAGE" || isLockedInMelee || policy === "AVOID" || policy === "IGNORE")
+      (policy === "ENGAGE" ||
+        policy === "AVOID" ||
+        isLockedInMelee ||
+        currentUnit.activeCommand?.type === CommandType.OVERWATCH_POINT)
     ) {
       if (this.los.hasLineOfFire(currentUnit.pos, targetEnemy.pos)) {
         return this.executeAttack(currentUnit, targetEnemy, state, prng);

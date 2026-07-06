@@ -77,10 +77,9 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
     });
   });
 
-  it("should attack even when Idle if policy is IGNORE", () => {
+  it("should NOT attack when Idle if policy is IGNORE", () => {
     // Unit is Idle. Enemy is in range. Policy is IGNORE.
-    // Spec says: "IGNORE mode allows firing while moving".
-    // Spec also says: "If completely idle (no task), they will automatically engage any visible targets."
+    // Spec says: "IGNORE: Hold fire (Stealth/Run), except while OVERWATCH_POINT is active."
 
     engine.update(100);
 
@@ -88,7 +87,23 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
     const u1 = state.units.find((u) => u.id === "u1");
     const e1 = state.enemies.find((e) => e.id === "e1");
 
-    // Expectation: Should BE attacking
+    expect(u1?.state).not.toBe(UnitState.Attacking);
+    expect(e1?.hp).toBe(100);
+  });
+
+  it("should attack if policy is IGNORE but unit is overwatching", () => {
+    const u1Obj = (engine as any).state.units.find((u: any) => u.id === "u1");
+    u1Obj.activeCommand = {
+      type: CommandType.OVERWATCH_POINT,
+      target: { x: 5, y: 5 },
+    };
+
+    engine.update(100);
+
+    const state = engine.getState();
+    const u1 = state.units.find((u) => u.id === "u1");
+    const e1 = state.enemies.find((e) => e.id === "e1");
+
     expect(u1?.state).toBe(UnitState.Attacking);
     expect(e1?.hp).toBeLessThan(100);
   });
