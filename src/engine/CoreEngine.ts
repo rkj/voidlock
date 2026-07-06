@@ -62,6 +62,7 @@ export class CoreEngine {
   private sentMap: boolean = false;
   private snapshots: GameState[] = [];
   private lastSnapshotTick: number = -1;
+  private lastReturnedCommandLogLength: number = -1;
 
   // For test compatibility
   public get doors(): Map<string, Door> {
@@ -484,13 +485,28 @@ export class CoreEngine {
       this.sentMap = true;
     }
 
-    copy.commandLog = [...this.commandLog];
+    if (pruneForObservation) {
+      if (this.commandLog.length !== this.lastReturnedCommandLogLength) {
+        copy.commandLog = [...this.commandLog];
+        this.lastReturnedCommandLogLength = this.commandLog.length;
+      }
+    } else {
+      copy.commandLog = [...this.commandLog];
+    }
 
     if (includeSnapshots && this.state.settings.debugSnapshots) {
       copy.snapshots = [...this.snapshots];
     }
 
     return copy;
+  }
+
+  public getEffectiveTimeScale(): number {
+    return this.state.settings.timeScale;
+  }
+
+  public getDebugSnapshots(): boolean {
+    return this.state.settings.debugSnapshots;
   }
 
   private pruneByVisibility<T extends { pos: { x: number; y: number } }>(

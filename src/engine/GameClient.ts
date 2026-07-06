@@ -112,6 +112,7 @@ export class GameClient {
   private commandStream: RecordedCommand[] = [];
   private snapshots: GameState[] = [];
   private startTime: number = 0;
+  private lastTickPersistTime: number = 0;
 
   // Speed State
   private currentScale: number = 1.0;
@@ -158,10 +159,14 @@ export class GameClient {
           typeof localStorage !== "undefined" &&
           msg.payload.settings.mode === EngineMode.Simulation
         ) {
-          localStorage.setItem(
-            "voidlock_mission_tick",
-            Math.floor(msg.payload.t).toString(),
-          );
+          const now = Date.now();
+          if (now - this.lastTickPersistTime >= 1000) {
+            this.lastTickPersistTime = now;
+            localStorage.setItem(
+              "voidlock_mission_tick",
+              Math.floor(msg.payload.t).toString(),
+            );
+          }
 
           if (msg.payload.commandLog) {
             localStorage.setItem(

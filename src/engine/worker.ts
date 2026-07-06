@@ -46,13 +46,12 @@ function handleInit(msg: WorkerMessage & { type: "INIT" }): void {
     if (!engine) return;
 
     // Use authoritative timeScale from engine settings (ADR 0048)
-    const engineState = engine.getState(false);
-    const effectiveTimeScale = engineState.settings.timeScale;
+    const effectiveTimeScale = engine.getEffectiveTimeScale();
     const scaledDt = TICK_RATE * effectiveTimeScale;
 
     engine.update(scaledDt);
 
-    const includeSnapshots = engineState.settings.debugSnapshots;
+    const includeSnapshots = engine.getDebugSnapshots();
     const state = engine.getState(true, includeSnapshots);
 
     // Optimization: only send full snapshots array if it changed

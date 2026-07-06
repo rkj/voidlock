@@ -15,6 +15,8 @@ vi.mock("@src/engine/CoreEngine", () => {
             targetTimeScale: 1.0
           },
         }),
+        getEffectiveTimeScale: vi.fn().mockReturnValue(1.0),
+        getDebugSnapshots: vi.fn().mockReturnValue(false),
         applyCommand: vi.fn(),
       };
     }),
