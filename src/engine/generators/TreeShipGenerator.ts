@@ -1,20 +1,15 @@
 import type {
   MapDefinition,
   Cell,
-  Door,
-  SpawnPoint,
-  ObjectiveDefinition,
   Vector2,
-  WallDefinition,
-  Direction} from "../../shared/types";
-import {
-  CellType
+  Direction,
 } from "../../shared/types";
+import { CellType } from "../../shared/types";
 import { PRNG } from "../../shared/PRNG";
 import { MapSanitizer } from "../map/MapSanitizer";
-import { PlacementValidator, OccupantType } from "./PlacementValidator";
 import { GeneratorUtils } from "./GeneratorUtils";
-import { MathUtils } from "../../shared/utils/MathUtils";
+
+import { GridShipGeneratorBase } from "./GridShipGeneratorBase";
 
 interface PlaceRoomParams {
   rx: number;
@@ -35,19 +30,8 @@ interface CheckRoomParams {
   parentY: number;
 }
 
-export class TreeShipGenerator {
+export class TreeShipGenerator extends GridShipGeneratorBase {
   private prng: PRNG;
-  private width: number;
-  private height: number;
-  private cells: Cell[] = [];
-  private walls: Set<string> = new Set();
-  private doors: Door[] = [];
-  private spawnPoints: SpawnPoint[] = [];
-  private squadSpawn?: { x: number; y: number };
-  private squadSpawns?: { x: number; y: number }[];
-  private objectives: ObjectiveDefinition[] = [];
-  private extraction?: { x: number; y: number };
-  private placementValidator: PlacementValidator = new PlacementValidator();
   private frontier: {
     parentX: number;
     parentY: number;
@@ -55,53 +39,8 @@ export class TreeShipGenerator {
   }[] = [];
 
   constructor(seed: number, width: number, height: number) {
+    super(width, height);
     this.prng = new PRNG(seed);
-    this.width = width;
-    this.height = height;
-  }
-
-  private getBoundaryKey(
-    x1: number,
-    y1: number,
-    x2: number,
-    y2: number,
-  ): string {
-    const p1 = `${x1},${y1}`;
-    const p2 = `${x2},${y2}`;
-    return [p1, p2].sort().join("--");
-  }
-
-  /**
-   * Generates a "Tree-Ship" map layout characterized by a strict tree structure with no cycles.
-   *
-   * The algorithm proceeds as follows:
-   * 1. Skeleton Generation: Create a "spine" or "skeleton" of corridors (Fishbone or Cross pattern).
-   * 2. Growth Frontier: Initialize a frontier of potential room locations adjacent to the skeleton.
-   * 3. Recursive Growth: Iteratively pick locations from the frontier and attempt to place rooms.
-   *    Each room must not collide with existing floors or create cycles (ensured by checking
-   *    that it only connects back to its parent location).
-   * 4. Connectivity: Rooms are connected to their parent cells via doors, ensuring a fully
-   *    connected but loop-free layout (claustrophobic feel).
-   * 5. Feature Placement: Mission entities (Spawn Points, etc.) are distributed across the
-   *    leaf nodes (rooms) of the generated tree.
-   */
-  private initializeGrid(): void {
-    this.cells = Array(this.height * this.width)
-      .fill(null)
-      .map((_, i) => ({
-        x: i % this.width,
-        y: Math.floor(i / this.width),
-        type: CellType.Void,
-      }));
-    this.walls.clear();
-    for (let y = 0; y < this.height; y++) {
-      for (let x = 0; x < this.width; x++) {
-        this.walls.add(this.getBoundaryKey(x, y, x + 1, y));
-        this.walls.add(this.getBoundaryKey(x, y, x, y + 1));
-        if (x === 0) this.walls.add(this.getBoundaryKey(-1, y, 0, y));
-        if (y === 0) this.walls.add(this.getBoundaryKey(x, -1, x, 0));
-      }
-    }
   }
 
   private seedFrontierFromSpine(spineCells: { x: number; y: number }[]): void {
@@ -162,29 +101,14 @@ export class TreeShipGenerator {
     }
   }
 
-  private buildWallDefinitions(): WallDefinition[] {
-    const mapWalls: WallDefinition[] = [];
-    this.walls.forEach((key) => {
-      const parts = key.split("--").map((p) => p.split(",").map(Number));
-      const c1 = { x: parts[0][0], y: parts[0][1] };
-      const c2 = { x: parts[1][0], y: parts[1][1] };
-      if (c1.x === c2.x) {
-        const maxY = Math.max(c1.y, c2.y);
-        mapWalls.push({ p1: { x: c1.x, y: maxY }, p2: { x: c1.x + 1, y: maxY } });
-      } else {
-        const maxX = Math.max(c1.x, c2.x);
-        mapWalls.push({ p1: { x: maxX, y: c1.y }, p2: { x: maxX, y: c1.y + 1 } });
-      }
-    });
-    return mapWalls;
-  }
+
 
   public generate(
     spawnPointCount: number = 1,
     _bonusLootCount: number = 0,
   ): MapDefinition {
     this.placementValidator.clear();
-    this.initializeGrid();
+    this.reset();
 
     const spineCells: { x: number; y: number }[] = [];
     this.generateSkeleton(spineCells);
@@ -210,6 +134,11 @@ export class TreeShipGenerator {
 
     MapSanitizer.sanitize(map);
     return map;
+  }
+
+  protected override reset() {
+    super.reset();
+    this.frontier = [];
   }
 
   private placeRoom({ rx, ry, w, h, parentX, parentY, dir }: PlaceRoomParams) {
@@ -265,27 +194,9 @@ export class TreeShipGenerator {
     }
   }
 
-  private setFloor(x: number, y: number) {
-    const cell = this.getCell(x, y);
-    if (cell) cell.type = CellType.Floor;
-  }
 
-  private getCell(x: number, y: number): Cell | undefined {
-    if (x < 0 || x >= this.width || y < 0 || y >= this.height) return undefined;
-    return this.cells[y * this.width + x];
-  }
 
-  private openWall(x: number, y: number, dir: Direction) {
-    let nx = x,
-      ny = y;
-    if (dir === "n") ny--;
-    else if (dir === "e") nx++;
-    else if (dir === "s") ny++;
-    else if (dir === "w") nx--;
-    this.walls.delete(this.getBoundaryKey(x, y, nx, ny));
-  }
-
-  private placeDoor(x: number, y: number, dir: Direction) {
+  protected override placeDoor(x: number, y: number, dir: Direction) {
     const doorId = `door-${this.doors.length}`;
     let segment: Vector2[];
     let orientation: "Horizontal" | "Vertical";
@@ -327,21 +238,6 @@ export class TreeShipGenerator {
     });
   }
 
-  private getRoomsInCells(cells: Cell[]): Map<string, Cell[]> {
-    const roomMap = new Map<string, Cell[]>();
-    cells.forEach((c) => {
-      if (c.roomId && !c.roomId.startsWith("corridor-")) {
-        let arr = roomMap.get(c.roomId);
-        if (!arr) {
-          arr = [];
-          roomMap.set(c.roomId, arr);
-        }
-        arr.push(c);
-      }
-    });
-    return roomMap;
-  }
-
   private ensureMinFloors(): Cell[] {
     const floors = this.cells.filter((c) => c.type === CellType.Floor);
     if (floors.length >= 3) return floors;
@@ -367,93 +263,8 @@ export class TreeShipGenerator {
     return this.cells.filter((c) => c.type === CellType.Floor);
   }
 
-  private placeSquadSpawns(squadQuad: Cell[]): void {
-    const roomsInSquadQuadMap = this.getRoomsInCells(squadQuad);
-    const squadRoomIds = Array.from(roomsInSquadQuadMap.keys());
-    this.prng.shuffle(squadRoomIds);
-
-    const maxSquadSpawns = 2;
-    this.squadSpawns = [];
-
-    for (let i = 0; i < Math.min(maxSquadSpawns, squadRoomIds.length); i++) {
-      const squadCells = roomsInSquadQuadMap.get(squadRoomIds[i]);
-      if (!squadCells || squadCells.length === 0) continue;
-      const c = squadCells[0];
-      if (i === 0) this.squadSpawn = c;
-      this.squadSpawns.push({ x: c.x, y: c.y });
-      this.placementValidator.occupy(c, OccupantType.SquadSpawn, c.roomId);
-    }
-
-    if (this.squadSpawns.length >= maxSquadSpawns) return;
-
-    const available = squadQuad.filter(
-      (c) => !this.placementValidator.isCellOccupied(c),
-    );
-    this.prng.shuffle(available);
-
-    while (this.squadSpawns.length < maxSquadSpawns && available.length > 0) {
-      const c = available.pop();
-      if (!c) break;
-      const rid = `room-forced-squad-${this.squadSpawns.length}-${c.x}-${c.y}`;
-      c.roomId = rid;
-      if (this.squadSpawns.length === 0) this.squadSpawn = { x: c.x, y: c.y };
-      this.squadSpawns.push({ x: c.x, y: c.y });
-      this.placementValidator.occupy(c, OccupantType.SquadSpawn, rid);
-    }
-  }
-
-  private findExtQuadIdx(
-    squadQuadIdx: number,
-    quadrants: Cell[][],
-    nonEmptyQuads: { q: Cell[]; i: number }[],
-  ): number {
-    const oppositeMap: Record<number, number> = { 0: 3, 3: 0, 1: 2, 2: 1 };
-    const preferred = oppositeMap[squadQuadIdx];
-    if (quadrants[preferred].length > 0) return preferred;
-
-    let maxDist = -1;
-    let extQuadIdx = preferred;
-    nonEmptyQuads.forEach((o) => {
-      const p1 = { x: o.i % 2, y: Math.floor(o.i / 2) };
-      const p2 = { x: squadQuadIdx % 2, y: Math.floor(squadQuadIdx / 2) };
-      const dist = MathUtils.getManhattanDistance(p1, p2);
-      if (dist > maxDist) {
-        maxDist = dist;
-        extQuadIdx = o.i;
-      }
-    });
-    return extQuadIdx;
-  }
-
-  private placeExtraction(extQuad: Cell[]): void {
-    const roomsInExtQuadMap = this.getRoomsInCells(extQuad);
-    const extRoomIds = Array.from(roomsInExtQuadMap.keys()).filter(
-      (rid) => !this.placementValidator.isRoomOccupied(rid),
-    );
-
-    if (extRoomIds.length > 0) {
-      const rid = extRoomIds[this.prng.nextInt(0, extRoomIds.length - 1)];
-      const extCells = roomsInExtQuadMap.get(rid);
-      if (extCells && extCells.length > 0) {
-        const c = extCells[0];
-        this.extraction = c;
-        this.placementValidator.occupy(c, OccupantType.Extraction, rid);
-      }
-      return;
-    }
-
-    const available = extQuad.filter(
-      (c) => !this.placementValidator.isCellOccupied(c),
-    );
-    const c = available.length > 0 ? available[0] : extQuad[0];
-    const rid = `room-forced-ext-${c.x}-${c.y}`;
-    c.roomId = rid;
-    this.extraction = c;
-    this.placementValidator.occupy(c, OccupantType.Extraction, rid);
-  }
-
   private placeEnemySpawns(floors: Cell[], spawnPointCount: number): void {
-    const allRoomsMap = this.getRoomsInCells(floors);
+    const allRoomsMap = GeneratorUtils.getRoomsInCells(floors, true);
     GeneratorUtils.placeEnemies({
       prng: this.prng,
       placementValidator: this.placementValidator,
@@ -465,7 +276,7 @@ export class TreeShipGenerator {
   }
 
   private placeObjectives(floors: Cell[]): void {
-    const allRoomsMap = this.getRoomsInCells(floors);
+    const allRoomsMap = GeneratorUtils.getRoomsInCells(floors, true);
     GeneratorUtils.placeObjectives({
       prng: this.prng,
       placementValidator: this.placementValidator,
@@ -498,11 +309,27 @@ export class TreeShipGenerator {
     const squadQuad = quadrants[squadQuadIdx];
 
     // 1. Squad Spawns
-    this.placeSquadSpawns(squadQuad);
+    const squadSpawnInfo = GeneratorUtils.placeSquadSpawns({
+      prng: this.prng,
+      placementValidator: this.placementValidator,
+      squadQuad,
+      excludeCorridors: true,
+    });
+    this.squadSpawn = squadSpawnInfo.squadSpawn;
+    this.squadSpawns = squadSpawnInfo.squadSpawns;
 
     // 2. Extraction Point
-    const extQuadIdx = this.findExtQuadIdx(squadQuadIdx, quadrants, nonEmptyQuads);
-    this.placeExtraction(quadrants[extQuadIdx]);
+    const extQuadIdx = GeneratorUtils.findExtQuadIdx({
+      squadQuadIdx,
+      quadrants,
+      nonEmptyQuads,
+    });
+    this.extraction = GeneratorUtils.placeExtraction({
+      prng: this.prng,
+      placementValidator: this.placementValidator,
+      extQuad: quadrants[extQuadIdx],
+      excludeCorridors: true,
+    });
 
     // 3. Enemy Spawns
     this.placeEnemySpawns(floors, spawnPointCount);

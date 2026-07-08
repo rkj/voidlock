@@ -1,92 +1,30 @@
 import type {
   MapDefinition,
   Cell,
-  Door,
-  SpawnPoint,
-  ObjectiveDefinition,
   Vector2,
-  WallDefinition,
-  Direction} from "../../shared/types";
-import {
-  CellType,
-  BoundaryType,
 } from "../../shared/types";
+import { CellType, BoundaryType } from "../../shared/types";
 import { PRNG } from "../../shared/PRNG";
 import { MapSanitizer } from "../map/MapSanitizer";
 import { Graph } from "../Graph";
-import { PlacementValidator, OccupantType } from "./PlacementValidator";
 import { GeneratorUtils } from "./GeneratorUtils";
 import { MathUtils } from "../../shared/utils/MathUtils";
+import { GridShipGeneratorBase } from "./GridShipGeneratorBase";
 
 type GenCellType = "Void" | "Corridor" | "Room";
 
-export class DenseShipGenerator {
+export class DenseShipGenerator extends GridShipGeneratorBase {
   private prng: PRNG;
-  private width: number;
-  private height: number;
-  private cells: Cell[] = [];
-  private walls: Set<string> = new Set();
-  private doors: Door[] = [];
-  private spawnPoints: SpawnPoint[] = [];
-  private squadSpawn?: Vector2;
-  private squadSpawns?: Vector2[];
-  private objectives: ObjectiveDefinition[] = [];
-  private extraction?: Vector2;
-  private placementValidator: PlacementValidator = new PlacementValidator();
 
   // Internal tracking
   private genMap: GenCellType[];
   private roomIds: string[];
 
   constructor(seed: number, width: number, height: number) {
+    super(width, height);
     this.prng = new PRNG(seed);
-    this.width = width;
-    this.height = height;
     this.genMap = new Array(width * height).fill("Void");
     this.roomIds = new Array(width * height).fill("");
-  }
-
-  private getBoundaryKey(
-    x1: number,
-    y1: number,
-    x2: number,
-    y2: number,
-  ): string {
-    const p1 = `${x1},${y1}`;
-    const p2 = `${x2},${y2}`;
-    return [p1, p2].sort().join("--");
-  }
-
-  /**
-   * Generates a high-density "Dense-Ship" map layout designed for maximum floor coverage.
-   *
-   * The algorithm follows a two-stage approach:
-   * 1. Frame Generation (buildFrame): Create a primary "spine" of horizontal and vertical corridors
-   *    to establish the map's backbone and guarantee some connectivity.
-   * 2. Room Filling (fillPass): Iteratively scan the map and attempt to place rooms of various
-   *    shapes adjacent to existing floors (starting from the spine).
-   *
-   * Features:
-   * - Greedy Growth: Rooms expand until they hit an obstacle or the map edge.
-   * - High Connectivity: Every new room must connect to a parent floor cell via a door.
-   * - High Density: The algorithm continues filling passes until no more rooms can be placed.
-   * - Tactical Complexity: Results in a packed, complex layout with many rooms and short connections.
-   */
-  private buildWallDefinitions(): WallDefinition[] {
-    const mapWalls: WallDefinition[] = [];
-    this.walls.forEach((key) => {
-      const parts = key.split("--").map((p) => p.split(",").map(Number));
-      const c1 = { x: parts[0][0], y: parts[0][1] };
-      const c2 = { x: parts[1][0], y: parts[1][1] };
-      if (c1.x === c2.x) {
-        const maxY = Math.max(c1.y, c2.y);
-        mapWalls.push({ p1: { x: c1.x, y: maxY }, p2: { x: c1.x + 1, y: maxY } });
-      } else {
-        const maxX = Math.max(c1.x, c2.x);
-        mapWalls.push({ p1: { x: maxX, y: c1.y }, p2: { x: maxX, y: c1.y + 1 } });
-      }
-    });
-    return mapWalls;
   }
 
   public generate(
@@ -124,6 +62,12 @@ export class DenseShipGenerator {
 
     MapSanitizer.sanitize(map);
     return map;
+  }
+
+  protected override reset() {
+    super.reset();
+    this.genMap.fill("Void");
+    this.roomIds.fill("");
   }
 
   // --- Debug / Golden Output ---
@@ -194,37 +138,9 @@ export class DenseShipGenerator {
       for (let x = 0; x < this.width; x++) {
         line += symbols[this.getGenType(x, y)];
       }
-      out += `${line  }\n`;
+      out += `${line}\n`;
     }
     return out;
-  }
-
-  private reset() {
-    this.cells = [];
-    this.walls.clear();
-    this.doors = [];
-    this.spawnPoints = [];
-    this.objectives = [];
-    this.extraction = undefined;
-    this.squadSpawn = undefined;
-    this.squadSpawns = undefined;
-    this.genMap.fill("Void");
-    this.roomIds.fill("");
-
-    for (let y = 0; y < this.height; y++) {
-      for (let x = 0; x < this.width; x++) {
-        this.cells.push({
-          x,
-          y,
-          type: CellType.Void,
-        });
-        // Initialize walls
-        this.walls.add(this.getBoundaryKey(x, y, x + 1, y));
-        this.walls.add(this.getBoundaryKey(x, y, x, y + 1));
-        if (x === 0) this.walls.add(this.getBoundaryKey(-1, y, 0, y));
-        if (y === 0) this.walls.add(this.getBoundaryKey(x, -1, x, 0));
-      }
-    }
   }
 
   private buildFrame(): Vector2[] {
@@ -361,7 +277,7 @@ export class DenseShipGenerator {
         const cx = ox + dx;
         const cy = oy + dy;
         if (this.isAdjacent(parent, { x: cx, y: cy })) {
-          this.placeDoor(parent.x, parent.y, cx, cy);
+          this.placeAdjacentDoor(parent.x, parent.y, cx, cy);
           connectionFound = true;
           break;
         }
@@ -383,20 +299,6 @@ export class DenseShipGenerator {
         if (this.roomIds[i]) this.cells[i].roomId = this.roomIds[i];
       }
     }
-  }
-
-  private getRoomsInCells(cells: Cell[]): Map<string, Cell[]> {
-    const roomMap = new Map<string, Cell[]>();
-    cells.forEach((c) => {
-      if (!c.roomId || c.roomId.startsWith("corridor-")) return;
-      let arr = roomMap.get(c.roomId);
-      if (!arr) {
-        arr = [];
-        roomMap.set(c.roomId, arr);
-      }
-      arr.push(c);
-    });
-    return roomMap;
   }
 
   private ensureMinFloors(): Cell[] {
@@ -428,78 +330,45 @@ export class DenseShipGenerator {
     return this.cells.filter((c) => c.type === CellType.Floor);
   }
 
-  private placeSquadSpawns(squadQuad: Cell[]): void {
-    const roomsInSquadQuadMap = this.getRoomsInCells(squadQuad);
-    const squadRoomIds = Array.from(roomsInSquadQuadMap.keys());
-    this.prng.shuffle(squadRoomIds);
-    const maxSquadSpawns = 2;
-    this.squadSpawns = [];
+  private placeEntities(spawnPointCount: number) {
+    const floors = this.ensureMinFloors();
 
-    for (let i = 0; i < Math.min(maxSquadSpawns, squadRoomIds.length); i++) {
-      const cells = roomsInSquadQuadMap.get(squadRoomIds[i]);
-      if (!cells || cells.length === 0) continue;
-      const c = cells[0];
-      if (i === 0) this.squadSpawn = c;
-      this.squadSpawns.push(c);
-      this.placementValidator.occupy(c, OccupantType.SquadSpawn, c.roomId);
-    }
-
-    if (this.squadSpawns.length < maxSquadSpawns) {
-      const available = squadQuad.filter((c) => !this.placementValidator.isCellOccupied(c));
-      this.prng.shuffle(available);
-      while (this.squadSpawns.length < maxSquadSpawns && available.length > 0) {
-        const c = available.pop();
-        if (!c) break;
-        const rid = `room-forced-squad-${this.squadSpawns.length}-${c.x}-${c.y}`;
-        c.roomId = rid;
-        if (this.squadSpawns.length === 0) this.squadSpawn = c;
-        this.squadSpawns.push(c);
-        this.placementValidator.occupy(c, OccupantType.SquadSpawn, rid);
-      }
-    }
-  }
-
-  private findExtQuadIdx(
-    squadQuadIdx: number,
-    quadrants: Cell[][],
-    nonEmptyQuads: { q: Cell[]; i: number }[],
-  ): number {
-    const oppositeMap: Record<number, number> = { 0: 3, 3: 0, 1: 2, 2: 1 };
-    let extQuadIdx = oppositeMap[squadQuadIdx];
-    if (quadrants[extQuadIdx].length > 0) return extQuadIdx;
-
-    let maxDist = -1;
-    nonEmptyQuads.forEach((o) => {
-      const p1 = { x: o.i % 2, y: Math.floor(o.i / 2) };
-      const p2 = { x: squadQuadIdx % 2, y: Math.floor(squadQuadIdx / 2) };
-      const dist = MathUtils.getManhattanDistance(p1, p2);
-      if (dist > maxDist) { maxDist = dist; extQuadIdx = o.i; }
+    const midX = this.width / 2;
+    const midY = this.height / 2;
+    const quadrants: Cell[][] = [[], [], [], []];
+    floors.forEach((c) => {
+      const q = c.x < midX && c.y < midY ? 0 : c.x >= midX && c.y < midY ? 1 : c.x < midX ? 2 : 3;
+      quadrants[q].push(c);
     });
-    return extQuadIdx;
-  }
 
-  private placeExtraction(extQuad: Cell[]): void {
-    const roomsInExtQuadMap = this.getRoomsInCells(extQuad);
-    const extRoomIds = Array.from(roomsInExtQuadMap.keys()).filter(
-      (rid) => !this.placementValidator.isRoomOccupied(rid),
-    );
+    const nonEmptyQuads = quadrants.map((q, i) => ({ q, i })).filter((o) => o.q.length > 0);
+    const squadQuadIdx = nonEmptyQuads[this.prng.nextInt(0, nonEmptyQuads.length - 1)].i;
+    const squadQuad = quadrants[squadQuadIdx];
 
-    if (extRoomIds.length > 0) {
-      const rid = extRoomIds[this.prng.nextInt(0, extRoomIds.length - 1)];
-      const extCells = roomsInExtQuadMap.get(rid);
-      if (extCells && extCells.length > 0) {
-        const c = extCells[0];
-        this.extraction = c;
-        this.placementValidator.occupy(c, OccupantType.Extraction, rid);
-      }
-    } else {
-      const available = extQuad.filter((c) => !this.placementValidator.isCellOccupied(c));
-      const c = available.length > 0 ? available[0] : extQuad[0];
-      const rid = `room-forced-ext-${c.x}-${c.y}`;
-      c.roomId = rid;
-      this.extraction = c;
-      this.placementValidator.occupy(c, OccupantType.Extraction, rid);
-    }
+    const squadSpawnInfo = GeneratorUtils.placeSquadSpawns({
+      prng: this.prng,
+      placementValidator: this.placementValidator,
+      squadQuad,
+      excludeCorridors: true,
+    });
+    this.squadSpawn = squadSpawnInfo.squadSpawn;
+    this.squadSpawns = squadSpawnInfo.squadSpawns;
+
+    const extQuadIdx = GeneratorUtils.findExtQuadIdx({
+      squadQuadIdx,
+      quadrants,
+      nonEmptyQuads,
+    });
+    this.extraction = GeneratorUtils.placeExtraction({
+      prng: this.prng,
+      placementValidator: this.placementValidator,
+      extQuad: quadrants[extQuadIdx],
+      excludeCorridors: true,
+    });
+
+    const allRoomsMap = GeneratorUtils.getRoomsInCells(floors, true);
+    this.placeEnemySpawns(allRoomsMap, floors, spawnPointCount);
+    this.placeObjectives(allRoomsMap, floors);
   }
 
   private placeEnemySpawns(allRoomsMap: Map<string, Cell[]>, floors: Cell[], spawnPointCount: number): void {
@@ -524,31 +393,6 @@ export class DenseShipGenerator {
     });
   }
 
-  private placeEntities(spawnPointCount: number) {
-    const floors = this.ensureMinFloors();
-
-    const midX = this.width / 2;
-    const midY = this.height / 2;
-    const quadrants: Cell[][] = [[], [], [], []];
-    floors.forEach((c) => {
-      const q = c.x < midX && c.y < midY ? 0 : c.x >= midX && c.y < midY ? 1 : c.x < midX ? 2 : 3;
-      quadrants[q].push(c);
-    });
-
-    const nonEmptyQuads = quadrants.map((q, i) => ({ q, i })).filter((o) => o.q.length > 0);
-    const squadQuadIdx = nonEmptyQuads[this.prng.nextInt(0, nonEmptyQuads.length - 1)].i;
-    const squadQuad = quadrants[squadQuadIdx];
-
-    this.placeSquadSpawns(squadQuad);
-
-    const extQuadIdx = this.findExtQuadIdx(squadQuadIdx, quadrants, nonEmptyQuads);
-    this.placeExtraction(quadrants[extQuadIdx]);
-
-    const allRoomsMap = this.getRoomsInCells(floors);
-    this.placeEnemySpawns(allRoomsMap, floors, spawnPointCount);
-    this.placeObjectives(allRoomsMap, floors);
-  }
-
   private getGenType(x: number, y: number): GenCellType {
     if (x < 0 || x >= this.width || y < 0 || y >= this.height) return "Void";
     return this.genMap[y * this.width + x];
@@ -571,17 +415,7 @@ export class DenseShipGenerator {
     );
   }
 
-  private openWall(x: number, y: number, dir: Direction) {
-    let nx = x,
-      ny = y;
-    if (dir === "n") ny--;
-    else if (dir === "e") nx++;
-    else if (dir === "s") ny++;
-    else if (dir === "w") nx--;
-    this.walls.delete(this.getBoundaryKey(x, y, nx, ny));
-  }
-
-  private placeDoor(x1: number, y1: number, x2: number, y2: number) {
+  private placeAdjacentDoor(x1: number, y1: number, x2: number, y2: number) {
     const doorId = `door-${this.doors.length}`;
     this.openWall(x1, y1, y2 < y1 ? "n" : y2 > y1 ? "s" : x2 > x1 ? "e" : "w");
     this.doors.push({
@@ -592,8 +426,8 @@ export class DenseShipGenerator {
       ],
       orientation: x1 === x2 ? "Horizontal" : "Vertical",
       state: "Closed",
-      hp: 50,
-      maxHp: 50,
+      hp: 100,
+      maxHp: 100,
       openDuration: 1,
     });
   }

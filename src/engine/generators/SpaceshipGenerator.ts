@@ -1,18 +1,13 @@
 import type {
   MapDefinition,
-  Cell,
-  Door,
-  SpawnPoint,
-  ObjectiveDefinition,
   Vector2,
-  WallDefinition,
-  Direction} from "../../shared/types";
-import {
-  CellType
+  Direction,
 } from "../../shared/types";
+import { CellType } from "../../shared/types";
 import { PRNG } from "../../shared/PRNG";
 import { MapSanitizer } from "../map/MapSanitizer";
-import { PlacementValidator, OccupantType } from "./PlacementValidator";
+import { OccupantType } from "./PlacementValidator";
+import { GridShipGeneratorBase } from "./GridShipGeneratorBase";
 
 interface Node {
   id: number;
@@ -29,35 +24,12 @@ interface Edge {
   weight: number;
 }
 
-export class SpaceshipGenerator {
+export class SpaceshipGenerator extends GridShipGeneratorBase {
   private prng: PRNG;
-  private width: number;
-  private height: number;
-  private cells: Cell[] = [];
-  private walls: Set<string> = new Set();
-  private doors: Door[] = [];
-  private spawnPoints: SpawnPoint[] = [];
-  private squadSpawn?: Vector2;
-  private squadSpawns?: Vector2[];
-  private objectives: ObjectiveDefinition[] = [];
-  private extraction?: Vector2;
-  private placementValidator: PlacementValidator = new PlacementValidator();
 
   constructor(seed: number, width: number, height: number) {
+    super(width, height);
     this.prng = new PRNG(seed);
-    this.width = width;
-    this.height = height;
-  }
-
-  private getBoundaryKey(
-    x1: number,
-    y1: number,
-    x2: number,
-    y2: number,
-  ): string {
-    const p1 = `${x1},${y1}`;
-    const p2 = `${x2},${y2}`;
-    return [p1, p2].sort().join("--");
   }
 
   public generate(
@@ -65,30 +37,7 @@ export class SpaceshipGenerator {
     _bonusLootCount: number = 0,
   ): MapDefinition {
     this.placementValidator.clear();
-    this.doors = [];
-    this.spawnPoints = [];
-    this.objectives = [];
-    this.squadSpawns = [];
-    this.squadSpawn = undefined;
-    this.extraction = undefined;
-
-    // 1. Initialize Grid (Void) and all boundaries as walls
-    this.cells = Array(this.height * this.width)
-      .fill(null)
-      .map((_, i) => ({
-        x: i % this.width,
-        y: Math.floor(i / this.width),
-        type: CellType.Void,
-      }));
-
-    this.walls.clear();
-    for (let y = 0; y <= this.height; y++) {
-      for (let x = 0; x <= this.width; x++) {
-        if (x < this.width) this.walls.add(this.getBoundaryKey(x, y, x + 1, y));
-        if (y < this.height)
-          this.walls.add(this.getBoundaryKey(x, y, x, y + 1));
-      }
-    }
+    this.reset();
 
     // 2. Constructive Generation
     if (this.width < 12 || this.height < 12) {
@@ -97,35 +46,11 @@ export class SpaceshipGenerator {
       this.generateConstructive(spawnPointCount);
     }
 
-    // 3. Convert walls to WallDefinitions
-    const mapWalls: WallDefinition[] = [];
-    this.walls.forEach((key) => {
-      const parts = key.split("--").map((p) => p.split(",").map(Number));
-      const c1 = { x: parts[0][0], y: parts[0][1] };
-      const c2 = { x: parts[1][0], y: parts[1][1] };
-
-      if (c1.x === c2.x) {
-        // Vertical adjacency -> Horizontal wall
-        const maxY = Math.max(c1.y, c2.y);
-        mapWalls.push({
-          p1: { x: c1.x, y: maxY },
-          p2: { x: c1.x + 1, y: maxY },
-        });
-      } else {
-        // Horizontal adjacency -> Vertical wall
-        const maxX = Math.max(c1.x, c2.x);
-        mapWalls.push({
-          p1: { x: maxX, y: c1.y },
-          p2: { x: maxX, y: c1.y + 1 },
-        });
-      }
-    });
-
     const map: MapDefinition = {
       width: this.width,
       height: this.height,
       cells: this.cells.filter((c) => c.type === CellType.Floor),
-      walls: mapWalls,
+      walls: this.buildWallDefinitions(),
       doors: this.doors,
       spawnPoints: this.spawnPoints,
       squadSpawn: this.squadSpawn,
@@ -558,27 +483,7 @@ export class SpaceshipGenerator {
     }
   }
 
-  private setFloor(x: number, y: number) {
-    const cell = this.getCell(x, y);
-    if (cell) cell.type = CellType.Floor;
-  }
-
-  private getCell(x: number, y: number): Cell | undefined {
-    if (x < 0 || x >= this.width || y < 0 || y >= this.height) return undefined;
-    return this.cells[y * this.width + x];
-  }
-
-  private openWall(x: number, y: number, dir: Direction) {
-    let x2 = x,
-      y2 = y;
-    if (dir === "n") y2--;
-    else if (dir === "e") x2++;
-    else if (dir === "s") y2++;
-    else if (dir === "w") x2--;
-    this.walls.delete(this.getBoundaryKey(x, y, x2, y2));
-  }
-
-  private placeDoor(x: number, y: number, dir: Direction) {
+  protected override placeDoor(x: number, y: number, dir: Direction) {
     const doorId = `door-${this.doors.length}`;
     let segment: Vector2[];
     let orientation: "Horizontal" | "Vertical";

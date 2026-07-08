@@ -1,6 +1,8 @@
 import type { Cell, ObjectiveDefinition, SpawnPoint, Vector2 } from "../../shared/types";
+import { CellType } from "../../shared/types";
 import type { PRNG } from "../../shared/PRNG";
 import { PlacementValidator, OccupantType } from "./PlacementValidator";
+import { MathUtils } from "../../shared/utils/MathUtils";
 
 export class GeneratorUtils {
   /**
@@ -155,5 +157,116 @@ export class GeneratorUtils {
       bonusLoot.push({ x: c.x, y: c.y });
       placementValidator.occupy(c, OccupantType.Loot, c.roomId, false);
     }
+  }
+
+  public static getRoomsInCells(cells: Cell[], excludeCorridors: boolean = false): Map<string, Cell[]> {
+    const roomsMap = new Map<string, Cell[]>();
+    cells.forEach((c) => {
+      if (c.type === CellType.Floor && c.roomId) {
+        if (excludeCorridors && c.roomId.startsWith("corridor-")) return;
+        if (!roomsMap.has(c.roomId)) roomsMap.set(c.roomId, []);
+        roomsMap.get(c.roomId)!.push(c);
+      }
+    });
+    return roomsMap;
+  }
+
+  public static placeSquadSpawns(params: {
+    prng: PRNG;
+    placementValidator: PlacementValidator;
+    squadQuad: Cell[];
+    excludeCorridors?: boolean;
+  }): { squadSpawn: Vector2; squadSpawns: Vector2[] } {
+    const { prng, placementValidator, squadQuad, excludeCorridors = false } = params;
+    const roomsInSquadQuadMap = GeneratorUtils.getRoomsInCells(squadQuad, excludeCorridors);
+    const squadRoomIds = Array.from(roomsInSquadQuadMap.keys());
+    prng.shuffle(squadRoomIds);
+    const maxSquadSpawns = 2;
+    const squadSpawns: Vector2[] = [];
+    let squadSpawn: Vector2 | undefined;
+
+    for (let i = 0; i < Math.min(maxSquadSpawns, squadRoomIds.length); i++) {
+      const cells = roomsInSquadQuadMap.get(squadRoomIds[i]);
+      if (!cells || cells.length === 0) continue;
+      const c = cells[0];
+      if (i === 0) squadSpawn = c;
+      squadSpawns.push({ x: c.x, y: c.y });
+      placementValidator.occupy(c, OccupantType.SquadSpawn, c.roomId);
+    }
+
+    if (squadSpawns.length < maxSquadSpawns) {
+      const available = squadQuad.filter((c) => !placementValidator.isCellOccupied(c));
+      prng.shuffle(available);
+      while (squadSpawns.length < maxSquadSpawns && available.length > 0) {
+        const c = available.pop();
+        if (!c) break;
+        const rid = `room-forced-squad-${squadSpawns.length}-${c.x}-${c.y}`;
+        c.roomId = rid;
+        if (squadSpawns.length === 0) squadSpawn = { x: c.x, y: c.y };
+        squadSpawns.push({ x: c.x, y: c.y });
+        placementValidator.occupy(c, OccupantType.SquadSpawn, rid);
+      }
+    }
+
+    return {
+      squadSpawn: squadSpawn || { x: 0, y: 0 },
+      squadSpawns,
+    };
+  }
+
+  public static findExtQuadIdx(params: {
+    squadQuadIdx: number;
+    quadrants: Cell[][];
+    nonEmptyQuads: { q: Cell[]; i: number }[];
+  }): number {
+    const { squadQuadIdx, quadrants, nonEmptyQuads } = params;
+    const oppositeMap: Record<number, number> = { 0: 3, 3: 0, 1: 2, 2: 1 };
+    let extQuadIdx = oppositeMap[squadQuadIdx];
+    if (quadrants[extQuadIdx].length > 0) return extQuadIdx;
+
+    let maxDist = -1;
+    nonEmptyQuads.forEach((o) => {
+      const p1 = { x: o.i % 2, y: Math.floor(o.i / 2) };
+      const p2 = { x: squadQuadIdx % 2, y: Math.floor(squadQuadIdx / 2) };
+      const dist = MathUtils.getManhattanDistance(p1, p2);
+      if (dist > maxDist) {
+        maxDist = dist;
+        extQuadIdx = o.i;
+      }
+    });
+    return extQuadIdx;
+  }
+
+  public static placeExtraction(params: {
+    prng: PRNG;
+    placementValidator: PlacementValidator;
+    extQuad: Cell[];
+    excludeCorridors?: boolean;
+  }): Vector2 {
+    const { prng, placementValidator, extQuad, excludeCorridors = false } = params;
+    const roomsInExtQuadMap = GeneratorUtils.getRoomsInCells(extQuad, excludeCorridors);
+    const extRoomIds = Array.from(roomsInExtQuadMap.keys()).filter(
+      (rid) => !placementValidator.isRoomOccupied(rid),
+    );
+
+    let extraction: Vector2;
+    if (extRoomIds.length > 0) {
+      const rid = extRoomIds[prng.nextInt(0, extRoomIds.length - 1)];
+      const extCells = roomsInExtQuadMap.get(rid);
+      if (extCells && extCells.length > 0) {
+        const c = extCells[0];
+        extraction = c;
+        placementValidator.occupy(c, OccupantType.Extraction, rid);
+        return { x: extraction.x, y: extraction.y };
+      }
+    }
+
+    const available = extQuad.filter((c) => !placementValidator.isCellOccupied(c));
+    const c = available.length > 0 ? available[0] : extQuad[0];
+    const rid = `room-forced-ext-${c.x}-${c.y}`;
+    c.roomId = rid;
+    extraction = c;
+    placementValidator.occupy(c, OccupantType.Extraction, rid);
+    return { x: extraction.x, y: extraction.y };
   }
 }
