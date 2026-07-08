@@ -109,9 +109,9 @@ export class Pathfinder {
     const path: Vector2[] = [];
     let current: Vector2 | undefined = end;
     while (current && !(current.x === start.x && current.y === start.y)) {
-      path.unshift(current);
+      path.push(current);
       current = parent.get(`${current.x},${current.y}`);
     }
-    return path;
+    return path.reverse();
   }
 }

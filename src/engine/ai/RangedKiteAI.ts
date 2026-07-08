@@ -53,7 +53,7 @@ export class RangedKiteAI implements IEnemyAI {
     return targetSoldier;
   }
 
-  private handleEngageTarget(enemy: Enemy, target: Unit, grid: Grid, pathfinder: Pathfinder): void {
+  private handleEngageTarget(enemy: Enemy, target: Unit, grid: Grid, pathfinder: Pathfinder, state: GameState): void {
     const dist = MathUtils.getDistance(enemy.pos, target.pos);
     const optimalRange = enemy.attackRange - 1;
     const fleeThreshold = 3;
@@ -69,10 +69,28 @@ export class RangedKiteAI implements IEnemyAI {
         }
       }
     } else if (dist > optimalRange) {
-      const path = pathfinder.findPath(MathUtils.toCellCoord(enemy.pos), MathUtils.toCellCoord(target.pos));
-      if (path && path.length > 0) {
-        enemy.path = path;
-        enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);
+      const targetCell = MathUtils.toCellCoord(target.pos);
+      // Check if current path already ends at target cell
+      let pathEndsAtTarget = false;
+      if (enemy.path && enemy.path.length > 0) {
+        const lastCell = enemy.path[enemy.path.length - 1];
+        if (lastCell.x === targetCell.x && lastCell.y === targetCell.y) {
+          pathEndsAtTarget = true;
+        }
+      }
+
+      const enemyIdNum = parseInt(enemy.id.replace(/\D/g, "")) || 0;
+      const interval = 300; // ms
+      const timeToRepath =
+        !pathEndsAtTarget ||
+        ((state.t + (enemyIdNum * 37) % interval) % interval < 16);
+
+      if (timeToRepath) {
+        const path = pathfinder.findPath(MathUtils.toCellCoord(enemy.pos), targetCell);
+        if (path && path.length > 0) {
+          enemy.path = path;
+          enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);
+        }
       }
     } else {
       enemy.path = [];
@@ -82,6 +100,18 @@ export class RangedKiteAI implements IEnemyAI {
 
   think({ enemy, state, grid, pathfinder, los, prng }: ThinkParams): void {
     if (enemy.hp <= 0) return;
+
+    const enemyIdNum = parseInt(enemy.id.replace(/\D/g, "")) || 0;
+    const interval = 200; // ms
+    const needsThink =
+      !enemy.forcedTargetId ||
+      !enemy.path ||
+      enemy.path.length === 0 ||
+      ((state.t + (enemyIdNum * 37) % interval) % interval < 16);
+
+    if (!needsThink) {
+      return;
+    }
 
     let targetSoldier = this.resolveStickyTarget(enemy, state, los);
 
@@ -97,7 +127,7 @@ export class RangedKiteAI implements IEnemyAI {
     }
 
     if (targetSoldier) {
-      this.handleEngageTarget(enemy, targetSoldier, grid, pathfinder);
+      this.handleEngageTarget(enemy, targetSoldier, grid, pathfinder, state);
     } else {
       this.roam(enemy, grid, pathfinder, prng);
     }

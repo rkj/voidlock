@@ -56,12 +56,31 @@ export class SwarmMeleeAI implements IEnemyAI {
     return targetSoldier;
   }
 
-  private handleAttackMode(enemy: Enemy, target: Unit, pathfinder: Pathfinder): void {
+  private handleAttackMode(enemy: Enemy, target: Unit, pathfinder: Pathfinder, state: GameState): void {
     const targetPos = target.pos;
-    const path = pathfinder.findPath({ x: Math.floor(enemy.pos.x), y: Math.floor(enemy.pos.y) }, { x: Math.floor(targetPos.x), y: Math.floor(targetPos.y) }, true);
-    if (path && path.length > 0) {
-      enemy.path = path;
-      enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);
+    const targetCell = { x: Math.floor(targetPos.x), y: Math.floor(targetPos.y) };
+
+    // Check if the current path already leads to the target cell
+    let pathEndsAtTarget = false;
+    if (enemy.path && enemy.path.length > 0) {
+      const lastCell = enemy.path[enemy.path.length - 1];
+      if (lastCell.x === targetCell.x && lastCell.y === targetCell.y) {
+        pathEndsAtTarget = true;
+      }
+    }
+
+    const enemyIdNum = parseInt(enemy.id.replace(/\D/g, "")) || 0;
+    const interval = 300; // ms
+    const timeToRepath =
+      !pathEndsAtTarget ||
+      ((state.t + (enemyIdNum * 37) % interval) % interval < 16);
+
+    if (timeToRepath) {
+      const path = pathfinder.findPath({ x: Math.floor(enemy.pos.x), y: Math.floor(enemy.pos.y) }, targetCell, true);
+      if (path && path.length > 0) {
+        enemy.path = path;
+        enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);
+      }
     }
   }
 
@@ -89,6 +108,18 @@ export class SwarmMeleeAI implements IEnemyAI {
   think({ enemy, state, grid, pathfinder, los, prng }: ThinkParams): void {
     if (enemy.hp <= 0) return;
 
+    const enemyIdNum = parseInt(enemy.id.replace(/\D/g, "")) || 0;
+    const interval = 200; // ms
+    const needsThink =
+      !enemy.forcedTargetId ||
+      !enemy.path ||
+      enemy.path.length === 0 ||
+      ((state.t + (enemyIdNum * 37) % interval) % interval < 16);
+
+    if (!needsThink) {
+      return;
+    }
+
     let targetSoldier = this.resolveStickyTarget(enemy, state, los);
 
     if (!targetSoldier) {
@@ -103,7 +134,7 @@ export class SwarmMeleeAI implements IEnemyAI {
     }
 
     if (targetSoldier) {
-      this.handleAttackMode(enemy, targetSoldier, pathfinder);
+      this.handleAttackMode(enemy, targetSoldier, pathfinder, state);
     } else {
       this.handleRoamMode(enemy, grid, pathfinder, prng);
     }
