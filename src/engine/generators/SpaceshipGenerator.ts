@@ -34,7 +34,6 @@ export class SpaceshipGenerator extends GridShipGeneratorBase {
 
   public generate(
     spawnPointCount: number = 1,
-    _bonusLootCount: number = 0,
   ): MapDefinition {
     this.placementValidator.clear();
     this.reset();
@@ -59,7 +58,6 @@ export class SpaceshipGenerator extends GridShipGeneratorBase {
       objectives: this.objectives,
     };
 
-    MapSanitizer.sanitize(map);
     return map;
   }
 
@@ -114,25 +112,38 @@ export class SpaceshipGenerator extends GridShipGeneratorBase {
     const squadNodes: Node[] = [];
     const maxSquadSpawns = 2;
 
+    const quads: { qx: 0 | 1; qy: 0 | 1 }[] = [
+      { qx: 0, qy: 0 },
+      { qx: 1, qy: 0 },
+      { qx: 0, qy: 1 },
+      { qx: 1, qy: 1 },
+    ];
+    this.prng.shuffle(quads);
+
+    const squadQuad = quads[0];
+    const extractionQuad = quads[1];
+    const objectiveQuad = quads[2];
+    const enemyQuad = quads[3];
+
     // Pick first squad node
-    const squadNode1 = this.pickNodeInQuad({ nodes, cols, rows, qx: 0, qy: 0 });
+    const squadNode1 = this.pickNodeInQuad({ nodes, cols, rows, qx: squadQuad.qx, qy: squadQuad.qy });
     squadNodes.push(squadNode1);
 
     // Pick additional squad nodes in the SAME quadrant
     for (let i = 1; i < maxSquadSpawns; i++) {
-      const node = this.pickNodeInQuad({ nodes, cols, rows, qx: 0, qy: 0, avoid: squadNodes });
+      const node = this.pickNodeInQuad({ nodes, cols, rows, qx: squadQuad.qx, qy: squadQuad.qy, avoid: squadNodes });
       if (node && !squadNodes.some((n) => n.id === node.id)) {
         squadNodes.push(node);
       }
     }
 
-    const extractionNode = this.pickNodeInQuad({ nodes, cols, rows, qx: 1, qy: 1, avoid: squadNodes });
-    const objectiveNode = this.pickNodeInQuad({ nodes, cols, rows, qx: 0, qy: 1, avoid: [...squadNodes, extractionNode] });
+    const extractionNode = this.pickNodeInQuad({ nodes, cols, rows, qx: extractionQuad.qx, qy: extractionQuad.qy, avoid: squadNodes });
+    const objectiveNode = this.pickNodeInQuad({ nodes, cols, rows, qx: objectiveQuad.qx, qy: objectiveQuad.qy, avoid: [...squadNodes, extractionNode] });
 
     const enemySpawnNodes: Node[] = [];
     const avoidForEnemy = [...squadNodes, extractionNode, objectiveNode];
     for (let i = 0; i < spawnPointCount; i++) {
-      const n = this.pickNodeInQuad({ nodes, cols, rows, qx: 1, qy: 0, avoid: [...avoidForEnemy, ...enemySpawnNodes] });
+      const n = this.pickNodeInQuad({ nodes, cols, rows, qx: enemyQuad.qx, qy: enemyQuad.qy, avoid: [...avoidForEnemy, ...enemySpawnNodes] });
       enemySpawnNodes.push(n);
     }
 
@@ -218,38 +229,16 @@ export class SpaceshipGenerator extends GridShipGeneratorBase {
     const rx = node.gridX * nodeSize + this.prng.nextInt(0, nodeSize - w);
     const ry = node.gridY * nodeSize + this.prng.nextInt(0, nodeSize - h);
 
-    const finalRx = Math.max(
-      node.gridX * nodeSize,
-      Math.min(node.centerX, rx, (node.gridX + 1) * nodeSize - w),
-    );
-    const finalRy = Math.max(
-      node.gridY * nodeSize,
-      Math.min(node.centerY, ry, (node.gridY + 1) * nodeSize - h),
-    );
-
-    const adjustedRx =
-      node.centerX >= finalRx && node.centerX < finalRx + w
-        ? finalRx
-        : node.centerX < finalRx
-          ? node.centerX
-          : node.centerX - w + 1;
-    const adjustedRy =
-      node.centerY >= finalRy && node.centerY < finalRy + h
-        ? finalRy
-        : node.centerY < finalRy
-          ? node.centerY
-          : node.centerY - h + 1;
-
     const roomId = `room-${node.gridX}-${node.gridY}`;
     node.roomId = roomId;
 
-    for (let y = adjustedRy; y < adjustedRy + h; y++) {
-      for (let x = adjustedRx; x < adjustedRx + w; x++) {
+    for (let y = ry; y < ry + h; y++) {
+      for (let x = rx; x < rx + w; x++) {
         this.setFloor(x, y);
         const cell = this.getCell(x, y);
         if (cell) cell.roomId = roomId;
-        if (x < adjustedRx + w - 1) this.openWall(x, y, "e");
-        if (y < adjustedRy + h - 1) this.openWall(x, y, "s");
+        if (x < rx + w - 1) this.openWall(x, y, "e");
+        if (y < ry + h - 1) this.openWall(x, y, "s");
       }
     }
   }
