@@ -5,12 +5,14 @@ import { TreeShipGenerator } from "@src/engine/generators/TreeShipGenerator";
 import { MapGenerator } from "@src/engine/MapGenerator";
 import { CellType, BoundaryType } from "@src/shared/types";
 import { Graph } from "@src/engine/Graph";
+import { MapSanitizer } from "@src/engine/map/MapSanitizer";
 
 describe("TreeShipGenerator Nested Room Specific", () => {
   it("should match snapshots for seed 1766029929040", async () => {
     const seed = 1766029929040;
     const generator = new TreeShipGenerator(seed, 8, 8);
     const map = generator.generate();
+    MapSanitizer.sanitize(map);
     const graph = new Graph(map);
 
     const ascii = MapGenerator.toAscii(map);

@@ -3,6 +3,7 @@ import { TreeShipGenerator } from "@src/engine/generators/TreeShipGenerator";
 import { MapGenerator } from "@src/engine/MapGenerator";
 import * as fs from "fs";
 import * as path from "path";
+import { MapSanitizer } from "@src/engine/map/MapSanitizer";
 
 describe("TreeShipGenerator Golden Regression", () => {
   it("should match the golden map (JSON and ASCII) for seed 785411", () => {
@@ -11,6 +12,7 @@ describe("TreeShipGenerator Golden Regression", () => {
     const height = 16;
     const generator = new TreeShipGenerator(seed, width, height);
     const generatedMap = generator.generate(4);
+    MapSanitizer.sanitize(generatedMap);
 
     // 1. JSON Comparison
     const jsonGoldenPath = path.join(
