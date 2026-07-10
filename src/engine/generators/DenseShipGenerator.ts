@@ -29,7 +29,6 @@ export class DenseShipGenerator extends GridShipGeneratorBase {
 
   public generate(
     spawnPointCount: number = 2,
-    _bonusLootCount: number = 0,
   ): MapDefinition {
     this.placementValidator.clear();
     this.reset();
@@ -60,7 +59,6 @@ export class DenseShipGenerator extends GridShipGeneratorBase {
       objectives: this.objectives,
     };
 
-    MapSanitizer.sanitize(map);
     return map;
   }
 
