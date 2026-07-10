@@ -1,6 +1,6 @@
-import type { GameState, Command, CommandType } from "@src/shared/types";
+import type { GameState, Command } from "@src/shared/types";
 
-export interface IGlobalCommandHandler {
-  type: CommandType;
-  handle(state: GameState, cmd: Command): void;
+export interface IGlobalCommandHandler<T extends Command = Command> {
+  type: T["type"];
+  handle(state: GameState, cmd: T): void;
 }

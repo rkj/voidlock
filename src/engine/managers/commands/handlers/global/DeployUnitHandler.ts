@@ -1,6 +1,5 @@
 import type {
   GameState,
-  Command,
   DeployUnitCommand} from "@src/shared/types";
 import {
   CommandType
@@ -9,11 +8,10 @@ import type { IGlobalCommandHandler } from "../../IGlobalCommandHandler";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 
-export class DeployUnitHandler implements IGlobalCommandHandler {
-  public type = CommandType.DEPLOY_UNIT;
+export class DeployUnitHandler implements IGlobalCommandHandler<DeployUnitCommand> {
+  public readonly type = CommandType.DEPLOY_UNIT;
 
-  public handle(state: GameState, cmd: Command): void {
-    const deployCmd = cmd as DeployUnitCommand;
+  public handle(state: GameState, deployCmd: DeployUnitCommand): void {
     const unit = state.units.find((u) => u.id === deployCmd.unitId);
     if (unit && unit.archetypeId !== "vip") {
       // Validate that the target is a valid spawn tile

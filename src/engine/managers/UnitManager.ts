@@ -555,7 +555,8 @@ export class UnitManager {
     }
 
     if (!isAttacking) {
-      return this.movementManager.handleMovement(unit, unit.stats.speed, dt, doors);
+      const moved = this.movementManager.handleMovement(unit, unit.stats.speed, dt, doors);
+      return this.postProcessUnitMovement(moved, unit);
     }
 
     // If we are RUSHing, RETREATing, EXTRACTing, or in IGNORE mode, we SHOULD be allowed to move while attacking
@@ -569,7 +570,8 @@ export class UnitManager {
       unit.activeCommand?.label === "Extracting";
 
     if (canMoveWhileAttacking) {
-      let movedUnit = this.movementManager.handleMovement(unit, unit.stats.speed, dt, doors);
+      const moved = this.movementManager.handleMovement(unit, unit.stats.speed, dt, doors);
+      let movedUnit = this.postProcessUnitMovement(moved, unit);
       if (movedUnit.state === UnitState.Moving) {
         movedUnit = { ...movedUnit, state: UnitState.Attacking };
       }
@@ -577,6 +579,38 @@ export class UnitManager {
     }
 
     return unit;
+  }
+
+  private postProcessUnitMovement(movedUnit: Unit, originalUnit: Unit): Unit {
+    let updated = { ...movedUnit };
+
+    // 1. Reset plan committedUntil if waiting for door (ADR 0056)
+    if (updated.state === UnitState.WaitingForDoor && originalUnit.state !== UnitState.WaitingForDoor) {
+      if (updated.activePlan) {
+        updated.activePlan = { ...updated.activePlan, committedUntil: 0 };
+      }
+    }
+
+    // 2. Clear MOVE_TO command on arrival
+    if (updated.targetPos === undefined && originalUnit.targetPos !== undefined) {
+      if (updated.activeCommand?.type === CommandType.MOVE_TO) {
+        updated.activeCommand = undefined;
+      }
+    }
+
+    // 3. Record position history if cell changed
+    if (updated.positionHistory) {
+      const prevCell = MathUtils.toCellCoord(originalUnit.pos);
+      const newCell = MathUtils.toCellCoord(updated.pos);
+      if (newCell.x !== prevCell.x || newCell.y !== prevCell.y) {
+        const last = updated.positionHistory[updated.positionHistory.length - 1];
+        if (!(last?.x === newCell.x && last.y === newCell.y)) {
+          updated.positionHistory = [...updated.positionHistory, newCell].slice(-6);
+        }
+      }
+    }
+
+    return updated;
   }
 
   private handleIdleUnit(unit: Unit): Unit {

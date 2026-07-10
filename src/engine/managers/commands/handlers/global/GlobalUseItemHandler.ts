@@ -1,6 +1,5 @@
 import type {
   GameState,
-  Command,
   UseItemCommand} from "@src/shared/types";
 import {
   CommandType,
@@ -10,16 +9,15 @@ import type { IGlobalCommandHandler } from "../../IGlobalCommandHandler";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 import type { UnitManager } from "@src/engine/managers/UnitManager";
 
-export class GlobalUseItemHandler implements IGlobalCommandHandler {
-  public type = CommandType.USE_ITEM;
+export class GlobalUseItemHandler implements IGlobalCommandHandler<UseItemCommand> {
+  public readonly type = CommandType.USE_ITEM;
 
   constructor(
     private director: IDirector,
     private unitManager: UnitManager,
   ) {}
 
-  public handle(state: GameState, cmd: Command): void {
-    const useItemCmd = cmd as UseItemCommand;
+  public handle(state: GameState, useItemCmd: UseItemCommand): void {
     const item = ItemLibrary[useItemCmd.itemId];
     const isGlobal =
       item &&

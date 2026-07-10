@@ -61,7 +61,6 @@ describe("MovementManager", () => {
         path: [{ x: 2, y: 1 }],
         stats: { speed: 30 } as any,
         state: UnitState.Idle,
-        activeCommand: { type: CommandType.MOVE_TO } as any,
       } as any;
 
       // dt = 1000ms, speed = 30.
@@ -76,7 +75,6 @@ describe("MovementManager", () => {
       expect(updatedUnit.pos.x).toBe(2.5);
       expect(updatedUnit.pos.y).toBe(1.5);
       expect(updatedUnit.state).toBe(UnitState.Idle);
-      expect(updatedUnit.activeCommand).toBeUndefined();
     });
 
     it("should set state to Moving when not arrived", () => {

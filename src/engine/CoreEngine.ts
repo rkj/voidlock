@@ -9,6 +9,7 @@ import type {
   CommandLogEntry,
   UseItemCommand,
   CoreEngineConfig,
+  CampaignNodeType,
 } from "@src/shared/types";
 import {
   MissionType,
@@ -41,7 +42,7 @@ export class CoreEngine {
   private pathfinder: Pathfinder;
   private los: LineOfSight;
   private state: GameState;
-  private director!: IDirector;
+  private director: IDirector;
 
   private missionManager: MissionManager;
   private doorManager: DoorManager;
@@ -92,7 +93,7 @@ export class CoreEngine {
     this.updateEffectiveTimeScale();
 
     const itemEffectService = new ItemEffectService();
-    this.setupDirector({ ...p, itemEffectService });
+    this.director = this.setupDirector({ ...p, itemEffectService });
     this.commandHandler = new CommandHandler(this.unitManager, this.director);
 
     this.missionManager.setupMission({ state: this.state, map: p.map, enemyManager: this.enemyManager, squadConfig: p.squadConfig, nodeType: p.nodeType, lootManager: this.lootManager });
@@ -140,7 +141,7 @@ export class CoreEngine {
     map: MapDefinition;
     seed: number;
     missionType: MissionType;
-    nodeType?: string;
+    nodeType?: CampaignNodeType;
     campaignNodeId?: string;
     startingThreatLevel: number;
     skipDeployment: boolean;
@@ -160,7 +161,7 @@ export class CoreEngine {
       t: 0,
       seed: p.seed,
       missionType: p.missionType,
-      nodeType: p.nodeType as GameState["nodeType"],
+      nodeType: p.nodeType,
       campaignNodeId: p.campaignNodeId,
       map: {
         ...p.map,
@@ -217,12 +218,12 @@ export class CoreEngine {
     map: MapDefinition;
     missionType: MissionType;
     startingThreatLevel: number;
-    startingPoints?: number;
-    missionDepth: number;
     baseEnemyCount: number;
     enemyGrowthPerMission: number;
+    missionDepth: number;
+    startingPoints?: number;
     itemEffectService: ItemEffectService;
-  }): void {
+  }): IDirector {
     const spawnPoints = p.map.spawnPoints ?? [];
     const effectiveStartingPoints =
       p.startingPoints ??
@@ -230,7 +231,7 @@ export class CoreEngine {
         ? p.baseEnemyCount + p.missionDepth * p.enemyGrowthPerMission
         : 0);
 
-    this.director = new Director({
+    const director = new Director({
       spawnPoints,
       prng: this.prng,
       onSpawn: (enemy) => this.enemyManager.addEnemy(this.state, enemy),
@@ -240,7 +241,8 @@ export class CoreEngine {
       startingPoints: effectiveStartingPoints,
       missionType: p.missionType,
     });
-    this.director.preSpawn();
+    director.preSpawn();
+    return director;
   }
 
   private setupSpawnsAndVisibility(p: {

@@ -1,11 +1,11 @@
-import type { GameState, Command, CommandType } from "@src/shared/types";
+import type { GameState, Command } from "@src/shared/types";
 import type { IGlobalCommandHandler } from "../../IGlobalCommandHandler";
 import type { UnitManager } from "@src/engine/managers/UnitManager";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 
-export class UnitCommandApplier implements IGlobalCommandHandler {
+export class UnitCommandApplier implements IGlobalCommandHandler<Command> {
   constructor(
-    public type: CommandType,
+    public type: Command["type"],
     private unitManager: UnitManager,
     private director: IDirector,
   ) {}

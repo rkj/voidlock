@@ -1,15 +1,15 @@
 import type {
   GameState,
-  Command} from "@src/shared/types";
+  DebugForceLoseCommand} from "@src/shared/types";
 import {
   CommandType,
 } from "@src/shared/types";
 import type { IGlobalCommandHandler } from "../../IGlobalCommandHandler";
 
-export class DebugForceLoseHandler implements IGlobalCommandHandler {
-  public type = CommandType.DEBUG_FORCE_LOSE;
+export class DebugForceLoseHandler implements IGlobalCommandHandler<DebugForceLoseCommand> {
+  public readonly type = CommandType.DEBUG_FORCE_LOSE;
 
-  public handle(state: GameState, _cmd: Command): void {
+  public handle(state: GameState, _cmd: DebugForceLoseCommand): void {
     state.status = "Lost";
   }
 }

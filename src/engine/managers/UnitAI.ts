@@ -46,7 +46,7 @@ export class UnitAI {
       new CombatBehavior(gameGrid),
       new ObjectiveBehavior(gameGrid),
       new ExplorationBehavior(gameGrid),
-    ] as Behavior<AIContext>[];
+    ];
   }
 
   public process(params: UnitAIProcessParams): Unit {

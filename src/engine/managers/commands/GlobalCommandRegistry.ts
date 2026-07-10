@@ -1,17 +1,25 @@
-import type { CommandType, Command, GameState } from "@src/shared/types";
+import type { Command, GameState } from "@src/shared/types";
 import type { IGlobalCommandHandler } from "./IGlobalCommandHandler";
 
-export class GlobalCommandRegistry {
-  private handlers: Map<CommandType, IGlobalCommandHandler> = new Map();
+function isCommandType<T extends Command>(cmd: Command, type: T["type"]): cmd is T {
+  return cmd.type === type;
+}
 
-  public register(handler: IGlobalCommandHandler): void {
-    this.handlers.set(handler.type, handler);
+export class GlobalCommandRegistry {
+  private handlers: Map<Command["type"], (state: GameState, cmd: Command) => void> = new Map();
+
+  public register<T extends Command>(handler: IGlobalCommandHandler<T>): void {
+    this.handlers.set(handler.type, (state: GameState, cmd: Command) => {
+      if (isCommandType<T>(cmd, handler.type)) {
+        handler.handle(state, cmd);
+      }
+    });
   }
 
   public handle(state: GameState, cmd: Command): boolean {
     const handler = this.handlers.get(cmd.type);
     if (handler) {
-      handler.handle(state, cmd);
+      handler(state, cmd);
       return true;
     }
     return false;
