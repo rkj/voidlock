@@ -39,16 +39,15 @@ describe("Regression mz3w: Speed Reset on Unpause", () => {
     // 1. Set speed to 5.0x
     client.setTimeScale(5.0);
     expect(postMessageMock).toHaveBeenCalledWith({
-      type: "SET_TIME_SCALE",
+      type: "SET_TARGET_TIME_SCALE",
       payload: 5.0,
     });
 
     // 2. Pause the game
-    // Note: Pause should set time scale to 0.1 (Active Pause)
     client.pause();
     expect(postMessageMock).toHaveBeenCalledWith({
-      type: "SET_TIME_SCALE",
-      payload: 0.1,
+      type: "SET_PAUSED",
+      payload: true,
     });
 
     // 3. Unpause (Resume)
@@ -58,13 +57,9 @@ describe("Regression mz3w: Speed Reset on Unpause", () => {
       type: "SET_PAUSED",
       payload: false,
     });
-    expect(postMessageMock).toHaveBeenCalledWith({
-      type: "SET_TIME_SCALE",
-      payload: 5.0,
-    });
     expect(postMessageMock).toHaveBeenLastCalledWith({
-      type: "SET_TARGET_TIME_SCALE",
-      payload: 5.0,
+      type: "SET_PAUSED",
+      payload: false,
     });
   });
 
@@ -75,14 +70,10 @@ describe("Regression mz3w: Speed Reset on Unpause", () => {
       type: "SET_PAUSED",
       payload: true,
     });
-    expect(postMessageMock).toHaveBeenCalledWith({
-      type: "SET_TIME_SCALE",
-      payload: 0.1,
-    });
 
     // Change speed while paused
     client.setTimeScale(2.5);
-    // Should NOT send to worker immediately SET_TIME_SCALE, but should send SET_TARGET_TIME_SCALE
+    // Should send SET_TARGET_TIME_SCALE
     expect(postMessageMock).toHaveBeenCalledWith({
       type: "SET_TARGET_TIME_SCALE",
       payload: 2.5,
@@ -93,13 +84,9 @@ describe("Regression mz3w: Speed Reset on Unpause", () => {
       type: "SET_PAUSED",
       payload: false,
     });
-    expect(postMessageMock).toHaveBeenCalledWith({
-      type: "SET_TIME_SCALE",
-      payload: 2.5,
-    });
     expect(postMessageMock).toHaveBeenLastCalledWith({
-      type: "SET_TARGET_TIME_SCALE",
-      payload: 2.5,
+      type: "SET_PAUSED",
+      payload: false,
     });
   });
 });

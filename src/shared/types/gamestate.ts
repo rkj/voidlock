@@ -170,8 +170,6 @@ export type WorkerMessage =
     }
   | { type: "COMMAND"; payload: Command }
   | { type: "QUERY_STATE" }
-  | { type: "SET_TICK_RATE"; payload: number }
-  | { type: "SET_TIME_SCALE"; payload: number }
   | { type: "SET_TARGET_TIME_SCALE"; payload: number }
   | { type: "SET_PAUSED"; payload: boolean }
   | { type: "STOP" };

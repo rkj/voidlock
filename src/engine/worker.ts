@@ -6,40 +6,10 @@ let engine: CoreEngine | null = null;
 let loopId: ReturnType<typeof setInterval> | null = null;
 
 const TICK_RATE = 16; // Fixed 16ms (~60Hz) for smooth state updates
-let timeScale = 1.0; // Default 1.0x speed
 
 function handleInit(msg: WorkerMessage & { type: "INIT" }): void {
   if (loopId) clearInterval(loopId);
-  timeScale = msg.payload.initialTimeScale ?? 1.0;
-  engine = new CoreEngine({
-    map: msg.payload.map,
-    seed: msg.payload.seed,
-    squadConfig: msg.payload.squadConfig,
-    agentControlEnabled: msg.payload.agentControlEnabled,
-    debugOverlayEnabled: msg.payload.debugOverlayEnabled,
-    missionType: msg.payload.missionType,
-    losOverlayEnabled: msg.payload.losOverlayEnabled ?? false,
-    startingThreatLevel: msg.payload.startingThreatLevel,
-    initialTimeScale: timeScale,
-    startPaused: msg.payload.startPaused ?? false,
-    mode: msg.payload.mode ?? EngineMode.Simulation,
-    initialCommandLog: msg.payload.initialCommandLog ?? [],
-    allowTacticalPause: msg.payload.allowTacticalPause ?? true,
-    targetTick: msg.payload.targetTick ?? 0,
-    baseEnemyCount: msg.payload.baseEnemyCount,
-    enemyGrowthPerMission: msg.payload.enemyGrowthPerMission,
-    missionDepth: msg.payload.missionDepth,
-    nodeType: msg.payload.nodeType,
-    campaignNodeId: msg.payload.campaignNodeId,
-    startingPoints: msg.payload.startingPoints,
-    skipDeployment: msg.payload.skipDeployment ?? false,
-    debugSnapshots: msg.payload.debugSnapshots ?? false,
-    debugSnapshotInterval: msg.payload.debugSnapshotInterval ?? 0,
-    initialSnapshots: msg.payload.initialSnapshots ?? [],
-    targetTimeScale: msg.payload.targetTimeScale ?? timeScale,
-    sessionId: msg.payload.sessionId,
-  });
-
+  engine = new CoreEngine(msg.payload);
   // Start loop
   let lastSnapshotCount = 0;
   loopId = setInterval(() => {
@@ -111,18 +81,11 @@ self.onmessage = (e: MessageEvent<WorkerMessage>) => {
     case "STOP":
       handleStop();
       break;
-    case "SET_TIME_SCALE":
-      timeScale = msg.payload;
-      if (engine) engine.setTimeScale(timeScale);
-      break;
     case "SET_TARGET_TIME_SCALE":
       if (engine) engine.setTargetTimeScale(msg.payload);
       break;
     case "SET_PAUSED":
       if (engine) engine.setPaused(msg.payload);
-      break;
-    case "SET_TICK_RATE":
-      // Deprecated or used for debugging frame drops — ignored to enforce smoothness.
       break;
     case "COMMAND":
       if (engine) engine.applyCommand(msg.payload);

@@ -70,8 +70,8 @@ describe("Regression: Voidlock-8hwf Time Clamping", () => {
     client.pause();
     expect(client.getTimeScale()).toBe(0.1);
     expect(postMessageMock).toHaveBeenCalledWith({
-      type: "SET_TIME_SCALE",
-      payload: 0.1,
+      type: "SET_PAUSED",
+      payload: true,
     });
   });
 
@@ -93,8 +93,8 @@ describe("Regression: Voidlock-8hwf Time Clamping", () => {
     client.pause();
     expect(client.getTimeScale()).toBe(0.0);
     expect(postMessageMock).toHaveBeenCalledWith({
-      type: "SET_TIME_SCALE",
-      payload: 0.0,
+      type: "SET_PAUSED",
+      payload: true,
     });
   });
 
@@ -116,7 +116,7 @@ describe("Regression: Voidlock-8hwf Time Clamping", () => {
     client.setTimeScale(0.5);
     expect(client.getTimeScale()).toBe(1.0);
     expect(postMessageMock).toHaveBeenCalledWith({
-      type: "SET_TIME_SCALE",
+      type: "SET_TARGET_TIME_SCALE",
       payload: 1.0,
     });
   });
@@ -139,7 +139,7 @@ describe("Regression: Voidlock-8hwf Time Clamping", () => {
     client.setTimeScale(2.0);
     expect(client.getTimeScale()).toBe(2.0);
     expect(postMessageMock).toHaveBeenCalledWith({
-      type: "SET_TIME_SCALE",
+      type: "SET_TARGET_TIME_SCALE",
       payload: 2.0,
     });
   });

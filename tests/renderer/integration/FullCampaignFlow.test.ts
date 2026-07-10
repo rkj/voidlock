@@ -34,8 +34,6 @@ const mockGameClient = {
   loadReplay: vi.fn(),
   applyCommand: vi.fn(),
   seek: vi.fn(),
-  getFullState: vi.fn(),
-  setTickRate: vi.fn(),
 };
 
 vi.mock("@src/engine/GameClient", () => ({

@@ -9,7 +9,8 @@ import type {
   SquadConfig,
   CommandLogEntry,
   MapGenerationConfig,
-  CampaignNodeType} from "../shared/types";
+  CampaignNodeType,
+  CoreEngineConfig} from "../shared/types";
 import {
   MapGeneratorType,
   UnitStyle,
@@ -142,6 +143,13 @@ export class GameClient {
           return;
         }
 
+        // Authoritative speed/pause state sync from engine settings
+        if (msg.payload.settings) {
+          this.currentScale = msg.payload.settings.timeScale;
+          this.lastNonPausedScale = msg.payload.settings.targetTimeScale;
+          this.isPaused = msg.payload.settings.isPaused;
+          this.allowTacticalPause = msg.payload.settings.allowTacticalPause;
+        }
 
         // Authoritative command sync from engine
         if (msg.payload.commandLog) {
@@ -198,21 +206,16 @@ export class GameClient {
     this.initCommandStream(p.commandLog, p.targetTick);
     this.initSpeedState(p.startPaused, effectiveAllowTacticalPause, p.initialTimeScale);
 
-    this.postInitMessage({
-      seed: p.seed, map, fogOfWarEnabled: p.fogOfWarEnabled, debugOverlayEnabled: p.debugOverlayEnabled,
-      debugSnapshots: p.debugSnapshots, debugSnapshotInterval: p.debugSnapshotInterval,
-      agentControlEnabled: p.agentControlEnabled, unitStyle: p.unitStyle, themeId: p.themeId,
-      squadConfig: p.squadConfig, missionType: p.missionType, losOverlayEnabled: p.losOverlayEnabled,
-      startingThreatLevel: p.startingThreatLevel, baseEnemyCount: p.baseEnemyCount,
-      enemyGrowthPerMission: p.enemyGrowthPerMission, missionDepth: p.missionDepth,
-      startingPoints: p.startingPoints, initialTimeScale: this.computeEffectiveTimeScale(),
-      allowTacticalPause: effectiveAllowTacticalPause, mode: p.mode, initialCommandLog: p.commandLog,
-      initialSnapshots: p.initialSnapshots, targetTick: p.targetTick, nodeType: p.nodeType,
-      campaignNodeId: p.campaignNodeId, skipDeployment: p.skipDeployment,
+    const initConfig: CoreEngineConfig = {
+      ...p,
+      map,
+      initialTimeScale: p.initialTimeScale,
+      allowTacticalPause: effectiveAllowTacticalPause,
       sessionId: this.currentSessionId ?? undefined,
-      startPaused: p.startPaused,
       targetTimeScale: this.currentScale,
-    });
+      initialCommandLog: p.commandLog,
+    };
+    this.postInitMessage(initConfig);
 
     if (p.mode === EngineMode.Simulation && typeof localStorage !== "undefined") {
       this.persistSimulationConfig({
@@ -231,12 +234,6 @@ export class GameClient {
   }
 
   private static resolveInitConfig(cfg: GameClientInitConfig) {
-    const base = GameClient.resolveBaseConfig(cfg);
-    const extra = GameClient.resolveExtraConfig(cfg);
-    return { ...base, ...extra };
-  }
-
-  private static resolveBaseConfig(cfg: GameClientInitConfig) {
     return {
       seed: cfg.seed,
       mapGeneratorType: cfg.mapGeneratorType,
@@ -253,11 +250,6 @@ export class GameClient {
       spawnPointCount: cfg.spawnPointCount ?? 3,
       losOverlayEnabled: cfg.losOverlayEnabled ?? false,
       startingThreatLevel: cfg.startingThreatLevel ?? 0,
-    };
-  }
-
-  private static resolveExtraConfig(cfg: GameClientInitConfig) {
-    return {
       initialTimeScale: cfg.initialTimeScale ?? 1.0,
       startPaused: cfg.startPaused ?? false,
       allowTacticalPause: cfg.allowTacticalPause ?? true,
@@ -357,10 +349,7 @@ export class GameClient {
     this.lastNonPausedScale = clampedScale;
   }
 
-  private computeEffectiveTimeScale(): number {
-    if (!this.isPaused) return this.currentScale;
-    return this.allowTacticalPause ? 0.1 : 0.0;
-  }
+
 
   private postInitMessage(payload: Extract<WorkerMessage, { type: "INIT" }>["payload"]): void {
     const msg: WorkerMessage = { type: "INIT", payload };
@@ -442,33 +431,12 @@ export class GameClient {
     this.worker.postMessage(msg);
   }
 
-  public getFullState() {
-    this.queryState();
-  }
-
-  public setTickRate(rate: number) {
-    const msg: WorkerMessage = {
-      type: "SET_TICK_RATE",
-      payload: rate,
-    };
-    this.worker.postMessage(msg);
-  }
-
   public setTimeScale(scale: number) {
     const minScale = this.allowTacticalPause ? 0.1 : 1.0;
     const effectiveScale = Math.min(Math.max(scale, minScale), 10.0);
-
-    if (this.isPaused) {
-      this.lastNonPausedScale = effectiveScale;
-      // Do not update worker's timeScale immediately, keep at paused value (0.1 or 0.0)
-      // But we DO update the targetTimeScale so it's reflected in the engine state (ADR 0048)
-      this.sendTargetTimeScaleToWorker(effectiveScale);
-    } else {
-      this.currentScale = effectiveScale;
-      this.lastNonPausedScale = effectiveScale;
-      this.sendTimeScaleToWorker(effectiveScale);
-      this.sendTargetTimeScaleToWorker(effectiveScale);
-    }
+    this.currentScale = effectiveScale;
+    this.lastNonPausedScale = effectiveScale;
+    this.sendTargetTimeScaleToWorker(effectiveScale);
   }
 
   public pause() {
@@ -476,9 +444,6 @@ export class GameClient {
       this.isPaused = true;
       this.lastNonPausedScale = this.currentScale;
       this.sendPausedToWorker(true);
-      this.sendTimeScaleToWorker(this.allowTacticalPause ? 0.1 : 0.0);
-      // Ensure targetTimeScale is also synced
-      this.sendTargetTimeScaleToWorker(this.lastNonPausedScale);
     }
   }
 
@@ -487,8 +452,6 @@ export class GameClient {
       this.isPaused = false;
       this.currentScale = this.lastNonPausedScale;
       this.sendPausedToWorker(false);
-      this.sendTimeScaleToWorker(this.currentScale);
-      this.sendTargetTimeScaleToWorker(this.currentScale);
     }
   }
 
@@ -506,8 +469,6 @@ export class GameClient {
     }
     this.isPaused = true;
     this.sendPausedToWorker(true);
-    this.sendTimeScaleToWorker(0.0);
-    this.sendTargetTimeScaleToWorker(0.0);
   }
 
   public unfreezeAfterDialog() {
@@ -515,8 +476,6 @@ export class GameClient {
       this.isPaused = false;
       this.currentScale = this.lastNonPausedScale;
       this.sendPausedToWorker(false);
-      this.sendTimeScaleToWorker(this.currentScale);
-      this.sendTargetTimeScaleToWorker(this.currentScale);
     }
   }
 
@@ -533,14 +492,6 @@ export class GameClient {
 
   public getIsPaused(): boolean {
     return this.isPaused;
-  }
-
-  private sendTimeScaleToWorker(scale: number) {
-    const msg: WorkerMessage = {
-      type: "SET_TIME_SCALE",
-      payload: scale,
-    };
-    this.worker.postMessage(msg);
   }
 
   private sendTargetTimeScaleToWorker(scale: number) {
@@ -583,17 +534,18 @@ export class GameClient {
     };
   }
 
-  public loadReplay(data: ReplayData) {
+  private buildReplayInitConfig(
+    data: ReplayData,
+    targetTick: number,
+    startPaused: boolean,
+    initialTimeScale: number,
+  ): GameClientInitConfig {
     const commandLog: CommandLogEntry[] = data.commands.map((rc) => ({
       tick: rc.t,
       command: rc.cmd,
     }));
 
-    if (data.snapshots) {
-      this.snapshots = data.snapshots;
-    }
-
-    this.init({
+    return {
       seed: data.seed,
       mapGeneratorType: MapGeneratorType.Static,
       mapData: data.map,
@@ -609,13 +561,13 @@ export class GameClient {
       spawnPointCount: 0,
       losOverlayEnabled: false,
       startingThreatLevel: data.startingThreatLevel ?? 0,
-      initialTimeScale: 1.0,
-      startPaused: false,
+      initialTimeScale,
+      startPaused,
       allowTacticalPause: data.allowTacticalPause ?? true,
       mode: EngineMode.Replay,
       commandLog,
       campaignNodeId: undefined,
-      targetTick: 0,
+      targetTick,
       baseEnemyCount: data.baseEnemyCount ?? 3,
       enemyGrowthPerMission: data.enemyGrowthPerMission ?? 1,
       missionDepth: data.missionDepth ?? 0,
@@ -626,52 +578,22 @@ export class GameClient {
       debugSnapshots: true,
       debugSnapshotInterval: 100,
       initialSnapshots: this.snapshots,
-    });
+    };
+  }
+
+  public loadReplay(data: ReplayData) {
+    if (data.snapshots) {
+      this.snapshots = data.snapshots;
+    }
+    const cfg = this.buildReplayInitConfig(data, 0, false, 1.0);
+    this.init(cfg);
   }
 
   public seek(tick: number) {
     const data = this.getReplayData();
     if (!data) return;
-
-    const commandLog: CommandLogEntry[] = data.commands.map((rc) => ({
-      tick: rc.t,
-      command: rc.cmd,
-    }));
-
-    this.init({
-      seed: data.seed,
-      mapGeneratorType: MapGeneratorType.Static,
-      mapData: data.map,
-      fogOfWarEnabled: true,
-      debugOverlayEnabled: false,
-      agentControlEnabled: data.agentControlEnabled ?? true,
-      unitStyle: data.unitStyle ?? UnitStyle.TacticalIcons,
-      themeId: data.themeId ?? "default",
-      squadConfig: data.squadConfig,
-      missionType: data.missionType || MissionType.Default,
-      width: data.map.width,
-      height: data.map.height,
-      spawnPointCount: 0,
-      losOverlayEnabled: false,
-      startingThreatLevel: data.startingThreatLevel ?? 0,
-      initialTimeScale: this.currentScale,
-      startPaused: this.isPaused,
-      allowTacticalPause: data.allowTacticalPause ?? true,
-      mode: EngineMode.Replay,
-      commandLog,
-      campaignNodeId: undefined,
-      targetTick: tick,
-      baseEnemyCount: data.baseEnemyCount ?? 3,
-      enemyGrowthPerMission: data.enemyGrowthPerMission ?? 1,
-      missionDepth: data.missionDepth ?? 0,
-      nodeType: data.nodeType,
-      startingPoints: data.startingPoints,
-      bonusLootCount: data.bonusLootCount ?? 0,
-      skipDeployment: data.skipDeployment ?? true,
-      debugSnapshots: true,
-      debugSnapshotInterval: 100,
-      initialSnapshots: this.snapshots,
-    });
+    const cfg = this.buildReplayInitConfig(data, tick, this.isPaused, this.currentScale);
+    this.init(cfg);
   }
 
   public onStateUpdate(cb: ((state: GameState) => void) | null) {
