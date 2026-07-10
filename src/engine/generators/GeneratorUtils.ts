@@ -125,37 +125,40 @@ export class GeneratorUtils {
 
     // Critical Fallback: if STILL nothing placed, force one anywhere
     if (placed === 0 && count > 0) {
-      const available = floors.find((c) => !placementValidator.isCellOccupied(c)) ?? floors[floors.length - 1];
-      const rid = `room-forced-enemy-fallback-${available.x}-${available.y}`;
-      available.roomId = rid;
+      // Find a cell to place the enemy spawn. We must never stack on SquadSpawn if possible, and prefer the least harmful occupant.
+      const candidates = floors.filter(
+        (c) => placementValidator.getOccupantType(c) !== OccupantType.SquadSpawn
+      );
+      const targetList = candidates.length > 0 ? candidates : floors;
+
+      // Prefer Loot, then EnemySpawn, then Objective/Extraction, then anything else
+      let chosen = targetList.find(
+        (c) => placementValidator.getOccupantType(c) === OccupantType.Loot
+      );
+      if (!chosen) {
+        chosen = targetList.find(
+          (c) => placementValidator.getOccupantType(c) === OccupantType.EnemySpawn
+        );
+      }
+      if (!chosen) {
+        chosen = targetList.find(
+          (c) =>
+            placementValidator.getOccupantType(c) === OccupantType.Objective ||
+            placementValidator.getOccupantType(c) === OccupantType.Extraction
+        );
+      }
+      if (!chosen) {
+        chosen = targetList[0];
+      }
+
+      const rid = `room-forced-enemy-fallback-${chosen.x}-${chosen.y}`;
+      chosen.roomId = rid;
       spawnPoints.push({
         id: `sp-enemy-fallback`,
-        pos: { x: available.x, y: available.y },
+        pos: { x: chosen.x, y: chosen.y },
         radius: 1,
       });
-      placementValidator.occupy(available, OccupantType.EnemySpawn, rid, false);
-    }
-  }
-
-  /**
-   * Places bonus loot in available floor cells.
-   */
-  public static placeLoot(params: {
-    prng: PRNG;
-    placementValidator: PlacementValidator;
-    bonusLoot: Vector2[];
-    floors: Cell[];
-    count: number;
-  }): void {
-    const { prng, placementValidator, bonusLoot, floors, count } = params;
-    
-    const available = floors.filter((c) => !placementValidator.isCellOccupied(c));
-    prng.shuffle(available);
-
-    for (let i = 0; i < Math.min(count, available.length); i++) {
-      const c = available[i];
-      bonusLoot.push({ x: c.x, y: c.y });
-      placementValidator.occupy(c, OccupantType.Loot, c.roomId, false);
+      placementValidator.occupy(chosen, OccupantType.EnemySpawn, rid, false);
     }
   }
 
