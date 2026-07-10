@@ -51,25 +51,21 @@ export class MapFactory {
       case MapGeneratorType.TreeShip:
         map = new TreeShipGenerator(seed, width, height).generate(
           spCount,
-          blCount,
         );
         break;
       case MapGeneratorType.Procedural:
         map = new SpaceshipGenerator(seed, width, height).generate(
           spCount,
-          blCount,
         );
         break;
       case MapGeneratorType.DenseShip:
         map = new DenseShipGenerator(seed, width, height).generate(
           spCount,
-          blCount,
         );
         break;
       default:
         map = new SpaceshipGenerator(seed, width, height).generate(
           spCount,
-          blCount,
         );
     }
 
