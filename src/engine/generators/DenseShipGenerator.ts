@@ -5,7 +5,6 @@ import type {
 } from "../../shared/types";
 import { CellType, BoundaryType } from "../../shared/types";
 import { PRNG } from "../../shared/PRNG";
-import { MapSanitizer } from "../map/MapSanitizer";
 import { Graph } from "../Graph";
 import { GeneratorUtils } from "./GeneratorUtils";
 import { MathUtils } from "../../shared/utils/MathUtils";

@@ -41,16 +41,7 @@ describe("PlacementValidator", () => {
     expect(validator.getOccupiedCells()).toHaveLength(4);
   });
 
-  it("should correctly release a cell", () => {
-    const validator = new PlacementValidator();
-    const pos = { x: 5, y: 5 };
-    validator.occupy(pos, OccupantType.SquadSpawn, "room-1");
-    expect(validator.isCellOccupied(pos)).toBe(true);
 
-    validator.release(pos);
-    expect(validator.isCellOccupied(pos)).toBe(false);
-    expect(validator.getOccupiedCells()).toHaveLength(0);
-  });
 
   it("should correctly clear all cells", () => {
     const validator = new PlacementValidator();

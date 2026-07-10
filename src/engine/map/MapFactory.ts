@@ -44,7 +44,6 @@ export class MapFactory {
     const { width, height, type, seed, spawnPointCount, bonusLootCount } =
       config;
     const spCount = spawnPointCount ?? 1;
-    const blCount = bonusLootCount ?? 0;
     let map: MapDefinition;
 
     switch (type) {

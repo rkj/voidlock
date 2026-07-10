@@ -5,7 +5,6 @@ import type {
 } from "../../shared/types";
 import { CellType } from "../../shared/types";
 import { PRNG } from "../../shared/PRNG";
-import { MapSanitizer } from "../map/MapSanitizer";
 import { OccupantType } from "./PlacementValidator";
 import { GridShipGeneratorBase } from "./GridShipGeneratorBase";
 
