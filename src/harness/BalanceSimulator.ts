@@ -1,5 +1,5 @@
 import { CoreEngine } from "@src/engine/CoreEngine";
-import { DenseShipGenerator } from "@src/engine/generators/DenseShipGenerator";
+import { MapFactory } from "@src/engine/map/MapFactory";
 import { Logger } from "@src/shared/Logger";
 import type {
   SquadConfig,
@@ -8,6 +8,7 @@ import {
   MissionType,
   UnitState,
   CommandType,
+  MapGeneratorType,
 } from "@src/shared/types";
 
 const ITERATIONS = 100; // Final verification
@@ -24,8 +25,12 @@ function runSimulation() {
   for (let i = 0; i < ITERATIONS; i++) {
     const seed = Math.floor(Math.random() * 100000);
     // 8x8 Map
-    const generator = new DenseShipGenerator(seed, 8, 8);
-    const map: MapDefinition = generator.generate();
+    const map: MapDefinition = MapFactory.generate({
+      width: 8,
+      height: 8,
+      type: MapGeneratorType.DenseShip,
+      seed,
+    });
 
     // 4 Soldiers
     const squad: SquadConfig = {
