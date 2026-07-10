@@ -130,12 +130,7 @@ export class PlacementValidator {
     return true;
   }
 
-  /**
-   * Removes an occupant from a cell. Note: does not fully release the room.
-   */
-  public release(pos: Vector2): void {
-    this.occupiedCells.delete(this.getCellKey(pos));
-  }
+
 
   /**
    * Clears all occupied cells and rooms.
