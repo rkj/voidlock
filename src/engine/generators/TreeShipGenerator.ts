@@ -105,7 +105,6 @@ export class TreeShipGenerator extends GridShipGeneratorBase {
 
   public generate(
     spawnPointCount: number = 1,
-    _bonusLootCount: number = 0,
   ): MapDefinition {
     this.placementValidator.clear();
     this.reset();
@@ -132,7 +131,6 @@ export class TreeShipGenerator extends GridShipGeneratorBase {
       objectives: this.objectives,
     };
 
-    MapSanitizer.sanitize(map);
     return map;
   }
 
@@ -388,23 +386,29 @@ export class TreeShipGenerator extends GridShipGeneratorBase {
     }
     for (let x = 3; x <= this.width - 4; x += 4) {
       if (this.prng.next() < 0.8) {
-        const lenUp = this.prng.nextInt(2, Math.floor(this.height / 2) - 2);
+        const maxLenUp = Math.max(2, Math.floor(this.height / 2) - 2);
+        const lenUp = this.prng.nextInt(2, maxLenUp);
         for (let y = 1; y <= lenUp; y++) {
-          this.setFloor(x, aortaY - y);
-          const cell = this.getCell(x, aortaY - y);
+          const targetY = aortaY - y;
+          if (targetY < 1) break;
+          this.setFloor(x, targetY);
+          const cell = this.getCell(x, targetY);
           if (cell) cell.roomId = `corridor-artery-up-${x}`;
-          spineCells.push({ x, y: aortaY - y });
+          spineCells.push({ x, y: targetY });
           if (y === 1) this.openWall(x, aortaY, "n");
-          else this.openWall(x, aortaY - y + 1, "n");
+          else this.openWall(x, targetY + 1, "n");
         }
-        const lenDown = this.prng.nextInt(2, Math.floor(this.height / 2) - 2);
+        const maxLenDown = Math.max(2, Math.floor(this.height / 2) - 2);
+        const lenDown = this.prng.nextInt(2, maxLenDown);
         for (let y = 1; y <= lenDown; y++) {
-          this.setFloor(x, aortaY + y);
-          const cell = this.getCell(x, aortaY + y);
+          const targetY = aortaY + y;
+          if (targetY > this.height - 2) break;
+          this.setFloor(x, targetY);
+          const cell = this.getCell(x, targetY);
           if (cell) cell.roomId = `corridor-artery-down-${x}`;
-          spineCells.push({ x, y: aortaY + y });
+          spineCells.push({ x, y: targetY });
           if (y === 1) this.openWall(x, aortaY, "s");
-          else this.openWall(x, aortaY + y - 1, "s");
+          else this.openWall(x, targetY - 1, "s");
         }
       }
     }
@@ -421,23 +425,29 @@ export class TreeShipGenerator extends GridShipGeneratorBase {
     }
     for (let y = 3; y <= this.height - 4; y += 4) {
       if (this.prng.next() < 0.8) {
-        const lenLeft = this.prng.nextInt(2, Math.floor(this.width / 2) - 2);
+        const maxLenLeft = Math.max(2, Math.floor(this.width / 2) - 2);
+        const lenLeft = this.prng.nextInt(2, maxLenLeft);
         for (let x = 1; x <= lenLeft; x++) {
-          this.setFloor(aortaX - x, y);
-          const cell = this.getCell(aortaX - x, y);
+          const targetX = aortaX - x;
+          if (targetX < 1) break;
+          this.setFloor(targetX, y);
+          const cell = this.getCell(targetX, y);
           if (cell) cell.roomId = `corridor-artery-left-${y}`;
-          spineCells.push({ x: aortaX - x, y });
+          spineCells.push({ x: targetX, y });
           if (x === 1) this.openWall(aortaX, y, "w");
-          else this.openWall(aortaX - x + 1, y, "w");
+          else this.openWall(targetX + 1, y, "w");
         }
-        const lenRight = this.prng.nextInt(2, Math.floor(this.width / 2) - 2);
+        const maxLenRight = Math.max(2, Math.floor(this.width / 2) - 2);
+        const lenRight = this.prng.nextInt(2, maxLenRight);
         for (let x = 1; x <= lenRight; x++) {
-          this.setFloor(aortaX + x, y);
-          const cell = this.getCell(aortaX + x, y);
+          const targetX = aortaX + x;
+          if (targetX > this.width - 2) break;
+          this.setFloor(targetX, y);
+          const cell = this.getCell(targetX, y);
           if (cell) cell.roomId = `corridor-artery-right-${y}`;
-          spineCells.push({ x: aortaX + x, y });
+          spineCells.push({ x: targetX, y });
           if (x === 1) this.openWall(aortaX, y, "e");
-          else this.openWall(aortaX + x - 1, y, "e");
+          else this.openWall(targetX - 1, y, "e");
         }
       }
     }
@@ -451,25 +461,31 @@ export class TreeShipGenerator extends GridShipGeneratorBase {
     for (let x = 2; x < this.width - 2; x += 4) {
       if (Math.abs(x - midX) < 3) continue;
       if (this.prng.next() < 0.7) {
-        const lenUp = this.prng.nextInt(2, Math.floor(this.height / 4) + 2);
+        const maxLenUp = Math.max(2, Math.floor(this.height / 4) + 2);
+        const lenUp = this.prng.nextInt(2, maxLenUp);
         for (let y = 1; y <= lenUp; y++) {
-          if (this.getCell(x, midY - y)?.type === CellType.Floor) break;
-          this.setFloor(x, midY - y);
-          const cell = this.getCell(x, midY - y);
+          const targetY = midY - y;
+          if (targetY < 1) break;
+          if (this.getCell(x, targetY)?.type === CellType.Floor) break;
+          this.setFloor(x, targetY);
+          const cell = this.getCell(x, targetY);
           if (cell) cell.roomId = `corridor-artery-up-${x}`;
-          spineCells.push({ x, y: midY - y });
+          spineCells.push({ x, y: targetY });
           if (y === 1) this.openWall(x, midY, "n");
-          else this.openWall(x, midY - y + 1, "n");
+          else this.openWall(x, targetY + 1, "n");
         }
-        const lenDown = this.prng.nextInt(2, Math.floor(this.height / 4) + 2);
+        const maxLenDown = Math.max(2, Math.floor(this.height / 4) + 2);
+        const lenDown = this.prng.nextInt(2, maxLenDown);
         for (let y = 1; y <= lenDown; y++) {
-          if (this.getCell(x, midY + y)?.type === CellType.Floor) break;
-          this.setFloor(x, midY + y);
-          const cell = this.getCell(x, midY + y);
+          const targetY = midY + y;
+          if (targetY > this.height - 2) break;
+          if (this.getCell(x, targetY)?.type === CellType.Floor) break;
+          this.setFloor(x, targetY);
+          const cell = this.getCell(x, targetY);
           if (cell) cell.roomId = `corridor-artery-down-${x}`;
-          spineCells.push({ x, y: midY + y });
+          spineCells.push({ x, y: targetY });
           if (y === 1) this.openWall(x, midY, "s");
-          else this.openWall(x, midY + y - 1, "s");
+          else this.openWall(x, targetY - 1, "s");
         }
       }
     }
@@ -483,25 +499,31 @@ export class TreeShipGenerator extends GridShipGeneratorBase {
     for (let y = 2; y < this.height - 2; y += 4) {
       if (Math.abs(y - midY) < 3) continue;
       if (this.prng.next() < 0.7) {
-        const lenLeft = this.prng.nextInt(2, Math.floor(this.width / 4) + 2);
+        const maxLenLeft = Math.max(2, Math.floor(this.width / 4) + 2);
+        const lenLeft = this.prng.nextInt(2, maxLenLeft);
         for (let x = 1; x <= lenLeft; x++) {
-          if (this.getCell(midX - x, y)?.type === CellType.Floor) break;
-          this.setFloor(midX - x, y);
-          const cell = this.getCell(midX - x, y);
+          const targetX = midX - x;
+          if (targetX < 1) break;
+          if (this.getCell(targetX, y)?.type === CellType.Floor) break;
+          this.setFloor(targetX, y);
+          const cell = this.getCell(targetX, y);
           if (cell) cell.roomId = `corridor-artery-left-${y}`;
-          spineCells.push({ x: midX - x, y });
+          spineCells.push({ x: targetX, y });
           if (x === 1) this.openWall(midX, y, "w");
-          else this.openWall(midX - x + 1, y, "w");
+          else this.openWall(targetX + 1, y, "w");
         }
-        const lenRight = this.prng.nextInt(2, Math.floor(this.width / 4) + 2);
+        const maxLenRight = Math.max(2, Math.floor(this.width / 4) + 2);
+        const lenRight = this.prng.nextInt(2, maxLenRight);
         for (let x = 1; x <= lenRight; x++) {
-          if (this.getCell(midX + x, y)?.type === CellType.Floor) break;
-          this.setFloor(midX + x, y);
-          const cell = this.getCell(midX + x, y);
+          const targetX = midX + x;
+          if (targetX > this.width - 2) break;
+          if (this.getCell(targetX, y)?.type === CellType.Floor) break;
+          this.setFloor(targetX, y);
+          const cell = this.getCell(targetX, y);
           if (cell) cell.roomId = `corridor-artery-right-${y}`;
-          spineCells.push({ x: midX + x, y });
+          spineCells.push({ x: targetX, y });
           if (x === 1) this.openWall(midX, y, "e");
-          else this.openWall(midX + x - 1, y, "e");
+          else this.openWall(targetX - 1, y, "e");
         }
       }
     }
