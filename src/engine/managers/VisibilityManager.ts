@@ -2,6 +2,9 @@ import type { GameState } from "../../shared/types";
 import { UnitState } from "../../shared/types";
 import type { LineOfSight } from "../LineOfSight";
 import { DoorManager } from "./DoorManager";
+import { MathUtils } from "../../shared/utils/MathUtils";
+import { MapUtils } from "../../shared/utils/MapUtils";
+import { VisibilityUtils } from "../../shared/utils/VisibilityUtils";
 
 interface UnitVisibilityCache {
   lastX: number;
@@ -112,5 +115,39 @@ export class VisibilityManager {
     state.discoveredCells = discoveredArr;
     state.visibleCellsSet = new Set(visibleArr);
     state.discoveredCellsSet = new Set(discoveredArr);
+  }
+
+  public revealSpawnArea(state: GameState): void {
+    const map = state.map;
+    const spawnRoomIds = new Set<string>();
+    MapUtils.getSquadSpawns(map).forEach((sp) => {
+      const cell = map.cells.find(
+        (c) => c.x === Math.floor(sp.x) && c.y === Math.floor(sp.y),
+      );
+      if (cell?.roomId) spawnRoomIds.add(cell.roomId);
+    });
+
+    if (spawnRoomIds.size > 0) {
+      map.cells.forEach((cell) => {
+        if (cell.roomId && spawnRoomIds.has(cell.roomId)) {
+          VisibilityUtils.markCellDiscovered(state, cell.x, cell.y);
+        }
+      });
+    } else {
+      // Fallback: just reveal the specific spawn points if no rooms
+      MapUtils.getSquadSpawns(map).forEach((sp) => {
+        const cell = MathUtils.toCellCoord(sp);
+        VisibilityUtils.markCellDiscovered(state, cell.x, cell.y);
+      });
+    }
+  }
+
+  public revealVIPs(state: GameState): void {
+    state.units.forEach((u) => {
+      if (u.archetypeId === "vip") {
+        const cell = MathUtils.toCellCoord(u.pos);
+        VisibilityUtils.markCellDiscovered(state, cell.x, cell.y);
+      }
+    });
   }
 }

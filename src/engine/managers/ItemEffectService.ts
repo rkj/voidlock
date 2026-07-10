@@ -9,6 +9,7 @@ import {
 import type { ItemEffectHandler } from "../interfaces/IDirector";
 import { ITEMS, DIRECTOR } from "../config/GameConstants";
 import { MathUtils } from "../../shared/utils/MathUtils";
+import { VisibilityUtils } from "../../shared/utils/VisibilityUtils";
 
 export class ItemEffectService implements ItemEffectHandler {
   public handleUseItem(state: GameState, cmd: UseItemCommand): void {
@@ -114,13 +115,7 @@ export class ItemEffectService implements ItemEffectHandler {
     const ty = Math.floor(targetPos.y + dy);
     if (tx < 0 || tx >= state.map.width || ty < 0 || ty >= state.map.height) return;
 
-    if (state.gridState) {
-      state.gridState[ty * state.map.width + tx] |= 2;
-    }
-    const key = MathUtils.cellKey({ x: tx, y: ty });
-    if (!(state.discoveredCellsSet?.has(key) ?? state.discoveredCells.includes(key))) {
-      state.discoveredCells.push(key);
-    }
+    VisibilityUtils.markCellDiscovered(state, tx, ty);
   }
 
   private handleMine(state: GameState, cmd: UseItemCommand): void {

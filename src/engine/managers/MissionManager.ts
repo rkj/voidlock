@@ -491,4 +491,26 @@ export class MissionManager {
       state.status = "Lost";
     }
   }
+
+  public handlePrologueRescue(state: GameState): void {
+    if (state.missionType !== MissionType.Prologue) return;
+
+    let rescued = false;
+    const nextUnits = state.units.map((u) => {
+      if (u.hp <= 0 && u.state !== UnitState.Dead && u.state !== UnitState.Extracted) {
+        rescued = true;
+        return {
+          ...u,
+          hp: Math.floor(u.innateMaxHp * 0.5), // Heal to 50%
+          state: UnitState.Idle,
+        };
+      }
+      return u;
+    });
+
+    if (rescued) {
+      state.units = nextUnits;
+      state.stats.prologueRescues = (state.stats.prologueRescues || 0) + 1;
+    }
+  }
 }

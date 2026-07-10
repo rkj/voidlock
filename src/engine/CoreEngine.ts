@@ -11,7 +11,6 @@ import type {
   CoreEngineConfig,
 } from "@src/shared/types";
 import {
-  UnitState,
   MissionType,
   EngineMode,
   CommandType,
@@ -19,7 +18,6 @@ import {
 import { PRNG } from "../shared/PRNG";
 import { Logger } from "@src/shared/Logger";
 import { MathUtils } from "../shared/utils/MathUtils";
-import { MapUtils } from "../shared/utils/MapUtils";
 import { GameGrid } from "./GameGrid";
 import { Pathfinder } from "./Pathfinder";
 import { LineOfSight } from "./LineOfSight";
@@ -253,7 +251,9 @@ export class CoreEngine {
   }): void {
     // Mission-specific Spawns
     if (p.missionType === MissionType.EscortVIP) {
-      this.spawnVIPsWithReveal(p.map);
+      const vips = this.unitSpawner.spawnVIPs(p.map);
+      vips.forEach((vip) => this.addUnit(vip));
+      this.visibilityManager.revealVIPs(this.state);
     }
 
     // Spawn units based on squadConfig
@@ -261,59 +261,8 @@ export class CoreEngine {
     squadUnits.forEach((unit) => this.addUnit(unit));
 
     // Reveal spawn area and update initial visibility
-    this.revealSpawnArea(p.map);
+    this.visibilityManager.revealSpawnArea(this.state);
     this.visibilityManager.updateVisibility(this.state, this.doorManager);
-  }
-
-  private spawnVIPsWithReveal(map: MapDefinition): void {
-    const vips = this.unitSpawner.spawnVIPs(map);
-    vips.forEach((vip) => {
-      this.addUnit(vip);
-      const cell = MathUtils.toCellCoord(vip.pos);
-      const vipCellKey = MathUtils.cellKey(vip.pos);
-      if (!(this.state.discoveredCellsSet?.has(vipCellKey) ?? this.state.discoveredCells.includes(vipCellKey))) {
-        this.state.discoveredCells.push(vipCellKey);
-        if (this.state.gridState) {
-          this.state.gridState[cell.y * map.width + cell.x] |= 2;
-        }
-      }
-    });
-  }
-
-  private revealSpawnArea(map: MapDefinition): void {
-    const spawnRoomIds = new Set<string>();
-    MapUtils.getSquadSpawns(map).forEach((sp) => {
-      const cell = map.cells.find(
-        (c) => c.x === Math.floor(sp.x) && c.y === Math.floor(sp.y),
-      );
-      if (cell?.roomId) spawnRoomIds.add(cell.roomId);
-    });
-
-    if (spawnRoomIds.size > 0) {
-      map.cells.forEach((cell) => {
-        if (cell.roomId && spawnRoomIds.has(cell.roomId)) {
-          const key = `${cell.x},${cell.y}`;
-          if (!(this.state.discoveredCellsSet?.has(key) ?? this.state.discoveredCells.includes(key))) {
-            this.state.discoveredCells.push(key);
-            if (this.state.gridState) {
-              this.state.gridState[cell.y * map.width + cell.x] |= 2;
-            }
-          }
-        }
-      });
-    } else {
-      // Fallback: just reveal the specific spawn points if no rooms
-      MapUtils.getSquadSpawns(map).forEach((sp) => {
-        const cell = MathUtils.toCellCoord(sp);
-        const key = MathUtils.cellKey(sp);
-        if (!(this.state.discoveredCellsSet?.has(key) ?? this.state.discoveredCells.includes(key))) {
-          this.state.discoveredCells.push(key);
-          if (this.state.gridState) {
-            this.state.gridState[cell.y * map.width + cell.x] |= 2;
-          }
-        }
-      });
-    }
   }
 
   private autoAssignExploration(): void {
@@ -684,77 +633,10 @@ export class CoreEngine {
       );
 
       // 7.5. Scripted Rescue (Prologue only)
-      if (this.state.missionType === MissionType.Prologue) {
-        let rescued = false;
-        const nextUnits = this.state.units.map((u) => {
-          if (u.hp <= 0 && u.state !== UnitState.Dead && u.state !== UnitState.Extracted) {
-            rescued = true;
-            return {
-              ...u,
-              hp: Math.floor(u.innateMaxHp * 0.5), // Heal to 50%
-              state: UnitState.Idle,
-            };
-          }
-          return u;
-        });
-
-        if (rescued) {
-          this.state.units = nextUnits;
-          this.state.stats.prologueRescues = (this.state.stats.prologueRescues || 0) + 1;
-        }
-      }
+      this.missionManager.handlePrologueRescue(this.state);
 
       // 8. Cleanup Death (Must be after both Unit and Enemy updates)
-      let statsChanged = false;
-      let newCasualties = this.state.stats.casualties;
-
-      const nextUnits = this.state.units.map((unit) => {
-        if (unit.hp <= 0 && unit.state !== UnitState.Dead) {
-          statsChanged = true;
-          newCasualties++;
-
-          const updatedUnit = {
-            ...unit,
-            state: UnitState.Dead,
-            carriedObjectiveId: undefined,
-          };
-
-          if (unit.carriedObjectiveId) {
-            const objectiveId = unit.carriedObjectiveId;
-            this.state.objectives = this.state.objectives.map((o) => {
-              if (o.id === objectiveId) {
-                const updatedObj = {
-                  ...o,
-                  state: "Pending" as const,
-                  targetCell: MathUtils.toCellCoord(unit.pos),
-                };
-
-                if (objectiveId.startsWith("artifact")) {
-                  this.lootManager.spawnLoot(
-                    this.state,
-                    "artifact_heavy",
-                    unit.pos,
-                    o.id,
-                  );
-                }
-                return updatedObj;
-              }
-              return o;
-            });
-          }
-          return updatedUnit;
-        }
-        return unit;
-      });
-
-      this.state.units = nextUnits;
-
-      if (statsChanged) {
-        this.state.stats = {
-          ...this.state.stats,
-          casualties: newCasualties,
-        };
-      }
+      this.unitManager.cleanupDeaths(this.state, this.lootManager);
 
       // 8. Win/Loss
       this.missionManager.checkWinLoss(this.state);

@@ -597,4 +597,60 @@ export class UnitManager {
   public executeCommand(params: ExecuteCommandParams): Unit {
     return this.commandExecutor.executeCommand(params);
   }
+
+  /**
+   * Cleans up dead units, records casualties, drops carried objectives, and spawns heavy artifacts.
+   */
+  public cleanupDeaths(state: GameState, lootManager: LootManager): void {
+    let statsChanged = false;
+    let newCasualties = state.stats.casualties;
+
+    const nextUnits = state.units.map((unit) => {
+      if (unit.hp <= 0 && unit.state !== UnitState.Dead) {
+        statsChanged = true;
+        newCasualties++;
+
+        const updatedUnit = {
+          ...unit,
+          state: UnitState.Dead,
+          carriedObjectiveId: undefined,
+        };
+
+        if (unit.carriedObjectiveId) {
+          const objectiveId = unit.carriedObjectiveId;
+          state.objectives = state.objectives.map((o) => {
+            if (o.id === objectiveId) {
+              const updatedObj = {
+                ...o,
+                state: "Pending" as const,
+                targetCell: MathUtils.toCellCoord(unit.pos),
+              };
+
+              if (objectiveId.startsWith("artifact")) {
+                lootManager.spawnLoot(
+                  state,
+                  "artifact_heavy",
+                  unit.pos,
+                  o.id,
+                );
+              }
+              return updatedObj;
+            }
+            return o;
+          });
+        }
+        return updatedUnit;
+      }
+      return unit;
+    });
+
+    state.units = nextUnits;
+
+    if (statsChanged) {
+      state.stats = {
+        ...state.stats,
+        casualties: newCasualties,
+      };
+    }
+  }
 }
