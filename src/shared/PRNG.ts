@@ -20,6 +20,9 @@ export class PRNG {
   }
 
   public nextInt(min: number, max: number): number {
+    if (max < min) {
+      throw new Error(`PRNG.nextInt: max (${max}) cannot be less than min (${min})`);
+    }
     return Math.floor(this.next() * (max - min + 1)) + min;
   }
 
