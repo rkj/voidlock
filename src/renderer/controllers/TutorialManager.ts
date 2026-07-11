@@ -91,6 +91,7 @@ export class TutorialManager {
   private lastMenuState: string | null = null;
   private lastSelectionHash: string | null = null;
   private timeoutTimer: number | null = null;
+  private lastState: GameState | null = null;
 
   
   private get prologueSteps(): TutorialStep[] {
@@ -431,6 +432,7 @@ export class TutorialManager {
   }
 
   private onGameStateUpdate = (state: GameState) => {
+    this.lastState = state;
     try {
         if (!this.isActive || this.isBlockingMessageActive) return;
 
@@ -659,7 +661,7 @@ export class TutorialManager {
       if (step.timeoutMs) {
           this.timeoutTimer = window.setTimeout(() => {
               Logger.info(`Tutorial: Step ${step.id} timed out after ${step.timeoutMs}ms. Advancing.`);
-              this.advanceStep(state);
+              this.advanceStep(this.lastState ?? state);
           }, step.timeoutMs);
       }
       

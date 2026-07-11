@@ -223,4 +223,33 @@ describe("TutorialManager", () => {
     
     expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "objective_completed" }), expect.any(Function));
   });
+
+  it("should advance with the latest updated state on timeout (voidlock-onoud)", () => {
+    vi.useFakeTimers();
+    manager.enable();
+    
+    const state = createBaseState();
+    state.t = 16;
+    
+    // We register the listener
+    const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
+    listener(state); // Enters 'observe'
+
+    // Force step index to point to 'ui_tour' (which has a timeout of 100 ticks / time based)
+    // Wait, let's complete 'observe' so it naturally enters 'ui_tour'
+    state.units[0].pos = { x: 3, y: 1 };
+    listener(state); // Enters 'ui_tour' which has timeoutMs
+
+    // While waiting for the timeout, the game state updates (e.g. units move, tick increases)
+    const updatedState = { ...state, t: 500 };
+    listener(updatedState); // updates lastState inside TutorialManager
+
+    // Trigger timers to fire the timeout of ui_tour
+    vi.runAllTimers();
+
+    // Verify it advanced to 'pause' using the updated state (lastState)
+    // Check if the current step is now 'pause' (index 2)
+    expect((manager as any).currentStepIndex).toBe(2);
+    vi.useRealTimers();
+  });
 });
