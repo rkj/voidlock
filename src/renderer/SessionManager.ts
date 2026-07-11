@@ -9,6 +9,20 @@ export class SessionManager {
       SessionManager.STORAGE_KEY,
       JSON.stringify({ screenId, isCampaign }),
     );
+    localStorage.setItem(
+      `${SessionManager.STORAGE_KEY}_screen_${screenId}`,
+      JSON.stringify({ isCampaign }),
+    );
+  }
+
+  public getScreenCampaignContext(screenId: ScreenId): boolean {
+    const data = localStorage.getItem(`${SessionManager.STORAGE_KEY}_screen_${screenId}`);
+    if (!data) return false;
+    try {
+      return !!JSON.parse(data).isCampaign;
+    } catch {
+      return false;
+    }
   }
 
   public loadState(): { screenId: ScreenId; isCampaign: boolean } | null {

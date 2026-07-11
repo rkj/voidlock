@@ -177,7 +177,8 @@ export class ScreenManager {
     ];
 
     if (validScreens.includes(hash)) {
-      this.onScreenChange(hash, this.currentIsCampaign);
+      const isCampaign = this.sessionManager.getScreenCampaignContext(hash);
+      this.onScreenChange(hash, isCampaign);
     }
   }
 

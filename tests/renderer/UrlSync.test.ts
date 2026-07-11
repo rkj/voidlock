@@ -81,4 +81,25 @@ describe("ScreenManager URL Sync", () => {
     expect(window.location.hash).toBe("");
     expect(screenManager.getCurrentScreen()).toBe("main-menu");
   });
+
+  it("should propagate the correct isCampaign flag on back/forward hash changes (voidlock-4rj05)", () => {
+    // 1. Go to equipment with campaign active
+    screenManager.show("equipment", true, true);
+    expect(screenManager.getCurrentScreen()).toBe("equipment");
+
+    // 2. Go to settings (not in campaign)
+    screenManager.show("settings", true, false);
+    expect(screenManager.getCurrentScreen()).toBe("settings");
+
+    // Reset internal transition state for JSDOM test environment
+    (screenManager as any).isInternalTransition = false;
+
+    // 3. Simulate browser back navigation (hash changes back to #equipment)
+    window.location.hash = "equipment";
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+
+    // 4. Verify that the correct screen is loaded with isCampaign = true (retrieved from context)
+    expect(screenManager.getCurrentScreen()).toBe("equipment");
+    expect(onExternalChange).toHaveBeenLastCalledWith("equipment", true);
+  });
 });
