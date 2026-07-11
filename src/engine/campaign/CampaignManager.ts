@@ -1,5 +1,7 @@
 import type { CampaignSoldier, CampaignState, CampaignNode, CampaignOverrides, MissionReport } from "@src/shared/campaign_types";
+import { CampaignStateSchema } from "@src/shared/campaign_types";
 import type { GameRules } from "@src/shared/campaign_types";
+import { Logger } from "@src/shared/Logger";
 import { PRNG } from "@src/shared/PRNG";
 import { MapGeneratorType } from "@src/shared/types";
 import type { StorageProvider } from "../persistence/StorageProvider";
@@ -30,9 +32,76 @@ export class CampaignManager {
     return this.state;
   }
 
-  /**
-   * Loads the campaign state from storage.
-   */
+  private validateAndLoadState(data: unknown): boolean {
+    if (!data) return false;
+
+    // Deep clone to avoid mutating the cached object in memory
+    const cloned = structuredClone(data);
+
+    if (cloned && typeof cloned === "object") {
+      const stateObj = cloned as any;
+      if (!stateObj.version) {
+        stateObj.version = "1.0.0";
+      }
+      if (stateObj.seed === undefined) {
+        stateObj.seed = 0;
+      }
+      if (!stateObj.rules) {
+        stateObj.rules = {
+          mode: "Custom",
+          difficulty: "Clone",
+          deathRule: "Clone",
+          allowTacticalPause: true,
+          mapGeneratorType: "DenseShip",
+          difficultyScaling: 1.0,
+          resourceScarcity: 1.0,
+          startingScrap: 500,
+          mapGrowthRate: 0.5,
+          baseEnemyCount: 3,
+          enemyGrowthPerMission: 1.0,
+          economyMode: "Open",
+          skipPrologue: false,
+        };
+      } else {
+        // Handle partial rules
+        if (!stateObj.rules.mode) stateObj.rules.mode = "Custom";
+        if (!stateObj.rules.difficulty) stateObj.rules.difficulty = "Clone";
+        if (!stateObj.rules.deathRule) stateObj.rules.deathRule = "Clone";
+        if (stateObj.rules.allowTacticalPause === undefined) stateObj.rules.allowTacticalPause = true;
+        if (!stateObj.rules.mapGeneratorType) stateObj.rules.mapGeneratorType = "DenseShip";
+        if (stateObj.rules.difficultyScaling === undefined) stateObj.rules.difficultyScaling = 1.0;
+        if (stateObj.rules.resourceScarcity === undefined) stateObj.rules.resourceScarcity = 1.0;
+        if (stateObj.rules.startingScrap === undefined) stateObj.rules.startingScrap = 500;
+        if (stateObj.rules.mapGrowthRate === undefined) stateObj.rules.mapGrowthRate = 0.5;
+        if (stateObj.rules.baseEnemyCount === undefined) stateObj.rules.baseEnemyCount = 3;
+        if (stateObj.rules.enemyGrowthPerMission === undefined) stateObj.rules.enemyGrowthPerMission = 1.0;
+        if (!stateObj.rules.economyMode) stateObj.rules.economyMode = "Open";
+        if (stateObj.rules.skipPrologue === undefined) stateObj.rules.skipPrologue = false;
+      }
+      if (!stateObj.nodes) {
+        stateObj.nodes = [];
+      }
+      if (!stateObj.roster) {
+        stateObj.roster = [];
+      }
+    }
+
+    const result = CampaignStateSchema.safeParse(cloned);
+    if (!result.success) {
+      Logger.warn(
+        "CampaignManager: Validation failed for campaign state:",
+        result.error.message
+      );
+      return false;
+    }
+
+    this.state = result.data;
+    if (this.state.saveVersion < 1) {
+      this.state.saveVersion = 1;
+    }
+    return true;
+  }
+
   public load(): boolean {
     const oldKey = "voidlock_campaign_state";
     if (STORAGE_KEY !== oldKey) {
@@ -45,7 +114,9 @@ export class CampaignManager {
 
     const data = this.storage.load(STORAGE_KEY);
     if (data) {
-      this.state = data as CampaignState;
+      if (!this.validateAndLoadState(data)) {
+        return false;
+      }
       if (this.migrateNodePositions()) {
         this.storage.save(STORAGE_KEY, this.state);
       }
@@ -70,7 +141,9 @@ export class CampaignManager {
     if (this.storage.loadWithSync) {
       const data = await this.storage.loadWithSync<CampaignState>(STORAGE_KEY);
       if (data) {
-        this.state = data;
+        if (!this.validateAndLoadState(data)) {
+          return false;
+        }
         if (this.migrateNodePositions()) {
           this.storage.save(STORAGE_KEY, this.state);
         }

@@ -8,7 +8,6 @@ describe("CampaignManager Validation (voidlock-g8ed)", () => {
   let storage: MockStorageProvider;
 
   beforeEach(() => {
-    
     storage = new MockStorageProvider();
     manager = new CampaignManager(storage, new MetaManager(new MockStorageProvider()));
   });
@@ -22,7 +21,7 @@ describe("CampaignManager Validation (voidlock-g8ed)", () => {
     expect(manager.getState()).toBeNull();
   });
 
-  it("should load state with missing roster fields as-is (no patching)", () => {
+  it("should load state with missing roster fields and patch/default them", () => {
     const incompleteState = {
       version: "0.1.0",
       seed: 12345,
@@ -36,7 +35,7 @@ describe("CampaignManager Validation (voidlock-g8ed)", () => {
         deathRule: "Clone",
         allowTacticalPause: true,
         mapGeneratorType: "DenseShip",
-        economyMode: "Normal",
+        economyMode: "Open",
         difficultyScaling: 1.0,
         resourceScarcity: 1.0,
         baseEnemyCount: 3,
@@ -56,9 +55,11 @@ describe("CampaignManager Validation (voidlock-g8ed)", () => {
     const state = manager.getState();
     expect(state!.roster[0].id).toBe("s1");
     expect(state!.roster[0].name).toBe("Broken");
+    expect(state!.roster[0].hp).toBe(100);
+    expect(state!.roster[0].status).toBe("Healthy");
   });
 
-  it("should load state with invalid node types as-is (no patching)", () => {
+  it("should fail validation and return false for state with invalid node types", () => {
     const stateWithInvalidNodes = {
       version: "0.1.0",
       seed: 123,
@@ -72,7 +73,7 @@ describe("CampaignManager Validation (voidlock-g8ed)", () => {
         deathRule: "Clone",
         allowTacticalPause: true,
         mapGeneratorType: "DenseShip",
-        economyMode: "Normal",
+        economyMode: "Open",
         difficultyScaling: 1.0,
         resourceScarcity: 1.0,
         baseEnemyCount: 3,
@@ -95,8 +96,8 @@ describe("CampaignManager Validation (voidlock-g8ed)", () => {
     storage.save("voidlock_campaign_state", stateWithInvalidNodes);
 
     const loaded = manager.load();
-    expect(loaded).toBe(true);
+    expect(loaded).toBe(false);
     const loadedState = manager.getState();
-    expect(loadedState!.nodes[0].type).toBe("INVALID_TYPE");
+    expect(loadedState).toBeNull();
   });
 });

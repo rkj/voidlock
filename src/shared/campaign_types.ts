@@ -10,10 +10,11 @@ import {
   CampaignNodeSchema,
   SoldierMissionResultSchema,
   MissionReportSchema,
-  CampaignStateSchema,
   CampaignSummarySchema,
   MetaStatsSchema,
+  CampaignStateSchema,
 } from "./schemas/campaign";
+export { CampaignStateSchema };
 
 /**
  * Difficulty presets for the campaign.
