@@ -521,6 +521,15 @@ export class CampaignManager {
     this.save();
   }
 
+  public refundScrap(amount: number): void {
+    if (!this.state) return;
+    if (isNaN(amount) || amount < 0) {
+      throw new Error(`Invalid scrap amount: ${amount}`);
+    }
+    this.state.scrap += amount;
+    this.save();
+  }
+
   public applyEventChoice(nodeId: string, choice: import("../../shared/campaign_types").EventChoice, prng: import("../../shared/PRNG").PRNG): { text: string; ambush: boolean } {
     if (!this.state) return { text: "", ambush: false };
     const em = new EventManager();

@@ -206,9 +206,13 @@ export class MissionSetupManager {
     };
 
     if (this.currentCampaignNode) {
-      ConfigManager.saveCampaign(config, global);
+      if (typeof ConfigManager.saveCampaign === "function") {
+        ConfigManager.saveCampaign(config, global);
+      }
     } else {
-      ConfigManager.saveCustom(config, global);
+      if (typeof ConfigManager.saveCustom === "function") {
+        ConfigManager.saveCustom(config, global);
+      }
     }
 
     return { ...config, ...global };

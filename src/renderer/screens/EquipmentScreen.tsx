@@ -26,6 +26,7 @@ export interface EquipmentScreenConfig {
   modalService: ModalService;
   currentSquad: SquadConfig;
   onBack: (config: SquadConfig) => void;
+  onSave?: (config: SquadConfig) => void;
   onUpdate?: () => void;
   onLaunch?: (config: SquadConfig) => void;
   isShop?: boolean;
@@ -43,6 +44,7 @@ export class EquipmentScreen {
   private reviveMode: boolean = false;
   private onLaunch?: (config: SquadConfig) => void;
   private onBack: (config: SquadConfig) => void;
+  private onSave?: (config: SquadConfig) => void;
   private onUpdate?: () => void;
   private inspector: SoldierInspector;
   private isShop: boolean = false;
@@ -66,6 +68,7 @@ export class EquipmentScreen {
       modalService,
       currentSquad,
       onBack,
+      onSave,
       onUpdate,
       onLaunch,
       isShop = false,
@@ -82,6 +85,7 @@ export class EquipmentScreen {
     if (!this.config.inventory) this.config.inventory = {};
     this.applyDefaults();
     this.onBack = onBack;
+    this.onSave = onSave;
     this.onUpdate = onUpdate;
     this.onLaunch = onLaunch;
     this.isShop = isShop;
@@ -168,6 +172,9 @@ export class EquipmentScreen {
   }
 
   public hide() {
+    if (this.onSave) {
+      this.onSave(this.config);
+    }
     this.container.style.display = "none";
     this.inputDispatcher.popContext("equipment");
   }
@@ -720,6 +727,17 @@ export class EquipmentScreen {
               onClick={() => {
                 const current = this.config.inventory?.[item.id] || 0;
                 if (current > 0) {
+                  const s = this.isCampaign ? this.manager.getState() : null;
+                  if (s) {
+                    if (typeof this.manager.refundScrap === "function") {
+                      this.manager.refundScrap(item.cost);
+                    } else {
+                      s.scrap += item.cost;
+                      if (typeof (this.manager as any).save === "function") {
+                        (this.manager as any).save();
+                      }
+                    }
+                  }
                   this.config.inventory[item.id] = current - 1;
                   this.render();
                 }

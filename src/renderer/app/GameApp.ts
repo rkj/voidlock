@@ -301,6 +301,20 @@ export class GameApp {
       modalService: this.registry.modalService,
       currentSquad: this.registry.missionSetupManager.currentSquad,
       onBack: (config: SquadConfig) => this.registry.navigationOrchestrator.onEquipmentBack(config),
+      onSave: (config: SquadConfig) => {
+        this.registry.missionSetupManager.currentSquad = config;
+        this.registry.missionSetupManager.saveCurrentConfig();
+        config.soldiers.forEach((soldier) => {
+          if (soldier.id) {
+            this.registry.campaignManager.assignEquipment(soldier.id, {
+              rightHand: soldier.rightHand,
+              leftHand: soldier.leftHand,
+              body: soldier.body,
+              feet: soldier.feet,
+            });
+          }
+        });
+      },
       onUpdate: () => this.registry.campaignShell.refresh(),
       onLaunch: (config: SquadConfig) => {
         if (this.registry.missionSetupManager.currentMissionType === MissionType.Prologue) {

@@ -194,8 +194,8 @@ describe("GameApp Map Generator Repro", () => {
     // Verify ConfigManager.saveCustom was called
     expect(ConfigManager.saveCustom).toHaveBeenCalled();
 
-    // Check if the saved config has the correct generator type
-    const lastCall = vi.mocked(ConfigManager.saveCustom).mock.calls[0][0];
+    const calls = vi.mocked(ConfigManager.saveCustom).mock.calls;
+    const lastCall = calls[calls.length - 1][0];
     expect(lastCall.mapGeneratorType).toBe(MapGeneratorType.TreeShip);
   });
 });
