@@ -13,6 +13,7 @@ import type { GameGrid } from "../../GameGrid";
 import { isCellDiscovered } from "../../../shared/VisibilityUtils";
 import { MathUtils } from "../../../shared/utils/MathUtils";
 import { Logger } from "../../../shared/Logger";
+import { AI } from "../../config/GameConstants";
 
 type ExplContext = BehaviorContext & ExplorationContext;
 
@@ -75,7 +76,7 @@ function shouldSwitchToNewTarget(
     x: newTarget.x + 0.5,
     y: newTarget.y + 0.5,
   });
-  return newDist < oldDist * 0.7 || unit.state === UnitState.Idle;
+  return newDist < oldDist * AI.EXPLORATION_SWITCH_THRESHOLD || unit.state === UnitState.Idle;
 }
 
 function handleDifferentTarget(
@@ -192,7 +193,7 @@ function shouldReevaluateTarget(
     return { reevaluate: true, unit: { ...unit, explorationTarget: undefined } };
   }
 
-  const checkInterval = 1000;
+  const checkInterval = AI.EXPLORATION_CHECK_INTERVAL;
   const lastCheck = Math.floor((state.t - dt) / checkInterval);
   const currentCheck = Math.floor(state.t / checkInterval);
   if (

@@ -17,6 +17,7 @@ import type { LineOfSight } from "../../LineOfSight";
 import type { GameGrid } from "../../GameGrid";
 import { Logger } from "../../../shared/Logger";
 import { calculateTravelTimeMs } from "./BehaviorUtils";
+import { AI } from "../../config/GameConstants";
 
 interface ThreatEntry {
   enemy: { pos: Vector2; hp: number };
@@ -354,14 +355,14 @@ export class SafetyBehavior implements Behavior<AIContext> {
       .map((enemy) => ({ enemy, distance: MathUtils.getDistance(currentUnit.pos, enemy.pos) }))
       .sort((a, b) => 1 / (b.distance + 1) - 1 / (a.distance + 1));
 
-    const isLowHP = currentUnit.hp < currentUnit.maxHp * 0.25;
+    const isLowHP = currentUnit.hp < currentUnit.maxHp * AI.LOW_HP_THRESHOLD;
     const nearbyAllies = state.units.filter(
       (u) =>
         u.id !== currentUnit.id &&
         u.hp > 0 &&
         u.state !== UnitState.Extracted &&
         u.state !== UnitState.Dead &&
-        MathUtils.getDistance(currentUnit.pos, u.pos) <= 5,
+        MathUtils.getDistance(currentUnit.pos, u.pos) <= AI.ISOLATION_RADIUS,
     );
     const isIsolated = nearbyAllies.length === 0 && threats.length > 0;
     const isAvoidMode = currentUnit.engagementPolicy === "AVOID" && threats.length > 0;

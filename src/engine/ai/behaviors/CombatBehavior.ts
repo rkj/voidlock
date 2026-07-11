@@ -10,6 +10,7 @@ import type { IDirector } from "../../interfaces/IDirector";
 import { isCellVisible } from "../../../shared/VisibilityUtils";
 import { MathUtils } from "../../../shared/utils/MathUtils";
 import { calculateTravelTimeMs } from "./BehaviorUtils";
+import { AI } from "../../config/GameConstants";
 
 interface ProfileHandlerParams {
   currentUnit: Unit;
@@ -78,7 +79,7 @@ function moveTowardsTargetCell(
 
 function handleRushProfile(params: ProfileHandlerParams): BehaviorResult | null {
   const { primaryThreat, dist } = params;
-  if (dist <= 1.5) return null;
+  if (dist <= AI.RUSH_DISTANCE_THRESHOLD) return null;
 
   const targetCell = {
     x: Math.floor(primaryThreat.pos.x),
@@ -90,7 +91,7 @@ function handleRushProfile(params: ProfileHandlerParams): BehaviorResult | null 
 function handleRetreatProfile(params: ProfileHandlerParams): BehaviorResult | null {
   const { currentUnit, primaryThreat, dist, doors, gameGrid } = params;
   if (currentUnit.engagementPolicy === "AVOID") return null;
-  if (dist >= currentUnit.stats.attackRange * 0.8) return null;
+  if (dist >= currentUnit.stats.attackRange * AI.RETREAT_DISTANCE_FACTOR) return null;
 
   const currentCell = {
     x: Math.floor(currentUnit.pos.x),

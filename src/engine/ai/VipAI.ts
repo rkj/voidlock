@@ -10,6 +10,7 @@ import {
 } from "../../shared/types";
 import { isCellVisible, isCellDiscovered } from "../../shared/VisibilityUtils";
 import { MathUtils } from "../../shared/utils/MathUtils";
+import { AI } from "../config/GameConstants";
 
 export class VipAI {
   constructor(private grid: Grid) {}
@@ -34,7 +35,7 @@ export class VipAI {
       const closestEnemy = this.getClosest(vip.pos, visibleEnemies);
       const dist = MathUtils.getDistance(vip.pos, closestEnemy.pos);
 
-      if (dist < 5) {
+      if (dist < AI.VIP_FLEE_DISTANCE) {
         const fleeTarget = this.findFleeTarget(
           vip.pos,
           closestEnemy.pos,
@@ -84,7 +85,7 @@ export class VipAI {
       const closestAlly = this.getClosest(vip.pos, allies);
       const dist = MathUtils.getDistance(vip.pos, closestAlly.pos);
 
-      if (dist > 2) {
+      if (dist > AI.VIP_FOLLOW_DISTANCE) {
         // Move towards ally but don't stack perfectly (Pathfinder handles grid cells)
         return {
           type: CommandType.MOVE_TO,
@@ -127,7 +128,7 @@ export class VipAI {
     ];
 
     for (const dir of directions) {
-      for (let dist = 1; dist <= 4; dist++) {
+      for (let dist = AI.VIP_FLEE_SEARCH_MIN; dist <= AI.VIP_FLEE_SEARCH_MAX; dist++) {
         const tx = Math.floor(start.x + dir.x * dist);
         const ty = Math.floor(start.y + dir.y * dist);
 

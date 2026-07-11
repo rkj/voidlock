@@ -7,7 +7,7 @@ import type { Unit, GameState, AIPlan } from "../../../shared/types";
 import type { BehaviorContext } from "../../interfaces/AIContext";
 import { MathUtils } from "../../../shared/utils/MathUtils";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
-import { SPEED_NORMALIZATION_CONST, ITEMS } from "../../config/GameConstants";
+import { SPEED_NORMALIZATION_CONST, ITEMS, AI } from "../../config/GameConstants";
 import { Logger } from "../../../shared/Logger";
 import type { GameGrid } from "../../GameGrid";
 
@@ -134,7 +134,7 @@ function handleExtractionInteraction(
   const isExplicitExtract =
     unit.activeCommand?.type === CommandType.EXTRACT ||
     unit.activeCommand?.label === "Extracting";
-  const isLowHP = unit.hp < unit.maxHp * 0.25;
+  const isLowHP = unit.hp < unit.maxHp * AI.LOW_HP_THRESHOLD;
   
   const isMapDiscovered = context.isMapFullyDiscovered;
 
