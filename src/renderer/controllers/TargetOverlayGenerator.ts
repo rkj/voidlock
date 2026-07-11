@@ -103,23 +103,38 @@ export class TargetOverlayGenerator {
     return options;
   }
 
+  private static _cachedMap: any = null;
+  private static _cachedIntersections: { x: number; y: number; connections: number }[] = [];
+
   private static generateIntersection(gameState: GameState): OverlayOption[] {
+    if (this._cachedMap !== gameState.map) {
+      this._cachedMap = gameState.map;
+      this._cachedIntersections = [];
+      gameState.map.cells.forEach((cell) => {
+        if (cell.type !== CellType.Floor) return;
+        let connections = 0;
+        const boundaries = (gameState.map.boundaries ?? []).filter(
+          (b: BoundaryDefinition) => (b.x1 === cell.x && b.y1 === cell.y) || (b.x2 === cell.x && b.y2 === cell.y),
+        );
+        boundaries.forEach((b: BoundaryDefinition) => {
+          if (b.type === BoundaryType.Open || b.type === BoundaryType.Door) connections++;
+        });
+        if (connections === 1 || connections >= 3) {
+          this._cachedIntersections.push({ x: cell.x, y: cell.y, connections });
+        }
+      });
+    }
+
     const options: OverlayOption[] = [];
     let intersectionCounter = 0;
-    gameState.map.cells.forEach((cell) => {
-      if (cell.type !== CellType.Floor) return;
-      if (!isCellDiscovered(gameState, cell.x, cell.y)) return;
-      let connections = 0;
-      const boundaries = (gameState.map.boundaries ?? []).filter(
-        (b: BoundaryDefinition) => (b.x1 === cell.x && b.y1 === cell.y) || (b.x2 === cell.x && b.y2 === cell.y),
-      );
-      boundaries.forEach((b: BoundaryDefinition) => {
-        if (b.type === BoundaryType.Open || b.type === BoundaryType.Door) connections++;
+    this._cachedIntersections.forEach((item) => {
+      if (!isCellDiscovered(gameState, item.x, item.y)) return;
+      options.push({
+        key: this.getRoomKey(intersectionCounter),
+        label: item.connections === 1 ? t(I18nKeys.menu.label_dead_end) : t(I18nKeys.menu.label_intersection),
+        pos: { x: item.x, y: item.y }
       });
-      if (connections === 1 || connections >= 3) {
-        options.push({ key: this.getRoomKey(intersectionCounter), label: connections === 1 ? t(I18nKeys.menu.label_dead_end) : t(I18nKeys.menu.label_intersection), pos: { x: cell.x, y: cell.y } });
-        intersectionCounter++;
-      }
+      intersectionCounter++;
     });
     return options;
   }

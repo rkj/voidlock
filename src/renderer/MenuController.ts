@@ -48,6 +48,8 @@ export class MenuController {
   private lastFullMap: MapDefinition | null = null;
   private tutorialManager: TutorialManager | null = null;
   private lastState: GameState | null = null;
+  private _cachedOverlayKey: string | null = null;
+  private _cachedOverlayOptions: OverlayOption[] = [];
 
   constructor(private client: GameClient) {
     this.stateMachine = new MenuStateMachine();
@@ -79,9 +81,17 @@ export class MenuController {
     return this.tutorialManager.isActionAllowed(action.toString());
   }
 
+  private clearOverlayCache() {
+    this._cachedOverlayKey = null;
+    this._cachedOverlayOptions = [];
+    this.selection.overlayOptions = [];
+  }
+
   public reset() {
     this.stateMachine.reset();
     this.selection.reset();
+    this._cachedOverlayKey = null;
+    this._cachedOverlayOptions = [];
   }
 
   public clearDiscoveryOrder() {
@@ -164,7 +174,7 @@ export class MenuController {
         // Direct cell selection for actions that support it (Move To, some items)
           this.selection.pendingTargetLocation = cell;
           this.selection.pendingTargetId = null;
-          this.selection.overlayOptions = [];
+          this.clearOverlayCache();
 
           if (
             this.selection.pendingUnitIds &&
@@ -323,7 +333,7 @@ export class MenuController {
     if (option?.pos) {
       this.selection.pendingTargetLocation = option.pos;
       this.selection.pendingTargetId = option.id || null;
-      this.selection.overlayOptions = [];
+      this.clearOverlayCache();
 
       const item = this.selection.pendingItemId
         ? ItemLibrary[this.selection.pendingItemId]
@@ -387,7 +397,7 @@ export class MenuController {
     const targetState = this.stateMachine.pop();
 
     if (leavingState === "TARGET_SELECT" || leavingState === "UNIT_SELECT") {
-      this.selection.overlayOptions = [];
+      this.clearOverlayCache();
     }
 
     if (
@@ -567,6 +577,42 @@ export class MenuController {
   }
 
   private populateOverlays(fullState: GameState) {
+    const keyParts = [
+      this.stateMachine.state,
+      this.selection.pendingAction || "",
+      this.selection.pendingLabel || "",
+      this.selection.pendingItemId || "",
+      this.selection.pendingTargetId || "",
+      (fullState.units || []).map(u => {
+        const px = u.pos?.x ?? "";
+        const py = u.pos?.y ?? "";
+        return `${u.id}:${px},${py}:${u.hp ?? ""}:${u.carriedObjectiveId ?? ""}`;
+      }).join(","),
+      (fullState.enemies || []).map(e => {
+        if (!e.pos) return "";
+        const cell = MathUtils.toCellCoord(e.pos);
+        return isCellVisible(fullState, cell.x, cell.y) ? `${e.id}:${cell.x},${cell.y}` : "";
+      }).join(","),
+      (fullState.loot || []).map(l => {
+        if (!l.pos) return "";
+        const cell = MathUtils.toCellCoord(l.pos);
+        return isCellDiscovered(fullState, cell.x, cell.y) ? `${l.id}:${cell.x},${cell.y}` : "";
+      }).join(","),
+      (fullState.objectives || []).map(o => {
+        const tx = o.targetCell?.x ?? "";
+        const ty = o.targetCell?.y ?? "";
+        return `${o.id}:${o.state ?? ""}:${!!o.visible}:${tx},${ty}`;
+      }).join(","),
+      (this.discovery?.roomOrder || []).join(",")
+    ];
+    const cacheKey = keyParts.join("|");
+    if (this._cachedOverlayKey === cacheKey) {
+      this.selection.overlayOptions = this._cachedOverlayOptions;
+      return;
+    }
+
+    this._cachedOverlayKey = cacheKey;
+
     if (this.selection.pendingAction === CommandType.MOVE_TO) {
       if (this.selection.pendingLabel === "Collecting") {
         this.selection.overlayOptions = TargetOverlayGenerator.generate(
@@ -641,6 +687,8 @@ export class MenuController {
         this.discovery,
       );
     }
+
+    this._cachedOverlayOptions = this.selection.overlayOptions;
   }
 
   private isOptionDisabled(
