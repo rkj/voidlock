@@ -52,12 +52,10 @@ describe("MenuController Shift Queueing", () => {
   });
 
   it("should set queue: true when isShiftHeld is true", () => {
-    controller.selection.isShiftHeld = true;
-
     // Select Order: EXPLORE (1 -> 3)
     controller.handleMenuInput("1", mockState); // ORDERS
     controller.handleMenuInput("3", mockState); // EXPLORE
-    controller.handleMenuInput("2", mockState); // ALL UNITS (u1=1, ALL=2)
+    controller.handleMenuInput("2", mockState, true); // ALL UNITS (u1=1, ALL=2)
 
     expect(mockClient.applyCommand).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -68,12 +66,10 @@ describe("MenuController Shift Queueing", () => {
   });
 
   it("should set queue: false (or undefined/false) when isShiftHeld is false", () => {
-    controller.selection.isShiftHeld = false;
-
     // Select Order: EXPLORE (1 -> 3)
     controller.handleMenuInput("1", mockState); // ORDERS
     controller.handleMenuInput("3", mockState); // EXPLORE
-    controller.handleMenuInput("2", mockState); // ALL UNITS (u1=1, ALL=2)
+    controller.handleMenuInput("2", mockState, false); // ALL UNITS (u1=1, ALL=2)
 
     const call = mockClient.applyCommand.mock.calls[0][0];
     expect(call.queue).toBeFalsy();

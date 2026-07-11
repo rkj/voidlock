@@ -98,9 +98,7 @@ export class MenuController {
 
   public handleMenuInput(key: string, gameState: GameState, shiftHeld: boolean = false): void {
     this.lastState = gameState;
-    if (shiftHeld) {
-      this.selection.isShiftHeld = true;
-    }
+    this.selection.isShiftHeld = shiftHeld;
 
     const config = MENU_CONFIG[this.stateMachine.state];
     let option: MenuOptionDefinition | undefined;
