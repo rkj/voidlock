@@ -8,6 +8,7 @@ import type { AIPlan } from "../../../shared/types";
 
 export class VipBehavior implements Behavior<BehaviorContext> {
   public readonly name = "Vip";
+  public readonly priority = -1;
 
   constructor(
     private vipAi: VipAI,

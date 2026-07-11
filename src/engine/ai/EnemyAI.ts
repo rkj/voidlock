@@ -19,8 +19,13 @@ export interface IEnemyAI {
   think(params: ThinkParams): void;
 }
 
-export class SwarmMeleeAI implements IEnemyAI {
-  private resolveStickyTarget(enemy: Enemy, state: GameState, los: LineOfSight): Unit | null {
+export abstract class BaseEnemyAI implements IEnemyAI {
+  constructor(
+    protected detectRange: number,
+    protected stickyRange: number,
+  ) {}
+
+  protected resolveStickyTarget(enemy: Enemy, state: GameState, los: LineOfSight): Unit | null {
     if (!enemy.forcedTargetId || !enemy.targetLockUntil || state.t >= enemy.targetLockUntil) {
       return null;
     }
@@ -28,21 +33,23 @@ export class SwarmMeleeAI implements IEnemyAI {
     if (!sticky || sticky.hp <= 0 || sticky.state === UnitState.Extracted || sticky.state === UnitState.Dead) {
       return null;
     }
-    if (MathUtils.getDistance(enemy.pos, sticky.pos) <= 12 && los.hasLineOfSight(enemy.pos, sticky.pos)) {
+    if (MathUtils.getDistance(enemy.pos, sticky.pos) <= this.stickyRange && los.hasLineOfSight(enemy.pos, sticky.pos)) {
       return sticky;
     }
     return null;
   }
 
-  private detectTarget(enemy: Enemy, state: GameState, los: LineOfSight): Unit | null {
-    const visibleSoldiers = state.units.filter(
-      (u) =>
+  protected detectTarget(enemy: Enemy, state: GameState, los: LineOfSight): Unit | null {
+    const visibleSoldiers = state.units.filter((u) => {
+      const d = MathUtils.getDistance(enemy.pos, u.pos);
+      return (
         u.hp > 0 &&
         u.state !== UnitState.Extracted &&
         u.state !== UnitState.Dead &&
-        MathUtils.getDistance(enemy.pos, u.pos) <= 10 &&
-        los.hasLineOfSight(enemy.pos, u.pos),
-    );
+        d <= this.detectRange &&
+        los.hasLineOfSight(enemy.pos, u.pos)
+      );
+    });
 
     let minDistance = Infinity;
     let targetSoldier: Unit | null = null;
@@ -56,45 +63,22 @@ export class SwarmMeleeAI implements IEnemyAI {
     return targetSoldier;
   }
 
-  private handleAttackMode(enemy: Enemy, target: Unit, pathfinder: Pathfinder, state: GameState): void {
-    const targetPos = target.pos;
-    const targetCell = { x: Math.floor(targetPos.x), y: Math.floor(targetPos.y) };
-
-    // Check if the current path already leads to the target cell
-    let pathEndsAtTarget = false;
-    if (enemy.path && enemy.path.length > 0) {
-      const lastCell = enemy.path[enemy.path.length - 1];
-      if (lastCell.x === targetCell.x && lastCell.y === targetCell.y) {
-        pathEndsAtTarget = true;
-      }
-    }
-
-    const enemyIdNum = parseInt(enemy.id.replace(/\D/g, "")) || 0;
-    const interval = 300; // ms
-    const timeToRepath =
-      !pathEndsAtTarget ||
-      ((state.t + (enemyIdNum * 37) % interval) % interval < 16);
-
-    if (timeToRepath) {
-      const path = pathfinder.findPath({ x: Math.floor(enemy.pos.x), y: Math.floor(enemy.pos.y) }, targetCell, true);
-      if (path && path.length > 0) {
-        enemy.path = path;
-        enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);
-      }
-    }
-  }
-
-  private handleRoamMode(enemy: Enemy, grid: Grid, pathfinder: Pathfinder, prng: PRNG): void {
+  protected roam(enemy: Enemy, grid: Grid, pathfinder: Pathfinder, prng: PRNG): void {
     if ((enemy.path && enemy.path.length > 0) || enemy.targetPos) return;
-    const currentX = Math.floor(enemy.pos.x);
-    const currentY = Math.floor(enemy.pos.y);
+    const currentCell = MathUtils.toCellCoord(enemy.pos);
     const roamRadius = 10;
     let attempts = 0;
     while (attempts < 5) {
-      const tx = prng.nextInt(Math.max(0, currentX - roamRadius), Math.min(grid.width - 1, currentX + roamRadius));
-      const ty = prng.nextInt(Math.max(0, currentY - roamRadius), Math.min(grid.height - 1, currentY + roamRadius));
-      if (grid.isWalkable(tx, ty) && (tx !== currentX || ty !== currentY)) {
-        const path = pathfinder.findPath({ x: currentX, y: currentY }, { x: tx, y: ty }, true);
+      const tx = prng.nextInt(
+        Math.max(0, currentCell.x - roamRadius),
+        Math.min(grid.width - 1, currentCell.x + roamRadius),
+      );
+      const ty = prng.nextInt(
+        Math.max(0, currentCell.y - roamRadius),
+        Math.min(grid.height - 1, currentCell.y + roamRadius),
+      );
+      if (grid.isWalkable(tx, ty) && (tx !== currentCell.x || ty !== currentCell.y)) {
+        const path = pathfinder.findPath(currentCell, { x: tx, y: ty }, true);
         if (path && path.length > 0) {
           enemy.path = path;
           enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);
@@ -105,7 +89,8 @@ export class SwarmMeleeAI implements IEnemyAI {
     }
   }
 
-  think({ enemy, state, grid, pathfinder, los, prng }: ThinkParams): void {
+  public think(params: ThinkParams): void {
+    const { enemy, state, grid, pathfinder, los, prng } = params;
     if (enemy.hp <= 0) return;
 
     const enemyIdNum = parseInt(enemy.id.replace(/\D/g, "")) || 0;
@@ -134,9 +119,61 @@ export class SwarmMeleeAI implements IEnemyAI {
     }
 
     if (targetSoldier) {
-      this.handleAttackMode(enemy, targetSoldier, pathfinder, state);
+      this.handleEngage(enemy, targetSoldier, grid, pathfinder, state);
     } else {
-      this.handleRoamMode(enemy, grid, pathfinder, prng);
+      this.roam(enemy, grid, pathfinder, prng);
+    }
+  }
+
+  protected abstract handleEngage(
+    enemy: Enemy,
+    target: Unit,
+    grid: Grid,
+    pathfinder: Pathfinder,
+    state: GameState,
+  ): void;
+}
+
+export class SwarmMeleeAI extends BaseEnemyAI {
+  constructor() {
+    super(10, 12);
+  }
+
+  protected handleEngage(
+    enemy: Enemy,
+    target: Unit,
+    _grid: Grid,
+    pathfinder: Pathfinder,
+    state: GameState,
+  ): void {
+    const targetPos = target.pos;
+    const targetCell = { x: Math.floor(targetPos.x), y: Math.floor(targetPos.y) };
+
+    // Check if the current path already leads to the target cell
+    let pathEndsAtTarget = false;
+    if (enemy.path && enemy.path.length > 0) {
+      const lastCell = enemy.path[enemy.path.length - 1];
+      if (lastCell.x === targetCell.x && lastCell.y === targetCell.y) {
+        pathEndsAtTarget = true;
+      }
+    }
+
+    const enemyIdNum = parseInt(enemy.id.replace(/\D/g, "")) || 0;
+    const interval = 300; // ms
+    const timeToRepath =
+      !pathEndsAtTarget ||
+      ((state.t + (enemyIdNum * 37) % interval) % interval < 16);
+
+    if (timeToRepath) {
+      const path = pathfinder.findPath(
+        { x: Math.floor(enemy.pos.x), y: Math.floor(enemy.pos.y) },
+        targetCell,
+        true,
+      );
+      if (path && path.length > 0) {
+        enemy.path = path;
+        enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);
+      }
     }
   }
 }

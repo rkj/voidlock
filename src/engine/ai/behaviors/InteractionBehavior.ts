@@ -159,6 +159,7 @@ function handleExtractionInteraction(
 
 export class InteractionBehavior implements Behavior<BehaviorContext> {
   public readonly name = "Interaction";
+  public readonly priority = 1;
   constructor(_gameGrid: GameGrid) {}
 
   public ownsPlan(plan: AIPlan): boolean {

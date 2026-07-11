@@ -20,6 +20,7 @@ export interface BehaviorEvalParams<TContext extends BehaviorContext = BehaviorC
 
 export interface Behavior<TContext extends BehaviorContext = BehaviorContext> {
   readonly name: string;
+  readonly priority: number;
   ownsPlan(plan: AIPlan): boolean;
   evaluate(params: BehaviorEvalParams<TContext>): BehaviorResult;
 }

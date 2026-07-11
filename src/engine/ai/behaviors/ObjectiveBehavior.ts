@@ -334,6 +334,7 @@ function handleExtraction(ctx: ActionContext): boolean {
 
 export class ObjectiveBehavior implements Behavior<ObjContext> {
   public readonly name = "Objective";
+  public readonly priority = 3;
   constructor(private gameGrid: GameGrid) {}
 
   public ownsPlan(_plan: AIPlan): boolean {

@@ -211,6 +211,7 @@ function shouldReevaluateTarget(
 
 export class ExplorationBehavior implements Behavior<ExplContext> {
   public readonly name = "Exploration";
+  public readonly priority = 4;
   constructor(private gameGrid: GameGrid) {}
 
   public ownsPlan(plan: AIPlan): boolean {

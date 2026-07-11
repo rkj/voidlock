@@ -326,6 +326,7 @@ function handleGroupUp(params: SafetyActionParams): BehaviorResult | null {
 
 export class SafetyBehavior implements Behavior<AIContext> {
   public readonly name = "Safety";
+  public readonly priority = 0;
   constructor(private gameGrid: GameGrid, private los: LineOfSight) {}
 
   public ownsPlan(_plan: AIPlan): boolean {

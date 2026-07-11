@@ -47,6 +47,15 @@ export class UnitAI {
       new ObjectiveBehavior(gameGrid),
       new ExplorationBehavior(gameGrid),
     ];
+
+    // Enforce AI behavior priorities with an explicit priority assertion
+    for (let i = 0; i < this.behaviors.length - 1; i++) {
+      if (this.behaviors[i].priority >= this.behaviors[i + 1].priority) {
+        throw new Error(
+          `AI behavior priority contract violation: ${this.behaviors[i].name} (priority ${this.behaviors[i].priority}) cannot precede ${this.behaviors[i + 1].name} (priority ${this.behaviors[i + 1].priority})`
+        );
+      }
+    }
   }
 
   public process(params: UnitAIProcessParams): Unit {

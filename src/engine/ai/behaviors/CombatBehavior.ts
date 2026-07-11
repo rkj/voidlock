@@ -143,6 +143,7 @@ function handleDefaultEngageProfile(params: ProfileHandlerParams): BehaviorResul
 
 export class CombatBehavior implements Behavior<BehaviorContext> {
   public readonly name = "Combat";
+  public readonly priority = 2;
   constructor(private gameGrid: GameGrid) {}
 
   public ownsPlan(_plan: AIPlan): boolean {
