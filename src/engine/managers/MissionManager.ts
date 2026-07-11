@@ -57,7 +57,7 @@ export class MissionManager {
     };
 
     const isRecoverMission = this.isRecoverMission(missionType, state, nodeType);
-    const { objectives, bonusLootPositions } = this.classifyMapObjectives(map, isRecoverMission);
+    const { objectives, bonusLootPositions } = this.classifyMapObjectives(map, isRecoverMission, missionType);
 
     this.spawnBonusLoot(state, lootManager, missionType, [...(map.bonusLoot ?? []), ...bonusLootPositions]);
 
@@ -90,6 +90,7 @@ export class MissionManager {
   private classifyMapObjectives(
     map: MapDefinition,
     isRecoverMission: boolean,
+    missionType: MissionType,
   ): { objectives: Objective[]; bonusLootPositions: Vector2[] } {
     const objectives: Objective[] = [];
     const bonusLootPositions: Vector2[] = [];
@@ -100,7 +101,14 @@ export class MissionManager {
           bonusLootPositions.push(obj.targetCell);
         }
       } else {
-        objectives.push({ ...obj, state: "Pending" });
+        const carryRequired = obj.carryRequired !== undefined
+          ? obj.carryRequired
+          : (obj.id.includes("artifact") || obj.id.includes("prologue-disk") || (missionType === MissionType.Prologue && (obj.id.startsWith("obj-") || obj.kind === "Recover")));
+        objectives.push({
+          ...obj,
+          state: "Pending",
+          carryRequired,
+        });
       }
     });
 
@@ -135,6 +143,7 @@ export class MissionManager {
           kind: "Escort",
           state: "Pending",
           targetCell: map.extraction,
+          carryRequired: false,
         });
       }
     }
@@ -177,6 +186,7 @@ export class MissionManager {
         kind: "Recover",
         state: "Pending",
         targetCell: { x: candidates[i].x, y: candidates[i].y },
+        carryRequired: idPrefix === "artifact",
       });
     }
 
@@ -302,6 +312,7 @@ export class MissionManager {
       kind: "Kill",
       state: "Pending",
       targetEnemyId: hiveId,
+      carryRequired: false,
     });
   }
 
@@ -352,6 +363,7 @@ export class MissionManager {
       kind: "Kill",
       state: "Pending",
       targetEnemyId: hiveId,
+      carryRequired: false,
     });
   }
 

@@ -53,6 +53,7 @@ export const ObjectiveDefinitionSchema = z.object({
   kind: ObjectiveKindSchema,
   targetCell: Vector2Schema.optional(),
   targetEnemyId: z.string().optional(),
+  carryRequired: z.boolean().optional(),
 });
 
 export const MapDefinitionSchema = z.object({

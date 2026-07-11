@@ -74,6 +74,7 @@ export type ObjectiveDefinition = {
   kind: "Recover" | "Kill" | "Escort";
   targetCell?: Vector2;
   targetEnemyId?: string;
+  carryRequired?: boolean;
 };
 
 export type ObjectiveState = "Pending" | "Completed" | "Failed";
