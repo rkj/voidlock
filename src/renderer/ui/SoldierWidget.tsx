@@ -552,11 +552,101 @@ export class SoldierWidget {
     }
   }
 
+  private static getSoldierWidgetHash(data: SoldierWidgetData, options: SoldierWidgetOptions): string {
+    const parts: string[] = [
+      options.context,
+      String(!!options.selected),
+      options.prefix || "",
+      options.price || "",
+      String(!!options.isDeployed)
+    ];
+
+    parts.push(getName(data));
+    parts.push(String(getTacticalNumber(data) ?? ""));
+    parts.push(String(getLevel(data)));
+    parts.push(getStatus(data));
+
+    if ("hp" in data && typeof data.hp === "number") {
+      parts.push(String(data.hp));
+    }
+    if ("maxHp" in data && typeof data.maxHp === "number") {
+      parts.push(String(data.maxHp));
+    }
+    if ("xp" in data && typeof data.xp === "number") {
+      parts.push(String(data.xp));
+    }
+    if ("xpBefore" in data && typeof data.xpBefore === "number") {
+      parts.push(String(data.xpBefore));
+    }
+    if ("xpGained" in data && typeof data.xpGained === "number") {
+      parts.push(String(data.xpGained));
+    }
+    if ("promoted" in data && typeof data.promoted === "boolean") {
+      parts.push(String(data.promoted));
+    }
+    if ("recoveryTime" in data && typeof data.recoveryTime === "number") {
+      parts.push(String(data.recoveryTime));
+    }
+    if ("activeCommand" in data && data.activeCommand) {
+      parts.push((data.activeCommand as any).label || "");
+      parts.push((data.activeCommand as any).type || "");
+    }
+    if ("commandQueue" in data && data.commandQueue) {
+      parts.push(String(data.commandQueue.length));
+    }
+    if ("leftHand" in data && typeof data.leftHand === "string") {
+      parts.push(data.leftHand);
+    }
+    if ("rightHand" in data && typeof data.rightHand === "string") {
+      parts.push(data.rightHand);
+    }
+    if ("activeWeaponId" in data && typeof data.activeWeaponId === "string") {
+      parts.push(data.activeWeaponId);
+    }
+    const eq = getEquipment(data);
+    parts.push(eq.leftHand || "");
+    parts.push(eq.rightHand || "");
+
+    if ("stats" in data && data.stats) {
+      parts.push(String(data.stats.speed || ""));
+      parts.push(String(data.stats.soldierAim || ""));
+      parts.push(String(data.stats.equipmentAccuracyBonus || ""));
+      parts.push(String((data.stats as any).accuracy || ""));
+      parts.push(String((data.stats as any).damage || ""));
+    }
+    if ("engagementPolicy" in data) {
+      parts.push(String((data as any).engagementPolicy || ""));
+    }
+    if ("carriedObjectiveId" in data) {
+      parts.push(String((data as any).carriedObjectiveId || ""));
+    }
+
+    return parts.join("|");
+  }
+
   public static update(
     container: HTMLElement,
     data: SoldierWidgetData,
     options: SoldierWidgetOptions,
   ): void {
+    const hash = SoldierWidget.getSoldierWidgetHash(data, options);
+    if ((container as any).__soldierWidgetHash === hash) {
+      const rawStatus = "status" in data && data.status
+        ? data.status
+        : "state" in data && data.state
+          ? data.state
+          : "Healthy";
+      container.classList.toggle("selected", !!options.selected);
+      container.classList.toggle("active", !!options.selected && options.context === "roster");
+      container.classList.toggle("dead", rawStatus === "Dead");
+      container.classList.toggle("wounded", rawStatus === "Wounded");
+      container.classList.toggle("extracted", rawStatus === "Extracted");
+
+      (container as any).__soldierWidgetOptions = options;
+      return;
+    }
+    (container as any).__soldierWidgetHash = hash;
+
     const rawStatus = "status" in data && data.status
       ? data.status
       : "state" in data && data.state

@@ -146,4 +146,34 @@ describe("SoldierWidget", () => {
     expect(el.querySelector(`.stat-display[title="${t(I18nKeys.hud.stat.speed)}"]`)).not.toBeNull();
     expect(el.querySelector(`.stat-display[title="${t(I18nKeys.hud.stat.accuracy)}"]`)).not.toBeNull();
   });
+
+  it("should skip DOM rebuilding if data and options are unchanged (voidlock-85sr2)", () => {
+    const options: any = { context: "tactical" };
+    const el = document.createElement("div");
+    
+    // First update - builds DOM
+    SoldierWidget.update(el, mockUnit, options);
+    
+    // Mark one of the rendered child elements to verify if it stays
+    const identitySpan = el.querySelector(".soldier-identity");
+    expect(identitySpan).toBeTruthy();
+    (identitySpan as any).__testMarker = "original";
+
+    // Second update with identical data
+    SoldierWidget.update(el, mockUnit, options);
+
+    // Verify it was NOT rebuilt (marker is still there)
+    const identitySpan2 = el.querySelector(".soldier-identity");
+    expect(identitySpan2).toBe(identitySpan);
+    expect((identitySpan2 as any).__testMarker).toBe("original");
+
+    // Third update with modified data (e.g. HP changed)
+    const modifiedUnit = { ...mockUnit, hp: 50 };
+    SoldierWidget.update(el, modifiedUnit, options);
+
+    // Verify it WAS rebuilt (marker is gone)
+    const identitySpan3 = el.querySelector(".soldier-identity");
+    expect(identitySpan3).toBeTruthy();
+    expect((identitySpan3 as any).__testMarker).toBeUndefined();
+  });
 });
