@@ -421,7 +421,7 @@ describe("MissionSetupManager - Quick Revive & Recruit (voidlock-dp5x)", () => {
 
       const reviveBtn = deadCard?.querySelector(".btn-revive") as HTMLButtonElement;
       expect(reviveBtn).toBeTruthy();
-      expect(reviveBtn.textContent).toContain("Restore Lost Asset (250 Credits)");
+      expect(reviveBtn.textContent).toContain("Restore Lost Asset (200 Credits)");
     });
 
     it("should disable Revive button if not enough scrap", () => {

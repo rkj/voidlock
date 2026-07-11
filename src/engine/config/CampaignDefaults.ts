@@ -13,4 +13,7 @@ export const CAMPAIGN_DEFAULTS = {
   MAX_ROSTER_SIZE: 12,
   STORAGE_KEY: "voidlock_campaign_v1",
   META_STORAGE_KEY: "voidlock_meta_v1",
+  RECRUIT_COST: 100,
+  REVIVE_COST: 200,
+  HEAL_COST: 50,
 } as const;

@@ -459,7 +459,19 @@ export class CampaignManager {
     this.save();
   }
 
-  public recruitSoldier(archetypeId: string, cost: number = 100): string | null {
+  public canAffordRecruit(): boolean {
+    return this.state !== null && this.state.scrap >= CAMPAIGN_DEFAULTS.RECRUIT_COST;
+  }
+
+  public canAffordRevive(): boolean {
+    return this.state !== null && this.state.scrap >= CAMPAIGN_DEFAULTS.REVIVE_COST;
+  }
+
+  public canAffordHeal(): boolean {
+    return this.state !== null && this.state.scrap >= CAMPAIGN_DEFAULTS.HEAL_COST;
+  }
+
+  public recruitSoldier(archetypeId: string, cost: number = CAMPAIGN_DEFAULTS.RECRUIT_COST): string | null {
     if (!this.state || this.state.scrap < cost) return null;
 
     const prng = new PRNG(this.state.seed + this.state.roster.length);
@@ -492,7 +504,7 @@ export class CampaignManager {
     this.save();
   }
 
-  public healSoldier(soldierId: string, cost: number): boolean {
+  public healSoldier(soldierId: string, cost: number = CAMPAIGN_DEFAULTS.HEAL_COST): boolean {
     if (!this.state || this.state.scrap < cost) return false;
     const success = RosterManager.healSoldier(this.state, soldierId, cost);
     if (success) this.save();

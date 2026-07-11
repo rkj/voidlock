@@ -334,7 +334,9 @@ export class SquadBuilder {
           }
 
           if (soldier.status === "Dead" && state.rules.deathRule === "Clone") {
-            const canAfford = state.scrap >= 250;
+            const canAfford = typeof this.manager.canAffordRevive === "function"
+              ? this.manager.canAffordRevive()
+              : state.scrap >= CAMPAIGN_DEFAULTS.REVIVE_COST;
             card.appendChild(
               <button
                 class="btn-revive"
@@ -345,7 +347,7 @@ export class SquadBuilder {
                   void this.handleRevive(soldier.id);
                 }}
               >
-                Restore Lost Asset (250 Credits)
+                Restore Lost Asset ({CAMPAIGN_DEFAULTS.REVIVE_COST} Credits)
               </button>
             );
           }
@@ -356,14 +358,17 @@ export class SquadBuilder {
 
     let recruitButton = null;
     if (state.roster.length < CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE) {
+      const canAffordRecruit = typeof this.manager.canAffordRecruit === "function"
+        ? this.manager.canAffordRecruit()
+        : state.scrap >= CAMPAIGN_DEFAULTS.RECRUIT_COST;
       recruitButton = (
         <button
           class="btn-recruit"
           data-focus-id="btn-recruit-squad-builder"
-          disabled={state.scrap < 100}
+          disabled={!canAffordRecruit}
           onClick={() => { void this.handleRecruit(); }}
         >
-          Acquire New Asset (100 Credits)
+          Acquire New Asset ({CAMPAIGN_DEFAULTS.RECRUIT_COST} Credits)
         </button>
       );
     }

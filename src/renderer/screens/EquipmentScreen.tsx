@@ -512,8 +512,10 @@ export class EquipmentScreen {
     });
 
     if (deadSoldiers.length > 0 && state.rules.deathRule === "Clone") {
-        const cost = 250;
-        const canAfford = state.scrap >= cost;
+        const cost = CAMPAIGN_DEFAULTS.REVIVE_COST;
+        const canAfford = typeof this.manager.canAffordRevive === "function"
+            ? this.manager.canAffordRevive()
+            : state.scrap >= cost;
         items.push(
             <div class="flex-col gap-10" style={{ marginTop: "20px", borderTop: "1px solid var(--color-border)", paddingTop: "10px" }}>
                 <h3 class="stat-label" style={{ color: "var(--color-danger)", margin: "0" }}>{t(I18nKeys.screen.equipment.personnel_losses)}</h3>
@@ -551,7 +553,7 @@ export class EquipmentScreen {
     if (!state) return null;
 
     const archetypes = state.unlockedArchetypes;
-    const cost = 100;
+    const cost = CAMPAIGN_DEFAULTS.RECRUIT_COST;
 
     return archetypes.map((archId) => {
       const arch = ArchetypeLibrary[archId];
@@ -584,7 +586,10 @@ export class EquipmentScreen {
         },
       });
       item.setAttribute("data-focus-id", `recruit-${archId}`);
-      if (state.scrap < cost) {
+      const canAfford = typeof this.manager.canAffordRecruit === "function"
+        ? this.manager.canAffordRecruit()
+        : state.scrap >= cost;
+      if (!canAfford) {
         item.classList.add("disabled");
         item.style.opacity = "0.5";
         item.style.pointerEvents = "none";
@@ -598,7 +603,7 @@ export class EquipmentScreen {
     if (!state) return null;
 
     const deadSoldiers = state.roster.filter((s) => s.status === "Dead");
-    const cost = 250;
+    const cost = CAMPAIGN_DEFAULTS.REVIVE_COST;
 
     if (deadSoldiers.length === 0) {
       return <div style={{ textAlign: "center", color: "var(--color-text-dim)", marginTop: "20px" }}>{t(I18nKeys.screen.equipment.no_deceased_msg)}</div>;

@@ -232,14 +232,14 @@ export class SoldierInspector {
           <div class="flex-row gap-10 w-full">
             <button
               class="menu-button w-full"
-              disabled={!state || state.scrap < 50}
+              disabled={!state || !(typeof this.manager.canAffordHeal === "function" ? this.manager.canAffordHeal() : state.scrap >= CAMPAIGN_DEFAULTS.HEAL_COST)}
               onClick={() => {
-                this.manager.healSoldier(rosterSoldier.id, 50);
+                this.manager.healSoldier(rosterSoldier.id, CAMPAIGN_DEFAULTS.HEAL_COST);
                 this.onUpdate();
               }}
             >
               <div class="btn-label">{t(I18nKeys.screen.inspector.restore_integrity)}</div>
-              <div class="btn-sub">{t(I18nKeys.common.cost_credits, { cost: 50 })}</div>
+              <div class="btn-sub">{t(I18nKeys.common.cost_credits, { cost: CAMPAIGN_DEFAULTS.HEAL_COST })}</div>
             </button>
           </div>
         )}

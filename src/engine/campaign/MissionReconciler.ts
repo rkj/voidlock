@@ -7,7 +7,8 @@ import {
   calculateLevel,
   STAT_BOOSTS,
 } from "../../shared/campaign_types";
-import { XP_REWARDS, RECRUITMENT_COST } from "../config/GameConstants";
+import { XP_REWARDS } from "../config/GameConstants";
+import { CAMPAIGN_DEFAULTS } from "../config/CampaignDefaults";
 
 /**
  * Handles mission result processing and campaign progression.
@@ -210,7 +211,7 @@ export class MissionReconciler {
     const healthyCount = state.roster.filter(
       (s) => s.status === "Healthy",
     ).length;
-    const canAffordRecruit = state.scrap >= RECRUITMENT_COST;
+    const canAffordRecruit = state.scrap >= CAMPAIGN_DEFAULTS.RECRUIT_COST;
     return healthyCount === 0 && !canAffordRecruit;
   }
 }

@@ -281,18 +281,17 @@ describe("CampaignManager", () => {
 
       manager.reviveSoldier(soldier.id);
 
-      expect(state.scrap).toBe(350); // 600 - 250 revive cost
+      expect(state.scrap).toBe(400); // 600 - 200 revive cost
       expect(soldier.status).toBe("Healthy");
       expect(soldier.hp).toBe(soldier.maxHp);
     });
 
-    it("should return false when reviving with insufficient scrap in Ironman mode", () => {
-      manager.startNewCampaign(12345, "Ironman"); // scrap: 200
+    it("should return false when reviving with insufficient scrap", () => {
       const state = manager.getState()!;
+      state.scrap = 0; // lower than revive cost
       const soldier = state.roster[0];
       soldier.status = "Dead";
 
-      // Ironman starts with 200 scrap, revive costs 250 — should return false
       const result = manager.reviveSoldier(soldier.id);
       expect(result).toBe(false);
     });

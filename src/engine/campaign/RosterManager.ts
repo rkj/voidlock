@@ -45,7 +45,7 @@ export class RosterManager {
     prng: PRNG,
     name?: string,
   ): string {
-    const COST = 100;
+    const COST = CAMPAIGN_DEFAULTS.RECRUIT_COST;
     if (state.scrap < COST) {
       throw new Error("Not enough Credits to recruit a soldier.");
     }
@@ -72,7 +72,7 @@ export class RosterManager {
    * Revives a dead soldier.
    */
   public static reviveSoldier(state: CampaignState, soldierId: string): boolean {
-    const COST = 250;
+    const COST = CAMPAIGN_DEFAULTS.REVIVE_COST;
     if (state.scrap < COST) {
       return false;
     }
