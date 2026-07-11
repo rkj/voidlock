@@ -136,4 +136,21 @@ describe("InputBinder", () => {
       MissionType.ExtractArtifacts,
     );
   });
+
+  it("should remove event listeners when unbindAll is called", () => {
+    inputBinder.bindAll(mockCallbacks);
+    const missionSelect = document.getElementById(
+      "mission-type",
+    ) as HTMLSelectElement;
+
+    // Call unbindAll
+    inputBinder.unbindAll();
+
+    // Trigger event again
+    missionSelect.value = MissionType.ExtractArtifacts;
+    missionSelect.dispatchEvent(new Event("change"));
+
+    // Verify it was NOT called (after unbinding)
+    expect(mockCallbacks.onMissionTypeChange).not.toHaveBeenCalled();
+  });
 });

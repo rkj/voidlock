@@ -180,9 +180,7 @@ export class InputBinder {
       if (typeof idOrEl === "string") console.warn(`[InputBinder] Element not found: ${idOrEl}`);
       return;
     }
-    el.addEventListener(type, (e) => {
-      handler(e);
-    });
+    el.addEventListener(type, handler);
     const entries = this.handlers.get(el) ?? [];
     entries.push({ type, handler });
     this.handlers.set(el, entries);

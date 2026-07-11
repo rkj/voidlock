@@ -618,6 +618,7 @@ export class GameApp {
     this.gameClient.stop();
     this.inputManager.destroy();
     this.registry.screenManager.destroy();
+    this.inputBinder?.unbindAll();
     this.registry.destroy();
   }
 
