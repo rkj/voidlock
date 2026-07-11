@@ -56,7 +56,7 @@ export class RoomDiscoveryManager {
         const centerCell = cells.reduce((prev, curr) => {
           const prevDist = MathUtils.getDistanceSquared(prev, avgPos);
           const currDist = MathUtils.getDistanceSquared(curr, avgPos);
-          return currDist < prevDist ? prev : curr;
+          return currDist < prevDist ? curr : prev;
         });
 
         this.roomCenters.set(roomId, { x: centerCell.x, y: centerCell.y });
