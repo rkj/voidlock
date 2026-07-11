@@ -149,6 +149,10 @@ export class MissionCoordinator {
     onMissionEnd: (report: MissionReport) => boolean | void,
     updateUI: (state: GameState) => void,
   ) {
+    if (this.renderer) {
+      this.renderer.destroy();
+      this.renderer = null;
+    }
     this.debriefShown = false;
     const rightPanel = document.getElementById("right-panel");
     if (rightPanel) rightPanel.innerHTML = "";
@@ -200,6 +204,10 @@ export class MissionCoordinator {
           state.seed,
         );
         onMissionEnd(report);
+        if (this.renderer) {
+          this.renderer.destroy();
+          this.renderer = null;
+        }
       }
       updateUI(state);
     });
@@ -306,6 +314,11 @@ export class MissionCoordinator {
     );
     this.debriefShown = true;
     onAbortResolved(report);
+
+    if (this.renderer) {
+      this.renderer.destroy();
+      this.renderer = null;
+    }
 
     if (currentCampaignNode) {
       const state = this.campaignManager.getState();
