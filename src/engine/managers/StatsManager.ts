@@ -7,6 +7,10 @@ import {
 import { SPEED_NORMALIZATION_CONST } from "../config/GameConstants";
 
 export class StatsManager {
+  public static normalizeFireRate(baseFireRate: number, speed: number): number {
+    return baseFireRate * (speed > 0 ? SPEED_NORMALIZATION_CONST / speed : 1);
+  }
+
   /**
    * Recalculates a unit's derived stats (Speed, HP, Accuracy, Fire Rate) based on its
    * base archetype, equipped items, and carried objectives.
@@ -66,9 +70,7 @@ export class StatsManager {
         nextStats.soldierAim +
         (weapon.accuracy || 0) +
         nextStats.equipmentAccuracyBonus;
-      nextStats.fireRate =
-        weapon.fireRate *
-        (nextStats.speed > 0 ? SPEED_NORMALIZATION_CONST / nextStats.speed : 1);
+      nextStats.fireRate = StatsManager.normalizeFireRate(weapon.fireRate, nextStats.speed);
     } else {
       nextStats.damage = arch.damage;
       nextStats.attackRange = arch.attackRange;

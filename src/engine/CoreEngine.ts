@@ -501,6 +501,10 @@ export class CoreEngine {
         this.commandLog.push({ tick: this.state.t, command: cmd });
       }
       this.commandHandler.applyCommand(this.state, cmd);
+
+      if (cmd.type === CommandType.START_MISSION) {
+        this.autoAssignExploration();
+      }
     }
   }
 

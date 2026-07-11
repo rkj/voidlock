@@ -22,7 +22,7 @@ export class CommandHandler {
     // Deployment commands
     this.registry.register(new DeployUnitHandler());
     this.registry.register(new UndeployUnitHandler());
-    this.registry.register(new StartMissionHandler(unitManager));
+    this.registry.register(new StartMissionHandler());
 
     // Global & Item commands
     this.registry.register(new GlobalUseItemHandler(director, unitManager));

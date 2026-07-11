@@ -16,9 +16,9 @@ import type { PRNG } from "../shared/PRNG";
 import type { IDirector, ItemEffectHandler } from "./interfaces/IDirector";
 import {
   DIRECTOR,
-  SPEED_NORMALIZATION_CONST,
 } from "./config/GameConstants";
 import { MathUtils } from "../shared/utils/MathUtils";
+import { StatsManager } from "./managers/StatsManager";
 
 export interface DirectorDeps {
   spawnPoints: SpawnPoint[];
@@ -343,9 +343,7 @@ export class Director implements IDirector {
       maxHp: arch.hp,
       type: arch.type,
       damage: arch.damage,
-      fireRate:
-        arch.fireRate *
-        (arch.speed > 0 ? SPEED_NORMALIZATION_CONST / arch.speed : 1),
+      fireRate: StatsManager.normalizeFireRate(arch.fireRate, arch.speed),
       accuracy: arch.accuracy,
       attackRange: arch.attackRange,
       speed: arch.speed,

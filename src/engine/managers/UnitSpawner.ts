@@ -6,13 +6,11 @@ import type {
 import {
   UnitState,
   ArchetypeLibrary,
-  ItemLibrary,
-  WeaponLibrary
 } from "../../shared/types";
 import type { PRNG } from "../../shared/PRNG";
-import { SPEED_NORMALIZATION_CONST } from "../config/GameConstants";
 import { MathUtils } from "../../shared/utils/MathUtils";
 import { MapUtils } from "../../shared/utils/MapUtils";
+import { StatsManager } from "./StatsManager";
 
 export class UnitSpawner {
   constructor(private prng: PRNG) {}
@@ -56,39 +54,16 @@ export class UnitSpawner {
       const startX = startPos.x + 0.5;
       const startY = startPos.y + 0.5;
 
-      let hp = soldierConfig.hp ?? arch.baseHp;
-      const innateMaxHp = soldierConfig.maxHp ?? soldierConfig.hp ?? arch.baseHp;
-      let maxHp = innateMaxHp;
-      const soldierAim = soldierConfig.soldierAim ?? arch.soldierAim;
-      let speed = arch.speed;
-      let equipmentAccuracyBonus = 0;
-
       const rightHand = soldierConfig.rightHand || arch.rightHand;
       const leftHand = soldierConfig.leftHand || arch.leftHand;
       const body = soldierConfig.body || arch.body;
       const feet = soldierConfig.feet || arch.feet;
-
-      const slots = [body, feet, rightHand, leftHand];
-      slots.forEach((itemId) => {
-        if (itemId) {
-          const item = ItemLibrary[itemId];
-          if (item) {
-            hp += item.hpBonus || 0;
-            maxHp += item.hpBonus || 0;
-            speed += item.speedBonus || 0;
-            equipmentAccuracyBonus += item.accuracyBonus || 0;
-          }
-        }
-      });
-
       const activeWeaponId = rightHand || "";
-      const activeWeapon = WeaponLibrary[activeWeaponId];
-      const weaponAccuracy = activeWeapon ? activeWeapon.accuracy : 0;
 
       const tacticalNumber = soldierConfig.tacticalNumber || units.length + 1;
       const jitter = MathUtils.getDeterministicJitter(tacticalNumber - 1); // 0-indexed for jitter
 
-      units.push({
+      const skeleton: Unit = {
         id: soldierConfig.id || `${arch.id}-${unitCount++}`,
         name: soldierConfig.name || arch.name,
         tacticalNumber,
@@ -98,18 +73,18 @@ export class UnitSpawner {
           y: startY + jitter.y,
         },
         visualJitter: jitter,
-        hp,
-        innateMaxHp,
-        maxHp,
+        hp: 0,
+        innateMaxHp: soldierConfig.maxHp ?? soldierConfig.hp ?? arch.baseHp,
+        maxHp: 0,
         state: UnitState.Idle,
         stats: {
-          damage: activeWeapon ? activeWeapon.damage : arch.damage,
-          fireRate: activeWeapon ? activeWeapon.fireRate : arch.fireRate,
-          soldierAim,
-          equipmentAccuracyBonus,
-          accuracy: soldierAim + equipmentAccuracyBonus + weaponAccuracy,
-          attackRange: activeWeapon ? activeWeapon.range : arch.attackRange,
-          speed,
+          damage: arch.damage,
+          fireRate: arch.fireRate,
+          soldierAim: soldierConfig.soldierAim ?? arch.soldierAim,
+          equipmentAccuracyBonus: 0,
+          accuracy: arch.soldierAim,
+          attackRange: arch.attackRange,
+          speed: arch.speed,
         },
         rightHand,
         leftHand,
@@ -126,7 +101,12 @@ export class UnitSpawner {
         objectivesCompleted: 0,
         positionHistory: [],
         isDeployed: skipDeployment,
-      });
+      };
+
+      const statsManager = new StatsManager();
+      const updated = statsManager.recalculateStats(skeleton);
+      updated.hp = soldierConfig.hp ?? updated.maxHp;
+      units.push(updated);
     });
 
     return units;
@@ -143,24 +123,23 @@ export class UnitSpawner {
     vipSpawnPositions.forEach((startPos, idx) => {
       const jitter = MathUtils.getDeterministicJitter(4 + idx); // Offset to avoid overlapping with soldiers (1-4)
 
-      units.push({
+      const skeleton: Unit = {
         id: `vip-${idx + 1}`,
         name: vipArch.name,
+        tacticalNumber: 0,
         archetypeId: "vip",
         pos: {
           x: startPos.x + 0.5 + jitter.x,
           y: startPos.y + 0.5 + jitter.y,
         },
         visualJitter: jitter,
-        hp: Math.floor(vipArch.baseHp * 0.5),
+        hp: 0,
         innateMaxHp: vipArch.baseHp,
-        maxHp: vipArch.baseHp,
+        maxHp: 0,
         state: UnitState.Idle,
         stats: {
           damage: vipArch.damage,
-          fireRate:
-            vipArch.fireRate *
-            (vipArch.speed > 0 ? SPEED_NORMALIZATION_CONST / vipArch.speed : 1),
+          fireRate: vipArch.fireRate,
           soldierAim: vipArch.soldierAim,
           equipmentAccuracyBonus: 0,
           accuracy: vipArch.soldierAim,
@@ -175,7 +154,12 @@ export class UnitSpawner {
         objectivesCompleted: 0,
         positionHistory: [],
         isDeployed: true,
-      });
+      };
+
+      const statsManager = new StatsManager();
+      const updated = statsManager.recalculateStats(skeleton);
+      updated.hp = Math.floor(updated.maxHp * 0.5);
+      units.push(updated);
     });
 
     return units;
