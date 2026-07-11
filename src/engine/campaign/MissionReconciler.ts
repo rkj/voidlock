@@ -24,7 +24,10 @@ export class MissionReconciler {
     const reportResult = won ? "Won" : "Lost";
 
     // 1. Update node status
-    const node = state.nodes.find((n) => n.id === report.nodeId || n.id === state.currentNodeId);
+    let node = state.nodes.find((n) => n.id === report.nodeId);
+    if (!node && state.currentNodeId) {
+      node = state.nodes.find((n) => n.id === state.currentNodeId);
+    }
     if (node) {
       MissionReconciler.advanceNode(state, node);
     }
