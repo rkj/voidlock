@@ -1,11 +1,8 @@
 import type { MetaManager } from "@src/renderer/campaign/MetaManager";
-import {
-  InputPriority,
-} from "@src/shared/types";
 import type { InputDispatcher } from "../InputDispatcher";
-import { UIUtils } from "../utils/UIUtils";
 import { t } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
+import { BaseScreen } from "./BaseScreen";
 
 export interface EngineeringScreenConfig {
   containerId: string;
@@ -14,10 +11,8 @@ export interface EngineeringScreenConfig {
   onUpdate: () => void;
 }
 
-export class EngineeringScreen {
-  private container: HTMLElement;
+export class EngineeringScreen extends BaseScreen {
   private metaManager: MetaManager;
-  private inputDispatcher: InputDispatcher;
   private onUpdate: () => void;
 
   private unlockables = {
@@ -68,68 +63,14 @@ export class EngineeringScreen {
   };
 
   constructor(config: EngineeringScreenConfig) {
-    let el = document.getElementById(config.containerId);
-    if (!el) {
-      const isTest = typeof process !== "undefined" && process.env?.VITEST;
-      if (isTest) {
-        el = document.createElement("div");
-        el.id = config.containerId;
-        document.body.appendChild(el);
-      } else {
-        throw new Error(`Container #${config.containerId} not found`);
-      }
-    }
-    this.container = el;
+    super(config.containerId, config.inputDispatcher, "engineering");
     this.metaManager = config.metaManager;
-    this.inputDispatcher = config.inputDispatcher;
     this.onUpdate = config.onUpdate;
   }
 
-  public show() {
-    this.container.style.display = "flex";
+  public override show() {
+    super.show();
     this.render();
-    this.pushInputContext();
-  }
-
-  public hide() {
-    this.container.style.display = "none";
-    this.inputDispatcher.popContext("engineering");
-  }
-
-  private pushInputContext() {
-    this.inputDispatcher.pushContext({
-      id: "engineering",
-      priority: InputPriority.UI,
-      trapsFocus: true,
-      container: this.container,
-      handleKeyDown: (e) => this.handleKeyDown(e),
-      getShortcuts: () => [
-        {
-          key: "Arrows",
-          label: t(I18nKeys.common.shortcuts.navigate),
-          description: t(I18nKeys.common.shortcuts.move_selection),
-          category: "Navigation",
-        },
-        {
-          key: "Enter",
-          label: t(I18nKeys.common.shortcuts.select),
-          description: t(I18nKeys.common.shortcuts.activate_button),
-          category: "Navigation",
-        },
-      ],
-    });
-  }
-
-  private handleKeyDown(e: KeyboardEvent): boolean {
-    if (
-      e.key === "ArrowDown" ||
-      e.key === "ArrowUp" ||
-      e.key === "ArrowLeft" ||
-      e.key === "ArrowRight"
-    ) {
-      return UIUtils.handleArrowNavigation(e, this.container);
-    }
-    return false;
   }
 
   public isVisible(): boolean {

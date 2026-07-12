@@ -3,14 +3,14 @@ import type { GlobalConfig } from "../ConfigManager";
 import { UnitStyleSelector } from "../components/UnitStyleSelector";
 import { Logger, LogLevel } from "@src/shared/Logger";
 import type { InputDispatcher } from "../InputDispatcher";
-import { InputPriority } from "@src/shared/types";
-import { UIUtils } from "../utils/UIUtils";
+import type { ShortcutInfo } from "@src/shared/types";
 import type { ThemeManager } from "../ThemeManager";
 import type { CloudSyncService } from "@src/services/CloudSyncService";
 import type { ModalService } from "../ui/ModalService";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import { t, getAvailableLocales, setLocale } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
+import { BaseScreen } from "./BaseScreen";
 
 import type { AssetManager } from "../visuals/AssetManager";
 
@@ -25,11 +25,9 @@ export interface SettingsScreenConfig {
   onLocaleChange: () => void;
 }
 
-export class SettingsScreen {
-  private container: HTMLElement;
+export class SettingsScreen extends BaseScreen {
   private themeManager: ThemeManager;
   private assetManager: AssetManager;
-  private inputDispatcher: InputDispatcher;
   private cloudSync: CloudSyncService;
   private modalService: ModalService;
   private onBack: () => void;
@@ -38,74 +36,46 @@ export class SettingsScreen {
   private authUnsubscribe?: () => void;
 
   constructor(config: SettingsScreenConfig) {
-    const el = document.getElementById(config.containerId);
-    if (!el) throw new Error(`Container #${config.containerId} not found`);
-    this.container = el;
+    super(config.containerId, config.inputDispatcher, "settings");
     this.themeManager = config.themeManager;
     this.assetManager = config.assetManager;
-    this.inputDispatcher = config.inputDispatcher;
     this.cloudSync = config.cloudSync;
     this.modalService = config.modalService;
     this.onBack = config.onBack;
     this.onLocaleChange = config.onLocaleChange;
   }
 
-  public show() {
-    this.container.style.display = "flex";
+  public override show() {
+    super.show();
     this.render();
-    this.pushInputContext();
   }
 
-  public hide() {
-    this.container.style.display = "none";
-    this.inputDispatcher.popContext("settings");
+  public override hide() {
+    super.hide();
     if (this.authUnsubscribe) {
       this.authUnsubscribe();
       this.authUnsubscribe = undefined;
     }
   }
 
-  private pushInputContext() {
-    this.inputDispatcher.pushContext({
-      id: "settings",
-      priority: InputPriority.UI,
-      trapsFocus: true,
-      container: this.container,
-      handleKeyDown: (e) => this.handleKeyDown(e),
-      getShortcuts: () => [
-        {
-          key: "Arrows",
-          label: t(I18nKeys.common.shortcuts.navigate),
-          description: t(I18nKeys.common.shortcuts.move_selection),
-          category: "Navigation",
-        },
-        {
-          key: "Enter",
-          label: t(I18nKeys.common.shortcuts.select),
-          description: t(I18nKeys.common.shortcuts.activate_button),
-          category: "Navigation",
-        },
-        {
-          key: "ESC",
-          label: t(I18nKeys.screen.settings.back),
-          description: t(I18nKeys.common.shortcuts.save_return),
-          category: "Navigation",
-        },
-      ],
-    });
+  protected override getShortcuts(): ShortcutInfo[] {
+    return [
+      ...super.getShortcuts(),
+      {
+        key: "ESC",
+        label: t(I18nKeys.screen.settings.back),
+        description: t(I18nKeys.common.shortcuts.save_return),
+        category: "Navigation",
+      },
+    ];
   }
 
-  private handleKeyDown(e: KeyboardEvent): boolean {
-    if (
-      e.key === "ArrowDown" ||
-      e.key === "ArrowUp" ||
-      e.key === "ArrowLeft" ||
-      e.key === "ArrowRight"
-    ) {
-      return UIUtils.handleArrowNavigation(e, this.container, {
-        orientation: "both",
-      });
-    }
+  protected override getNavigationOrientation(): "vertical" | "horizontal" | "both" {
+    return "both";
+  }
+
+  protected override handleKeyDown(e: KeyboardEvent): boolean {
+    if (super.handleKeyDown(e)) return true;
     if (e.key === "Escape") {
       this.onBack();
       return true;

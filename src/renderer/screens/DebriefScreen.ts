@@ -1,14 +1,14 @@
 import type { MissionReport } from "@src/shared/campaign_types";
 import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
 import type { GameClient } from "@src/engine/GameClient";
-import { UnitStyle, InputPriority } from "@src/shared/types";
+import { UnitStyle } from "@src/shared/types";
 import { ReplayController } from "@src/renderer/controllers/ReplayController";
 import type { InputDispatcher } from "../InputDispatcher";
 import type { ThemeManager } from "../ThemeManager";
 import type { AssetManager } from "../visuals/AssetManager";
-import { UIUtils } from "../utils/UIUtils";
 import { t } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
+import { BaseScreen } from "./BaseScreen";
 
 export interface DebriefScreenConfig {
   containerId: string;
@@ -21,12 +21,10 @@ export interface DebriefScreenConfig {
   onExport?: () => void;
 }
 
-export class DebriefScreen {
-  private container: HTMLElement;
+export class DebriefScreen extends BaseScreen {
   private gameClient: GameClient;
   private themeManager: ThemeManager;
   private assetManager: AssetManager;
-  private inputDispatcher: InputDispatcher;
   private onContinue: () => void;
   private onReplay?: () => void;
   private onExport?: () => void;
@@ -39,27 +37,13 @@ export class DebriefScreen {
   private unitStyle: UnitStyle = UnitStyle.TacticalIcons;
 
   constructor(config: DebriefScreenConfig) {
-    const {
-      containerId,
-      gameClient,
-      themeManager,
-      assetManager,
-      inputDispatcher,
-      onContinue,
-      onReplay,
-      onExport,
-    } = config;
-
-    const el = document.getElementById(containerId);
-    if (!el) throw new Error(`Container #${containerId} not found`);
-    this.container = el;
-    this.gameClient = gameClient;
-    this.themeManager = themeManager;
-    this.assetManager = assetManager;
-    this.inputDispatcher = inputDispatcher;
-    this.onContinue = onContinue;
-    this.onReplay = onReplay;
-    this.onExport = onExport;
+    super(config.containerId, config.inputDispatcher, "debrief");
+    this.gameClient = config.gameClient;
+    this.themeManager = config.themeManager;
+    this.assetManager = config.assetManager;
+    this.onContinue = config.onContinue;
+    this.onReplay = config.onReplay;
+    this.onExport = config.onExport;
     this.replayController = new ReplayController({
       gameClient: this.gameClient,
       themeManager: this.themeManager,
@@ -80,7 +64,7 @@ export class DebriefScreen {
     this.report = report;
   }
 
-  public show(
+  public override show(
     report?: MissionReport,
     unitStyle: UnitStyle = UnitStyle.TacticalIcons,
   ) {
@@ -91,62 +75,25 @@ export class DebriefScreen {
       throw new Error("DebriefScreen: report not set.");
     }
     this.unitStyle = unitStyle;
-    this.container.style.display = "flex";
 
     // Start replay before rendering to ensure ReplayController speed is set
     this.replayController.startReplay(this.report.timeSpent);
+    
+    super.show();
     this.render();
 
     if (this.canvas) {
       this.replayController.setRenderer(this.canvas, this.unitStyle);
     }
     this.updatePlaybackUI();
-    this.pushInputContext();
   }
 
-  public hide() {
+  public override hide() {
     this.replayController.destroy();
-    this.container.style.display = "none";
+    super.hide();
     this.canvas = null;
     this.playbackBtn = null;
     this.progressFill = null;
-    this.inputDispatcher.popContext("debrief");
-  }
-
-  private pushInputContext() {
-    this.inputDispatcher.pushContext({
-      id: "debrief",
-      priority: InputPriority.UI,
-      trapsFocus: true,
-      container: this.container,
-      handleKeyDown: (e) => this.handleKeyDown(e),
-      getShortcuts: () => [
-        {
-          key: "Arrows",
-          label: t(I18nKeys.common.shortcuts.navigate),
-          description: t(I18nKeys.common.shortcuts.move_selection),
-          category: "Navigation",
-        },
-        {
-          key: "Enter",
-          label: t(I18nKeys.common.shortcuts.select),
-          description: t(I18nKeys.common.shortcuts.activate_button),
-          category: "Navigation",
-        },
-      ],
-    });
-  }
-
-  private handleKeyDown(e: KeyboardEvent): boolean {
-    if (
-      e.key === "ArrowDown" ||
-      e.key === "ArrowUp" ||
-      e.key === "ArrowLeft" ||
-      e.key === "ArrowRight"
-    ) {
-      return UIUtils.handleArrowNavigation(e, this.container);
-    }
-    return false;
   }
 
   public isVisible(): boolean {

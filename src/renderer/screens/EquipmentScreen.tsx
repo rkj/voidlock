@@ -1,10 +1,9 @@
 import { createElement, Fragment } from "@src/renderer/jsx";
 import type {
-  SquadConfig} from "@src/shared/types";
+  SquadConfig, ShortcutInfo} from "@src/shared/types";
 import {
   ItemLibrary,
   ArchetypeLibrary,
-  InputPriority,
 } from "@src/shared/types";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import { SoldierInspector } from "@src/renderer/ui/SoldierInspector";
@@ -12,10 +11,10 @@ import { NameGenerator } from "@src/shared/utils/NameGenerator";
 import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import type { InputDispatcher } from "../InputDispatcher";
-import { UIUtils } from "../utils/UIUtils";
 import { FocusManager } from "../utils/FocusManager";
 import { t } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
+import { BaseScreen } from "./BaseScreen";
 
 import type { ModalService } from "@src/renderer/ui/ModalService";
 
@@ -33,10 +32,8 @@ export interface EquipmentScreenConfig {
   isCampaign?: boolean;
 }
 
-export class EquipmentScreen {
-  private container: HTMLElement;
+export class EquipmentScreen extends BaseScreen {
   private manager: CampaignManager;
-  private inputDispatcher: InputDispatcher;
   private modalService: ModalService;
   private config: SquadConfig;
   private selectedSoldierIndex: number = 0;
@@ -61,35 +58,18 @@ export class EquipmentScreen {
   private changeListener: () => void;
 
   constructor(config: EquipmentScreenConfig) {
-    const {
-      containerId,
-      campaignManager,
-      inputDispatcher,
-      modalService,
-      currentSquad,
-      onBack,
-      onSave,
-      onUpdate,
-      onLaunch,
-      isShop = false,
-      isCampaign = false,
-    } = config;
-
-    const el = document.getElementById(containerId);
-    if (!el) throw new Error(`Container #${containerId} not found`);
-    this.container = el;
-    this.manager = campaignManager;
-    this.inputDispatcher = inputDispatcher;
-    this.modalService = modalService;
-    this.config = structuredClone(currentSquad); // Deep copy (Vitest mock safe)
+    super(config.containerId, config.inputDispatcher, "equipment");
+    this.manager = config.campaignManager;
+    this.modalService = config.modalService;
+    this.config = structuredClone(config.currentSquad); // Deep copy (Vitest mock safe)
     if (!this.config.inventory) this.config.inventory = {};
     this.applyDefaults();
-    this.onBack = onBack;
-    this.onSave = onSave;
-    this.onUpdate = onUpdate;
-    this.onLaunch = onLaunch;
-    this.isShop = isShop;
-    this.isCampaign = isCampaign;
+    this.onBack = config.onBack;
+    this.onSave = config.onSave;
+    this.onUpdate = config.onUpdate;
+    this.onLaunch = config.onLaunch;
+    this.isShop = config.isShop ?? false;
+    this.isCampaign = config.isCampaign ?? false;
 
     this.changeListener = () => {
       if (this.container.style.display !== "none") {
@@ -165,39 +145,28 @@ export class EquipmentScreen {
     this.render();
   }
 
-  public show() {
-    this.container.style.display = "flex";
+  public override show() {
+    super.show();
     this.render();
-    this.pushInputContext();
   }
 
-  public hide() {
+  public override hide() {
     if (this.onSave) {
       this.onSave(this.config);
     }
-    this.container.style.display = "none";
-    this.inputDispatcher.popContext("equipment");
+    super.hide();
   }
 
-  private pushInputContext() {
-    this.inputDispatcher.pushContext({
-      id: "equipment",
-      priority: InputPriority.UI,
-      trapsFocus: true,
-      container: this.container,
-      handleKeyDown: (e) => this.handleKeyDown(e),
-      getShortcuts: () => [
-        { key: "Arrows", label: t(I18nKeys.common.shortcuts.navigation), description: "Navigate UI", category: "Navigation" },
-        { key: "Enter", label: t(I18nKeys.common.shortcuts.select), description: "Equip", category: "Navigation" },
-        { key: "ESC", label: t(I18nKeys.common.back), description: "Back", category: "Navigation" },
-      ],
-    });
+  protected override getShortcuts(): ShortcutInfo[] {
+    return [
+      { key: "Arrows", label: t(I18nKeys.common.shortcuts.navigate), description: "Navigate UI", category: "Navigation" },
+      { key: "Enter", label: t(I18nKeys.common.shortcuts.select), description: "Equip", category: "Navigation" },
+      { key: "ESC", label: t(I18nKeys.common.back), description: "Back", category: "Navigation" },
+    ];
   }
 
-  private handleKeyDown(e: KeyboardEvent): boolean {
-    if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(e.key)) {
-      return UIUtils.handleArrowNavigation(e, this.container);
-    }
+  protected override handleKeyDown(e: KeyboardEvent): boolean {
+    if (super.handleKeyDown(e)) return true;
     if (e.key === "Escape") {
       this.onBack(this.config);
       return true;

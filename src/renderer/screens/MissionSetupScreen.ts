@@ -1,10 +1,10 @@
 import type { InputDispatcher } from "../InputDispatcher";
-import { InputPriority } from "@src/shared/types";
+import type { ShortcutInfo } from "@src/shared/types";
 import { UIUtils } from "../utils/UIUtils";
 import { t, applyLocale } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
-
 import type { MissionSetupManager } from "../app/MissionSetupManager";
+import { BaseScreen } from "./BaseScreen";
 
 export interface MissionSetupScreenConfig {
   containerId: string;
@@ -13,37 +13,20 @@ export interface MissionSetupScreenConfig {
   onBack: () => void;
 }
 
-export class MissionSetupScreen {
-  private container: HTMLElement;
-  private inputDispatcher: InputDispatcher;
+export class MissionSetupScreen extends BaseScreen {
   private missionSetupManager: MissionSetupManager;
   private onBack: () => void;
 
   constructor(config: MissionSetupScreenConfig) {
-    const el = document.getElementById(config.containerId);
-    if (!el) throw new Error(`Container #${config.containerId} not found`);
-    this.container = el;
-    this.inputDispatcher = config.inputDispatcher;
+    super(config.containerId, config.inputDispatcher, "mission-setup");
     this.missionSetupManager = config.missionSetupManager;
     this.onBack = config.onBack;
   }
 
-  public show() {
-    this.container.style.display = "flex";
+  public override show() {
+    super.show();
     this.missionSetupManager.attachEventListeners();
     this.localize();
-    this.pushInputContext();
-
-    // Auto-focus first input or button
-    const firstInput = this.container.querySelector(
-      "input, select, button",
-    ) as HTMLElement;
-    if (firstInput) firstInput.focus();
-  }
-
-  public hide() {
-    this.container.style.display = "none";
-    this.inputDispatcher.popContext("mission-setup");
   }
 
   private localize() {
@@ -58,37 +41,19 @@ export class MissionSetupScreen {
     if (backBtn) backBtn.textContent = t(I18nKeys.common.back);
   }
 
-  private pushInputContext() {
-    this.inputDispatcher.pushContext({
-      id: "mission-setup",
-      priority: InputPriority.UI,
-      trapsFocus: true,
-      container: this.container,
-      handleKeyDown: (e) => this.handleKeyDown(e),
-      getShortcuts: () => [
-        {
-          key: "Arrows",
-          label: t(I18nKeys.common.shortcuts.navigate),
-          description: t(I18nKeys.common.shortcuts.move_selection),
-          category: "Navigation",
-        },
-        {
-          key: "Enter",
-          label: t(I18nKeys.common.shortcuts.select),
-          description: t(I18nKeys.common.shortcuts.activate_button),
-          category: "Navigation",
-        },
-        {
-          key: "ESC",
-          label: t(I18nKeys.common.back),
-          description: t(I18nKeys.common.shortcuts.save_return),
-          category: "Navigation",
-        },
-      ],
-    });
+  protected override getShortcuts(): ShortcutInfo[] {
+    return [
+      ...super.getShortcuts(),
+      {
+        key: "ESC",
+        label: t(I18nKeys.common.back),
+        description: t(I18nKeys.common.shortcuts.save_return),
+        category: "Navigation",
+      },
+    ];
   }
 
-  private handleKeyDown(e: KeyboardEvent): boolean {
+  protected override handleKeyDown(e: KeyboardEvent): boolean {
     if (
       e.key === "ArrowDown" ||
       e.key === "ArrowUp" ||

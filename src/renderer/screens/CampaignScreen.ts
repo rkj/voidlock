@@ -4,10 +4,9 @@ import type { ThemeManager } from "@src/renderer/ThemeManager";
 import type { ModalService } from "../ui/ModalService";
 import { NewCampaignWizard } from "./campaign/NewCampaignWizard";
 import type { InputDispatcher } from "../InputDispatcher";
-import { InputPriority } from "@src/shared/types";
-import { UIUtils } from "../utils/UIUtils";
 import { t } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
+import { BaseScreen } from "./BaseScreen";
 
 export interface CampaignScreenConfig {
   containerId: string;
@@ -22,12 +21,10 @@ export interface CampaignScreenConfig {
   onShowSummary?: () => void;
 }
 
-export class CampaignScreen {
-  private container: HTMLElement;
+export class CampaignScreen extends BaseScreen {
   private manager: CampaignManager;
   private metaManager: import("@src/renderer/campaign/MetaManager").MetaManager;
   private themeManager: ThemeManager;
-  private inputDispatcher: InputDispatcher;
   private modalService: ModalService;
   private onNodeSelect: (node: CampaignNode) => void;
   private onMainMenu: () => void;
@@ -42,83 +39,25 @@ export class CampaignScreen {
   };
 
   constructor(config: CampaignScreenConfig) {
-    const {
-      containerId,
-      campaignManager,
-      metaManager,
-      themeManager,
-      inputDispatcher,
-      modalService,
-      onNodeSelect,
-      onMainMenu,
-      onCampaignStart,
-      onShowSummary,
-    } = config;
-
-    const el = document.getElementById(containerId);
-    if (!el) throw new Error(`Container #${containerId} not found`);
-    this.container = el;
-    this.manager = campaignManager;
-    this.metaManager = metaManager;
-    this.themeManager = themeManager;
-    this.inputDispatcher = inputDispatcher;
-    this.modalService = modalService;
-    this.onNodeSelect = onNodeSelect;
-    this.onMainMenu = onMainMenu;
-    this.onCampaignStart = onCampaignStart;
-    this.onShowSummary = onShowSummary;
+    super(config.containerId, config.inputDispatcher, "campaign");
+    this.manager = config.campaignManager;
+    this.metaManager = config.metaManager;
+    this.themeManager = config.themeManager;
+    this.modalService = config.modalService;
+    this.onNodeSelect = config.onNodeSelect;
+    this.onMainMenu = config.onMainMenu;
+    this.onCampaignStart = config.onCampaignStart;
+    this.onShowSummary = config.onShowSummary;
 
     window.addEventListener("resize", this.onResize);
   }
 
-  public show() {
-    this.container.style.display = "flex";
+  public override show() {
+    super.show();
     this.render();
-    this.pushInputContext();
   }
 
-  public hide() {
-    this.container.style.display = "none";
-    this.inputDispatcher.popContext("campaign");
-    // We keep the resize listener for the lifetime of the app as screens are reused
-  }
 
-  private pushInputContext() {
-    this.inputDispatcher.pushContext({
-      id: "campaign",
-      priority: InputPriority.UI,
-      trapsFocus: true,
-      container: this.container,
-      handleKeyDown: (e) => this.handleKeyDown(e),
-      getShortcuts: () => [
-        {
-          key: "Arrows",
-          label: t(I18nKeys.common.shortcuts.navigate),
-          description: t(I18nKeys.common.shortcuts.move_selection),
-          category: "Navigation",
-        },
-        {
-          key: "Enter",
-          label: t(I18nKeys.common.shortcuts.select),
-          description: t(I18nKeys.common.shortcuts.activate_button),
-          category: "Navigation",
-        },
-      ],
-
-    });
-  }
-
-  private handleKeyDown(e: KeyboardEvent): boolean {
-    if (
-      e.key === "ArrowDown" ||
-      e.key === "ArrowUp" ||
-      e.key === "ArrowLeft" ||
-      e.key === "ArrowRight"
-    ) {
-      return UIUtils.handleArrowNavigation(e, this.container);
-    }
-    return false;
-  }
 
   private render() {
     this.container.innerHTML = "";

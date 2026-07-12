@@ -1,71 +1,23 @@
 import type { CampaignState} from "@src/shared/campaign_types";
 import { calculateLevel } from "@src/shared/campaign_types";
 import type { InputDispatcher } from "../InputDispatcher";
-import { InputPriority } from "@src/shared/types";
-import { UIUtils } from "../utils/UIUtils";
+import { BaseScreen } from "./BaseScreen";
 import { t } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
 
-export class CampaignSummaryScreen {
-  private container: HTMLElement;
-  private inputDispatcher: InputDispatcher;
+export class CampaignSummaryScreen extends BaseScreen {
   private onMainMenu: () => void;
   private state: CampaignState | null = null;
 
   constructor(containerId: string, inputDispatcher: InputDispatcher, onMainMenu: () => void) {
-    const el = document.getElementById(containerId);
-    if (!el) throw new Error(`Container #${containerId} not found`);
-    this.container = el;
-    this.inputDispatcher = inputDispatcher;
+    super(containerId, inputDispatcher, "campaign-summary");
     this.onMainMenu = onMainMenu;
   }
 
-  public show(state: CampaignState) {
+  public override show(state: CampaignState) {
     this.state = state;
-    this.container.style.display = "flex";
+    super.show();
     this.render();
-    this.pushInputContext();
-  }
-
-  public hide() {
-    this.container.style.display = "none";
-    this.inputDispatcher.popContext("campaign-summary");
-  }
-
-  private pushInputContext() {
-    this.inputDispatcher.pushContext({
-      id: "campaign-summary",
-      priority: InputPriority.UI,
-      trapsFocus: true,
-      container: this.container,
-      handleKeyDown: (e) => this.handleKeyDown(e),
-      getShortcuts: () => [
-        {
-          key: "Arrows",
-          label: t(I18nKeys.common.shortcuts.navigate),
-          description: t(I18nKeys.common.shortcuts.move_selection),
-          category: "Navigation",
-        },
-        {
-          key: "Enter",
-          label: t(I18nKeys.common.shortcuts.select),
-          description: t(I18nKeys.common.shortcuts.activate_button),
-          category: "Navigation",
-        },
-      ],
-    });
-  }
-
-  private handleKeyDown(e: KeyboardEvent): boolean {
-    if (
-      e.key === "ArrowDown" ||
-      e.key === "ArrowUp" ||
-      e.key === "ArrowLeft" ||
-      e.key === "ArrowRight"
-    ) {
-      return UIUtils.handleArrowNavigation(e, this.container);
-    }
-    return false;
   }
 
   private render() {
