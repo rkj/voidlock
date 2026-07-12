@@ -1,4 +1,4 @@
-import type { GameState, MapDefinition } from "@src/shared/types";
+import type { GameState } from "@src/shared/types";
 import { MissionType, MapGeneratorType } from "@src/shared/types";
 import type { MissionReport } from "@src/shared/campaign_types";
 import type { MissionCoordinator } from "./MissionCoordinator";
@@ -11,6 +11,7 @@ import type { HUDManager } from "../ui/HUDManager";
 import type { MenuController } from "../MenuController";
 import { Logger } from "@src/shared/Logger";
 import type { ModalService } from "../ui/ModalService";
+import { MapValidator } from "@src/shared/validation/MapValidator";
 import prologueMap from "@src/content/maps/prologue.json";
 
 export interface MissionRunnerDependencies {
@@ -71,7 +72,11 @@ export class MissionRunner {
     let mapGeneratorType = config.mapGeneratorType;
 
     if (config.missionType === MissionType.Prologue) {
-      staticMapData = prologueMap as unknown as MapDefinition;
+      const validation = MapValidator.validate(prologueMap);
+      if (!validation.success || !validation.data) {
+        throw new Error(`Invalid prologue map: ${validation.error || "No data"}`);
+      }
+      staticMapData = validation.data;
       mapGeneratorType = MapGeneratorType.Static;
     }
 
