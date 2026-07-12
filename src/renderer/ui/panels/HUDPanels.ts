@@ -243,6 +243,7 @@ export class CommandMenuPanel {
     if (!menuDiv) {
       menuDiv = document.createElement("div");
       menuDiv.className = "command-menu";
+      menuDiv.setAttribute("role", "menu");
       menuDiv.addEventListener("click", (e) => {
         const target = e.target as HTMLElement;
         const clickable = target.closest(".menu-item.clickable") as HTMLElement;

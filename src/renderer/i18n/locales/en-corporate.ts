@@ -411,6 +411,8 @@ export const enCorporate = {
   [I18nKeys.hud.time]: "Time:",
   [I18nKeys.hud.targets]: "Targets",
   [I18nKeys.hud.roster]: "Roster",
+  [I18nKeys.hud.health]: "Asset Integrity",
+  [I18nKeys.hud.experience]: "Experience",
   [I18nKeys.hud.threat_index]: "Swarm Activity Index",
   [I18nKeys.hud.abort_operation]: "Abort Operation",
   [I18nKeys.hud.pause]: "|| Pause",

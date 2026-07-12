@@ -37,7 +37,8 @@ export class MenuRenderer {
         }
       }
 
-      let dataAttrs = "";
+      const tabIndex = opt.disabled ? -1 : 0;
+      let dataAttrs = ` role="menuitem" tabindex="${tabIndex}"`;
       if (opt.dataAttributes) {
         Object.entries(opt.dataAttributes).forEach(([k, v]) => {
           dataAttrs += ` data-${k}="${this.escapeHtml(v)}"`;

@@ -411,6 +411,8 @@ export const plCorporate = {
   [I18nKeys.hud.time]: "Czas:",
   [I18nKeys.hud.targets]: "Cele",
   [I18nKeys.hud.roster]: "Zasoby",
+  [I18nKeys.hud.health]: "Integralność zasobu",
+  [I18nKeys.hud.experience]: "Doświadczenie",
   [I18nKeys.hud.threat_index]: "Indeks Zagrożenia",
   [I18nKeys.hud.abort_operation]: "Przerwij Operację",
   [I18nKeys.hud.pause]: "Pauza",

@@ -29,7 +29,7 @@ export function StatDisplayComponent(props: StatDisplayProps) {
       title={props.title}
       data-tooltip={props.title}
     >
-      <img src={props.icon} style={imgStyle} />
+      <img src={props.icon} style={imgStyle} alt="" />
       <span class="stat-value">{props.value}</span>
     </span>
   );
@@ -62,7 +62,7 @@ export class StatDisplay {
 
     return `
       <span class="stat-display" ${inlineStyle} title="${title}" data-tooltip="${title}">
-        <img src="${icon}" ${imgStyle} />
+        <img src="${icon}" ${imgStyle} alt="" />
         <span class="stat-value">${value}</span>
       </span>
     `.trim();

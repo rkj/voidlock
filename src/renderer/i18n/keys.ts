@@ -353,6 +353,8 @@ export const I18nKeys = {
     time: "hud.time",
     targets: "hud.targets",
     roster: "hud.roster",
+    health: "hud.health",
+    experience: "hud.experience",
     threat_index: "hud.threat_index",
     abort_operation: "hud.abort_operation",
     pause: "hud.pause",

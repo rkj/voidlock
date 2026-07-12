@@ -162,8 +162,12 @@ export class ModalService {
     modal.style.boxShadow = "0 0 30px var(--color-primary-glow)";
     modal.style.animation = "modal-fade-in 0.2s ease-out";
 
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+
     if (options.title) {
       const titleElement = document.createElement("h2");
+      titleElement.id = "modal-title";
       titleElement.textContent = options.title;
       titleElement.style.margin = "0";
       titleElement.style.color = "var(--color-primary)";
@@ -171,14 +175,17 @@ export class ModalService {
       titleElement.style.borderBottom = "1px solid var(--color-border)";
       titleElement.style.paddingBottom = "10px";
       modal.appendChild(titleElement);
+      modal.setAttribute("aria-labelledby", "modal-title");
     }
 
     if (options.message) {
       const messageElement = document.createElement("p");
+      messageElement.id = "modal-message";
       messageElement.textContent = options.message;
       messageElement.style.lineHeight = "1.6";
       messageElement.style.fontSize = "1.1em";
       modal.appendChild(messageElement);
+      modal.setAttribute("aria-describedby", "modal-message");
     }
 
     const instance: ModalInstance = {

@@ -263,7 +263,14 @@ export function TacticalSoldier(props: {
       <div class="soldier-status-row">
         <span class="u-status-text">{statusText}</span>
       </div>
-      <div class="hp-bar">
+      <div
+        class="hp-bar"
+        role="progressbar"
+        aria-valuenow={unit.state === UnitState.Dead ? 0 : unit.hp}
+        aria-valuemin="0"
+        aria-valuemax={unit.maxHp}
+        aria-label={t(I18nKeys.hud.health)}
+      >
         <div class="hp-fill" style={{ width: `${hpPercent}%` }}></div>
       </div>
     </Fragment>
@@ -315,7 +322,14 @@ export function DebriefSoldier(props: {
             {t(I18nKeys.units.xp_progress, { xpAfter, nextLevelThreshold })}
           </span>
         </div>
-        <div class="debrief-xp-bar">
+        <div
+          class="debrief-xp-bar"
+          role="progressbar"
+          aria-valuenow={xpInCurrentLevelAfter}
+          aria-valuemin="0"
+          aria-valuemax={xpNeededForNext}
+          aria-label={t(I18nKeys.hud.experience)}
+        >
           <div
             class="debrief-xp-fill-before"
             style={{ width: `${progressBefore}%` }}

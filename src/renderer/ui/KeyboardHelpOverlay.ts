@@ -35,6 +35,9 @@ export class KeyboardHelpOverlay implements InputContext {
     this.container.style.overflowY = "auto";
     this.container.style.boxShadow = "0 0 30px var(--color-accent-glow)";
 
+    this.container.setAttribute("role", "dialog");
+    this.container.setAttribute("aria-modal", "true");
+
     this.backdrop.appendChild(this.container);
     document.body.appendChild(this.backdrop);
   }
@@ -54,6 +57,7 @@ export class KeyboardHelpOverlay implements InputContext {
     this.container.innerHTML = "";
 
     const title = document.createElement("h2");
+    title.id = "keyboard-help-title";
     title.textContent = t(I18nKeys.common.shortcuts.title);
     title.style.margin = "0";
     title.style.color = "var(--color-accent)";
@@ -61,6 +65,7 @@ export class KeyboardHelpOverlay implements InputContext {
     title.style.borderBottom = "1px solid var(--color-border)";
     title.style.paddingBottom = "10px";
     this.container.appendChild(title);
+    this.container.setAttribute("aria-labelledby", "keyboard-help-title");
 
     const shortcuts = this.inputDispatcher.getActiveShortcuts();
 

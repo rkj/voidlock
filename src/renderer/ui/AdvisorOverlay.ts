@@ -91,14 +91,23 @@ export class AdvisorOverlay {
     const hasDismissBtn = msg.blocking || (!msg.duration);
     const btnLabel = msg.blocking ? t(I18nKeys.common.continue) : t(I18nKeys.common.dismiss);
 
+    if (msg.blocking) {
+      messageEl.setAttribute("role", "dialog");
+      messageEl.setAttribute("aria-modal", "true");
+      if (msg.title) {
+        messageEl.setAttribute("aria-labelledby", `advisor-title-${msg.id}`);
+      }
+      messageEl.setAttribute("aria-describedby", `advisor-text-${msg.id}`);
+    }
+
     messageEl.innerHTML = `
       ${msg.illustration ? `<div class="advisor-illustration"><img src="${illustrationUrl}" alt="${t(I18nKeys.common.illustration)}"></div>` : ""}
       <div class="advisor-header">
         <div class="advisor-portrait"><img src="${portraitUrl}" alt="${t(I18nKeys.common.advisor)}"></div>
-        ${msg.title ? `<div class="advisor-title">${msg.title}</div>` : ""}
+        ${msg.title ? `<div class="advisor-title" id="advisor-title-${msg.id}">${msg.title}</div>` : ""}
       </div>
       <div class="advisor-content">
-        <div class="advisor-text">${msg.text}</div>
+        <div class="advisor-text" id="advisor-text-${msg.id}">${msg.text}</div>
         ${hasDismissBtn ? `<div class="advisor-controls"><button class="advisor-btn" data-id="dismiss">${btnLabel}</button></div>` : ""}
       </div>
     `;

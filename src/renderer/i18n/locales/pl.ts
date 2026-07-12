@@ -411,6 +411,8 @@ export const pl = {
   [I18nKeys.hud.time]: "Czas:",
   [I18nKeys.hud.targets]: "Cele",
   [I18nKeys.hud.roster]: "Skład",
+  [I18nKeys.hud.health]: "Zdrowie",
+  [I18nKeys.hud.experience]: "Doświadczenie",
   [I18nKeys.hud.threat_index]: "Indeks Zagrożenia",
   [I18nKeys.hud.abort_operation]: "Przerwij Misję",
   [I18nKeys.hud.pause]: "Pauza",
