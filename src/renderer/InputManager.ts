@@ -8,8 +8,8 @@ import {
   InputPriority
 } from "@src/shared/types";
 import type { InputDispatcher } from "./InputDispatcher";
-import { MathUtils } from "@src/shared/utils/MathUtils";
-import { MapUtils } from "@src/shared/utils/MapUtils";
+import { DeploymentDragController } from "./controllers/DeploymentDragController";
+import { TouchGestureRecognizer } from "./controllers/TouchGestureRecognizer";
 
 export interface InputManagerConfig {
   screenManager: ScreenManager;
@@ -47,42 +47,22 @@ export class InputManager implements InputContext {
     return document.getElementById("screen-mission") ?? undefined;
   }
 
-  private draggingUnitId: string | null = null;
-  private isDragging: boolean = false;
-  private dragGhost: HTMLElement | null = null;
-
-  // Touch state
-  private lastTouchPos: { x: number; y: number } | null = null;
-  private lastTouchDistance: number | null = null;
-  private lastTouchCenter: { x: number; y: number } | null = null;
-  private touchStartTime: number | null = null;
-  private hasMovedSignificantly: boolean = false;
-
-  private boundDragOver: (e: DragEvent) => void;
-  private boundDrop: (e: DragEvent) => void;
+  private dragController: DeploymentDragController;
+  private touchRecognizer: TouchGestureRecognizer;
 
   constructor(private config: InputManagerConfig) {
-    this.boundDragOver = this.handleDragOver.bind(this);
-    this.boundDrop = this.handleDrop.bind(this);
+    this.dragController = new DeploymentDragController(config);
+    this.touchRecognizer = new TouchGestureRecognizer(config, this.dragController);
   }
 
   public init() {
     this.config.inputDispatcher.pushContext(this);
-    const canvas = document.getElementById("game-canvas");
-    if (canvas) {
-      canvas.addEventListener("dragover", this.boundDragOver);
-      canvas.addEventListener("drop", this.boundDrop);
-      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-    }
+    this.dragController.init();
   }
 
   public destroy() {
     this.config.inputDispatcher.popContext(this.id);
-    const canvas = document.getElementById("game-canvas");
-    if (canvas) {
-      canvas.removeEventListener("dragover", this.boundDragOver);
-      canvas.removeEventListener("drop", this.boundDrop);
-    }
+    this.dragController.destroy();
   }
 
   public getShortcuts(): ShortcutInfo[] {
@@ -246,21 +226,10 @@ export class InputManager implements InputContext {
     const cell = this.config.getCellCoordinates(e.clientX, e.clientY);
     const worldPos = this.config.getWorldCoordinates(e.clientX, e.clientY);
 
-    const bestUnit = state.units.findLast(
-      (u) =>
-        MathUtils.sameCellPosition(u.pos, cell) &&
-        u.isDeployed !== false &&
-        u.archetypeId !== "vip" &&
-        MathUtils.getDistance(worldPos, u.pos) <= 0.5,
-    );
+    const bestUnit = this.dragController.findDragTarget(state, cell, worldPos);
 
     if (bestUnit) {
-      this.draggingUnitId = bestUnit.id;
-      this.isDragging = false;
-      this.createDragGhost(bestUnit.id);
-      this.updateDragGhost(e.clientX, e.clientY);
-      const canvas = document.getElementById("game-canvas");
-      if (canvas) canvas.style.cursor = "grabbing";
+      this.dragController.startDrag(bestUnit.id, e.clientX, e.clientY);
       return true;
     }
     return false;
@@ -269,9 +238,8 @@ export class InputManager implements InputContext {
   public handleMouseMove(e: MouseEvent): boolean {
     if (this.config.isDebriefing()) return false;
 
-    if (this.draggingUnitId) {
-      this.isDragging = true;
-      this.updateDragGhost(e.clientX, e.clientY);
+    if (this.dragController.draggingId) {
+      this.dragController.updateDrag(e.clientX, e.clientY);
       return true;
     }
 
@@ -283,13 +251,7 @@ export class InputManager implements InputContext {
         if (state?.status === "Deployment") {
           const cell = this.config.getCellCoordinates(e.clientX, e.clientY);
           const worldPos = this.config.getWorldCoordinates(e.clientX, e.clientY);
-          const bestUnit = state.units.findLast(
-            (u) =>
-              MathUtils.sameCellPosition(u.pos, cell) &&
-              u.isDeployed !== false &&
-              u.archetypeId !== "vip" &&
-              MathUtils.getDistance(worldPos, u.pos) <= 0.5,
-          );
+          const bestUnit = this.dragController.findDragTarget(state, cell, worldPos);
           if (bestUnit) {
             canvas.style.cursor = "grab";
           } else {
@@ -304,33 +266,14 @@ export class InputManager implements InputContext {
   public handleMouseUp(e: MouseEvent): boolean {
     if (this.config.isDebriefing()) return false;
 
-    if (this.draggingUnitId) {
-      this.removeDragGhost();
-      const cell = this.config.getCellCoordinates(e.clientX, e.clientY);
-      const state = this.config.currentGameState();
-
-      if (state?.status === "Deployment") {
-        const isValidSpawn = MapUtils.isValidSpawnPoint(state.map, cell);
-
-        if (isValidSpawn) {
-          this.config.onDeployUnit(this.draggingUnitId, cell.x + 0.5, cell.y + 0.5);
-        } else {
-          this.config.onUndeployUnit(this.draggingUnitId);
-        }
-      }
-
-      this.draggingUnitId = null;
-      const canvas = document.getElementById("game-canvas");
-      if (canvas) canvas.style.cursor = "default";
-      setTimeout(() => {
-        this.isDragging = false;
-      }, 0);
+    if (this.dragController.draggingId) {
+      this.dragController.endDrag(e.clientX, e.clientY);
       return true;
     }
 
     const target = e.target as HTMLElement;
     if (target.id === "game-canvas") {
-      if (!this.isDragging) {
+      if (!this.dragController.draggingActive) {
         this.config.handleCanvasClick(e);
         return true;
       }
@@ -351,191 +294,14 @@ export class InputManager implements InputContext {
   }
 
   public handleTouchStart(e: TouchEvent): boolean {
-    if (this.config.isDebriefing()) return false;
-    const target = e.target as HTMLElement;
-    if (target.id !== "game-canvas" && !target.closest("#game-container"))
-      return false;
-
-    if (e.touches.length === 1) {
-      const touch = e.touches[0];
-      this.lastTouchPos = { x: touch.clientX, y: touch.clientY };
-      this.touchStartTime = Date.now();
-      this.hasMovedSignificantly = false;
-
-      const state = this.config.currentGameState();
-      if (state?.status === "Deployment") {
-        const cell = this.config.getCellCoordinates(touch.clientX, touch.clientY);
-        const worldPos = this.config.getWorldCoordinates(touch.clientX, touch.clientY);
-
-        const bestUnit = state.units.findLast(
-          (u) =>
-            MathUtils.sameCellPosition(u.pos, cell) &&
-            u.isDeployed !== false &&
-            u.archetypeId !== "vip" &&
-            MathUtils.getDistance(worldPos, u.pos) <= 0.5,
-        );
-
-        if (bestUnit) {
-          this.draggingUnitId = bestUnit.id;
-          this.isDragging = false;
-          this.createDragGhost(bestUnit.id);
-          this.updateDragGhost(touch.clientX, touch.clientY);
-          return true;
-        }
-      }
-    } else if (e.touches.length === 2) {
-      this.lastTouchDistance = this.getTouchDistance(e.touches);
-      this.lastTouchCenter = this.getTouchCenter(e.touches);
-      this.draggingUnitId = null;
-    }
-    return false;
+    return this.touchRecognizer.handleTouchStart(e);
   }
 
   public handleTouchMove(e: TouchEvent): boolean {
-    if (this.config.isDebriefing()) return false;
-
-    if (e.touches.length === 1 && this.lastTouchPos) {
-      const touch = e.touches[0];
-      const dx = touch.clientX - this.lastTouchPos.x;
-      const dy = touch.clientY - this.lastTouchPos.y;
-
-      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
-        this.hasMovedSignificantly = true;
-      }
-
-      if (this.draggingUnitId) {
-        this.isDragging = true;
-        this.updateDragGhost(touch.clientX, touch.clientY);
-      } else {
-        this.config.panMapBy(-dx, -dy);
-      }
-
-      this.lastTouchPos = { x: touch.clientX, y: touch.clientY };
-      return true;
-    } if (e.touches.length === 2 && this.lastTouchDistance && this.lastTouchCenter) {
-      const distance = this.getTouchDistance(e.touches);
-      const center = this.getTouchCenter(e.touches);
-
-      const ratio = distance / this.lastTouchDistance;
-      this.config.zoomMap(ratio, center.x, center.y);
-
-      const dx = center.x - this.lastTouchCenter.x;
-      const dy = center.y - this.lastTouchCenter.y;
-      this.config.panMapBy(dx, dy);
-
-      this.lastTouchDistance = distance;
-      this.lastTouchCenter = center;
-      return true;
-    }
-    return false;
+    return this.touchRecognizer.handleTouchMove(e);
   }
 
   public handleTouchEnd(e: TouchEvent): boolean {
-    if (this.config.isDebriefing()) return false;
-
-    if (this.draggingUnitId) {
-      const touch = e.changedTouches[0];
-      this.removeDragGhost();
-      const cell = this.config.getCellCoordinates(touch.clientX, touch.clientY);
-      const state = this.config.currentGameState();
-
-      if (state?.status === "Deployment") {
-        const isValidSpawn = MapUtils.isValidSpawnPoint(state.map, cell);
-
-        if (isValidSpawn) {
-          this.config.onDeployUnit(this.draggingUnitId, cell.x + 0.5, cell.y + 0.5);
-        } else {
-          this.config.onUndeployUnit(this.draggingUnitId);
-        }
-      }
-
-      this.draggingUnitId = null;
-      setTimeout(() => {
-        this.isDragging = false;
-      }, 0);
-      return true;
-    }
-
-    if (e.touches.length === 0 && this.lastTouchPos && !this.hasMovedSignificantly) {
-      const duration = Date.now() - (this.touchStartTime || 0);
-      if (duration < 300) {
-        const mouseEvent = new MouseEvent("mousedown", {
-          clientX: this.lastTouchPos.x,
-          clientY: this.lastTouchPos.y,
-        });
-        this.config.handleCanvasClick(mouseEvent);
-        return true;
-      }
-    }
-
-    this.lastTouchPos = null;
-    this.lastTouchDistance = null;
-    this.lastTouchCenter = null;
-    return false;
-  }
-
-  private getTouchDistance(touches: TouchList): number {
-    const dx = touches[0].clientX - touches[1].clientX;
-    const dy = touches[0].clientY - touches[1].clientY;
-    return Math.sqrt(dx * dx + dy * dy);
-  }
-
-  private getTouchCenter(touches: TouchList): { x: number; y: number } {
-    return {
-      x: (touches[0].clientX + touches[1].clientX) / 2,
-      y: (touches[0].clientY + touches[1].clientY) / 2,
-    };
-  }
-
-  private handleDragOver(e: DragEvent) {
-    if (this.config.currentGameState()?.status !== "Deployment") return;
-    e.preventDefault();
-    if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-  }
-
-  private handleDrop(e: DragEvent) {
-    if (this.config.currentGameState()?.status !== "Deployment") return;
-    e.preventDefault();
-    const data = e.dataTransfer?.getData("application/voidlock-unit");
-    if (data) {
-      const unit = JSON.parse(data);
-      const cell = this.config.getCellCoordinates(e.clientX, e.clientY);
-      this.config.onDeployUnit(unit.id, cell.x + 0.5, cell.y + 0.5);
-    }
-  }
-
-  private createDragGhost(unitId: string) {
-    this.removeDragGhost();
-    this.dragGhost = document.createElement("div");
-    this.dragGhost.className = "deployment-drag-ghost";
-    this.dragGhost.style.position = "fixed";
-    this.dragGhost.style.pointerEvents = "none";
-    this.dragGhost.style.zIndex = "10000";
-    this.dragGhost.style.width = "40px";
-    this.dragGhost.style.height = "40px";
-    this.dragGhost.style.borderRadius = "50%";
-    this.dragGhost.style.background = "var(--color-primary, #0f0)";
-    this.dragGhost.style.border = "3px solid var(--color-black)";
-    this.dragGhost.style.display = "flex";
-    this.dragGhost.style.alignItems = "center";
-    this.dragGhost.style.justifyContent = "center";
-    this.dragGhost.style.color = "var(--color-black)";
-    this.dragGhost.style.fontWeight = "bold";
-    this.dragGhost.textContent = unitId.split("-").pop() || "U";
-    document.body.appendChild(this.dragGhost);
-  }
-
-  private updateDragGhost(clientX: number, clientY: number) {
-    if (this.dragGhost) {
-      this.dragGhost.style.left = `${clientX - 20}px`;
-      this.dragGhost.style.top = `${clientY - 20}px`;
-    }
-  }
-
-  private removeDragGhost() {
-    if (this.dragGhost) {
-      this.dragGhost.remove();
-      this.dragGhost = null;
-    }
+    return this.touchRecognizer.handleTouchEnd(e);
   }
 }
