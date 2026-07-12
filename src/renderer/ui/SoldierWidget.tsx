@@ -19,9 +19,9 @@ import {
 import { Icons } from "@src/renderer/Icons";
 import { StatDisplayComponent } from "@src/renderer/ui/StatDisplay";
 import { UnitUtils } from "@src/shared/utils/UnitUtils";
-import { SPEED_NORMALIZATION_CONST } from "@src/shared/constants";
 import { t } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
+import { computeDisplayWeaponStats, getStatusDisplayInfo } from "./UIHelpers";
 
 export type SoldierWidgetData =
   | CampaignSoldier
@@ -80,19 +80,17 @@ function getTacticalNumber(data: SoldierWidgetData): number | undefined {
   return undefined;
 }
 
-function getStatus(data: SoldierWidgetData): string {
-  const status: string = "status" in data && data.status
+function getSoldierStatusInfo(data: SoldierWidgetData) {
+  const statusRaw = "status" in data && data.status
     ? String(data.status)
     : "state" in data && data.state
       ? String(data.state)
       : "Healthy";
-  
-  if (status === "Healthy" || status === UnitState.Idle) return t(I18nKeys.units.status.functional);
-  if (status === "Wounded") return t(I18nKeys.units.status.damaged);
-  if (status === "Dead" || status === UnitState.Dead) return t(I18nKeys.units.status.integrity_failure);
-  if (status === "Extracted" || status === UnitState.Extracted) return t(I18nKeys.units.status.retrieved);
-  
-  return status;
+  return getStatusDisplayInfo(statusRaw);
+}
+
+function getStatus(data: SoldierWidgetData): string {
+  return getSoldierStatusInfo(data).label;
 }
 
 function getLevel(data: SoldierWidgetData): number {
@@ -110,37 +108,23 @@ function getItemName(id?: string): string {
   return item ? t("units.item." + item.id) : id;
 }
 
-function getStatusColor(status: string): string {
-  if (status === t(I18nKeys.units.status.functional) || status === t(I18nKeys.units.status.retrieved)) {
-      return "var(--color-primary)";
-  }
-  if (status === t(I18nKeys.units.status.damaged)) {
-      return "var(--color-warning)";
-  }
-  if (status === t(I18nKeys.units.status.integrity_failure)) {
-      return "var(--color-danger)";
-  }
-  return "var(--color-text)";
-}
-
 function getWeaponStats(unit: Unit, weaponId?: string): WeaponHUDStats | null {
   if (!weaponId) return null;
   const weapon = WeaponLibrary[weaponId];
   if (!weapon) return null;
 
-  const fireRateVal =
-    weapon.fireRate *
-    (unit.stats.speed > 0 ? SPEED_NORMALIZATION_CONST / unit.stats.speed : 1);
+  const displayStats = computeDisplayWeaponStats(weapon, {
+    speed: unit.stats.speed,
+    accuracyBonus: unit.stats.equipmentAccuracyBonus,
+    soldierAim: unit.stats.soldierAim,
+  });
 
   return {
-    name: weapon.name,
-    damage: weapon.damage,
-    range: weapon.range,
-    accuracy:
-      unit.stats.soldierAim +
-      (weapon.accuracy || 0) +
-      (unit.stats.equipmentAccuracyBonus || 0),
-    fireRate: fireRateVal > 0 ? (1000 / fireRateVal).toFixed(1) : "0",
+    name: displayStats.name,
+    damage: displayStats.damage,
+    range: displayStats.range,
+    accuracy: displayStats.accuracy,
+    fireRate: displayStats.fireRate,
   };
 }
 
@@ -283,8 +267,9 @@ export function DebriefSoldier(props: {
   currentLevel: number;
 }) {
   const { res, displayName, currentLevel } = props;
-  const status = getStatus(res);
-  const statusColor = getStatusColor(status);
+  const statusInfo = getSoldierStatusInfo(res);
+  const status = statusInfo.label;
+  const statusColor = statusInfo.colorVar;
 
   const nextLevelThreshold =
     XP_THRESHOLDS[currentLevel] || XP_THRESHOLDS[XP_THRESHOLDS.length - 1];
@@ -365,8 +350,9 @@ export function RosterSoldier(props: {
   options: SoldierWidgetOptions;
 }) {
   const { data, displayName, level, options } = props;
-  const status = getStatus(data);
-  const statusColor = getStatusColor(status);
+  const statusInfo = getSoldierStatusInfo(data);
+  const status = statusInfo.label;
+  const statusColor = statusInfo.colorVar;
 
   const archId =
     "archetypeId" in data && typeof data.archetypeId === "string"
@@ -550,15 +536,16 @@ export class SoldierWidget {
     container: HTMLElement;
   }): HTMLElement | DocumentFragment | undefined {
     const { data, options, displayName, level, rawStatus, container } = params;
-    const status = getStatus(data);
     switch (options.context) {
       case "tactical":
         return (<TacticalSoldier unit={data as Unit} displayName={displayName} options={options} />) as HTMLElement;
       case "debrief":
         return (<DebriefSoldier res={data as SoldierMissionResult} displayName={displayName} currentLevel={level} />) as HTMLElement;
-      case "roster":
-        container.style.borderLeft = `4px solid ${getStatusColor(status)}`;
+      case "roster": {
+        const info = getSoldierStatusInfo(data);
+        container.style.borderLeft = `4px solid ${info.colorVar}`;
         return (<RosterSoldier data={data as CampaignSoldier | SquadSoldierConfig} displayName={displayName} level={level} options={options} />) as HTMLElement;
+      }
       case "squad-builder":
         container.classList.toggle("deployed", !!options.isDeployed);
         container.classList.toggle("disabled", rawStatus !== "Healthy");
