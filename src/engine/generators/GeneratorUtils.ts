@@ -44,7 +44,7 @@ export class GeneratorUtils {
         id: `obj-${objectives.length + 1}`,
         kind,
         targetCell: { x: c.x, y: c.y },
-      });
+      } as ObjectiveDefinition);
       placementValidator.occupy(c, OccupantType.Objective, rid);
       placed++;
     }
@@ -61,7 +61,7 @@ export class GeneratorUtils {
           id: `obj-${objectives.length + 1}`,
           kind,
           targetCell: { x: c.x, y: c.y },
-        });
+        } as ObjectiveDefinition);
         placementValidator.occupy(c, OccupantType.Objective, rid);
         placed++;
       }

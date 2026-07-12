@@ -69,13 +69,29 @@ export type SpawnPoint = {
   radius: number;
 };
 
-export type ObjectiveDefinition = {
+export interface BaseObjectiveDefinition {
   id: string;
   kind: "Recover" | "Kill" | "Escort";
   targetCell?: Vector2;
   targetEnemyId?: string;
   carryRequired?: boolean;
-};
+}
+
+export interface RecoverObjective extends BaseObjectiveDefinition {
+  kind: "Recover";
+  targetCell: Vector2;
+}
+
+export interface KillObjective extends BaseObjectiveDefinition {
+  kind: "Kill";
+  targetEnemyId: string;
+}
+
+export interface EscortObjective extends BaseObjectiveDefinition {
+  kind: "Escort";
+}
+
+export type ObjectiveDefinition = RecoverObjective | KillObjective | EscortObjective;
 
 export type ObjectiveState = "Pending" | "Completed" | "Failed";
 

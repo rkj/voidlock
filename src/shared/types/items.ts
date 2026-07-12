@@ -31,25 +31,58 @@ export type LootItem = {
 
 export type ItemType = "Passive" | "Active";
 
-export type Item = {
+export interface BaseItem {
   id: string;
   name: string;
   type: ItemType;
   description?: string;
-  // Passive effects
+  cost: number;
   hpBonus?: number;
   speedBonus?: number;
   accuracyBonus?: number;
-  // Active effects
   action?: "Heal" | "Grenade" | "Mine" | "Scanner" | "Sentry";
-  healAmount?: number; // amount of HP to recover
-  // Sentry stats
+  healAmount?: number;
   damage?: number;
   fireRate?: number;
   accuracy?: number;
   range?: number;
-  cost: number;
-};
+}
+
+export interface PassiveItem extends BaseItem {
+  type: "Passive";
+}
+
+export interface HealItem extends BaseItem {
+  type: "Active";
+  action: "Heal";
+  healAmount: number;
+}
+
+export interface SentryItem extends BaseItem {
+  type: "Active";
+  action: "Sentry";
+  damage: number;
+  fireRate: number;
+  accuracy: number;
+  range: number;
+}
+
+export interface GrenadeItem extends BaseItem {
+  type: "Active";
+  action: "Grenade";
+}
+
+export interface MineItem extends BaseItem {
+  type: "Active";
+  action: "Mine";
+}
+
+export interface ScannerItem extends BaseItem {
+  type: "Active";
+  action: "Scanner";
+}
+
+export type Item = PassiveItem | HealItem | SentryItem | GrenadeItem | MineItem | ScannerItem;
 
 export type EquipmentState = {
   body?: string;

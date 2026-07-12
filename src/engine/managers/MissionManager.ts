@@ -108,7 +108,7 @@ export class MissionManager {
           ...obj,
           state: "Pending",
           carryRequired,
-        });
+        } as Objective);
       }
     });
 
