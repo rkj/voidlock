@@ -46,18 +46,16 @@ export const LAST_NAMES = [
 export class NameGenerator {
   /**
    * Generates a full name (First Last).
-   * @param prng Optional PRNG instance for deterministic generation. If omitted, uses Math.random.
+   * @param prng PRNG instance for deterministic generation.
    */
-  public static generate(prng?: PRNG): string {
+  public static generate(prng: PRNG): string {
     const firstName = this.pickRandom(FIRST_NAMES, prng);
     const lastName = this.pickRandom(LAST_NAMES, prng);
     return `${firstName} ${lastName}`;
   }
 
-  private static pickRandom<T>(array: T[], prng?: PRNG): T {
-    const index = prng
-      ? prng.nextInt(0, array.length)
-      : Math.floor(Math.random() * array.length);
+  private static pickRandom<T>(array: T[], prng: PRNG): T {
+    const index = prng.nextInt(0, array.length - 1);
     return array[index];
   }
 }

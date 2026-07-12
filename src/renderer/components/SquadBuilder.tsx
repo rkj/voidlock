@@ -4,6 +4,7 @@ import { MissionType } from "@src/shared/types";
 import { ArchetypeLibrary } from "@src/shared/types/units";
 import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
 import { NameGenerator } from "@src/shared/utils/NameGenerator";
+import { PRNG } from "@src/shared/PRNG";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { CampaignShell } from "@src/renderer/ui/CampaignShell";
@@ -108,7 +109,7 @@ export class SquadBuilder {
       const arch = ArchetypeLibrary[data.archetypeId];
       this.squad.soldiers.push({
         archetypeId: data.archetypeId,
-        name: NameGenerator.generate(),
+        name: NameGenerator.generate(PRNG.nondeterministic()),
         hp: arch.baseHp,
         maxHp: arch.baseHp,
         soldierAim: arch.soldierAim,

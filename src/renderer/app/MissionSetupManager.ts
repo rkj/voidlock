@@ -18,6 +18,7 @@ import { MapUtility } from "@src/renderer/MapUtility";
 import { MapValidator } from "@src/shared/validation/MapValidator";
 import { MapFactory } from "@src/engine/map/MapFactory";
 import { NameGenerator } from "@src/shared/utils/NameGenerator";
+import { PRNG } from "@src/shared/PRNG";
 import { ArchetypeLibrary } from "@src/shared/types/units";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
@@ -367,7 +368,7 @@ export class MissionSetupManager {
       if (s.name) return;
       const arch = ArchetypeLibrary[s.archetypeId];
       if (!arch) return;
-      s.name = NameGenerator.generate();
+      s.name = NameGenerator.generate(PRNG.nondeterministic());
       s.hp = arch.baseHp;
       s.maxHp = arch.baseHp;
       s.soldierAim = arch.soldierAim;

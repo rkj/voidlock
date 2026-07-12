@@ -8,6 +8,7 @@ import {
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import { SoldierInspector } from "@src/renderer/ui/SoldierInspector";
 import { NameGenerator } from "@src/shared/utils/NameGenerator";
+import { PRNG } from "@src/shared/PRNG";
 import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import type { InputDispatcher } from "../InputDispatcher";
@@ -630,7 +631,7 @@ export class EquipmentScreen extends BaseScreen {
           context: "squad-builder",
           onClick: () => {
             this.config.soldiers[this.selectedSoldierIndex] = {
-              name: NameGenerator.generate(),
+              name: NameGenerator.generate(PRNG.nondeterministic()),
               archetypeId: arch.id,
               hp: arch.baseHp,
               maxHp: arch.baseHp,

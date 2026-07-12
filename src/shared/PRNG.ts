@@ -5,6 +5,10 @@ export class PRNG {
     this.seed = seed;
   }
 
+  public static nondeterministic(): PRNG {
+    return new PRNG(Math.floor(Math.random() * 1000000));
+  }
+
   public getSeed(): number {
     return this.seed;
   }
