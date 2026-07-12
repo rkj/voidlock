@@ -5,11 +5,22 @@
 declare namespace JSX {
   type Element = HTMLElement | DocumentFragment;
 
+  type JSXChild =
+    | string
+    | number
+    | boolean
+    | null
+    | undefined
+    | HTMLElement
+    | DocumentFragment
+    | JSXChild[];
+
   interface IntrinsicElements {
     [tagName: string]: Omit<Partial<HTMLElement>, "style"> & {
       class?: string;
-      children?: any;
+      children?: JSXChild | JSXChild[];
       onClick?: (e: MouseEvent) => void;
+      onDoubleClick?: (e: MouseEvent) => void;
       onChange?: (e: Event) => void;
       onInput?: (e: InputEvent) => void;
       onKeyDown?: (e: KeyboardEvent) => void;
@@ -25,7 +36,7 @@ declare namespace JSX {
       style?: Partial<CSSStyleDeclaration> | Record<string, string | number>;
       ref?: (el: HTMLElement) => void;
       // Allow any other attributes
-      [key: string]: any;
+      [key: string]: unknown;
     };
   }
 }
