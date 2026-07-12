@@ -119,7 +119,9 @@ describe("Renderer Replay Missing Map Repro (voidlock-0u4r)", () => {
     renderer.render(state);
     
     const ctx = canvas.getContext("2d")!;
-    expect(ctx.beginPath).toHaveBeenCalled();
-    expect(ctx.stroke).toHaveBeenCalled();
+    const wasDrawn =
+      (ctx.beginPath as any).mock.calls.length > 0 ||
+      (ctx.drawImage as any).mock.calls.length > 0;
+    expect(wasDrawn).toBe(true);
   });
 });

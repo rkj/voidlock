@@ -9,6 +9,10 @@ export class MapLayer implements RenderLayer {
     return this.sharedState.theme;
   }
 
+  private lastCacheKey: string | null = null;
+  private offscreenCanvas: HTMLCanvasElement | null = null;
+  private offscreenCtx: CanvasRenderingContext2D | null = null;
+
   constructor(private sharedState: SharedRendererState) {}
 
   public draw(ctx: CanvasRenderingContext2D, state: GameState): void {
@@ -17,7 +21,9 @@ export class MapLayer implements RenderLayer {
   }
 
   public destroy(): void {
-    // Basic cleanup to satisfy interface
+    this.offscreenCanvas = null;
+    this.offscreenCtx = null;
+    this.lastCacheKey = null;
   }
 
   private isCellDiscovered(state: GameState, x: number, y: number): boolean {
@@ -37,6 +43,64 @@ export class MapLayer implements RenderLayer {
   }
 
   private renderMap(ctx: CanvasRenderingContext2D, state: GameState) {
+    const map = state.map;
+    const cellSize = this.sharedState.cellSize;
+
+    let discoveredCount = 0;
+    if (state.gridState) {
+      for (let i = 0; i < state.gridState.length; i++) {
+        if (state.gridState[i] & 2) discoveredCount++;
+      }
+    } else {
+      discoveredCount = state.discoveredCells.length;
+    }
+
+    const cacheKey = `${state.seed}_${cellSize}_${discoveredCount}_${state.settings.debugOverlayEnabled}`;
+
+    if (typeof document !== "undefined") {
+      if (this.lastCacheKey !== cacheKey || !this.offscreenCanvas || !this.offscreenCtx) {
+        this.lastCacheKey = cacheKey;
+        
+        const width = map.width * cellSize;
+        const height = map.height * cellSize;
+
+        if (!this.offscreenCanvas) {
+          this.offscreenCanvas = document.createElement("canvas");
+        }
+        if (this.offscreenCanvas.width !== width || this.offscreenCanvas.height !== height) {
+          this.offscreenCanvas.width = width;
+          this.offscreenCanvas.height = height;
+        }
+        this.offscreenCtx = this.offscreenCanvas.getContext("2d");
+        
+        if (this.offscreenCtx) {
+          this.offscreenCtx.clearRect(0, 0, width, height);
+          this.drawStaticFloorsAndWalls(this.offscreenCtx, state);
+        }
+      }
+
+      if (this.offscreenCanvas) {
+        ctx.drawImage(this.offscreenCanvas, 0, 0);
+      }
+    } else {
+      this.drawStaticFloorsAndWalls(ctx, state);
+    }
+
+    // Draw Doors
+    state.map.doors?.forEach((door) => {
+      if (door.segment.length === 2) {
+        if (
+          !this.isCellDiscovered(state, door.segment[0].x, door.segment[0].y) &&
+          !this.isCellDiscovered(state, door.segment[1].x, door.segment[1].y)
+        ) {
+          return;
+        }
+      }
+      this.renderDoor(ctx, door);
+    });
+  }
+
+  private drawStaticFloorsAndWalls(ctx: CanvasRenderingContext2D, state: GameState) {
     const map = state.map;
     const cellSize = this.sharedState.cellSize;
     const cells =
@@ -64,10 +128,8 @@ export class MapLayer implements RenderLayer {
 
     if (!this.sharedState.graph) return;
 
-    // Draw Walls and Doors
+    // Draw Walls
     ctx.lineCap = "round";
-
-    // Render Walls (Neon Cyan)
     ctx.strokeStyle = this.theme.getColor("--color-wall");
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -87,19 +149,6 @@ export class MapLayer implements RenderLayer {
       }
     });
     ctx.stroke();
-
-    // Render Doors
-    state.map.doors?.forEach((door) => {
-      if (door.segment.length === 2) {
-        if (
-          !this.isCellDiscovered(state, door.segment[0].x, door.segment[0].y) &&
-          !this.isCellDiscovered(state, door.segment[1].x, door.segment[1].y)
-        ) {
-          return;
-        }
-      }
-      this.renderDoor(ctx, door);
-    });
   }
 
   private renderDoor(ctx: CanvasRenderingContext2D, door: Door) {
