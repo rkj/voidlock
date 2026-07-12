@@ -3,7 +3,7 @@ import type { GameClient } from "@src/engine/GameClient";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
 import { Logger } from "@src/shared/Logger";
 import type { InputDispatcher } from "../InputDispatcher";
-import { InputPriority } from "@src/shared/types";
+import { InputPriority } from "@src/renderer/types/input";
 import { t } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
 import advisorStylesUrl from "@src/styles/advisor.css?url";

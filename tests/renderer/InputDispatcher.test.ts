@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { InputDispatcher } from "@src/renderer/InputDispatcher";
-import { InputContext, InputPriority } from "@src/shared/types";
+import { InputContext, InputPriority } from "@src/renderer/types/input";
 
 describe("InputDispatcher", () => {
   let dispatcher: InputDispatcher;

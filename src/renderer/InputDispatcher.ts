@@ -1,4 +1,4 @@
-import type { InputContext, ShortcutInfo } from "@src/shared/types";
+import type { InputContext, ShortcutInfo } from "@src/renderer/types/input";
 import { Logger } from "@src/shared/Logger";
 
 export class InputDispatcher {

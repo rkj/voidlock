@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { UIUtils } from "@src/renderer/utils/UIUtils";
 import { InputDispatcher } from "@src/renderer/InputDispatcher";
-import { InputPriority } from "@src/shared/types";
+import { InputPriority } from "@src/renderer/types/input";
 
 describe("Keyboard Navigation", () => {
   beforeEach(() => {

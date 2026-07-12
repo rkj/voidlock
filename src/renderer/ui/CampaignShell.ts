@@ -1,7 +1,7 @@
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { MetaManager } from "@src/renderer/campaign/MetaManager";
 import type { InputDispatcher } from "../InputDispatcher";
-import { InputPriority } from "@src/shared/types";
+import { InputPriority } from "@src/renderer/types/input";
 import { UIUtils } from "../utils/UIUtils";
 import { CampaignShellTopBar, CampaignShellFooter } from "./CampaignShellUI";
 

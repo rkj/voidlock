@@ -1,6 +1,6 @@
 import { createElement, Fragment } from "@src/renderer/jsx";
-import type {
-  SquadConfig, ShortcutInfo} from "@src/shared/types";
+import type { SquadConfig } from "@src/shared/types";
+import type { ShortcutInfo } from "@src/renderer/types/input";
 import {
   ItemLibrary,
   ArchetypeLibrary,

@@ -3,7 +3,7 @@ import type { GlobalConfig } from "../ConfigManager";
 import { UnitStyleSelector } from "../components/UnitStyleSelector";
 import { Logger, LogLevel } from "@src/shared/Logger";
 import type { InputDispatcher } from "../InputDispatcher";
-import type { ShortcutInfo } from "@src/shared/types";
+import type { ShortcutInfo } from "@src/renderer/types/input";
 import type { ThemeManager } from "../ThemeManager";
 import type { CloudSyncService } from "@src/services/CloudSyncService";
 import type { ModalService } from "../ui/ModalService";

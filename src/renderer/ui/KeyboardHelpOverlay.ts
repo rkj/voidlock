@@ -1,5 +1,5 @@
-import type { InputContext, ShortcutInfo } from "@src/shared/types";
-import { InputPriority } from "@src/shared/types";
+import type { InputContext, ShortcutInfo } from "@src/renderer/types/input";
+import { InputPriority } from "@src/renderer/types/input";
 import type { InputDispatcher } from "../InputDispatcher";
 import { t } from "../i18n";
 import { I18nKeys } from "../i18n/keys";

@@ -1,12 +1,8 @@
 import type { ScreenManager } from "@src/renderer/ScreenManager";
 import type { MenuController } from "@src/renderer/MenuController";
-import type {
-  GameState,
-  InputContext,
-  ShortcutInfo} from "@src/shared/types";
-import {
-  InputPriority
-} from "@src/shared/types";
+import type { GameState } from "@src/shared/types";
+import type { InputContext, ShortcutInfo } from "@src/renderer/types/input";
+import { InputPriority } from "@src/renderer/types/input";
 import type { InputDispatcher } from "./InputDispatcher";
 import { DeploymentDragController } from "./controllers/DeploymentDragController";
 import { TouchGestureRecognizer } from "./controllers/TouchGestureRecognizer";

@@ -1,4 +1,4 @@
-import { InputPriority } from "@src/shared/types";
+import { InputPriority } from "@src/renderer/types/input";
 import { InputDispatcher } from "../InputDispatcher";
 import { t } from "../i18n";
 import { I18nKeys } from "../i18n/keys";
