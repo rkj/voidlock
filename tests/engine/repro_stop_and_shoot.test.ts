@@ -40,6 +40,7 @@ describe("Stop and Shoot Behavior", () => {
       debugOverlayEnabled: false
     });
     engine.clearUnits();
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -72,6 +73,7 @@ describe("Stop and Shoot Behavior", () => {
     });
 
     // 2. Add enemy in path (at x=2)
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       type: EnemyType.XenoMite,
@@ -111,6 +113,7 @@ describe("Stop and Shoot Behavior", () => {
   it("RUSHing unit should keep moving while shooting", () => {
     // Replace unit with a RUSHing one
     engine.clearUnits();
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -141,6 +144,7 @@ describe("Stop and Shoot Behavior", () => {
     });
 
     // 2. Add enemy in path
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       type: EnemyType.XenoMite,

@@ -13,6 +13,7 @@ describe("SoldierInspector - Fire Rate Calculation Regression", () => {
   it("should calculate fire rate using SPEED_NORMALIZATION_CONST (30), not 10", () => {
     const storage = new MockStorageProvider();
     const manager = new CampaignManager(storage, new MetaManager(new MockStorageProvider()));
+    // @ts-ignore
     const modalService = new ModalService();
     
     const inspector = new SoldierInspector({

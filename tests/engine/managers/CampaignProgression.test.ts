@@ -63,6 +63,7 @@ describe("CampaignProgression", () => {
       seed: 0,
       result: "Won",
       aliensKilled: 0,
+      // @ts-ignore
       elitesKilled: 0,
       scrapGained: 0,
       intelGained: 0,
@@ -82,6 +83,7 @@ describe("CampaignProgression", () => {
       seed: 0,
       result: "Won",
       aliensKilled: 0,
+      // @ts-ignore
       elitesKilled: 0,
       scrapGained: 0,
       intelGained: 0,

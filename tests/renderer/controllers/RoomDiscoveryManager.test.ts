@@ -50,6 +50,7 @@ describe("RoomDiscoveryManager (voidlock-4wvob)", () => {
     // Nearest cells are (1,0) and (2,1) with distance squared = 0.52
     // If reduce is correct, it must pick one of the nearest cells, NOT one of the farthest.
     expect(center?.x).not.toBe(0);
+    // @ts-ignore
     expect(center?.x).not.toBe(2) || expect(center?.y).not.toBe(2);
 
     // Verify it is one of the nearest cells

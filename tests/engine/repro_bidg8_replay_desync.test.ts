@@ -32,6 +32,7 @@ describe("Replay Determinism & Desync Fix (bidg8)", () => {
         id: "s1",
         name: "S1",
         archetypeId: "assault",
+        // @ts-ignore
         pos: { x: 0, y: 0 },
         tacticalNumber: 1,
       },
@@ -78,6 +79,7 @@ describe("Replay Determinism & Desync Fix (bidg8)", () => {
 
     engine1.applyCommand({
       type: CommandType.DEPLOY_UNIT,
+      // @ts-ignore
       unitIds: ["s1"],
       unitId: "s1",
       target: { x: 0.5, y: 0.5 },

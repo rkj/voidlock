@@ -56,6 +56,7 @@ describe("Regression: Voidlock-8hwf Time Clamping", () => {
     client.init({
       seed: 12345,
       mapGeneratorType: MapGeneratorType.Procedural,
+      // @ts-ignore
       map: mockMap,
       agentControlEnabled: true,
       debugOverlayEnabled: false,
@@ -79,6 +80,7 @@ describe("Regression: Voidlock-8hwf Time Clamping", () => {
     client.init({
       seed: 12345,
       mapGeneratorType: MapGeneratorType.Procedural,
+      // @ts-ignore
       map: mockMap,
       agentControlEnabled: true,
       debugOverlayEnabled: false,
@@ -102,6 +104,7 @@ describe("Regression: Voidlock-8hwf Time Clamping", () => {
     client.init({
       seed: 12345,
       mapGeneratorType: MapGeneratorType.Procedural,
+      // @ts-ignore
       map: mockMap,
       agentControlEnabled: true,
       debugOverlayEnabled: false,
@@ -125,6 +128,7 @@ describe("Regression: Voidlock-8hwf Time Clamping", () => {
     client.init({
       seed: 12345,
       mapGeneratorType: MapGeneratorType.Procedural,
+      // @ts-ignore
       map: mockMap,
       agentControlEnabled: true,
       debugOverlayEnabled: false,

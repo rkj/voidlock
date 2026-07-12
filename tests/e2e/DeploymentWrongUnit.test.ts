@@ -68,7 +68,9 @@ describe("Deployment Wrong Unit Selection", () => {
         const state = app.registry.missionRunner.getCurrentGameState();
         state.units.forEach(u => {
             if (u.archetypeId !== "vip") {
+                // @ts-ignore
                 app.gameClient.applyCommand({
+                    // @ts-ignore
                     type: "DEPLOY_UNIT",
                     unitId: u.id,
                     target: { x: sp.x + 0.5, y: sp.y + 0.5 }

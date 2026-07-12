@@ -49,6 +49,7 @@ describe("Hidden Objectives", () => {
 
   it("should be hidden initially and revealed when discovered", () => {
     // Unit at (0,0). Sight 5. Objective at (9,9).
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       archetypeId: "vip",

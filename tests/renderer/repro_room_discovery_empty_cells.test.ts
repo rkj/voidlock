@@ -36,6 +36,7 @@ describe("MenuController Room Discovery Repro", () => {
       scrapGained: 0,
     },
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,

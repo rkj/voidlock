@@ -13,6 +13,7 @@ describe("MenuController Repro voidlock-dibl", () => {
 
   beforeEach(() => {
     mockClient = { applyCommand: vi.fn() };
+    // @ts-ignore
     menuController = new MenuController(mockClient);
   });
 

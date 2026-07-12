@@ -44,6 +44,7 @@ describe("UnitAI Pickup Competition", () => {
 
   it("should ensure the closest unit claims the loot when multiple units see it", () => {
     // Soldier B (Farther, but added first so it's processed first)
+    // @ts-ignore
     engine.addUnit({
       id: "soldier-B",
       archetypeId: "assault",
@@ -68,6 +69,7 @@ describe("UnitAI Pickup Competition", () => {
     });
 
     // Soldier A (Closer)
+    // @ts-ignore
     engine.addUnit({
       id: "soldier-A",
       archetypeId: "assault",
@@ -118,6 +120,7 @@ describe("UnitAI Pickup Competition", () => {
 
   it("should ensure the closest unit claims the objective when multiple units see it", () => {
     // Soldier B (Farther, added first)
+    // @ts-ignore
     engine.addUnit({
       id: "soldier-B",
       archetypeId: "assault",
@@ -142,6 +145,7 @@ describe("UnitAI Pickup Competition", () => {
     });
 
     // Soldier A (Closer)
+    // @ts-ignore
     engine.addUnit({
       id: "soldier-A",
       archetypeId: "assault",

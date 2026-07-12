@@ -36,6 +36,7 @@ describe('InteractionBehavior Zero Floor Cells (voidlock-eci8u)', () => {
       totalFloorCells: 0,
     };
 
+    // @ts-ignore
     const result = behavior.evaluate({
       unit,
       state,

@@ -39,6 +39,7 @@ describe("Regression: Unit visibility and state pruning", () => {
     engine.clearUnits();
 
     // Soldier at (0,0)
+    // @ts-ignore
     engine.addUnit({
       id: "s1",
       pos: { x: 0.5, y: 0.5 },
@@ -82,6 +83,7 @@ describe("Regression: Unit visibility and state pruning", () => {
       debugOverlayEnabled: false
     });
     engineWithWalls.clearUnits();
+    // @ts-ignore
     engineWithWalls.addUnit({
       id: "s1",
       pos: { x: 0.5, y: 0.5 },
@@ -106,6 +108,7 @@ describe("Regression: Unit visibility and state pruning", () => {
       aiEnabled: true,
     });
 
+    // @ts-ignore
     engineWithWalls.addEnemy({
       id: "e1",
       pos: { x: 4.5, y: 4.5 },
@@ -152,6 +155,7 @@ describe("Regression: Unit visibility and state pruning", () => {
     });
     engine.clearUnits();
 
+    // @ts-ignore
     engine.addUnit({
       id: "s1",
       pos: { x: 0.5, y: 0.5 },
@@ -176,6 +180,7 @@ describe("Regression: Unit visibility and state pruning", () => {
       aiEnabled: true,
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 4.5, y: 4.5 },

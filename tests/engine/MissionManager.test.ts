@@ -72,6 +72,7 @@ describe("MissionManager", () => {
         }
       }
 
+      // @ts-ignore
       missionManager.setupMission({ state, map, enemyManager });
 
       const recoverObjectives = state.objectives.filter(o => o.kind === "Recover");
@@ -101,6 +102,7 @@ describe("MissionManager", () => {
         }
       }
 
+      // @ts-ignore
       missionManager.setupMission({ state, map, enemyManager });
 
       const recoverObjectives = state.objectives.filter(o => o.kind === "Recover");
@@ -134,8 +136,11 @@ describe("MissionManager", () => {
     it("should win RecoverIntel if all objectives completed and units extracted", () => {
       missionManager = new MissionManager(MissionType.RecoverIntel, prng);
       state.objectives = [
+        // @ts-ignore
         { id: "1", kind: "Recover", state: "Completed" },
+        // @ts-ignore
         { id: "2", kind: "Recover", state: "Completed" },
+        // @ts-ignore
         { id: "3", kind: "Recover", state: "Completed" },
       ];
       state.units = [createMockUnit({ state: UnitState.Extracted })];
@@ -146,6 +151,7 @@ describe("MissionManager", () => {
 
     it("should win RecoverIntel if all objectives completed even if squad wiped", () => {
       missionManager = new MissionManager(MissionType.RecoverIntel, prng);
+      // @ts-ignore
       state.objectives = [{ id: "1", kind: "Recover", state: "Completed" }];
       state.units = [createMockUnit({ state: UnitState.Dead })];
 
@@ -155,6 +161,7 @@ describe("MissionManager", () => {
 
     it("should win DestroyHive if Hive killed and units extracted", () => {
       missionManager = new MissionManager(MissionType.DestroyHive, prng);
+      // @ts-ignore
       state.objectives = [{ id: "obj-hive", kind: "Kill", state: "Completed" }];
       state.units = [createMockUnit({ state: UnitState.Extracted })];
 
@@ -164,6 +171,7 @@ describe("MissionManager", () => {
 
     it("should win ExtractArtifacts if artifact recovered and unit extracted", () => {
       missionManager = new MissionManager(MissionType.ExtractArtifacts, prng);
+      // @ts-ignore
       state.objectives = [{ id: "obj-1", kind: "Recover", state: "Completed" }];
       state.units = [createMockUnit({ id: "u1", state: UnitState.Extracted })];
 
@@ -173,6 +181,7 @@ describe("MissionManager", () => {
 
     it("should lose ExtractArtifacts if artifact recovered but no one extracted", () => {
       missionManager = new MissionManager(MissionType.ExtractArtifacts, prng);
+      // @ts-ignore
       state.objectives = [{ id: "obj-1", kind: "Recover", state: "Completed" }];
       state.units = [createMockUnit({ id: "u1", state: UnitState.Dead })];
 

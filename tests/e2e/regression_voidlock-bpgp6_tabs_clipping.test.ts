@@ -9,6 +9,7 @@ describe("Regression voidlock-bpgp6: Engineering tab bar clipped on mobile", () 
   beforeAll(async () => {
     page = await getNewPage();
     page.on('console', msg => console.log(`BROWSER: ${msg.text()}`));
+    // @ts-ignore
     page.on('pageerror', error => console.log(`BROWSER ERROR: ${error.message}`));
   });
 

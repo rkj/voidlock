@@ -8,6 +8,7 @@ describe("Soldier Card Accessibility", () => {
 
   beforeAll(async () => {
     browser = await puppeteer.launch({
+      // @ts-ignore
       headless: "new",
       args: ["--no-sandbox", "--disable-setuid-sandbox"],
     });

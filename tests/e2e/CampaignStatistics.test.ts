@@ -69,6 +69,7 @@ describe("Campaign Statistics E2E", () => {
     });
 
     if (backTab.asElement()) {
+      // @ts-ignore
       await backTab.asElement()?.click();
     } else {
       throw new Error("Main Menu tab not found to click back");

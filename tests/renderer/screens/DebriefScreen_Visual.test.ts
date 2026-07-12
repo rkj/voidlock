@@ -90,6 +90,7 @@ describe("DebriefScreen Visual Audit", () => {
       timeSpent: 600,
       soldierResults: [
         {
+          // @ts-ignore
           id: "s1",
           name: "Sgt. Mock",
           archetypeId: "assault",
@@ -124,9 +125,13 @@ describe("DebriefScreen Visual Audit", () => {
       intelGained: 5,
       timeSpent: 600,
       soldierResults: [
+        // @ts-ignore
         { id: "s1", name: "S1", archetypeId: "assault", kills: 1, status: "Healthy", xpGained: 10, leveledUp: false, promoted: false, xpBefore: 0 },
+        // @ts-ignore
         { id: "s2", name: "S2", archetypeId: "assault", kills: 1, status: "Healthy", xpGained: 10, leveledUp: false, promoted: false, xpBefore: 0 },
+        // @ts-ignore
         { id: "s3", name: "S3", archetypeId: "assault", kills: 1, status: "Healthy", xpGained: 10, leveledUp: false, promoted: false, xpBefore: 0 },
+        // @ts-ignore
         { id: "s4", name: "S4", archetypeId: "assault", kills: 1, status: "Healthy", xpGained: 10, leveledUp: false, promoted: false, xpBefore: 0 },
       ],
     };

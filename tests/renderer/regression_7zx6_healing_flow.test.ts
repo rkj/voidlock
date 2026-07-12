@@ -49,6 +49,7 @@ describe("Regression 7zx6 - Healing Flow", () => {
         scrapGained: 0,
       },
       status: "Playing",
+      // @ts-ignore
       settings: {
         mode: "Simulation" as any,
         debugOverlayEnabled: false,

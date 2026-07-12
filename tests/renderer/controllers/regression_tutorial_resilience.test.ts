@@ -213,6 +213,7 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "start" }), expect.any(Function));
 
     // All units die
+    // @ts-ignore
     state.units.forEach(u => u.state = "Dead");
     listener(state);
 

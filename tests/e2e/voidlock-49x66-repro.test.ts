@@ -194,6 +194,7 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
         // @ts-ignore
         const app = window.GameAppInstance;
         app.registry.gameClient.applyCommand({
+            // @ts-ignore
             type: "UNDEPLOY_UNIT",
             unitId: unitId
         });

@@ -41,6 +41,7 @@ describe("Regression voidlock-v5n8: Opportunistic Loot Pickup", () => {
       debugOverlayEnabled: false
     });
     engine.clearUnits();
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       archetypeId: "assault",
@@ -94,6 +95,7 @@ describe("Regression voidlock-v5n8: Opportunistic Loot Pickup", () => {
 
   it("should coordinate loot pickup between multiple units", () => {
     // Add another unit at (0, 1)
+    // @ts-ignore
     engine.addUnit({
       id: "u2",
       archetypeId: "assault",

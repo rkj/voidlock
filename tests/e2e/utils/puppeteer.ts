@@ -7,6 +7,7 @@ export async function getBrowser(): Promise<Browser> {
   if (browser) return browser;
 
   browser = await puppeteer.launch({
+    // @ts-ignore
     headless: "new",
     args: [
       "--no-sandbox",

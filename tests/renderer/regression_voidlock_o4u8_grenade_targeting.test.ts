@@ -39,6 +39,7 @@ describe("MenuController Grenade Targeting Regression (voidlock-o4u8)", () => {
       scrapGained: 0,
     },
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,

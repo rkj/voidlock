@@ -40,6 +40,7 @@ describe("Enemy AI", () => {
   });
 
   it("should roam when no soldiers are present", () => {
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 2.5, y: 2.5 },
@@ -70,6 +71,7 @@ describe("Enemy AI", () => {
 
   it("should move towards detected soldiers", () => {
     // Enemy at (0.5, 0.5)
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 0.5, y: 0.5 },
@@ -85,6 +87,7 @@ describe("Enemy AI", () => {
     });
 
     // Soldier at (4.5, 4.5)
+    // @ts-ignore
     engine.addUnit({
       id: "s1",
       pos: { x: 4.5, y: 4.5 },

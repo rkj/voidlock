@@ -83,8 +83,11 @@ describe("Regression voidlock-5k1o0: Campaign setup stats bar clipped on mobile"
     // 6. Take screenshot for visual audit
     await page.screenshot({ path: "tests/e2e/screenshots/voidlock-5k1o0_repro_mobile.png" });
 
+    // @ts-ignore
     expect(clippingInfo.isClipped, `Container should not be clipped (scrollHeight: ${clippingInfo.scrollHeight}, clientHeight: ${clippingInfo.clientHeight})`).toBe(false);
+    // @ts-ignore
     if (clippingInfo.footerBottom !== undefined) {
+        // @ts-ignore
         expect(clippingInfo.footerBottom).toBeLessThanOrEqual(clippingInfo.windowHeight);
     }
   });

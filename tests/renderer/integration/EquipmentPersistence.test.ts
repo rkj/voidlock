@@ -258,6 +258,7 @@ describe("Equipment Persistence Integration", () => {
     );
     expect(launchBtn).toBeTruthy();
 
+    // @ts-ignore
     launchBtn?.click();
 
     // 5. Verify assignEquipment was called for soldier 's1'

@@ -9,6 +9,7 @@ describe("Red Rectangle (Terminal Offline) Regression (voidlock-v8vpv)", () => {
   beforeAll(async () => {
     page = await getNewPage();
     page.on('console', msg => console.log(`BROWSER: ${msg.text()}`));
+    // @ts-ignore
     page.on('pageerror', error => console.log(`BROWSER ERROR: ${error.message}`));
     await page.setViewport({ width: 1920, height: 1080 });
   });

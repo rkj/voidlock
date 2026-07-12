@@ -40,6 +40,7 @@ describe("Stutter Step Repro", () => {
       debugOverlayEnabled: false
     });
     engine.clearUnits();
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -65,6 +66,7 @@ describe("Stutter Step Repro", () => {
 
   it("unit should stop and stay stopped while attacking", () => {
     // Enemy at distance 5 (well within range 10)
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       type: EnemyType.XenoMite,

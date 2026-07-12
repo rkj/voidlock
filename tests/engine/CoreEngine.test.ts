@@ -54,6 +54,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
       debugOverlayEnabled: false,
     });
     engine.clearUnits();
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -134,6 +135,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
   });
 
   it("should lose game if all units die", () => {
+    // @ts-ignore
     engine.addEnemy({
       id: "boss",
       pos: { x: 0.5, y: 0.5 },

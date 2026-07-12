@@ -54,6 +54,7 @@ describe("Regression voidlock-5sjy3: Enemy AI pathfinding and target-finding thr
     const meleeAI = new SwarmMeleeAI();
     const findPathSpy = vi.spyOn(pathfinder, "findPath");
 
+    // @ts-ignore
     const enemy: Enemy = {
       id: "enemy_1", // Numeric value 1
       pos: { x: 0.5, y: 0.5 },
@@ -69,6 +70,7 @@ describe("Regression voidlock-5sjy3: Enemy AI pathfinding and target-finding thr
       path: [],
     };
 
+    // @ts-ignore
     const target: Unit = {
       id: "u1",
       pos: { x: 2.5, y: 2.5 },
@@ -103,6 +105,7 @@ describe("Regression voidlock-5sjy3: Enemy AI pathfinding and target-finding thr
       discoveredCells: [],
       visibleCells: [],
       status: "Playing",
+      // @ts-ignore
       settings: {
         timeScale: 1.0,
         targetTimeScale: 1.0,

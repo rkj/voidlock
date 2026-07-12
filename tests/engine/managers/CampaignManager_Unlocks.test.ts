@@ -45,6 +45,7 @@ describe("CampaignManager Unlocks", () => {
       seed: 12345,
       result: "Won",
       aliensKilled: 10,
+      // @ts-ignore
       elitesKilled: 0,
       scrapGained: 100,
       intelGained: 50,

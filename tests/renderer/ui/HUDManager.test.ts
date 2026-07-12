@@ -30,6 +30,7 @@ describe("HUDManager", () => {
         maxHp: 100,
         state: UnitState.Idle,
         isDeployed: true,
+        // @ts-ignore
         equipment: {},
         kills: 0,
         accuracy: 70,
@@ -67,10 +68,12 @@ describe("HUDManager", () => {
       threatLevel: 0,
       aliensKilled: 0,
       casualties: 0,
+      // @ts-ignore
       totalCredits: 0,
       missionsPlayed: 0,
       missionsWon: 0,
     },
+    // @ts-ignore
     settings: {
       allowTacticalPause: true,
       debugOverlayEnabled: false,
@@ -177,6 +180,7 @@ describe("HUDManager", () => {
     const stateWithObjectives: GameState = {
       ...mockState,
       objectives: [
+        // @ts-ignore
         {
           id: "o1",
           kind: "Kill",

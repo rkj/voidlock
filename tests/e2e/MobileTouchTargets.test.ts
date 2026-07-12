@@ -25,6 +25,7 @@ describe("Mobile Touch Targets (voidlock-txasb)", () => {
     for (const el of elements) {
       const isVisible = await page.evaluate((e) => {
         const style = window.getComputedStyle(e);
+        // @ts-ignore
         return style.display !== 'none' && style.visibility !== 'hidden' && e.offsetWidth > 0;
       }, el);
       

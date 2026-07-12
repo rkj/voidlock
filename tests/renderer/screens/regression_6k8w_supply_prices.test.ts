@@ -59,6 +59,7 @@ describe("Regression 6k8w: Supply Prices", () => {
     
     // NEW EXPECTED BEHAVIOR:
     expect(grenadeRow!.textContent).toContain("15 CR");
+    // @ts-ignore
     expect(grenadeRow!.title).not.toContain("Cost:");
   });
 });

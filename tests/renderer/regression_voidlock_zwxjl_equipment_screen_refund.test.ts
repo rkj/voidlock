@@ -28,6 +28,7 @@ describe("EquipmentScreen Refund and Tab-Switch (voidlock-zwxjl)", () => {
     manager.startNewCampaign(12345, "Standard"); // Starts with 500 scrap (Standard)
     
     inputDispatcher = new InputDispatcher();
+    // @ts-ignore
     modalService = new ModalService(document.body);
 
     document.body.innerHTML = `

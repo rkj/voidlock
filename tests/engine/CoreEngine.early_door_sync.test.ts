@@ -53,6 +53,7 @@ describe("CoreEngine Early Door Sync", () => {
     expect(boundary?.type).toBe(BoundaryType.Door); // Initially closed
 
     // Trigger door open
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },

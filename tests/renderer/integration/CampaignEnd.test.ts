@@ -187,6 +187,7 @@ describe("Campaign End Integration", () => {
 
     // 2. Select Boss node and launch
     const bossNode = mocks.mockCampaignState.nodes.find((n: any) => n.type === "Boss");
+    // @ts-ignore
     app.registry.navigationOrchestrator.onCampaignNodeSelect(bossNode!);
     
     // Simulate mission launch
@@ -205,6 +206,7 @@ describe("Campaign End Integration", () => {
     // Set status to Victory
     mocks.mockCampaignState.status = "Victory";
     
+    // @ts-ignore
     app.registry.missionRunner.onMissionComplete(report);
 
     // 4. Continue from debrief (calling the callback directly)

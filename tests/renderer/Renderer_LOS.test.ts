@@ -134,6 +134,7 @@ describe("Renderer LOS", () => {
       visibleCells: ["6,6"],
       discoveredCells: [],
       objectives: [],
+      // @ts-ignore
       settings: {
         losOverlayEnabled: true, // ENABLE OVERLAY
         mode: "Simulation" as any,

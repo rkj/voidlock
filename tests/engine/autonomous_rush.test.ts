@@ -44,6 +44,7 @@ describe("Autonomous RUSH Behavior", () => {
   });
 
   it("RUSHing unit should move towards enemy autonomously", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -72,6 +73,7 @@ describe("Autonomous RUSH Behavior", () => {
     // Let's move it to (2.5, 0.5) so distance is 2.0.
     // Unit attackRange is 2.0, so it should be just at the edge.
     // Let's move it to (3.5, 0.5) so distance is 3.0.
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       type: EnemyType.XenoMite,

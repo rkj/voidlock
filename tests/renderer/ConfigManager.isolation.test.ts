@@ -9,6 +9,7 @@ describe("ConfigManager Isolation", () => {
     vi.restoreAllMocks();
   });
 
+  // @ts-ignore
   const createDummyConfig = (seed: number): GameConfig => ({
     mapWidth: 10,
     mapHeight: 10,

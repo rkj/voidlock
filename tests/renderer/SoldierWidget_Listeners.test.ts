@@ -15,6 +15,7 @@ describe("SoldierWidget Event Listener Stacking", () => {
       xp: 0,
       hp: 100,
       maxHp: 100,
+      // @ts-ignore
       equipment: { weapon: null, armor: null, utility: [] },
       perks: [],
     };

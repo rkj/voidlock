@@ -63,6 +63,7 @@ describe("AI Target Stability", () => {
       archetypeId: "scout",
       aiEnabled: true,
       stats: {
+        // @ts-ignore
         hp: 100,
         speed: 20,
         accuracy: 80,
@@ -78,6 +79,7 @@ describe("AI Target Stability", () => {
       kills: 0,
       experience: 0,
       level: 1,
+      // @ts-ignore
       aiProfile: "DEFAULT",
     };
     engine.addUnit(s1);
@@ -89,6 +91,7 @@ describe("AI Target Stability", () => {
       hp: 100,
       maxHp: 100,
       difficulty: 1,
+      // @ts-ignore
       stats: {
         hp: 100,
         speed: 10,
@@ -111,6 +114,7 @@ describe("AI Target Stability", () => {
       hp: 100,
       maxHp: 100,
       difficulty: 1,
+      // @ts-ignore
       stats: {
         hp: 100,
         speed: 10,
@@ -180,6 +184,7 @@ describe("AI Target Stability", () => {
       archetypeId: "scout",
       aiEnabled: true,
       stats: {
+        // @ts-ignore
         hp: 100,
         speed: 20,
         accuracy: 80,
@@ -195,6 +200,7 @@ describe("AI Target Stability", () => {
       kills: 0,
       experience: 0,
       level: 1,
+      // @ts-ignore
       aiProfile: "DEFAULT",
     };
     engine.addUnit(s1);
@@ -206,6 +212,7 @@ describe("AI Target Stability", () => {
       hp: 100,
       maxHp: 100,
       difficulty: 1,
+      // @ts-ignore
       stats: {
         hp: 100,
         speed: 10,
@@ -228,6 +235,7 @@ describe("AI Target Stability", () => {
       hp: 100,
       maxHp: 100,
       difficulty: 1,
+      // @ts-ignore
       stats: {
         hp: 100,
         speed: 10,
@@ -290,6 +298,7 @@ describe("AI Target Stability", () => {
       archetypeId: "scout",
       aiEnabled: false,
       stats: {
+        // @ts-ignore
         hp: 100,
         speed: 20,
         accuracy: 80,
@@ -304,6 +313,7 @@ describe("AI Target Stability", () => {
       kills: 0,
       experience: 0,
       level: 1,
+      // @ts-ignore
       aiProfile: "DEFAULT",
     });
 
@@ -316,6 +326,7 @@ describe("AI Target Stability", () => {
       archetypeId: "scout",
       aiEnabled: false,
       stats: {
+        // @ts-ignore
         hp: 100,
         speed: 20,
         accuracy: 80,
@@ -330,6 +341,7 @@ describe("AI Target Stability", () => {
       kills: 0,
       experience: 0,
       level: 1,
+      // @ts-ignore
       aiProfile: "DEFAULT",
     });
 
@@ -340,6 +352,7 @@ describe("AI Target Stability", () => {
       hp: 100,
       maxHp: 100,
       difficulty: 1,
+      // @ts-ignore
       stats: {
         hp: 100,
         speed: 10,

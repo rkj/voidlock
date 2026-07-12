@@ -66,6 +66,7 @@ describe("AI Coordination (Y-Split)", () => {
   });
 
   it("Scenario B: Coordinated Split - Units should target different rooms", () => {
+    // @ts-ignore
     engine.addUnit({
         id: "u1",
         pos: { x: 0.5, y: 5.5 },
@@ -74,6 +75,7 @@ describe("AI Coordination (Y-Split)", () => {
         stats: { damage: 10, fireRate: 100, accuracy: 1000, soldierAim: 90, equipmentAccuracyBonus: 0, attackRange: 10, speed: 1.0 },
         aiProfile: AIProfile.STAND_GROUND,
     });
+    // @ts-ignore
     engine.addUnit({
         id: "u2",
         pos: { x: 0.6, y: 5.5 }, // Slightly offset

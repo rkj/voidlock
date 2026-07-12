@@ -53,6 +53,7 @@ describe("Tutorial State Persistence Repro", () => {
     `;
   });
 
+  // @ts-ignore
   const createBaseState = (): GameState => ({
     t: 0,
     seed: 123,

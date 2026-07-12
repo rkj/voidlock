@@ -11,6 +11,7 @@ describe("SectorMapGenerator Orientation Regression voidlock-ths5v", () => {
 
   it("should have position.x correlate with rank (left-to-right layout)", () => {
     const layers = 5;
+    // @ts-ignore
     const nodes = SectorMapGenerator.generate({ seed: 12345, rules, rankCount: layers });
 
     nodes.forEach(node => {
@@ -24,6 +25,7 @@ describe("SectorMapGenerator Orientation Regression voidlock-ths5v", () => {
 
   it("should have position.y correlate with lane (vertical spacing)", () => {
     const layers = 3;
+    // @ts-ignore
     const nodes = SectorMapGenerator.generate({ seed: 12345, rules, rankCount: layers });
 
     // For middle layers where nodeCount = LANES = 4

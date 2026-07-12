@@ -42,6 +42,7 @@ describe("Regression i864: Redundant Prefixes in Command Menu", () => {
       scrapGained: 0,
     },
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,

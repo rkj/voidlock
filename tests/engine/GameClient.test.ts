@@ -104,6 +104,7 @@ describe("GameClient", () => {
       missionType: MissionType.Default,
       map: { width: 10, height: 10, cells: [] } as any,
       squadConfig: { soldiers: [{ archetypeId: "assault" } as any], inventory: {} },
+      // @ts-ignore
       commands: commands,
     });
 

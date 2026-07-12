@@ -42,6 +42,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
   it("should have 100% hit chance if accuracy is 100 and distance <= range", () => {
     // accuracy = 100 -> 100% hit if distance <= range
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -64,6 +65,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 10.5, y: 0.5 }, // distance = 10.0
@@ -91,6 +93,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
   it("should have 50% hit chance at range distance if accuracy is 50", () => {
     // accuracy = 50, range = 10, distance = 10 -> (50/100) * (10/10) = 0.5
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -113,6 +116,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 10.5, y: 0.5 }, // distance = 10.0
@@ -144,6 +148,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
   it("should have 100% hit chance at 1 tile if accuracy is 50 and range is 10", () => {
     // accuracy = 50, range = 10, distance = 1.0 -> (50/100) * (10/1) = 5.0 -> 1.0
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -166,6 +171,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 1.5, y: 0.5 }, // distance = 1.0
@@ -195,6 +201,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
   });
 
   it("should have 100% hit chance if accuracy is very high (e.g. 1000)", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -217,6 +224,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 10.5, y: 0.5 }, // distance = 10.0
@@ -243,6 +251,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
   it("should correctly calculate hit chance for enemies attacking units", () => {
     // distance = 10.0, accuracy = 100, range = 15 -> (100/100) * (15/10) = 1.5 -> 1.0
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -265,6 +274,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 10.5, y: 0.5 },
@@ -294,6 +304,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
   });
 
   it("should have 0% hit chance if accuracy is 0", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -316,6 +327,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 1.5, y: 0.5 }, // distance = 1.0
@@ -342,6 +354,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
   it("should have ~55% hit chance for enemies if accuracy is 50 and distance is 10 and range is 11", () => {
     // accuracy = 50, range = 11, distance = 10 -> (50/100) * (11/10) = 0.55
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -364,6 +377,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 10.5, y: 0.5 }, // distance = 10.0

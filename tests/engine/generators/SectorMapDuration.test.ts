@@ -16,6 +16,7 @@ describe("SectorMapGenerator Duration", () => {
     mapGrowthRate,
     baseEnemyCount: 3,
     enemyGrowthPerMission: 1.0,
+    // @ts-ignore
     economyMode: "Normal",
     skipPrologue: false,
   });

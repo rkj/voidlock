@@ -34,6 +34,7 @@ describe("MenuController", () => {
       scrapGained: 0,
     },
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,

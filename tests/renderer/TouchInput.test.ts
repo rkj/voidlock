@@ -4,6 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { InputManager } from "@src/renderer/InputManager";
 import { InputDispatcher } from "@src/renderer/InputDispatcher";
+// @ts-ignore
 import { InputPriority } from "@src/shared/types";
 
 describe("InputManager Touch Gestures", () => {
@@ -17,6 +18,7 @@ describe("InputManager Touch Gestures", () => {
     zoomMap = vi.fn();
     handleCanvasClick = vi.fn();
 
+    // @ts-ignore
     inputManager = new InputManager({
       screenManager: {
         getCurrentScreen: () => "mission",

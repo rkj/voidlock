@@ -13,7 +13,9 @@ describe("Regression A02K: Replay Determinism", () => {
     width: 10,
     height: 10,
     cells: [
+      // @ts-ignore
       { x: 0, y: 0, type: 1, roomId: "room1" },
+      // @ts-ignore
       { x: 1, y: 0, type: 1, roomId: "room1" },
     ],
     squadSpawn: { x: 0, y: 0 },
@@ -58,6 +60,7 @@ describe("Regression A02K: Replay Determinism", () => {
 
     // Issue a move command
     engine1.applyCommand({
+      // @ts-ignore
       type: CommandType.MOVE,
       unitIds: ["s1"],
       target: targetPos,
@@ -90,6 +93,7 @@ describe("Regression A02K: Replay Determinism", () => {
 
     // Issue a move command
     engine2.applyCommand({
+      // @ts-ignore
       type: CommandType.MOVE,
       unitIds: ["s1"],
       target: targetPos,

@@ -37,6 +37,7 @@ describe("SoldierCoreAI", () => {
   });
 
   it("should move toward visible enemies if in ENGAGE mode and idle", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 1.5, y: 1.5 },
@@ -59,6 +60,7 @@ describe("SoldierCoreAI", () => {
       kills: 0,
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 5.5 },
@@ -88,6 +90,7 @@ describe("SoldierCoreAI", () => {
   });
 
   it("should retreat if HP is low and enemies are present", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 5.5, y: 5.5 },
@@ -110,6 +113,7 @@ describe("SoldierCoreAI", () => {
       kills: 0,
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 6.5, y: 5.5 },
@@ -141,6 +145,7 @@ describe("SoldierCoreAI", () => {
   });
 
   it("should group up with allies if isolated and threats are present", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 1.5, y: 1.5 },
@@ -162,6 +167,7 @@ describe("SoldierCoreAI", () => {
       kills: 0,
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
+    // @ts-ignore
     engine.addUnit({
       id: "u2",
       pos: { x: 8.5, y: 8.5 },
@@ -183,6 +189,7 @@ describe("SoldierCoreAI", () => {
       kills: 0,
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 5.5 },

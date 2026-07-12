@@ -67,6 +67,7 @@ describe("SettingsScreen", () => {
       },
     }));
 
+    // @ts-ignore
     screen = new SettingsScreen({
       containerId: "screen-settings",
       inputDispatcher: mockInputDispatcher,
@@ -78,6 +79,7 @@ describe("SettingsScreen", () => {
     });
   });
 
+  // @ts-ignore
   afterEach(() => {
     document.body.removeChild(container);
     vi.clearAllMocks();
@@ -96,6 +98,7 @@ describe("SettingsScreen", () => {
 
   it("should render locale selector and trigger onLocaleChange when changed", () => {
     const onLocaleChange = vi.fn();
+    // @ts-ignore
     screen = new SettingsScreen({
       containerId: "screen-settings",
       inputDispatcher: mockInputDispatcher,

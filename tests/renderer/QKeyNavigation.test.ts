@@ -62,6 +62,7 @@ describe("Q and ESC Key Navigation", () => {
       handleCanvasClick: vi.fn(),
       onToggleDebug: vi.fn(),
       onToggleLos: vi.fn(),
+      // @ts-ignore
       currentGameState: vi.fn(() => ({ status: "Active" })),
       isDebriefing: () => false,
       getSelectedUnitId,

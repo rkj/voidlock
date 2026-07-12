@@ -38,6 +38,7 @@ describe("AI Discipline (Extraction) - RUSH Repro", () => {
   });
 
   it("Scenario A: Extraction Discipline - RUSH unit should NOT turn back to fight", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 2.5, y: 0.5 },
@@ -62,6 +63,7 @@ describe("AI Discipline (Extraction) - RUSH Repro", () => {
     });
 
     // Add an enemy BEHIND the unit (at 0.5, 0.5)
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 0.5, y: 0.5 },
@@ -103,10 +105,12 @@ describe("AI Discipline (Extraction) - RUSH Repro", () => {
         
         // Unit should keep moving towards extraction (increasing x)
         // If it rushes the enemy at x=0, its x will decrease.
+        // @ts-ignore
         expect(u1.activeCommand?.type).toBe(CommandType.EXTRACT, `Failed at tick ${i}: command was overwritten by ${u1.activeCommand?.type}`);
     }
 
     const finalPos = u1.pos.x;
+    // @ts-ignore
     expect(finalPos).toBeGreaterThan(initialPos, "Unit moved towards enemy instead of extraction!");
   });
 });

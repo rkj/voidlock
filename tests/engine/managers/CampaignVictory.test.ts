@@ -30,6 +30,7 @@ describe("Campaign Victory Logic", () => {
       enemyGrowthPerMission: 1.0,
       economyMode: "Normal",
     };
+    // @ts-ignore
     const nodes = SectorMapGenerator.generate({ seed: 12345, rules });
 
     const maxRank = Math.max(...nodes.map((n) => n.rank));

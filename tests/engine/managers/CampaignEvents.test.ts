@@ -43,6 +43,7 @@ describe("Campaign Events", () => {
       nodeId: eventNode.id,
       choice,
       prng,
+      // @ts-ignore
       reconciler,
     });
 
@@ -70,6 +71,7 @@ describe("Campaign Events", () => {
         nodeId: eventNode.id,
         choice,
         prng,
+        // @ts-ignore
         reconciler,
       }),
     ).toThrow("Not enough Credits.");
@@ -92,6 +94,7 @@ describe("Campaign Events", () => {
       nodeId: eventNode.id,
       choice,
       prng,
+      // @ts-ignore
       reconciler,
     });
 
@@ -117,6 +120,7 @@ describe("Campaign Events", () => {
       nodeId: eventNode.id,
       choice,
       prng,
+      // @ts-ignore
       reconciler,
     });
 
@@ -142,6 +146,7 @@ describe("Campaign Events", () => {
       nodeId: eventNode.id,
       choice,
       prng,
+      // @ts-ignore
       reconciler,
     });
 

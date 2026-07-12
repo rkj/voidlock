@@ -30,6 +30,7 @@ describe("ScreenManager URL Sync", () => {
     window.location.hash = "";
 
     onExternalChange = vi.fn((id, isCampaign) => {
+      // @ts-ignore
       screenManager.show(id, false, isCampaign, false, true);
     });
     screenManager = new ScreenManager(onExternalChange);

@@ -10,6 +10,7 @@ describe("MenuController Tutorial Gating", () => {
   let mockTutorialManager: any;
 
   beforeEach(() => {
+    // @ts-ignore
     controller = new MenuController({ applyCommand: vi.fn() });
     mockTutorialManager = {
       isActionAllowed: vi.fn().mockReturnValue(false),

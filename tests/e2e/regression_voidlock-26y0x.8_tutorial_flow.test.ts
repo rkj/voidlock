@@ -10,7 +10,9 @@ describe("Tutorial Input Gating Regression (voidlock-26y0x.8)", () => {
     page = await getNewPage();
     page.on('console', msg => console.log(`BROWSER: ${msg.text()}`));
     page.on('pageerror', error => {
+        // @ts-ignore
         console.log(`BROWSER ERROR: ${error.message}`);
+        // @ts-ignore
         console.log(`BROWSER ERROR STACK: ${error.stack}`);
     });
     await page.goto(E2E_URL);
@@ -177,6 +179,7 @@ describe("Tutorial Input Gating Regression (voidlock-26y0x.8)", () => {
         return diskItem?.getAttribute("data-index") || "1";
     });
     console.log(`Selecting disk with key: ${diskKey}`);
+    // @ts-ignore
     await page.keyboard.press(diskKey);
     await new Promise(r => setTimeout(r, 500));
     await page.keyboard.press("1"); // Unit 1

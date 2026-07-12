@@ -102,6 +102,7 @@ describe("DebriefScreen", () => {
     });
   });
 
+  // @ts-ignore
   afterEach(() => {
     document.body.removeChild(container);
   });

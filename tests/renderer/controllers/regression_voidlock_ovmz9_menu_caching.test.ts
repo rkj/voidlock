@@ -16,6 +16,7 @@ describe("MenuController Caching (voidlock-ovmz9)", () => {
   const createBaseState = (): GameState => ({
     t: 100,
     seed: 456,
+    // @ts-ignore
     missionType: 0,
     status: "Playing",
     map: {
@@ -33,7 +34,9 @@ describe("MenuController Caching (voidlock-ovmz9)", () => {
       { id: "u1", pos: { x: 0, y: 0 }, hp: 10, maxHp: 10, state: "Idle", stats: { speed: 10 } },
     ] as any,
     enemies: [],
+    // @ts-ignore
     visibleCells: [{ x: 0, y: 0 }, { x: 0, y: 1 }],
+    // @ts-ignore
     discoveredCells: [{ x: 0, y: 0 }, { x: 0, y: 1 }],
     objectives: [],
     stats: {} as any,

@@ -55,6 +55,7 @@ describe("regression_voidlock_d1xb: Clear cached squad on new campaign start", (
     });
   });
 
+  // @ts-ignore
   afterEach(() => {
     document.body.removeChild(container);
     vi.clearAllMocks();

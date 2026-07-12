@@ -76,6 +76,7 @@ describe("Coordinated Objectives AI", () => {
     engine.clearUnits();
 
     // Unit 1 closer to objective
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 3.5, y: 0.5 },
@@ -99,6 +100,7 @@ describe("Coordinated Objectives AI", () => {
     });
 
     // Unit 2 further from objective
+    // @ts-ignore
     engine.addUnit({
       id: "u2",
       pos: { x: 0.5, y: 0.5 },
@@ -170,6 +172,7 @@ describe("Coordinated Objectives AI", () => {
   it("should NOT have multiple units channeling the same objective", () => {
     // Force both units to be at the same objective cell
     engine.clearUnits();
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 4.5, y: 0.5 },
@@ -191,6 +194,7 @@ describe("Coordinated Objectives AI", () => {
       kills: 0,
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
+    // @ts-ignore
     engine.addUnit({
       id: "u2",
       pos: { x: 4.5, y: 0.5 },

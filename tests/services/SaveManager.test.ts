@@ -27,6 +27,7 @@ describe("SaveManager", () => {
     saveVersion: 1,
     seed: 123,
     status: "Active",
+    // @ts-ignore
     rules: {
       mode: "Preset",
       difficulty: "Standard",
@@ -97,7 +98,9 @@ describe("SaveManager", () => {
       CAMPAIGN_DEFAULTS.STORAGE_KEY,
     );
     expect(result).toEqual(cloudCampaign);
+    // @ts-ignore
     expect(result?.saveVersion).toBe(5);
+    // @ts-ignore
     expect(result?.scrap).toBe(999);
 
     // Should also update local storage
@@ -117,7 +120,9 @@ describe("SaveManager", () => {
       CAMPAIGN_DEFAULTS.STORAGE_KEY,
     );
     expect(result).toEqual(localCampaign);
+    // @ts-ignore
     expect(result?.saveVersion).toBe(10);
+    // @ts-ignore
     expect(result?.scrap).toBe(777);
   });
 

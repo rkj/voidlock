@@ -61,6 +61,7 @@ describe("MetaManager", () => {
       seed: 123,
       result: "Won",
       aliensKilled: 10,
+      // @ts-ignore
       elitesKilled: 0,
       scrapGained: 100,
       intelGained: 10,

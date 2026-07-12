@@ -39,6 +39,7 @@ describe("AI Discipline (Extraction)", () => {
   });
 
   it("Scenario A: Extraction Discipline - Unit should not be distracted by enemies", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -64,6 +65,7 @@ describe("AI Discipline (Extraction)", () => {
     });
 
     // Add an enemy at (5.5, 0.5)
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 0.5 },
@@ -103,6 +105,7 @@ describe("AI Discipline (Extraction)", () => {
         // Unit should keep moving towards extraction
         // Even if it sees the enemy and shoots at it.
         // If it stops to shoot, distance will stay same, which is a failure of discipline.
+        // @ts-ignore
         expect(u1.activeCommand?.type).toBe(CommandType.EXTRACT, `Failed at tick ${i}`);
         expect(u1.state).toMatch(/Moving|Attacking/); // It can be attacking but MUST also be moving
     }

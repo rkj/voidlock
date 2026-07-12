@@ -78,6 +78,7 @@ describe("Coordinated Exploration", () => {
 
   it("should assign different exploration targets to units", () => {
     // Add 2 units at center (2,0)
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 2.5, y: 0.5 },
@@ -99,6 +100,7 @@ describe("Coordinated Exploration", () => {
       kills: 0,
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
+    // @ts-ignore
     engine.addUnit({
       id: "u2",
       pos: { x: 2.5, y: 0.5 },

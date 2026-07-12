@@ -68,6 +68,7 @@ describe("Renderer Replay Missing Map Repro (voidlock-0u4r)", () => {
         width: 5,
         height: 5,
         cells: [{ x: 0, y: 0, type: CellType.Floor }],
+        // @ts-ignore
         walls: [{ id: "w1", p1: { x: 0, y: 0 }, p2: { x: 1, y: 0 }, type: "Wall" as any }],
       },
     });
@@ -111,6 +112,7 @@ describe("Renderer Replay Missing Map Repro (voidlock-0u4r)", () => {
           { x: 0, y: 0, type: CellType.Floor },
           { x: 1, y: 0, type: CellType.Floor },
         ],
+        // @ts-ignore
         walls: [{ id: "w1", p1: { x: 0, y: 0 }, p2: { x: 1, y: 0 }, type: "Wall" as any }],
       },
       discoveredCells: ["0,0", "1,0"],

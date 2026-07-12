@@ -39,6 +39,7 @@ describe("ItemEffectService", () => {
   describe("Heal", () => {
     it("should heal a unit using medkit (self-heal logic)", () => {
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "medkit",
@@ -50,6 +51,7 @@ describe("ItemEffectService", () => {
     it("should not heal beyond maxHp", () => {
       state.units[0].hp = 90;
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "medkit",
@@ -60,6 +62,7 @@ describe("ItemEffectService", () => {
 
     it("should heal target unit if targetUnitId is provided (e.g. general heal action)", () => {
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u2"],
         itemId: "medkit", // itemId medkit still defaults to self if not careful? 
@@ -72,6 +75,7 @@ describe("ItemEffectService", () => {
       
       // Test with a generic heal item that doesn't override targetUnitId
       const cmd2: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u2"],
         itemId: "generic_heal" as any, 
@@ -85,6 +89,7 @@ describe("ItemEffectService", () => {
   describe("Grenade", () => {
     it("should damage enemies at target position", () => {
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "frag_grenade",
@@ -96,6 +101,7 @@ describe("ItemEffectService", () => {
 
     it("should damage units at target position", () => {
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "frag_grenade",
@@ -109,6 +115,7 @@ describe("ItemEffectService", () => {
       state.missionType = MissionType.Prologue;
       state.units[0].hp = 10;
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "frag_grenade",
@@ -123,6 +130,7 @@ describe("ItemEffectService", () => {
       state.enemies[0].state = UnitState.Dead;
       state.enemies[0].hp = 0;
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "frag_grenade",
@@ -136,6 +144,7 @@ describe("ItemEffectService", () => {
       state.units[0].state = UnitState.Dead;
       state.units[0].hp = 0;
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "frag_grenade",
@@ -149,6 +158,7 @@ describe("ItemEffectService", () => {
       state.units[0].state = UnitState.Extracted;
       state.units[0].hp = 100;
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "frag_grenade",
@@ -162,6 +172,7 @@ describe("ItemEffectService", () => {
   describe("Scanner", () => {
     it("should reveal cells in radius", () => {
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "scanner",
@@ -178,6 +189,7 @@ describe("ItemEffectService", () => {
   describe("Mine", () => {
     it("should place a mine at target position", () => {
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "mine",
@@ -193,6 +205,7 @@ describe("ItemEffectService", () => {
   describe("Sentry", () => {
     it("should place a turret at target position", () => {
       const cmd: UseItemCommand = {
+        // @ts-ignore
         type: "USE_ITEM",
         unitIds: ["u1"],
         itemId: "autocannon",

@@ -11,6 +11,7 @@ describe("Tutorial Soft-lock Regression (voidlock-cak2n, voidlock-51ouc, voidloc
     page = await getNewPage();
     // Enable browser console logging for visibility into state transitions
     page.on('console', msg => console.log(`BROWSER: ${msg.text()}`));
+    // @ts-ignore
     page.on('pageerror', error => console.log(`BROWSER ERROR: ${error.message}`));
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());

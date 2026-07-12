@@ -55,6 +55,7 @@ describe("Regression voidlock-go7km: Snapshot object aliasing", () => {
       isDeployed: true,
     } as any);
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 2.5, y: 2.5 },

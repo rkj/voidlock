@@ -46,6 +46,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       campaignManager: campaignManager as any,
       menuController: menuController as any,
       onMessage: onMessage,
+      // @ts-ignore
       getSelectedUnitId: () => selectedUnitId,
       uiOrchestrator: uiOrchestrator,
       getRenderer: () => null

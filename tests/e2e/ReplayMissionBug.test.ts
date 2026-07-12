@@ -7,6 +7,7 @@ test("Replay Mission button works and starts a fresh mission", async () => {
   const page: Page = await getNewPage();
 
   page.on('console', msg => console.log('BROWSER LOG:', msg.text()));
+  // @ts-ignore
   page.on('pageerror', err => console.log('BROWSER ERROR:', err.message));
 
   try {

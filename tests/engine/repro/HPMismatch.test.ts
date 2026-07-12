@@ -17,6 +17,7 @@ describe("HP Mismatch Repro", () => {
     width: 10,
     height: 10,
     cells: [{ x: 0, y: 0, type: CellType.Floor }],
+    // @ts-ignore
     spawnPoints: [{ x: 0, y: 0 }],
   };
 

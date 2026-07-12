@@ -72,6 +72,7 @@ describe("Regression voidlock-w4gk: Enemy Spawn Point Visibility", () => {
   });
 
   it("should NOT render spawnPoints if the cell is NOT discovered and NOT visible (Enforced FOW)", () => {
+    // @ts-ignore
     const sharedState = new SharedRendererState();
     sharedState.cellSize = 32;
     sharedState.unitStyle = UnitStyle.Sprites;
@@ -128,6 +129,7 @@ describe("Regression voidlock-w4gk: Enemy Spawn Point Visibility", () => {
   });
 
   it("should render spawnPoints if debug overlay is enabled even if NOT discovered", () => {
+    // @ts-ignore
     const sharedState = new SharedRendererState();
     sharedState.cellSize = 32;
     sharedState.unitStyle = UnitStyle.Sprites;

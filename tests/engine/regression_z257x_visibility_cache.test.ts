@@ -51,6 +51,7 @@ describe("Visibility Caching (voidlock-z257x)", () => {
     });
 
     // Add a unit
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },

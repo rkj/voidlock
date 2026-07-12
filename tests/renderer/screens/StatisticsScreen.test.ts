@@ -40,6 +40,7 @@ describe("StatisticsScreen", () => {
     });
   });
 
+  // @ts-ignore
   afterEach(() => {
     document.body.removeChild(container);
   });

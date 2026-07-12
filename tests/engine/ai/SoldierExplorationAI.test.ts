@@ -51,6 +51,7 @@ describe("Soldier Exploration AI", () => {
       debugOverlayEnabled: false
     }); // agentControlEnabled = true
     engine.clearUnits(); // Clear default unit to add our own
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       archetypeId: "assault",

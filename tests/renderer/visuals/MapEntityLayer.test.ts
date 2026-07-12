@@ -223,6 +223,7 @@ describe("MapEntityLayer", () => {
       objectives: [
         {
           id: "obj-1",
+          // @ts-ignore
           type: "RecoverIntel",
           state: "Pending",
           targetCell: { x: 5, y: 5 },
@@ -255,6 +256,7 @@ describe("MapEntityLayer", () => {
       objectives: [
         {
           id: "obj-1",
+          // @ts-ignore
           type: "RecoverIntel",
           state: "Pending",
           targetCell: { x: 5, y: 5 },

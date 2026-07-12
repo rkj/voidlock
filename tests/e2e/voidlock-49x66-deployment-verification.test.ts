@@ -171,6 +171,7 @@ describe("voidlock-49x66: Deployment Verification", () => {
     // 2. Test Double-click to deploy
     console.log("Testing double-click to deploy...");
     const unitItems = await page.$$(".deployment-unit-item");
+    // @ts-ignore
     const unit0Id = await unitItems[0].evaluate(el => el.dataset.unitId);
     console.log(`Double-clicking unit ${unit0Id}`);
     await unitItems[0].click({ clickCount: 2 });

@@ -26,6 +26,7 @@ describe("MenuController Shift Queueing Latching (voidlock-27tyq)", () => {
       scrapGained: 0,
     },
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,

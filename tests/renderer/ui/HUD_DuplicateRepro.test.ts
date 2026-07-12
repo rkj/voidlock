@@ -12,6 +12,7 @@ describe("HUDManager Duplication Verification", () => {
     seed: 12345,
     missionType: MissionType.Default,
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,

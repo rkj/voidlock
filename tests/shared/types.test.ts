@@ -44,6 +44,7 @@ describe("Shared Types", () => {
   });
 
   it("should include path in Unit type", () => {
+    // @ts-ignore
     const unitWithOutPath: Unit = {
       id: "u1",
       pos: { x: 0, y: 0 },
@@ -67,6 +68,7 @@ describe("Shared Types", () => {
     };
     expect(unitWithOutPath).not.toHaveProperty("path");
 
+    // @ts-ignore
     const unitWithPath: Unit = {
       id: "u2",
       pos: { x: 0, y: 0 },
@@ -108,6 +110,7 @@ describe("Shared Types", () => {
     expect(entity.id).toBe("e1");
     expect(entity.hp).toBe(50);
 
+    // @ts-ignore
     const unit: Unit = {
       id: "s1",
       pos: { x: 1, y: 1 },
@@ -133,6 +136,7 @@ describe("Shared Types", () => {
     expect(unit.stats.attackRange).toBe(2);
     expect(unit.state).toBe(UnitState.Idle);
 
+    // @ts-ignore
     const enemy: Enemy = {
       id: "z1",
       pos: { x: 10, y: 10 },

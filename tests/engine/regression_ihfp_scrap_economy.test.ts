@@ -49,6 +49,7 @@ describe("Scrap Economy Regression", () => {
     expect(engine.getState().stats.elitesKilled).toBe(0);
 
     // Add an elite enemy (difficulty 2)
+    // @ts-ignore
     engine.addEnemy({
       id: "elite-1",
       pos: { x: 1, y: 1 },

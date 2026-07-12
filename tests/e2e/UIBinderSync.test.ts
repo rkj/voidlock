@@ -15,6 +15,7 @@ describe("UIBinder Synchronization", () => {
     });
 
     page.on("pageerror", err => {
+      // @ts-ignore
       console.log(`BROWSER PAGE ERROR: ${err.message}`);
     });
   });

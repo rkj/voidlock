@@ -106,6 +106,7 @@ describe("Coordinated Exploration Refined", () => {
     // Place 2 units at center (2,0)
 
     for (let i = 0; i < 2; i++) {
+      // @ts-ignore
       engine.addUnit({
         id: `u${i}`,
 
@@ -162,6 +163,7 @@ describe("Coordinated Exploration Refined", () => {
   });
 
   it("should re-evaluate target if it becomes discovered by another unit", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
 
@@ -199,6 +201,7 @@ describe("Coordinated Exploration Refined", () => {
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
 
+    // @ts-ignore
     engine.addUnit({
       id: "u2",
 

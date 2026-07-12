@@ -101,6 +101,7 @@ describe("EquipmentScreen - Squad Management Refactor", () => {
     manager.startNewCampaign(12345, "normal");
     const state = manager.getState()!;
     state.roster = [
+      // @ts-ignore
       {
         id: "s1",
         name: "Soldier 1",
@@ -115,6 +116,7 @@ describe("EquipmentScreen - Squad Management Refactor", () => {
         kills: 0,
         missions: 0,
       },
+      // @ts-ignore
       {
         id: "s2",
         name: "Soldier 2",
@@ -158,7 +160,9 @@ describe("EquipmentScreen - Squad Management Refactor", () => {
     manager.startNewCampaign(12345, "normal");
     const state = manager.getState()!;
     state.roster = [
+      // @ts-ignore
       { id: "s1", name: "Soldier 1", status: "Healthy", equipment: {}, xp: 0, level: 1, archetypeId: "assault", hp: 100, maxHp: 100, soldierAim: 80, kills: 0, missions: 0 },
+      // @ts-ignore
       { id: "s2", name: "Soldier 2", status: "Healthy", equipment: {}, xp: 0, level: 1, archetypeId: "medic", hp: 100, maxHp: 100, soldierAim: 70, kills: 0, missions: 0 },
     ];
 

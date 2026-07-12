@@ -45,6 +45,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
   });
 
   it("should not allow second unit to start channeling if another unit is already channeling", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       archetypeId: "assault",
@@ -67,6 +68,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
       aiEnabled: true,
     });
+    // @ts-ignore
     engine.addUnit({
       id: "u2",
       archetypeId: "assault",
@@ -130,6 +132,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
 
   it("should not allow autonomous unit to target item being manually picked up (after channeling starts)", () => {
     // Unit 1: Manual pickup
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       archetypeId: "assault",
@@ -153,6 +156,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
       aiEnabled: true, // Initially true, will become false on manual command
     });
     // Unit 2: Autonomous
+    // @ts-ignore
     engine.addUnit({
       id: "u2",
       archetypeId: "assault",
@@ -231,6 +235,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
     // because u2 shouldn't even start if u1 is already there.
     // But we can manually issue commands.
 
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       archetypeId: "assault",
@@ -253,6 +258,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
       aiEnabled: false, // Manual control for u1
     });
+    // @ts-ignore
     engine.addUnit({
       id: "u2",
       archetypeId: "assault",

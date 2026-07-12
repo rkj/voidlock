@@ -40,6 +40,7 @@ describe("UnitManager Immutable Integration Regression", () => {
       debugOverlayEnabled: false
     });
     engine.clearUnits();
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -89,6 +90,7 @@ describe("UnitManager Immutable Integration Regression", () => {
 
   it("unit should shoot at enemy and stay in attacking state", () => {
     // Add an enemy in range
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       type: EnemyType.XenoMite,
@@ -118,6 +120,7 @@ describe("UnitManager Immutable Integration Regression", () => {
   it("escort logic should correctly update unit positions without mutation issues", () => {
     // Add VIP
 
+    // @ts-ignore
     engine.addUnit({
       id: "vip",
 

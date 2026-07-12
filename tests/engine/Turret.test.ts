@@ -97,6 +97,7 @@ describe("Turret (Auto Cannon)", () => {
     });
 
     // Add an enemy at (3, 3) with high HP to survive both unit and turret for a bit
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 3.5, y: 3.5 },

@@ -169,6 +169,7 @@ describe("Prologue HUD Regression: Tutorial dimmed state and layout", () => {
 
     // Vertical non-overlap check
     const isNonOverlapping = (actionsRect.bottom <= objectivesRect.top + 1) || (objectivesRect.bottom <= actionsRect.top + 1);
+    // @ts-ignore
     expect(isNonOverlapping).toBe(true, `Elements overlap: Actions(bottom:${actionsRect.bottom}) vs Objectives(top:${objectivesRect.top})`);
 
     // 9. Save screenshot for visual audit

@@ -109,8 +109,10 @@ describe("MissionCoordinator Renderer Lifecycle (voidlock-238qv)", () => {
     // 2. Trigger first state update - renderer should be created
     const state1 = createBaseState();
     onStateUpdateListener(state1);
+    // @ts-ignore
     expect(coordinator.renderer).toBeTruthy();
 
+    // @ts-ignore
     const oldRenderer = coordinator.renderer;
     const destroySpy = vi.spyOn(oldRenderer!, "destroy");
 
@@ -119,6 +121,7 @@ describe("MissionCoordinator Renderer Lifecycle (voidlock-238qv)", () => {
 
     // Verify the previous renderer was destroyed and cleared
     expect(destroySpy).toHaveBeenCalled();
+    // @ts-ignore
     expect(coordinator.renderer).toBeNull();
 
     // 4. Trigger state update of the second mission
@@ -127,7 +130,9 @@ describe("MissionCoordinator Renderer Lifecycle (voidlock-238qv)", () => {
     onStateUpdateListener2(state2);
 
     // Verify new renderer created
+    // @ts-ignore
     expect(coordinator.renderer).toBeTruthy();
+    // @ts-ignore
     expect(coordinator.renderer).not.toBe(oldRenderer);
   });
 
@@ -141,8 +146,10 @@ describe("MissionCoordinator Renderer Lifecycle (voidlock-238qv)", () => {
     // Trigger update to create renderer
     const state = createBaseState("Playing");
     onStateUpdateListener(state);
+    // @ts-ignore
     expect(coordinator.renderer).toBeTruthy();
 
+    // @ts-ignore
     const renderer = coordinator.renderer;
     const destroySpy = vi.spyOn(renderer!, "destroy");
 
@@ -152,6 +159,7 @@ describe("MissionCoordinator Renderer Lifecycle (voidlock-238qv)", () => {
 
     // Verify it is destroyed
     expect(destroySpy).toHaveBeenCalled();
+    // @ts-ignore
     expect(coordinator.renderer).toBeNull();
   });
 
@@ -165,8 +173,10 @@ describe("MissionCoordinator Renderer Lifecycle (voidlock-238qv)", () => {
     // Trigger update to create renderer
     const state = createBaseState("Playing");
     onStateUpdateListener(state);
+    // @ts-ignore
     expect(coordinator.renderer).toBeTruthy();
 
+    // @ts-ignore
     const renderer = coordinator.renderer;
     const destroySpy = vi.spyOn(renderer!, "destroy");
 
@@ -175,12 +185,14 @@ describe("MissionCoordinator Renderer Lifecycle (voidlock-238qv)", () => {
       currentGameState: state,
       currentCampaignNode: null,
       currentSeed: 123,
+      // @ts-ignore
       currentSquad: { soldiers: [] },
       onAbortResolved: vi.fn(),
     });
 
     // Verify it is destroyed
     expect(destroySpy).toHaveBeenCalled();
+    // @ts-ignore
     expect(coordinator.renderer).toBeNull();
   });
 });

@@ -15,6 +15,7 @@ describe("CampaignManager Sync and Migration", () => {
       currentSector: 2,
       nodes: [],
       roster: [],
+      // @ts-ignore
       inventory: {},
       stats: {
         totalMissionsPlayed: 0,
@@ -55,6 +56,7 @@ describe("CampaignManager Sync and Migration", () => {
       currentSector: 3,
       nodes: [],
       roster: [],
+      // @ts-ignore
       inventory: {},
       stats: {
         totalMissionsPlayed: 0,
@@ -67,6 +69,7 @@ describe("CampaignManager Sync and Migration", () => {
     };
 
     // Mock loadWithSync on storage provider
+    // @ts-ignore
     storage.loadWithSync = vi.fn().mockResolvedValue(mockState);
 
     const manager = new CampaignManager(storage, metaManager);
@@ -74,6 +77,7 @@ describe("CampaignManager Sync and Migration", () => {
     const success = await manager.loadWithSync();
 
     expect(success).toBe(true);
+    // @ts-ignore
     expect(storage.loadWithSync).toHaveBeenCalledWith(CAMPAIGN_DEFAULTS.STORAGE_KEY);
     expect(manager.getState()).toBeDefined();
     expect(manager.getState()?.seed).toBe(1111);

@@ -49,6 +49,7 @@ describe("VIP AI Behavior", () => {
     engine.clearUnits();
 
     // VIP at (4,0)
+    // @ts-ignore
     engine.addUnit({
       id: "vip-1",
       archetypeId: "vip",
@@ -73,6 +74,7 @@ describe("VIP AI Behavior", () => {
     });
 
     // Soldier at (0,0)
+    // @ts-ignore
     engine.addUnit({
       id: "s1",
       archetypeId: "assault",
@@ -129,6 +131,7 @@ describe("VIP AI Behavior", () => {
     engine.clearUnits();
 
     // Rescued VIP at (2,2)
+    // @ts-ignore
     engine.addUnit({
       id: "vip-1",
       archetypeId: "vip",
@@ -153,6 +156,7 @@ describe("VIP AI Behavior", () => {
     });
 
     // Enemy at (2,1)
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 2.5, y: 1.5 },
@@ -199,6 +203,7 @@ describe("VIP AI Behavior", () => {
     engine.clearUnits();
 
     // Rescued VIP at (0,0)
+    // @ts-ignore
     engine.addUnit({
       id: "vip-1",
       archetypeId: "vip",
@@ -241,6 +246,7 @@ describe("VIP AI Behavior", () => {
     engine.clearUnits();
 
     // Rescued VIP at (0,0)
+    // @ts-ignore
     engine.addUnit({
       id: "vip-1",
       archetypeId: "vip",

@@ -33,6 +33,7 @@ describe("EquipmentScreen Isolation", () => {
     const state = manager.getState()!;
     state.scrap = 500;
     state.roster[0].status = "Dead";
+    // @ts-ignore
     manager.save();
 
     // Mock InputDispatcher
@@ -59,6 +60,7 @@ describe("EquipmentScreen Isolation", () => {
       inputDispatcher: mockInputDispatcher as any,
       containerId: "screen-equipment",
       campaignManager: manager,
+      // @ts-ignore
       modalService: new ModalService() as any,
       currentSquad: squadConfig,
       onBack: () => {},
@@ -99,6 +101,7 @@ describe("EquipmentScreen Isolation", () => {
       inputDispatcher: mockInputDispatcher as any,
       containerId: "screen-equipment",
       campaignManager: manager,
+      // @ts-ignore
       modalService: new ModalService() as any,
       currentSquad: squadConfig,
       onBack: () => {},
@@ -131,6 +134,7 @@ describe("EquipmentScreen Isolation", () => {
       inputDispatcher: mockInputDispatcher as any,
       containerId: "screen-equipment",
       campaignManager: manager,
+      // @ts-ignore
       modalService: new ModalService() as any,
       currentSquad: squadConfig,
       onBack: () => {},

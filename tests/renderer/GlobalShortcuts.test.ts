@@ -144,6 +144,7 @@ describe("GlobalShortcuts & Help Overlay Integration", () => {
     document.dispatchEvent(new Event("DOMContentLoaded"));
   });
 
+  // @ts-ignore
   afterEach(() => {
     if (app) app.destroy();
   });

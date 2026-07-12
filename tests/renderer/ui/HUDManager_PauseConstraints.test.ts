@@ -29,10 +29,12 @@ describe("HUDManager: Pause Constraints", () => {
       threatLevel: 0,
       aliensKilled: 0,
       casualties: 0,
+      // @ts-ignore
       totalCredits: 0,
       missionsPlayed: 0,
       missionsWon: 0,
     },
+    // @ts-ignore
     settings: {
       allowTacticalPause: true,
       debugOverlayEnabled: false,

@@ -67,6 +67,7 @@ describe("Replay Geometry Regression (voidlock-22u0)", () => {
         width: 10,
         height: 10,
         cells: [], // Empty cells in first tick (replay artifact)
+        // @ts-ignore
         walls: [{ id: "w1", p1: { x: 0, y: 0 }, p2: { x: 1, y: 0 }, type: "Wall" as any }],
       },
     });
@@ -83,6 +84,7 @@ describe("Replay Geometry Regression (voidlock-22u0)", () => {
         width: 10,
         height: 10,
         cells: [{ x: 0, y: 0, type: CellType.Floor }],
+        // @ts-ignore
         walls: [{ id: "w1", p1: { x: 0, y: 0 }, p2: { x: 1, y: 0 }, type: "Wall" as any }],
       },
     });

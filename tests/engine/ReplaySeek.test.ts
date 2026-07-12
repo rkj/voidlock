@@ -16,6 +16,7 @@ describe("Replay Seek Integration", () => {
       { x: 9, y: 9, type: "Floor" as any, roomId: "r1" },
     ],
     walls: [],
+    // @ts-ignore
     spawnPoints: [{ cell: { x: 5, y: 5 }, id: "sp1", pos: { x: 5, y: 5 }, radius: 1 }],
     extraction: { x: 9, y: 9 },
     squadSpawn: { x: 0, y: 0 }

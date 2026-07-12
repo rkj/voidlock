@@ -46,6 +46,7 @@ describe("UnitManager Movement and Attacking Regression", () => {
     engine.state.objectives = [];
 
     // Add a unit at (0.5, 0.5)
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -69,6 +70,7 @@ describe("UnitManager Movement and Attacking Regression", () => {
     });
 
     // Add an enemy at (5.5, 0.5) - in range
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 0.5 },

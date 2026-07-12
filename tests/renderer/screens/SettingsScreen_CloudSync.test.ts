@@ -67,6 +67,7 @@ describe("SettingsScreen Cloud Sync", () => {
       },
     }));
 
+    // @ts-ignore
     screen = new SettingsScreen({
       containerId: "screen-settings",
       inputDispatcher: mockInputDispatcher,
@@ -77,6 +78,7 @@ describe("SettingsScreen Cloud Sync", () => {
     });
   });
 
+  // @ts-ignore
   afterEach(() => {
     document.body.removeChild(container);
     vi.clearAllMocks();
@@ -97,6 +99,7 @@ describe("SettingsScreen Cloud Sync", () => {
 
   it("should show 'Cloud Sync Service Unavailable' if cloudSync service is missing", () => {
     // Re-instantiate without cloudSync
+    // @ts-ignore
     screen = new SettingsScreen({
       containerId: "screen-settings",
       inputDispatcher: mockInputDispatcher,

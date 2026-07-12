@@ -18,6 +18,7 @@ describe("RosterManager Regression: Roster Limit (voidlock-wvtg)", () => {
       currentNodeId: "start",
       rules: {
         difficulty: "Standard",
+        // @ts-ignore
         deathRule: "Permadeath",
         economyMode: "Open",
         allowTacticalPause: true,

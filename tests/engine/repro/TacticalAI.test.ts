@@ -61,6 +61,7 @@ describe("Tactical AI Reproduction Tests", () => {
   });
 
   it("1) Units in IGNORE mode should fire while moving", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -85,6 +86,7 @@ describe("Tactical AI Reproduction Tests", () => {
       isDeployed: true,
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 0.5 },
@@ -159,6 +161,7 @@ describe("Tactical AI Reproduction Tests", () => {
     });
     engine.clearUnits();
 
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 5.5, y: 1.5 },
@@ -176,6 +179,7 @@ describe("Tactical AI Reproduction Tests", () => {
       isDeployed: true,
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 1.5 },
@@ -224,6 +228,7 @@ describe("Tactical AI Reproduction Tests", () => {
     });
     engine.clearUnits();
 
+    // @ts-ignore
     engine.addUnit({
       id: "v1",
       pos: { x: 5.5, y: 5.5 },
@@ -240,6 +245,7 @@ describe("Tactical AI Reproduction Tests", () => {
       isDeployed: true,
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 7.5, y: 5.5 },

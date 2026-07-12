@@ -298,6 +298,7 @@ describe("Full Campaign Flow Integration", () => {
           seed: 456,
           result: "Won",
           aliensKilled: 10,
+          // @ts-ignore
           elitesKilled: 0,
           scrapGained: 50,
           intelGained: 5,

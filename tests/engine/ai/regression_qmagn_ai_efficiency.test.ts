@@ -36,6 +36,7 @@ describe("AI Efficiency (Step Count)", () => {
   });
 
   it("Scenario D: Efficiency Ratio - Exploration should be efficient", () => {
+    // @ts-ignore
     engine.addUnit({
         id: "u1",
         pos: { x: 0.5, y: 0.5 },

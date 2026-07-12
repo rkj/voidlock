@@ -45,6 +45,7 @@ describe("Melee Lock & Ignore Policy", () => {
     });
 
     // Manually add Soldier
+    // @ts-ignore
     engine.addUnit({
       id: "s1",
       pos: { x: 0.5, y: 0.5 },
@@ -74,6 +75,7 @@ describe("Melee Lock & Ignore Policy", () => {
     const soldier = state.units.find((u) => u.id === "s1")!;
 
     // Add Enemy at 0,0
+    // @ts-ignore
     engine.addEnemy({
       id: "enemy-1",
       type: EnemyType.AlienScout,
@@ -136,6 +138,7 @@ describe("Melee Lock & Ignore Policy", () => {
     });
 
     // Manually add Soldier at 1,0
+    // @ts-ignore
     engine.addUnit({
       id: "s1",
       pos: { x: 1.5, y: 0.5 },
@@ -160,6 +163,7 @@ describe("Melee Lock & Ignore Policy", () => {
     });
 
     // Add Enemy at 1,0
+    // @ts-ignore
     engine.addEnemy({
       id: "enemy-1",
       type: EnemyType.AlienScout,

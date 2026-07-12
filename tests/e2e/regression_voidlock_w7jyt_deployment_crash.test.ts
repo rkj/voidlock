@@ -10,6 +10,7 @@ describe("Repro insertBefore Error", () => {
   beforeAll(async () => {
     page = await getNewPage();
     page.on("pageerror", (err) => {
+      // @ts-ignore
       consoleErrors.push("PAGE ERROR: " + err.message + "\n" + err.stack);
     });
     page.on("console", (msg) => {

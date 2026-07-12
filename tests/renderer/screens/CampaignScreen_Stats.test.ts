@@ -37,9 +37,11 @@ describe("CampaignScreen - Global Stats", () => {
     // Initialize stats
     const meta = new MetaManager(new MockStorageProvider());
     meta.recordCampaignStarted();
+    // @ts-ignore
     meta.recordMissionResult(10, 2, true, 100);
 
     manager = new CampaignManager(storage, new MetaManager(new MockStorageProvider()));
+    // @ts-ignore
     modalService = new ModalService();
     themeManager = new ThemeManager();
     vi.spyOn(themeManager, "init").mockResolvedValue(undefined);

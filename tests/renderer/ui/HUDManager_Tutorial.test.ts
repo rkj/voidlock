@@ -12,6 +12,7 @@ describe("HUDManager Tutorial Dimming", () => {
     seed: 12345,
     missionType,
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,

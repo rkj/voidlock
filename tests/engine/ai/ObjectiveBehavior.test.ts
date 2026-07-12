@@ -9,6 +9,7 @@ describe("ObjectiveBehavior", () => {
     const behavior = new ObjectiveBehavior(mockGameGrid);
     const prng = new PRNG(123);
 
+    // @ts-ignore
     const unit: Unit = {
       id: "u1",
       pos: { x: 0.5, y: 0.5 }, // In extraction cell (0,0)
@@ -93,6 +94,7 @@ describe("ObjectiveBehavior", () => {
       executeCommand: (params: any) => ({ ...params.unit, activeCommand: params.cmd }),
     };
 
+    // @ts-ignore
     const result = behavior.evaluate({ unit, state, context, director: {} as any });
 
     expect(result.handled).toBe(true);

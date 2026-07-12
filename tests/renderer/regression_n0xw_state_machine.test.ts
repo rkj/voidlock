@@ -33,6 +33,7 @@ describe("MenuController State Machine Refactor (n0xw)", () => {
       scrapGained: 0,
     },
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,

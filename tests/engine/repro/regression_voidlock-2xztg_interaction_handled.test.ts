@@ -35,6 +35,7 @@ describe('InteractionBehavior Handled Status (voidlock-2xztg)', () => {
       totalFloorCells: 100,
     };
 
+    // @ts-ignore
     const result = behavior.evaluate({
       unit,
       state,
@@ -65,6 +66,7 @@ describe('InteractionBehavior Handled Status (voidlock-2xztg)', () => {
       totalFloorCells: 100,
     };
 
+    // @ts-ignore
     const result = behavior.evaluate({
       unit,
       state,

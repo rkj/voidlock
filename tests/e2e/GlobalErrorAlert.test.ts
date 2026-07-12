@@ -11,6 +11,7 @@ describe("Global Error Alert & Reset E2E", () => {
     page.on("console", (msg) => {
       if (
         msg.type() === "error" ||
+        // @ts-ignore
         msg.type() === "warning" ||
         msg.text().includes("PANIC")
       ) {

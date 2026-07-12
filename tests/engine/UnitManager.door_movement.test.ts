@@ -46,6 +46,7 @@ describe("UnitManager Door Movement", () => {
     });
 
     // Add unit at (0,0) moving to (1,0)
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },

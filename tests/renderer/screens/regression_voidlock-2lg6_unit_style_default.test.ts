@@ -57,6 +57,7 @@ describe("CampaignScreen Unit Style Default Regression", () => {
       inputDispatcher: inputDispatcher as any,
       modalService: mockModalService as any,
       onNodeSelect,
+      // @ts-ignore
       onBack,
       onMainMenu: vi.fn(),
     });

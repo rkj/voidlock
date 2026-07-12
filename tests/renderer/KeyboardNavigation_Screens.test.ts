@@ -100,6 +100,7 @@ describe("Screen Keyboard Navigation Integration", () => {
     const initialConfig: SquadConfig = {
       soldiers: [],
       inventory: {},
+      // @ts-ignore
       allowTacticalPause: true,
     };
 

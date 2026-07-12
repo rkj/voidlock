@@ -43,6 +43,7 @@ describe("Autonomous RUSH Behavior Regression", () => {
   });
 
   it("RUSHing unit should move towards enemy autonomously", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -67,6 +68,7 @@ describe("Autonomous RUSH Behavior Regression", () => {
     });
 
     // Add enemy out of range but visible.
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       type: EnemyType.XenoMite,

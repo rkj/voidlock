@@ -40,6 +40,7 @@ describe("Autonomous Targeting Logic", () => {
     });
     engine.clearUnits();
     // Add one unit
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 5.5, y: 5.5 },
@@ -66,6 +67,7 @@ describe("Autonomous Targeting Logic", () => {
   it("should prioritize weakest target (kill confirm) over closest", () => {
     // Enemy 1: Close (Distance 1), Full HP (100)
     // Score = (100-100) + (100/1) = 100
+    // @ts-ignore
     engine.addEnemy({
       id: "e_close",
       pos: { x: 5.5, y: 4.5 },
@@ -81,6 +83,7 @@ describe("Autonomous Targeting Logic", () => {
     });
     // Enemy 2: Farther (Distance 2), Low HP (30)
     // Score = (100-30) + (100/2) = 70 + 50 = 120
+    // @ts-ignore
     engine.addEnemy({
       id: "e_weak",
       pos: { x: 5.5, y: 3.5 },
@@ -108,6 +111,7 @@ describe("Autonomous Targeting Logic", () => {
   it("should implement stickiness: continue attacking current target even if a better one appears", () => {
     // Enemy 1: Target A (Distance 3, Full HP)
     // Score = 0 + 100/3 = 33.3
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 2.5 },
@@ -129,6 +133,7 @@ describe("Autonomous Targeting Logic", () => {
 
     // Enemy 2: Target B (Distance 1, Full HP)
     // Score = 0 + 100/1 = 100 (Higher than e1)
+    // @ts-ignore
     engine.addEnemy({
       id: "e2",
       pos: { x: 5.5, y: 4.5 },
@@ -156,6 +161,7 @@ describe("Autonomous Targeting Logic", () => {
   });
 
   it("should switch target if current target dies", () => {
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 4.5 },
@@ -169,6 +175,7 @@ describe("Autonomous Targeting Logic", () => {
       speed: 2,
       difficulty: 1,
     });
+    // @ts-ignore
     engine.addEnemy({
       id: "e2",
       pos: { x: 5.5, y: 3.5 },
@@ -197,6 +204,7 @@ describe("Autonomous Targeting Logic", () => {
 
   it("should switch target if current target leaves range", () => {
     // e1 starts in range
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 4.5 }, // Distance 1
@@ -222,6 +230,7 @@ describe("Autonomous Targeting Logic", () => {
     e1_real.pos = { x: 5.5, y: 15.5 }; // Distance 10
 
     // Add another enemy in range
+    // @ts-ignore
     engine.addEnemy({
       id: "e2",
       pos: { x: 5.5, y: 6.5 }, // Distance 1

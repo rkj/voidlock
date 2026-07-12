@@ -27,6 +27,7 @@ describe("InputManager Decomposition (voidlock-1vltd)", () => {
     touchRecognizer = new TouchGestureRecognizer(mockConfig, dragController);
   });
 
+  // @ts-ignore
   const createDeploymentState = (): GameState => ({
     t: 100,
     seed: 123,

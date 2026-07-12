@@ -85,6 +85,7 @@ describe("Repro VO7L: Replay Command Synchronization", () => {
       agentControlEnabled: true,
       debugOverlayEnabled: false,
       fogOfWarEnabled: true,
+      // @ts-ignore
       unitStyle: defaultSquad
     });
 
@@ -121,6 +122,7 @@ describe("Repro VO7L: Replay Command Synchronization", () => {
       agentControlEnabled: true,
       debugOverlayEnabled: false,
       fogOfWarEnabled: true,
+      // @ts-ignore
       unitStyle: defaultSquad
     });
 

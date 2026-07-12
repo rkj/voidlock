@@ -57,6 +57,7 @@ describe("CampaignShell", () => {
     });
   });
 
+  // @ts-ignore
   afterEach(() => {
     document.body.removeChild(container);
   });
@@ -76,6 +77,7 @@ describe("CampaignShell", () => {
     shell.show("statistics", "stats");
 
     expect(container.innerHTML).toContain(t(I18nKeys.hud.shell.operational_logs));
+    // @ts-ignore
     expect(container.innerHTML).toContain(t(I18nKeys.hud.shell.asset_performance_metrics ?? I18nKeys.hud.shell.asset_statistics));
     expect(container.innerHTML).not.toContain("Credits:");
   });

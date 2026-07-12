@@ -44,6 +44,7 @@ describe("Regression voidlock-z1zk: State Restoration after Manual Actions", () 
       debugOverlayEnabled: false
     });
     engine.clearUnits();
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       archetypeId: "assault",

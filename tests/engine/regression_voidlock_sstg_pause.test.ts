@@ -56,6 +56,7 @@ describe("GameClient Pause Logic (sstg.2)", () => {
     client.init({
       seed: 12345,
       mapGeneratorType: MapGeneratorType.Procedural,
+      // @ts-ignore
       map: mockMap,
       agentControlEnabled: true,
       debugOverlayEnabled: false,
@@ -80,6 +81,7 @@ describe("GameClient Pause Logic (sstg.2)", () => {
     client.init({
       seed: 12345,
       mapGeneratorType: MapGeneratorType.Procedural,
+      // @ts-ignore
       map: mockMap,
       agentControlEnabled: true,
       debugOverlayEnabled: false,
@@ -111,6 +113,7 @@ describe("GameClient Pause Logic (sstg.2)", () => {
     client.init({
       seed: 12345,
       mapGeneratorType: MapGeneratorType.Procedural,
+      // @ts-ignore
       map: mockMap,
       agentControlEnabled: true,
       debugOverlayEnabled: false,
@@ -131,6 +134,7 @@ describe("GameClient Pause Logic (sstg.2)", () => {
     client.init({
       seed: 12345,
       mapGeneratorType: MapGeneratorType.Procedural,
+      // @ts-ignore
       map: mockMap,
       agentControlEnabled: true,
       debugOverlayEnabled: false,
@@ -153,6 +157,7 @@ describe("GameClient Pause Logic (sstg.2)", () => {
     client.init({
       seed: 12345,
       mapGeneratorType: MapGeneratorType.Procedural,
+      // @ts-ignore
       map: mockMap,
       agentControlEnabled: true,
       debugOverlayEnabled: false,

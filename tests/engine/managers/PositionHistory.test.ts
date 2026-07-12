@@ -38,6 +38,7 @@ describe("Unit Position History", () => {
   });
 
   it("should record cell positions in positionHistory when moving", () => {
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },

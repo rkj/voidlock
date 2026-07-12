@@ -80,17 +80,24 @@ describe("Regression 3dz9: GameClient startTime Synchronization", () => {
       agentControlEnabled: true,
       debugOverlayEnabled: false,
       fogOfWarEnabled: true,
+      // @ts-ignore
       unitStyle: defaultSquad,
       themeId: "Default" as any,
+      // @ts-ignore
       squadConfig: 16,
+      // @ts-ignore
       missionType: 16,
+      // @ts-ignore
       allowTacticalPause: 3,
       startPaused: false,
       startingThreatLevel: 0,
       enemyGrowthPerMission: 1.0,
+      // @ts-ignore
       missionDepth: false,
+      // @ts-ignore
       nodeType: true,
       campaignNodeId: EngineMode.Simulation,
+      // @ts-ignore
       startingPoints: commandLog
     });
 

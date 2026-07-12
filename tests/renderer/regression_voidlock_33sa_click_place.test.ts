@@ -106,6 +106,7 @@ describe("Regression voidlock-33sa: Click-to-Place", () => {
     expect(s1Card.classList.contains("selected-for-deployment")).toBe(true);
     
     // The next available soldier (S2) should now be the new selection target if we clicked s1
+    // @ts-ignore
     expect(builder.selectedId).toBe("s2");
   });
 
@@ -128,10 +129,12 @@ describe("Regression voidlock-33sa: Click-to-Place", () => {
     )[0] as HTMLElement;
     s1Card.click();
     // After clicking S1, it gets assigned and selection moves to S2
+    // @ts-ignore
     expect(builder.selectedId).toBe("s2");
     
     // Clear squad so we can test explicit slot assignment for s1
     squad.soldiers = [];
+    // @ts-ignore
     builder.selectedId = "s1"; // Force select s1 again
     builder.render();
 

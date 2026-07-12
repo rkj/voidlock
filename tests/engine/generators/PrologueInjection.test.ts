@@ -20,6 +20,7 @@ describe("SectorMapGenerator Prologue Injection", () => {
   };
 
   it("should generate a valid rank 0 node that is Accessible", () => {
+    // @ts-ignore
     const nodes = SectorMapGenerator.generate({ seed: 12345, rules: defaultRules });
 
     expect(nodes.length).toBeGreaterThan(0);
@@ -38,6 +39,7 @@ describe("SectorMapGenerator Prologue Injection", () => {
   });
 
   it("should generate a Boss node at the final rank", () => {
+    // @ts-ignore
     const nodes = SectorMapGenerator.generate({ seed: 12345, rules: defaultRules });
 
     const maxRank = Math.max(...nodes.map(n => n.rank));

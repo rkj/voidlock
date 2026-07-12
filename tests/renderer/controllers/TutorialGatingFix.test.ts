@@ -12,6 +12,7 @@ describe("TutorialManager inputGate fix", () => {
       campaignManager: mockCampaignManager,
       menuController: mockMenuController,
       onMessage: vi.fn(),
+      // @ts-ignore
       getSelectedUnitId: () => "s1"
     });
         

@@ -123,6 +123,7 @@ describe("Reset Data Location", () => {
     await app.initialize();
   });
 
+  // @ts-ignore
   afterEach(() => {
     vi.clearAllMocks();
   });

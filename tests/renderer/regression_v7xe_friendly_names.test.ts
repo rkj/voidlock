@@ -59,6 +59,7 @@ describe("Regression v7xe: Friendly Names in Command Menu", () => {
       scrapGained: 0,
     },
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,

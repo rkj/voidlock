@@ -26,6 +26,7 @@ describe("HUDManager Stats & Hostile Contact Intel", () => {
         rightHand: "pulse_rifle",
         leftHand: "combat_knife",
         kills: 0,
+        // @ts-ignore
         accuracy: 70,
         speed: 1.0,
         xp: 0,
@@ -61,10 +62,12 @@ describe("HUDManager Stats & Hostile Contact Intel", () => {
       threatLevel: 0,
       aliensKilled: 0,
       casualties: 0,
+      // @ts-ignore
       totalCredits: 0,
       missionsPlayed: 0,
       missionsWon: 0,
     },
+    // @ts-ignore
     settings: {
       allowTacticalPause: true,
       debugOverlayEnabled: false,

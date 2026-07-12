@@ -29,10 +29,12 @@ describe("HUDManager Objective Regression PDXS", () => {
       threatLevel: 0,
       aliensKilled: 0,
       casualties: 0,
+      // @ts-ignore
       totalCredits: 0,
       missionsPlayed: 0,
       missionsWon: 0,
     },
+    // @ts-ignore
     settings: {
       allowTacticalPause: true,
       debugOverlayEnabled: false,
@@ -70,6 +72,7 @@ describe("HUDManager Objective Regression PDXS", () => {
       ...mockState,
       settings: { ...mockState.settings, debugOverlayEnabled: false },
       objectives: [
+        // @ts-ignore
         {
           id: "o1",
           kind: "Kill",
@@ -91,6 +94,7 @@ describe("HUDManager Objective Regression PDXS", () => {
       ...mockState,
       settings: { ...mockState.settings, debugOverlayEnabled: true },
       objectives: [
+        // @ts-ignore
         {
           id: "o1",
           kind: "Kill",
@@ -111,12 +115,14 @@ describe("HUDManager Objective Regression PDXS", () => {
     const stateWithObjectives: GameState = {
       ...mockState,
       objectives: [
+        // @ts-ignore
         {
           id: "o1",
           kind: "Kill",
           state: "Pending",
           visible: true,
         },
+        // @ts-ignore
         {
           id: "o2",
           kind: "Recover",

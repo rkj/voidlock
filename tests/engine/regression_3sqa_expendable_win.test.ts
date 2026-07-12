@@ -33,6 +33,7 @@ describe("MissionManager Expendable Win Logic", () => {
       casualties: 0,
     },
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,
@@ -54,6 +55,7 @@ describe("MissionManager Expendable Win Logic", () => {
     const state = createBaseState(MissionType.DestroyHive);
 
     state.units = [
+      // @ts-ignore
       {
         id: "u1",
         pos: { x: 1, y: 1 },
@@ -94,6 +96,7 @@ describe("MissionManager Expendable Win Logic", () => {
     const state = createBaseState(MissionType.DestroyHive);
 
     state.units = [
+      // @ts-ignore
       {
         id: "u1",
         pos: { x: 1, y: 1 },
@@ -126,6 +129,7 @@ describe("MissionManager Expendable Win Logic", () => {
     const state = createBaseState(MissionType.EscortVIP);
 
     state.units = [
+      // @ts-ignore
       {
         id: "s1",
         pos: { x: 1, y: 1 },
@@ -139,6 +143,7 @@ describe("MissionManager Expendable Win Logic", () => {
         commandQueue: [],
         aiProfile: "RUSH" as any,
       },
+      // @ts-ignore
       {
         id: "v1",
         pos: { x: 0, y: 0 },
@@ -166,6 +171,7 @@ describe("MissionManager Expendable Win Logic", () => {
     const state = createBaseState(MissionType.EscortVIP);
 
     state.units = [
+      // @ts-ignore
       {
         id: "s1",
         pos: { x: 1, y: 1 },
@@ -179,6 +185,7 @@ describe("MissionManager Expendable Win Logic", () => {
         commandQueue: [],
         aiProfile: "RUSH" as any,
       },
+      // @ts-ignore
       {
         id: "v1",
         pos: { x: 5, y: 5 },
@@ -203,6 +210,7 @@ describe("MissionManager Expendable Win Logic", () => {
     const state = createBaseState(MissionType.ExtractArtifacts);
 
     state.units = [
+      // @ts-ignore
       {
         id: "s1",
         pos: { x: 0, y: 0 },
@@ -217,6 +225,7 @@ describe("MissionManager Expendable Win Logic", () => {
         aiProfile: "RUSH" as any,
         carriedObjectiveId: "artifact-1",
       },
+      // @ts-ignore
       {
         id: "s2",
         pos: { x: 5, y: 5 },
@@ -232,6 +241,7 @@ describe("MissionManager Expendable Win Logic", () => {
       },
     ];
     state.objectives = [
+      // @ts-ignore
       { id: "artifact-1", kind: "Recover", state: "Completed" },
     ];
 

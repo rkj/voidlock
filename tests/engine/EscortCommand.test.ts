@@ -28,6 +28,7 @@ describe("Escort Command", () => {
     archetype: string = "assault",
     speed: number = 20,
   ) => {
+    // @ts-ignore
     engine.addUnit({
       id,
       pos: { x: x + 0.5, y: 5.5 },

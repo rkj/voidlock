@@ -87,6 +87,7 @@ describe("US_005: Mission HUD Tactical Layout", () => {
     // We expect them not to overlap vertically. Either actions is above objectives or vice versa.
     // Allow a small margin of error (e.g. 1px) due to subpixel rendering or borders.
     const isNonOverlapping = (actionsRect.bottom <= objectivesRect.top + 1) || (objectivesRect.bottom <= actionsRect.top + 1);
+    // @ts-ignore
     expect(isNonOverlapping).toBe(true, `Elements overlap: Actions(bottom:${actionsRect.bottom}) vs Objectives(top:${objectivesRect.top})`);
 
     // 8. Save screenshot

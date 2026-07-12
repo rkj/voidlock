@@ -38,6 +38,7 @@ describe("AI Commitment Guard", () => {
 
   it("should skip lower priority behaviors if a committed plan is active", () => {
     // 1. Add a unit that would normally want to EXPLORE (Priority 4)
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 1.5, y: 1.5 },
@@ -96,6 +97,7 @@ describe("AI Commitment Guard", () => {
 
   it("should ALLOW higher priority behaviors even if a committed plan is active", () => {
     // 1. Add a unit that is AT extraction point and at LOW HP
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 9.5, y: 9.5 }, // Extraction point is (9, 9)

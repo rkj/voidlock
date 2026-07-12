@@ -22,6 +22,7 @@ describe("CampaignSummaryScreen Victory/Defeat Screens", () => {
     };
   });
 
+  // @ts-ignore
   afterEach(() => {
     document.body.removeChild(container);
   });

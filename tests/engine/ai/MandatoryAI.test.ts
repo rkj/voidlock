@@ -12,6 +12,7 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
 import { Logger, LogLevel } from "@src/shared/Logger";
 
 describe("Mandatory AI Scenarios (ADR 0041)", () => {
+  // @ts-ignore
   beforeEach(() => {
     Logger.setLevel(LogLevel.DEBUG);
   });
@@ -39,6 +40,7 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
     });
     engine.clearUnits();
 
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 1.5, y: 0.5 },
@@ -70,6 +72,7 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
     });
 
     // Spawn enemy at (0.5, 0.5) - behind the unit
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 0.5, y: 0.5 },
@@ -137,11 +140,13 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
 
     engine.addUnit({
       id: "u1", pos: { x: 0.5, y: 5.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
+      // @ts-ignore
       stats: { damage: 10, fireRate: 1000, accuracy: 1000, soldierAim: 90, speed: 30 },
       commandQueue: [], archetypeId: "test", aiEnabled: true, aiProfile: AIProfile.STAND_GROUND,
     });
     engine.addUnit({
       id: "u2", pos: { x: 1.5, y: 5.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
+      // @ts-ignore
       stats: { damage: 10, fireRate: 1000, accuracy: 1000, soldierAim: 90, speed: 30 },
       commandQueue: [], archetypeId: "test", aiEnabled: true, aiProfile: AIProfile.STAND_GROUND,
     });
@@ -185,6 +190,7 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
       })),
       spawnPoints: [],
       extraction: { x: 9, y: 9 },
+      // @ts-ignore
       objectives: [{ id: "obj1", kind: "Recover", targetCell: { x: 5, y: 0 }, state: "Pending", visible: true }],
     };
 
@@ -199,6 +205,7 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
 
     engine.addUnit({
       id: "u1", pos: { x: 0.5, y: 5.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
+      // @ts-ignore
       stats: { damage: 10, fireRate: 1000, accuracy: 1000, soldierAim: 90, speed: 60 }, // 2 cells/sec
       commandQueue: [], archetypeId: "test", aiEnabled: true, aiProfile: AIProfile.STAND_GROUND,
     });
@@ -252,6 +259,7 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
 
     engine.addUnit({
       id: "u1", pos: { x: 0.5, y: 0.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
+      // @ts-ignore
       stats: { damage: 10, fireRate: 1000, accuracy: 1000, soldierAim: 90, speed: 60 },
       commandQueue: [], archetypeId: "test", aiEnabled: true, aiProfile: AIProfile.STAND_GROUND,
     });

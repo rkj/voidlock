@@ -94,6 +94,7 @@ describe("Renderer Stale Graph Regression (voidlock-weyd)", () => {
         casualties: 0,
       },
       status: "Playing",
+      // @ts-ignore
       settings: {
         mode: EngineMode.Simulation,
         debugOverlayEnabled: false,

@@ -71,6 +71,7 @@ describe("Enemy Door Interaction", () => {
     });
 
     // Add dummy soldier to keep game running
+    // @ts-ignore
     engine.addUnit({
       id: "s1",
       pos: { x: 5, y: 5 },

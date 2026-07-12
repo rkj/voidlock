@@ -239,6 +239,7 @@ describe("E2E Campaign Happy Path", () => {
         casualties: 0,
       },
       status: "Playing",
+      // @ts-ignore
       settings: {
         mode: EngineMode.Simulation,
         debugOverlayEnabled: true,
@@ -336,6 +337,7 @@ describe("E2E Campaign Happy Path", () => {
           threatLevel: 0,
           casualties: 0,
         },
+        // @ts-ignore
         units: cm
           .getState()!
           .roster.filter((s) => s.status === "Healthy")

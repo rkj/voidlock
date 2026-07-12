@@ -43,6 +43,7 @@ describe("CoreEngine getState Benchmark", () => {
 
     // Add many enemies
     for (let i = 0; i < 100; i++) {
+      // @ts-ignore
       engine.addEnemy({
         id: `enemy-${i}`,
         type: "XenoMite" as any,

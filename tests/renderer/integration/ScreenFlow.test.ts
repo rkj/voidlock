@@ -198,10 +198,12 @@ describe("Screen Flow Integration", () => {
     expect(document.getElementById("screen-campaign")?.style.display).toBe("flex");
 
     // 2. Campaign -> Equipment
+    // @ts-ignore
     app.registry.navigationOrchestrator.onCampaignNodeSelect({ id: "n1", type: "Combat", status: "Accessible", missionType: "Default", pos: { x: 0, y: 0 }, position: { x: 100, y: 100 }, connections: [], mapSeed: 123, rank: 1 });
     expect(document.getElementById("screen-equipment")?.style.display).toBe("flex");
 
     // 3. Equipment -> Mission
+    // @ts-ignore
     app.registry.navigationOrchestrator.onLaunchMission({ soldiers: mocks.mockCampaignState.roster, inventory: {} });
     expect(document.getElementById("screen-mission")?.style.display).toBe("flex");
 
@@ -214,6 +216,7 @@ describe("Screen Flow Integration", () => {
         soldierResults: [],
         timeSpent: 120000
     };
+    // @ts-ignore
     app.registry.missionRunner.onMissionComplete(report);
     expect(document.getElementById("screen-debrief")?.style.display).toBe("flex");
 
@@ -228,6 +231,7 @@ describe("Screen Flow Integration", () => {
     campaignBtn?.click();
 
     // 2. Campaign -> Equipment
+    // @ts-ignore
     app.registry.navigationOrchestrator.onCampaignNodeSelect({ id: "n1", type: "Combat", status: "Accessible", missionType: "Default", pos: { x: 0, y: 0 }, position: { x: 100, y: 100 }, connections: [], mapSeed: 123, rank: 1 });
     expect(document.getElementById("screen-equipment")?.style.display).toBe("flex");
   });

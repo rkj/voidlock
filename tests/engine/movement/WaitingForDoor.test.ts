@@ -53,6 +53,7 @@ describe("Unit WaitingForDoor State", () => {
 
   it("should set state to WaitingForDoor when blocked by a closed door", () => {
     // Spawn unit at 0,0
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },

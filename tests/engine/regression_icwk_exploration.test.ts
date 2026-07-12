@@ -40,6 +40,7 @@ describe("Exploration Efficiency Regression (ICWK)", () => {
       debugOverlayEnabled: false
     });
     engine.clearUnits();
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       archetypeId: "assault",

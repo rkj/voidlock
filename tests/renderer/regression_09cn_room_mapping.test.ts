@@ -33,6 +33,7 @@ describe("MenuController Room Mapping Regression (09cn)", () => {
       scrapGained: 0,
     },
     status: "Playing",
+    // @ts-ignore
     settings: {
       mode: "Simulation" as any,
       debugOverlayEnabled: false,

@@ -44,6 +44,7 @@ describe("TutorialManager", () => {
       campaignManager: campaignManager as any,
       menuController: menuController as any,
       onMessage: onMessage,
+      // @ts-ignore
       getSelectedUnitId: () => selectedUnitId,
       uiOrchestrator: uiOrchestrator,
       getRenderer: () => renderer as any
@@ -131,6 +132,7 @@ describe("TutorialManager", () => {
       campaignManager: campaignManager as any,
       menuController: menuController as any,
       onMessage: onMessage,
+      // @ts-ignore
       getSelectedUnitId: () => selectedUnitId,
       uiOrchestrator: uiOrchestrator,
       getRenderer: () => mockRenderer as any

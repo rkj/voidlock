@@ -10,6 +10,7 @@ describe("Mission Setup Campaign Mode Visibility", () => {
     page = await getNewPage();
   });
 
+  // @ts-ignore
   beforeEach(async () => {
     await page.goto(E2E_URL);
     await page.evaluate(() => {

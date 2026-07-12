@@ -86,6 +86,7 @@ describe("voidlock-7sa9u fixed repro: X button focus in Equipment", () => {
         isRemoveFocusable: focusableElements.includes(removeBtn as HTMLElement),
         removeBtnTag: removeBtn?.tagName,
         removeBtnClassName: removeBtn?.className,
+        // @ts-ignore
         firstCardTabIndex: firstCard?.tabIndex,
       };
     });

@@ -64,6 +64,7 @@ describe("Enemy Tracers Regression (voidlock-uk61)", () => {
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     } as any);
 
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       type: EnemyType.SpitterAcid,

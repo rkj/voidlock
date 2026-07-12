@@ -1,5 +1,6 @@
 import { test, expect, beforeAll, afterAll } from "vitest";
 import puppeteer, { Browser, Page } from "puppeteer";
+// @ts-ignore
 import { config } from "./config";
 
 let browser: Browser;

@@ -27,6 +27,7 @@ describe("Regression MFMT1 - Extraction Loop", () => {
         id: "obj-0",
         kind: "Recover",
         targetCell: { x: 5, y: 0 },
+        // @ts-ignore
         state: "Pending",
         visible: true,
       },
@@ -64,6 +65,7 @@ describe("Regression MFMT1 - Extraction Loop", () => {
         attackRange: 10,
         speed: 100.0,
       },
+      // @ts-ignore
       aiProfile: "RUSH",
       commandQueue: [],
       engagementPolicy: "ENGAGE",
@@ -111,6 +113,7 @@ describe("Regression MFMT1 - Extraction Loop", () => {
         attackRange: 10,
         speed: 1.0,
       },
+      // @ts-ignore
       aiProfile: "RUSH",
       commandQueue: [],
       engagementPolicy: "ENGAGE",

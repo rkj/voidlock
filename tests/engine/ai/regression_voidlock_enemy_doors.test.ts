@@ -34,6 +34,7 @@ function createUnit(id: string, x: number, y: number): Unit {
       aiProfile: AIProfile.STAND_GROUND,
       commandQueue: [],
       aiEnabled: true,
+      // @ts-ignore
       equipment: {
         rightHand: "rifle",
         leftHand: undefined,
@@ -96,6 +97,7 @@ describe("Enemy Door Interaction Regression", () => {
 
   it("should allow enemy to path through closed door to reach visible soldier", () => {
     // Enemy in Room 2
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 1.5 },

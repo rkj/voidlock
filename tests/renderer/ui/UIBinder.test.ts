@@ -38,6 +38,7 @@ describe("UIBinder", () => {
 
   it("should use transformers", () => {
     root.innerHTML = `<span data-bind-text="t" data-bind-transform="toSeconds"></span>`;
+    // @ts-ignore
     binder.registerTransformer("toSeconds", (val) => (val / 1000).toFixed(1));
     binder.initialize(root);
 

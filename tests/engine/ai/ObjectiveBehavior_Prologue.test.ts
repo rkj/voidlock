@@ -9,6 +9,7 @@ describe("ObjectiveBehavior Prologue Gating (ADR 0058)", () => {
     const behavior = new ObjectiveBehavior(mockGameGrid);
     const prng = new PRNG(123);
 
+    // @ts-ignore
     const unit: Unit = {
       id: "u1",
       pos: { x: 5.5, y: 0.5 }, // At objective cell (5,0)
@@ -92,6 +93,7 @@ describe("ObjectiveBehavior Prologue Gating (ADR 0058)", () => {
       totalFloorCells: 6,
     };
 
+    // @ts-ignore
     const result = behavior.evaluate({ unit, state, context, director: {} as any });
 
     // Should be handled in non-Prologue

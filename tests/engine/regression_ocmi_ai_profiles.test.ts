@@ -36,6 +36,7 @@ describe("Regression OCMI: Innate AI Profiles", () => {
     });
 
     // Manually add an enemy nearby
+    // @ts-ignore
     engine.addEnemy({
       id: "enemy-1",
       type: EnemyType.XenoMite,
@@ -79,6 +80,7 @@ describe("Regression OCMI: Innate AI Profiles", () => {
       debugOverlayEnabled: false
     });
 
+    // @ts-ignore
     engine.addEnemy({
       id: "enemy-1",
       type: EnemyType.XenoMite,
@@ -148,6 +150,7 @@ describe("Regression OCMI: Innate AI Profiles", () => {
       aiEnabled: true,
     } as any);
 
+    // @ts-ignore
     engine.addEnemy({
       id: "enemy-1",
       type: EnemyType.XenoMite,

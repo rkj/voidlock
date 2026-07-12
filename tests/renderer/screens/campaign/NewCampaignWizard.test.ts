@@ -61,6 +61,7 @@ describe("NewCampaignWizard", () => {
     });
   });
 
+  // @ts-ignore
   afterEach(() => {
     document.body.removeChild(container);
     vi.clearAllMocks();

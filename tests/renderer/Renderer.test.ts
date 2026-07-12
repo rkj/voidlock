@@ -30,6 +30,7 @@ describe("Renderer", () => {
         hp: 100,
         maxHp: 100,
         stats: {
+          // @ts-ignore
           hp: 100,
           attackRange: 5,
           damage: 10,
@@ -50,6 +51,7 @@ describe("Renderer", () => {
         hp: 50,
         maxHp: 50,
         type: EnemyType.SwarmMelee,
+        // @ts-ignore
         stats: {
           hp: 50,
           damage: 10,
@@ -64,6 +66,7 @@ describe("Renderer", () => {
         hp: 30,
         maxHp: 30,
         type: EnemyType.SwarmMelee,
+        // @ts-ignore
         stats: {
           hp: 30,
           damage: 10,
@@ -75,6 +78,7 @@ describe("Renderer", () => {
     ],
     visibleCells: ["0,0", "1,1", "1,0", "0,1"],
     discoveredCells: ["0,0", "1,1"],
+    // @ts-ignore
     missionStats: {
       aliensKilled: 0,
       timeSpent: 100,
@@ -191,6 +195,7 @@ describe("Renderer", () => {
         id: "opt1",
         pos: { x: 2, y: 2 },
         label: "Option 1",
+        // @ts-ignore
         color: "#ff0000",
         renderOnBoard: true,
       },

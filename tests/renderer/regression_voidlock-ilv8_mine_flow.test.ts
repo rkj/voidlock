@@ -63,6 +63,7 @@ describe("Regression voidlock-ilv8 - Landmine Flow", () => {
         scrapGained: 0,
       },
       status: "Playing",
+      // @ts-ignore
       settings: {
         mode: "Simulation" as any,
         debugOverlayEnabled: false,

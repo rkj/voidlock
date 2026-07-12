@@ -40,6 +40,7 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
       debugOverlayEnabled: false
     });
     engine.clearUnits();
+    // @ts-ignore
     engine.addUnit({
       id: "u1",
       pos: { x: 0.5, y: 0.5 },
@@ -62,6 +63,7 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
       kills: 0,
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 1.5, y: 0.5 }, // Adjacent

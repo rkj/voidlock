@@ -42,6 +42,7 @@ describe("Global Command Handlers & Registry", () => {
     registry.register(new ToggleLosOverlayHandler());
     registry.register(new DebugForceWinHandler());
     registry.register(new DebugForceLoseHandler());
+    // @ts-ignore
     registry.register(new StartMissionHandler(mockUnitManager));
     registry.register(new GlobalUseItemHandler(mockDirector, mockUnitManager));
 
@@ -79,12 +80,14 @@ describe("Global Command Handlers & Registry", () => {
   describe("DebugForceWinHandler & DebugForceLoseHandler", () => {
     it("should force victory status on state", () => {
       const cmd = { type: CommandType.DEBUG_FORCE_WIN };
+      // @ts-ignore
       registry.handle(state, cmd);
       expect(state.status).toBe("Won");
     });
 
     it("should force defeat status on state", () => {
       const cmd = { type: CommandType.DEBUG_FORCE_LOSE };
+      // @ts-ignore
       registry.handle(state, cmd);
       expect(state.status).toBe("Lost");
     });
@@ -123,6 +126,7 @@ describe("Global Command Handlers & Registry", () => {
       state.units = [{ id: "u1", archetypeId: "assault", isDeployed: false, aiEnabled: true } as any];
       const cmd = { type: CommandType.START_MISSION };
 
+      // @ts-ignore
       registry.handle(state, cmd);
       expect(state.status).toBe("Playing");
       expect(state.units[0].isDeployed).toBe(true);

@@ -24,7 +24,9 @@ describe("HUD Mobile Controls Regression (voidlock-15t9y.2)", () => {
       visibleCells: [],
       map: { width: 10, height: 10, cells: [], generatorName: "Test" },
       objectives: [],
+      // @ts-ignore
       stats: { threatLevel: 0, aliensKilled: 0, casualties: 0, totalCredits: 0, missionsPlayed: 0, missionsWon: 0 },
+      // @ts-ignore
       settings: { allowTacticalPause: true, debugOverlayEnabled: false, isPaused: false, targetTimeScale: 1.0, timeScale: 1.0 },
       commandLog: [],
     };

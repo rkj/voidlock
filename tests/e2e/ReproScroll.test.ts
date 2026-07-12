@@ -53,7 +53,9 @@ describe("Mobile Scroll Repro", () => {
     });
     console.log("Scroll Metrics:", scrollMetrics);
     
+    // @ts-ignore
     expect(scrollMetrics.isScrollable).toBe(true);
+    // @ts-ignore
     expect(scrollMetrics.afterScrollTop).toBe(100);
   });
 });

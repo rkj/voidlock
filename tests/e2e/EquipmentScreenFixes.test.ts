@@ -155,6 +155,7 @@ describe("Equipment Screen Fixes Verification", () => {
       if (parseInt(initialCount || "0") > 0) {
         minusBtn.click();
       } else {
+        // @ts-ignore
         if (plusBtn.disabled)
           return { error: "Plus button is disabled and count is 0" };
         plusBtn.click();

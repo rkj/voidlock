@@ -41,6 +41,7 @@ describe("RangedKiteAI", () => {
 
   it("should chase soldier if out of range", () => {
     // Enemy at (0.5, 0.5). Range 6.
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 0.5, y: 0.5 },
@@ -56,6 +57,7 @@ describe("RangedKiteAI", () => {
     });
 
     // Soldier at (6.5, 6.5). Distance ~8.5. Visible. Out of range (6).
+    // @ts-ignore
     engine.addUnit({
       id: "s1",
       pos: { x: 6.5, y: 6.5 },
@@ -91,6 +93,7 @@ describe("RangedKiteAI", () => {
 
   it("should flee if soldier is too close", () => {
     // Enemy at (5.5, 5.5). Range 6.
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 5.5 },
@@ -106,6 +109,7 @@ describe("RangedKiteAI", () => {
     });
 
     // Soldier at (5.5, 4.5). Distance 1. Too close (< 3).
+    // @ts-ignore
     engine.addUnit({
       id: "s1",
       pos: { x: 5.5, y: 4.5 },
@@ -138,6 +142,7 @@ describe("RangedKiteAI", () => {
 
   it("should hold position if in optimal range", () => {
     // Enemy at (5.5, 5.5). Range 6.
+    // @ts-ignore
     engine.addEnemy({
       id: "e1",
       pos: { x: 5.5, y: 5.5 },
@@ -154,6 +159,7 @@ describe("RangedKiteAI", () => {
 
     // Soldier at (5.5, 1.5). Distance 4. Optimal is 5.
 
+    // @ts-ignore
     engine.addUnit({
       id: "s1",
       pos: { x: 5.5, y: 1.5 },

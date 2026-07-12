@@ -33,6 +33,7 @@ describe("Replay Determinism", () => {
         name: "S1",
         archetypeId: "assault",
         pos: { x: 0, y: 0 },
+        // @ts-ignore
         tacticalNumber: "1",
       },
     ],

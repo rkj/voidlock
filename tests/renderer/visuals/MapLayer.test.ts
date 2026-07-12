@@ -37,6 +37,7 @@ describe("MapLayer Offscreen Caching (voidlock-kaotq)", () => {
   const createBaseState = (): GameState => ({
     t: 100,
     seed: 456,
+    // @ts-ignore
     missionType: 0,
     status: "Playing",
     map: {
