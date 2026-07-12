@@ -73,6 +73,7 @@ export const I18nKeys = {
       revive_btn: "mission.setup.revive_btn",
       error_empty: "mission.setup.error_empty",
       error_max: "mission.setup.error_max",
+      vip_assigned: "mission.setup.vip_assigned",
       campaign_status: "mission.setup.campaign_status",
       custom_sim: "mission.setup.custom_sim",
       mission_briefing: "mission.setup.mission_briefing",

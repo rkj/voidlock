@@ -421,7 +421,7 @@ describe("MissionSetupManager - Quick Revive & Recruit (voidlock-dp5x)", () => {
 
       const reviveBtn = deadCard?.querySelector(".btn-revive") as HTMLButtonElement;
       expect(reviveBtn).toBeTruthy();
-      expect(reviveBtn.textContent).toContain("Restore Lost Asset (200 Credits)");
+      expect(reviveBtn.textContent).toContain(t(I18nKeys.mission.setup.revive_btn, { cost: 200 }));
     });
 
     it("should disable Revive button if not enough scrap", () => {
@@ -481,7 +481,7 @@ describe("MissionSetupManager - Quick Revive & Recruit (voidlock-dp5x)", () => {
 
       const recruitBtn = container.querySelector(".btn-recruit") as HTMLButtonElement;
       expect(recruitBtn).toBeTruthy();
-      expect(recruitBtn.textContent).toContain("Acquire New Asset (100 Credits)");
+      expect(recruitBtn.textContent).toContain(t(I18nKeys.mission.setup.recruit_btn, { cost: 100 }));
     });
 
     it("should show Recruit button if 4 or more healthy/wounded soldiers (up to 12)", () => {

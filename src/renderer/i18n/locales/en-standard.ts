@@ -68,6 +68,7 @@ export const enStandard = {
   [I18nKeys.mission.setup.revive_btn]: "Revive Soldier ({cost} Credits)",
   [I18nKeys.mission.setup.error_empty]: "Select at least one soldier to start mission",
   [I18nKeys.mission.setup.error_max]: "Maximum of {max} soldiers allowed",
+  [I18nKeys.mission.setup.vip_assigned]: "VIP already assigned.",
   [I18nKeys.mission.setup.campaign_status]: "Campaign: {difficulty} | Mission {mission} | Sector {sector}",
   [I18nKeys.mission.setup.custom_sim]: "Custom Simulation",
   [I18nKeys.mission.setup.mission_briefing]: "Mission Briefing",
@@ -385,7 +386,7 @@ export const enStandard = {
   [I18nKeys.screen.equipment.max_reached_tooltip]: "Maximum reached",
   [I18nKeys.screen.equipment.procurement]: "Recruitment",
   [I18nKeys.screen.equipment.personnel_losses]: "Casualties",
-  [I18nKeys.screen.equipment.error_empty_squad]: "Drużyna nie może być pusta. Wybierz co najmniej jednego żołnierza.",
+  [I18nKeys.screen.equipment.error_empty_squad]: "Squad cannot be empty. Please select at least one soldier.",
 
   [I18nKeys.screen.mission_setup.title]: "Mission Setup",
   [I18nKeys.screen.mission_setup.generator_label]: "Map Generator:",

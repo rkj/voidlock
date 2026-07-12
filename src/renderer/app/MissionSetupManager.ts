@@ -23,6 +23,8 @@ import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
 import type { ModalService } from "@src/renderer/ui/ModalService";
 import { Logger } from "@src/shared/Logger";
+import { t } from "../i18n";
+import { I18nKeys } from "../i18n/keys";
 
 export class MissionSetupManager {
   public fogOfWarEnabled = ConfigManager.getDefault().fogOfWarEnabled;
@@ -404,10 +406,14 @@ export class MissionSetupManager {
         const sectorNum = state.currentSector;
         const difficulty = state.rules.difficulty;
         const difficultyCased = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
-        contextHeader.textContent = `Campaign: ${difficultyCased} | Mission ${missionNum} | Sector ${sectorNum}`;
+        contextHeader.textContent = t(I18nKeys.mission.setup.campaign_status, {
+          difficulty: difficultyCased,
+          mission: missionNum.toString(),
+          sector: sectorNum.toString(),
+        });
       }
     } else {
-      contextHeader.textContent = "Custom Simulation";
+      contextHeader.textContent = t(I18nKeys.mission.setup.custom_sim);
     }
   }
 
@@ -415,7 +421,7 @@ export class MissionSetupManager {
     const mapConfigSection = document.getElementById("map-config-section");
     if (mapConfigSection) mapConfigSection.style.display = isCampaign ? "none" : "block";
     const setupTitle = document.getElementById("mission-setup-title");
-    if (setupTitle) setupTitle.textContent = isCampaign ? "Mission Briefing" : "Mission Configuration";
+    if (setupTitle) setupTitle.textContent = isCampaign ? t(I18nKeys.mission.setup.mission_briefing) : t(I18nKeys.mission.setup.mission_config);
     const equipmentBtn = document.getElementById("btn-goto-equipment");
     if (equipmentBtn) equipmentBtn.style.display = isCampaign ? "none" : "block";
   }
@@ -483,17 +489,17 @@ export class MissionSetupManager {
       const validation = MapValidator.validate(parsed);
       if (!validation.success) {
         await this.modalService.alert(
-          `Invalid map format: ${validation.error}`,
+          t(I18nKeys.mission.setup.invalid_map_format, { error: validation.error }),
         );
         return;
       }
       this.currentStaticMapData = MapUtility.transformMapData(
         validation.data as MapDefinition,
       );
-      await this.modalService.alert("Static Map Loaded.");
+      await this.modalService.alert(t(I18nKeys.mission.setup.static_map_loaded));
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : String(e);
-      await this.modalService.alert(`Error loading map: ${message}`);
+      await this.modalService.alert(t(I18nKeys.mission.setup.error_loading_map, { message }));
     }
   }
 
@@ -505,17 +511,17 @@ export class MissionSetupManager {
         const validation = MapValidator.validate(parsed);
         if (!validation.success) {
           await this.modalService.alert(
-            `Invalid map format: ${validation.error}`,
+            t(I18nKeys.mission.setup.invalid_map_format, { error: validation.error }),
           );
           return;
         }
         this.currentStaticMapData = MapUtility.transformMapData(
           validation.data as MapDefinition,
         );
-        await this.modalService.alert("Static Map Loaded from File.");
+        await this.modalService.alert(t(I18nKeys.mission.setup.static_map_loaded_file));
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
-        await this.modalService.alert(`Invalid file: ${message}`);
+        await this.modalService.alert(t(I18nKeys.mission.setup.invalid_file, { message }));
       }
     };
     reader.readAsText(file);
@@ -526,9 +532,9 @@ export class MissionSetupManager {
       if (ascii) {
         this.currentStaticMapData = MapFactory.fromAscii(ascii);
       }
-      await this.modalService.alert("ASCII Map Converted.");
+      await this.modalService.alert(t(I18nKeys.mission.setup.ascii_map_converted));
     } catch (_e) {
-      await this.modalService.alert("Invalid ASCII.");
+      await this.modalService.alert(t(I18nKeys.mission.setup.invalid_ascii));
     }
   }
 }

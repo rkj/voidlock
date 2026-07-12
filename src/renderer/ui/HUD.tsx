@@ -91,7 +91,7 @@ export function HUDTopBar() {
 
       {/* Speed Control */}
       <div id="speed-control" data-bind-visibility="settings" data-bind-transform="speedVisibility" data-bind-class="missionType|speedDimmed">
-        <button id="btn-pause-toggle" data-bind-text="settings.isPaused" data-bind-transform="pauseText">|| Pause</button>
+        <button id="btn-pause-toggle" data-bind-text="settings.isPaused" data-bind-transform="pauseText">{t(I18nKeys.hud.pause)}</button>
         <label for="game-speed">{t(I18nKeys.hud.speed)}</label>
         <input
           type="range"

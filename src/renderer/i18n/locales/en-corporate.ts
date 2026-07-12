@@ -68,6 +68,7 @@ export const enCorporate = {
   [I18nKeys.mission.setup.revive_btn]: "Restore Lost Asset ({cost} Credits)",
   [I18nKeys.mission.setup.error_empty]: "Select at least one asset to authorize operation",
   [I18nKeys.mission.setup.error_max]: "Maximum of {max} assets allowed",
+  [I18nKeys.mission.setup.vip_assigned]: "VIP already assigned.",
   [I18nKeys.mission.setup.campaign_status]: "Operational Status: {difficulty} | Contract {mission} | Sector {sector}",
   [I18nKeys.mission.setup.custom_sim]: "Simulated Environment",
   [I18nKeys.mission.setup.mission_briefing]: "Tactical Briefing",

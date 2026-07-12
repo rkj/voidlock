@@ -3,6 +3,8 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { GameApp } from "@src/renderer/app/GameApp";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 // Mock dependencies
 vi.mock("@package.json", () => ({
@@ -181,7 +183,7 @@ describe("Mission Setup Context Header", () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     const contextHeader = document.getElementById("mission-setup-context");
-    expect(contextHeader?.textContent).toBe("Custom Simulation");
+    expect(contextHeader?.textContent).toBe(t(I18nKeys.mission.setup.custom_sim));
   });
 
   it("should show campaign info when entering campaign mission", async () => {
@@ -221,7 +223,7 @@ describe("Mission Setup Context Header", () => {
     const contextHeader = document.getElementById("mission-setup-context");
     // Mission 3 because history has 2 items. Sector 3 from state.
     expect(contextHeader?.textContent).toBe(
-      "Campaign: Standard | Mission 3 | Sector 3",
+      t(I18nKeys.mission.setup.campaign_status, { difficulty: "Standard", mission: "3", sector: "3" }),
     );
   });
 });

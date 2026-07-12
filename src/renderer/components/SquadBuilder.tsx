@@ -8,6 +8,8 @@ import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { CampaignShell } from "@src/renderer/ui/CampaignShell";
 import type { ModalService } from "@src/renderer/ui/ModalService";
+import { t } from "../i18n";
+import { I18nKeys } from "../i18n/keys";
 
 type DragData =
   | { type: "campaign"; id: string; archetypeId: string }
@@ -74,12 +76,12 @@ export class SquadBuilder {
 
     if (data.archetypeId === "vip") {
       if (isEscortMission || hasVipInSquad) {
-        await this.modal.alert("VIP already assigned.");
+        await this.modal.alert(t(I18nKeys.mission.setup.vip_assigned));
         return;
       }
     } else if (totalNonVip >= MAX_SQUAD_SIZE) {
         await this.modal.alert(
-          `Maximum of ${MAX_SQUAD_SIZE} soldiers allowed.`,
+          t(I18nKeys.mission.setup.error_max, { max: MAX_SQUAD_SIZE }),
         );
         return;
       }
@@ -236,16 +238,16 @@ export class SquadBuilder {
     const ui = (
       <Fragment>
         <div id="squad-total-count" style={{ marginBottom: "10px", fontWeight: "bold", color: squadTotalColor }}>
-          Assigned Assets: {total}/{MAX_SQUAD_SIZE}
+          {t(I18nKeys.mission.setup.assigned_assets, { current: total, max: MAX_SQUAD_SIZE })}
         </div>
         <div class="squad-builder-container">
           <div class="panel roster-panel">
-            <h2 class="panel-title">Asset Reserve</h2>
+            <h2 class="panel-title">{t(I18nKeys.mission.setup.asset_reserve)}</h2>
             <div class="roster-list">{rosterItems}</div>
             <div class="roster-actions">{recruitButton}</div>
           </div>
           <div class="panel deployment-panel">
-            <h2 class="panel-title">Operational Deployment</h2>
+            <h2 class="panel-title">{t(I18nKeys.mission.setup.operational_deployment)}</h2>
             {slots}
           </div>
         </div>
@@ -263,9 +265,9 @@ export class SquadBuilder {
     const isOverfilled = total > maxSquadSize;
     launchBtn.disabled = isEmpty || isOverfilled;
     if (isEmpty) {
-      launchBtn.title = "Select at least one asset to authorize operation";
+      launchBtn.title = t(I18nKeys.mission.setup.error_empty);
     } else if (isOverfilled) {
-      launchBtn.title = `Maximum of ${maxSquadSize} assets allowed`;
+      launchBtn.title = t(I18nKeys.mission.setup.error_max, { max: maxSquadSize });
     } else {
       launchBtn.title = "";
     }
@@ -347,7 +349,7 @@ export class SquadBuilder {
                   void this.handleRevive(soldier.id);
                 }}
               >
-                Restore Lost Asset ({CAMPAIGN_DEFAULTS.REVIVE_COST} Credits)
+                {t(I18nKeys.mission.setup.revive_btn, { cost: CAMPAIGN_DEFAULTS.REVIVE_COST })}
               </button>
             );
           }
@@ -368,7 +370,7 @@ export class SquadBuilder {
           disabled={!canAffordRecruit}
           onClick={() => { void this.handleRecruit(); }}
         >
-          Acquire New Asset ({CAMPAIGN_DEFAULTS.RECRUIT_COST} Credits)
+          {t(I18nKeys.mission.setup.recruit_btn, { cost: CAMPAIGN_DEFAULTS.RECRUIT_COST })}
         </button>
       );
     }
@@ -489,7 +491,7 @@ export class SquadBuilder {
           );
           slotContent = card;
         } else {
-          slotContent = <div style={{ color: "var(--color-text-dim)", fontSize: "0.8em" }}>(Empty)</div>;
+          slotContent = <div style={{ color: "var(--color-text-dim)", fontSize: "0.8em" }}>{t(I18nKeys.mission.setup.empty_slot)}</div>;
           if (this.selectedId) {
             tabIndex = 0;
             slotClass += " ready-for-placement";
