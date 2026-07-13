@@ -107,6 +107,8 @@ vi.mock("@src/renderer/ui/EventModal", () => ({
   })),
 }));
 
+vi.useFakeTimers();
+
 describe("E2E Campaign Happy Path", () => {
   let storage: MockStorageProvider;
   let app: GameApp;
@@ -300,7 +302,7 @@ describe("E2E Campaign Happy Path", () => {
     nodeEl.click();
 
     // Wait for async onCampaignNodeSelected
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // 3. Handle Equipment
     expect(document.getElementById("screen-equipment")?.style.display).toBe(
@@ -318,7 +320,7 @@ describe("E2E Campaign Happy Path", () => {
     equipmentBtn?.click();
 
     // Wait for mission launch
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // 4. Mission Screen
     expect(document.getElementById("screen-mission")?.style.display).toBe(
@@ -381,7 +383,7 @@ describe("E2E Campaign Happy Path", () => {
     expect(returnBtn).toBeTruthy();
     returnBtn?.click();
 
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // 6. After debrief return, verify campaign progresses
     const currentCmState = cm.getState()!;

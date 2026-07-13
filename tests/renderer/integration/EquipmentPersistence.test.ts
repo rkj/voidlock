@@ -152,6 +152,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
 });
 
 let currentCampaignState: any = null;
+vi.useFakeTimers();
+
 describe("Equipment Persistence Integration", () => {
   beforeEach(async () => {
     currentCampaignState = null;
@@ -237,7 +239,7 @@ describe("Equipment Persistence Integration", () => {
     nodeEl.click();
 
     // Wait for async onCampaignNodeSelected
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // In mission setup, select the scout
     const scoutCb = document.querySelector(

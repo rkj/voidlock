@@ -133,6 +133,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("Non-Combat Nodes Integration", () => {
   let app: GameApp;
 
@@ -201,7 +203,7 @@ describe("Non-Combat Nodes Integration", () => {
 
     // Click campaign
     document.getElementById("btn-menu-campaign")?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // Simulate node select
     const orchestrator = (app as any).registry.navigationOrchestrator;

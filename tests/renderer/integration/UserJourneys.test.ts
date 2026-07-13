@@ -96,10 +96,12 @@ async function waitForSelector(selector: string, timeout = 5000): Promise<HTMLEl
   while (Date.now() - start < timeout) {
     const el = document.querySelector(selector) as HTMLElement;
     if (el) return el;
-    await new Promise(r => setTimeout(r, 50));
+    await vi.advanceTimersByTimeAsync(50);
   }
   throw new Error(`Timeout waiting for selector: ${selector}`);
 }
+
+vi.useFakeTimers();
 
 describe("Comprehensive User Journeys", () => {
   let app: GameApp;
@@ -180,7 +182,7 @@ describe("Comprehensive User Journeys", () => {
     startBtn.click();
 
     // 5. Verify we are now in the campaign (sector map, no prologue auto-select)
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
     expect(document.getElementById("screen-campaign")?.style.display).toBe("flex");
     expect(app.registry.campaignManager.getState()?.status).toBe("Active");
   });
@@ -192,13 +194,13 @@ describe("Comprehensive User Journeys", () => {
 
     app.start();
     document.getElementById("btn-menu-campaign")?.click();
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // Select a node first
     const nodeEl = document.querySelector(".campaign-node.accessible") as HTMLElement;
     expect(nodeEl).toBeTruthy();
     if (nodeEl) nodeEl.click();
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // 2. Navigate to Asset Management Hub tab
     const readyRoomTab = Array.from(
@@ -214,7 +216,7 @@ describe("Comprehensive User Journeys", () => {
     expect(backBtn).toBeTruthy();
     backBtn.click();
 
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
     expect(document.getElementById("screen-campaign")?.style.display).toBe("flex");
   });
 
@@ -225,7 +227,7 @@ describe("Comprehensive User Journeys", () => {
 
     app.start();
     document.getElementById("btn-menu-campaign")?.click();
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // 2. Select accessible node
     const state = cm.getState()!;
@@ -237,7 +239,7 @@ describe("Comprehensive User Journeys", () => {
     nodeEl.click();
 
     // 3. Launch Mission from Equipment Screen
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
     const equipmentLaunchBtn = Array.from(
       document.querySelectorAll("#screen-equipment button"),
     ).find((b) => b.textContent?.includes("Authorize")) as HTMLElement;
@@ -245,7 +247,7 @@ describe("Comprehensive User Journeys", () => {
     equipmentLaunchBtn.click();
 
     // 4. Verify Mission screen
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
     expect(document.getElementById("screen-mission")?.style.display).toBe("flex");
 
     // 5. Complete Mission (Won)
@@ -265,7 +267,7 @@ describe("Comprehensive User Journeys", () => {
     });
 
     // 6. Verify Debrief
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
     expect(document.getElementById("screen-debrief")?.style.display).toBe("flex");
 
     // 7. Return to Operational Map
@@ -275,7 +277,7 @@ describe("Comprehensive User Journeys", () => {
     expect(returnBtn).toBeTruthy();
     returnBtn.click();
 
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await vi.advanceTimersByTimeAsync(1000);
     // After first mission, NavOrch may auto-select next node or stay on campaign
     // Either campaign or equipment screen should be visible
     const campaignVisible = document.getElementById("screen-campaign")?.style.display === "flex";
@@ -290,7 +292,7 @@ describe("Comprehensive User Journeys", () => {
 
     app.start();
     document.getElementById("btn-menu-campaign")?.click();
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // Select first node
     const state = cm.getState()!;
@@ -301,7 +303,7 @@ describe("Comprehensive User Journeys", () => {
     const firstNode = document.querySelector(".campaign-node.accessible") as HTMLElement;
     expect(firstNode).toBeTruthy();
     firstNode.click();
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // 2. Launch Mission
     const equipmentLaunchBtn = Array.from(
@@ -311,7 +313,7 @@ describe("Comprehensive User Journeys", () => {
     equipmentLaunchBtn.click();
 
     // 3. Fail Mission (Lost)
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
     const missionRunner = app.registry.missionRunner;
     (missionRunner as any).onMissionComplete({
       nodeId: accessibleNode.id,
@@ -328,7 +330,7 @@ describe("Comprehensive User Journeys", () => {
     });
 
     // 4. Debrief
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
     expect(document.getElementById("screen-debrief")?.style.display).toBe("flex");
 
     // 5. Return -> Summary (because Ironman + Loss = Defeat)
@@ -338,7 +340,7 @@ describe("Comprehensive User Journeys", () => {
     expect(returnBtn).toBeTruthy();
     returnBtn.click();
 
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
     expect(document.getElementById("screen-campaign-summary")?.style.display).toBe("flex");
     expect(document.getElementById("screen-campaign-summary")?.textContent).toContain("CONTRACT TERMINATED");
   });

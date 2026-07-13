@@ -108,6 +108,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("Tutorial Mission 2 Lockdown Integration", () => {
   let app: GameApp;
 
@@ -169,7 +171,7 @@ describe("Tutorial Mission 2 Lockdown Integration", () => {
   it("should start in Campaign Screen after Mission 1 (no auto-redirect)", async () => {
     // 1. Enter campaign
     document.getElementById("btn-menu-campaign")?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // After mission 1, player lands on campaign screen (auto-redirect to equipment was removed)
     const campaignScreen = document.getElementById("screen-campaign");

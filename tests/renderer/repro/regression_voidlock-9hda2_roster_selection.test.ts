@@ -47,6 +47,8 @@ const mockCampaignManager = {
 // because main.ts is not easily importable due to its side effects.
 // This ensures the logic itself is correct and remains so.
 
+vi.useFakeTimers();
+
 describe("Regression: Campaign Roster Selection (voidlock-9hda.2)", () => {
   let currentSquad: any = { soldiers: [], inventory: {} };
   let mockModalService: any;
@@ -217,7 +219,7 @@ describe("Regression: Campaign Roster Selection (voidlock-9hda.2)", () => {
     s6Checkbox.dispatchEvent(new Event("change"));
 
     // Wait for async ModalService.alert
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await vi.advanceTimersByTimeAsync(0);
 
     expect(s6Checkbox.checked).toBe(false);
     expect(mockModalService.alert).toHaveBeenCalledWith("Max squad size is 4.");

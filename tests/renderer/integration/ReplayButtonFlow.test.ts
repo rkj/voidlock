@@ -110,6 +110,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("Replay Button Flow Integration", () => {
   let app: GameApp;
 
@@ -177,13 +179,13 @@ describe("Replay Button Flow Integration", () => {
     // 1. Start custom mission
     const btnCustom = document.getElementById("btn-menu-custom");
     btnCustom?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     expect(document.getElementById("screen-mission-setup")?.style.display).toBe("flex");
 
     // 2. Launch
     document.getElementById("btn-launch-mission")?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     const firstCallConfig = mockGameClient.init.mock.calls[0][0];
 
@@ -199,7 +201,7 @@ describe("Replay Button Flow Integration", () => {
         settings: {},
       });
     }
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     expect(document.getElementById("screen-debrief")?.style.display).toBe("flex");
 
@@ -215,7 +217,7 @@ describe("Replay Button Flow Integration", () => {
 
     // 5. Click Replay
     replayBtn.click();
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // Verify it relaunched with the same config (same seed)
     expect(mockGameClient.init).toHaveBeenCalledTimes(2);

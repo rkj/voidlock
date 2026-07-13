@@ -167,6 +167,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("Campaign Flow Without Setup Integration", () => {
   beforeEach(async () => {
     mockCampaignState = null;
@@ -268,7 +270,7 @@ describe("Campaign Flow Without Setup Integration", () => {
     // 1. Main Menu -> Campaign
     const btnCampaign = document.getElementById("btn-menu-campaign");
     btnCampaign?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // Should skip wizard and show campaign screen
     expect(document.getElementById("screen-campaign")?.style.display).toBe(

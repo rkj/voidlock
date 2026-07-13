@@ -119,6 +119,8 @@ vi.mock("@src/renderer/ConfigManager", () => ({
   }
 }));
 
+vi.useFakeTimers();
+
 describe("GameApp Map Generator Repro", () => {
   let app: GameApp;
 
@@ -180,7 +182,7 @@ describe("GameApp Map Generator Repro", () => {
   it("should call ConfigManager.saveCustom when map generator type changes", async () => {
     // Navigate to Setup
     document.getElementById("btn-menu-custom")?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     const mapGenSelect = document.getElementById(
       "map-generator-type",

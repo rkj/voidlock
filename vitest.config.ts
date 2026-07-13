@@ -12,9 +12,6 @@ export default defineConfig({
     globals: true,
     include: ["tests/**/*.test.ts"],
     exclude: ["node_modules", "dist", "tests/e2e"],
-    // The suite is currently unstable at higher parallelism on this machine:
-    // workers can hit `[vitest-worker]: Timeout calling "onTaskUpdate"`.
-    maxWorkers: 2,
     onConsoleLog(log: string, type: 'stdout' | 'stderr'): boolean | void {
       if (
         log.includes("ConfigManager: Validation failed") ||

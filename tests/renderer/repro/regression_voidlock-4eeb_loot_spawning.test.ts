@@ -106,6 +106,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("regression_voidlock-4eeb_loot_spawning", () => {
   let app: GameApp;
 
@@ -198,18 +200,18 @@ describe("regression_voidlock-4eeb_loot_spawning", () => {
   it("should pass bonusLootCount to GameClient.init during campaign mission launch", async () => {
     // 1. Enter campaign
     document.getElementById("btn-menu-campaign")?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // 2. Select node
     const nodeEl = document.querySelector(".campaign-node") as HTMLElement;
     expect(nodeEl).toBeTruthy();
     nodeEl.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // 3. Launch Mission
     const launchBtn = document.getElementById("btn-launch-mission");
     launchBtn?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // 4. Verify GameClient.init was called with bonusLootCount: 5
     expect(mockGameClient.init).toHaveBeenCalledWith(expect.objectContaining({

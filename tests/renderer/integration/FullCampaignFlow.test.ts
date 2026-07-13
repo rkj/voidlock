@@ -89,6 +89,8 @@ vi.mock("@src/renderer/ui/AdvisorOverlay", () => ({
   })),
 }));
 
+vi.useFakeTimers();
+
 describe("Full Campaign Flow Integration", () => {
   let app: GameApp;
 
@@ -177,7 +179,7 @@ describe("Full Campaign Flow Integration", () => {
       dateNowStub.mockRestore();
 
       // Wait for transitions
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await vi.advanceTimersByTimeAsync(100);
 
       // After campaign start (no prologue), we land on the campaign/sector-map screen
       expect(document.getElementById("screen-campaign")?.style.display).toBe(
@@ -195,7 +197,7 @@ describe("Full Campaign Flow Integration", () => {
       expect(nodeEl).toBeTruthy();
       nodeEl.click();
 
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await vi.advanceTimersByTimeAsync(100);
       expect(document.getElementById("screen-equipment")?.style.display).toBe(
         "flex",
       );
@@ -208,7 +210,7 @@ describe("Full Campaign Flow Integration", () => {
       launchBtn.click();
 
       // Mission Screen
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await vi.advanceTimersByTimeAsync(100);
       expect(document.getElementById("screen-mission")?.style.display).toBe(
         "flex",
       );
@@ -266,7 +268,7 @@ describe("Full Campaign Flow Integration", () => {
         ],
       });
 
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await vi.advanceTimersByTimeAsync(100);
       expect(document.getElementById("screen-debrief")?.style.display).toBe(
         "flex",
       );
@@ -282,7 +284,7 @@ describe("Full Campaign Flow Integration", () => {
       returnBtn.click();
 
       // Should redirect to Equipment Screen (Mission 2 Tutorial auto-select)
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await vi.advanceTimersByTimeAsync(100);
 
       // After mission 1 (history.length===1), NavOrch auto-selects next node -> Equipment
       // If no accessible nodes available, we stay on campaign screen
@@ -318,7 +320,7 @@ describe("Full Campaign Flow Integration", () => {
       registry.navigationOrchestrator.onCampaignNodeSelect(bossNode);
 
       // Wait for async
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await vi.advanceTimersByTimeAsync(100);
 
       expect(document.getElementById("screen-equipment")?.style.display).toBe(
         "flex",
@@ -331,7 +333,7 @@ describe("Full Campaign Flow Integration", () => {
       expect(launchBtn3).toBeTruthy();
       launchBtn3.click();
 
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await vi.advanceTimersByTimeAsync(100);
 
       // Complete Boss Mission
       (mr as any).onMissionComplete({
@@ -348,7 +350,7 @@ describe("Full Campaign Flow Integration", () => {
         soldierResults: [],
       });
 
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await vi.advanceTimersByTimeAsync(100);
       // Debrief -> Summary
       const returnBtn3 = Array.from(
         document.querySelectorAll("#screen-debrief button"),
@@ -356,7 +358,7 @@ describe("Full Campaign Flow Integration", () => {
       expect(returnBtn3).toBeTruthy();
       returnBtn3.click();
 
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await vi.advanceTimersByTimeAsync(100);
       expect(
         document.getElementById("screen-campaign-summary")?.style.display,
       ).toBe("flex");

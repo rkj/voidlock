@@ -123,6 +123,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("Abort Persistence Regression", () => {
   let app: GameApp;
 
@@ -186,14 +188,14 @@ describe("Abort Persistence Regression", () => {
   it("should clear mission state and update campaign when mission is aborted", async () => {
     // 1. Start mission
     document.getElementById("btn-menu-campaign")?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     const nodeEl = document.querySelector(".campaign-node") as HTMLElement;
     nodeEl?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     document.getElementById("btn-launch-mission")?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // 2. Set some tactical state
     localStorage.setItem("voidlock_mission_tick", "1000");
@@ -202,7 +204,7 @@ describe("Abort Persistence Regression", () => {
     mockModalService.confirm.mockResolvedValue(true);
     document.getElementById("btn-give-up")?.click();
 
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // Verify we are on Debrief screen
     expect(document.getElementById("screen-debrief")?.style.display).toBe("flex");

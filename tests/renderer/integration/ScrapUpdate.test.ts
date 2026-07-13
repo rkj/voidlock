@@ -132,6 +132,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("Scrap Update Integration", () => {
   let app: GameApp;
 
@@ -199,7 +201,7 @@ describe("Scrap Update Integration", () => {
   it("should update displayed scrap when recruiting a soldier", async () => {
     // 1. Enter campaign
     document.getElementById("btn-menu-campaign")?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // 2. Verify initial scrap in top bar
     const topBar = document.getElementById("campaign-shell-top-bar");
@@ -208,7 +210,7 @@ describe("Scrap Update Integration", () => {
     // 3. Navigate to Equipment
     const shell = (app as any).registry.campaignShell;
     shell.onTabChange("ready-room");
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // 4. Click Recruit button
     const allButtons = Array.from(document.querySelectorAll("button"));
@@ -218,7 +220,7 @@ describe("Scrap Update Integration", () => {
     }
     expect(recruitBtn).toBeTruthy();
     recruitBtn.click();
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // 5. Select an archetype to recruit (in center panel)
     const cards = Array.from(document.querySelectorAll(".soldier-card"));
@@ -228,7 +230,7 @@ describe("Scrap Update Integration", () => {
     const scoutBtn = cards.find(b => b.textContent?.includes("Scout")) as HTMLElement;
     expect(scoutBtn).toBeTruthy();
     scoutBtn.click();
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
 
     // 6. Verify scrap update in UI
     expect(topBar?.textContent).toContain("900");

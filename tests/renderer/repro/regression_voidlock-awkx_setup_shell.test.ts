@@ -179,6 +179,8 @@ vi.mock("@src/renderer/campaign/MetaManager", () => {
   return { MetaManager: mockConstructor };
 });
 
+vi.useFakeTimers();
+
 describe("Mission Setup Shell Visibility (voidlock-awkx)", () => {
   let app: GameApp;
 
@@ -237,7 +239,7 @@ describe("Mission Setup Shell Visibility (voidlock-awkx)", () => {
     };
     
     // Wait for wizard
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(100);
     const startBtn = document.querySelector(".campaign-setup-wizard .primary-button") as HTMLElement;
     startBtn?.click();
 

@@ -1,7 +1,9 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import { MetaManager } from "@src/renderer/campaign/MetaManager";
 import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
+
+vi.useFakeTimers();
 
 describe("Regression: lastModifiedAt (voidlock-gcgpl)", () => {
   let campaignManager: CampaignManager;
@@ -28,7 +30,7 @@ describe("Regression: lastModifiedAt (voidlock-gcgpl)", () => {
     const initialModifiedAt = campaignManager.getState()!.lastModifiedAt;
 
     // Wait a bit to ensure timestamp changes
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await vi.advanceTimersByTimeAsync(10);
 
     // spendScrap triggers save() internally
     campaignManager.spendScrap(10);

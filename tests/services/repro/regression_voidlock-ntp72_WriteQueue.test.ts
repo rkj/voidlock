@@ -18,6 +18,8 @@ vi.mock("@src/services/CloudSyncService", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("Regression: WriteQueue (voidlock-ntp72)", () => {
   let saveManager: SaveManager;
   let mockLocalStorage: MockStorageProvider;
@@ -122,7 +124,7 @@ describe("Regression: WriteQueue (voidlock-ntp72)", () => {
     resolver!();
     
     // Wait for internal loop to finish (requires one tick for the while loop to re-check)
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await vi.advanceTimersByTimeAsync(0);
     
     expect(saveManager.getSyncStatus()).toBe("synced");
   });

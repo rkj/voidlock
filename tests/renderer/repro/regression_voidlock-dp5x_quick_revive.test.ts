@@ -208,6 +208,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("MissionSetupManager - Quick Revive & Recruit (voidlock-dp5x)", () => {
   let app: GameApp;
   let context: any;
@@ -332,7 +334,7 @@ describe("MissionSetupManager - Quick Revive & Recruit (voidlock-dp5x)", () => {
     it("should call reviveSoldier when Quick Revive is clicked", async () => {
       // 1. Start Campaign
       document.getElementById("btn-menu-campaign")?.click();
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await vi.advanceTimersByTimeAsync(50);
 
       // Handle wizard
       const allBtns = Array.from(document.querySelectorAll("button"));
@@ -341,7 +343,7 @@ describe("MissionSetupManager - Quick Revive & Recruit (voidlock-dp5x)", () => {
       ) as HTMLElement;
       if (initBtn) {
         initBtn.click();
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await vi.advanceTimersByTimeAsync(100);
       }
 
       // 2. Click a mission node to enter Ready Room
@@ -349,7 +351,7 @@ describe("MissionSetupManager - Quick Revive & Recruit (voidlock-dp5x)", () => {
       expect(nodeEl).toBeTruthy();
       nodeEl.click();
       // Increased wait for transition to EquipmentScreen
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await vi.advanceTimersByTimeAsync(1000);
 
       // 3. Directly call the revive handler on the manager
       await app.registry.campaignManager.reviveSoldier("s1");
@@ -363,7 +365,7 @@ describe("MissionSetupManager - Quick Revive & Recruit (voidlock-dp5x)", () => {
     it("should call recruitSoldier when Acquire New Asset is clicked", async () => {
       // 1. Start Campaign
       document.getElementById("btn-menu-campaign")?.click();
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await vi.advanceTimersByTimeAsync(50);
 
       // Handle wizard
       const allBtns = Array.from(document.querySelectorAll("button"));
@@ -372,21 +374,21 @@ describe("MissionSetupManager - Quick Revive & Recruit (voidlock-dp5x)", () => {
       ) as HTMLElement;
       if (initBtn) {
         initBtn.click();
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await vi.advanceTimersByTimeAsync(100);
       }
 
       // 2. Select node
       const nodeEl = document.querySelector(".campaign-node") as HTMLElement;
       expect(nodeEl).toBeTruthy();
       nodeEl.click();
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await vi.advanceTimersByTimeAsync(50);
 
       // 3. Click Acquire New Asset button
       const recruitBtn = document.querySelector('[data-focus-id="recruit-btn-large"]') as HTMLElement;
       expect(recruitBtn).not.toBeNull();
       
       recruitBtn.click();
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await vi.advanceTimersByTimeAsync(50);
       
       // After clicking large recruit btn, it shows archetype list
       const scoutCard = Array.from(document.querySelectorAll(".soldier-card")).find(c => c.textContent?.includes(t(I18nKeys.units.archetype.scout))) as HTMLElement;

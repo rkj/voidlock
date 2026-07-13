@@ -130,6 +130,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   return { CampaignManager: mockConstructor };
 });
 
+vi.useFakeTimers();
+
 describe("Campaign Map Generator Integration", () => {
   let app: GameApp;
 
@@ -188,7 +190,7 @@ describe("Campaign Map Generator Integration", () => {
     const nodeEl = document.querySelector(".campaign-node") as HTMLElement;
     expect(nodeEl).toBeTruthy();
     nodeEl.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // 3. Launch mission
     const launchBtn = document.getElementById("btn-launch-mission");

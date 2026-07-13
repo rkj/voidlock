@@ -108,6 +108,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("Mission Setup Context Header", () => {
   let app: GameApp;
 
@@ -180,7 +182,7 @@ describe("Mission Setup Context Header", () => {
   it("should show 'Custom Simulation' when entering custom mission", async () => {
     const customBtn = document.getElementById("btn-menu-custom");
     customBtn?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     const contextHeader = document.getElementById("mission-setup-context");
     expect(contextHeader?.textContent).toBe(t(I18nKeys.mission.setup.custom_sim));
@@ -212,13 +214,13 @@ describe("Mission Setup Context Header", () => {
 
     // Click campaign
     document.getElementById("btn-menu-campaign")?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // Select node
     const nodeEl = document.querySelector(".campaign-node") as HTMLElement;
     expect(nodeEl).toBeTruthy();
     nodeEl.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     const contextHeader = document.getElementById("mission-setup-context");
     // Mission 3 because history has 2 items. Sector 3 from state.

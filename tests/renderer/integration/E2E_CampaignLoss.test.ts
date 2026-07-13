@@ -73,6 +73,8 @@ vi.mock("@src/renderer/ThemeManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("E2E Campaign Failure Modes", () => {
   let app: GameApp;
   let cm: CampaignManager;
@@ -188,7 +190,7 @@ describe("E2E Campaign Failure Modes", () => {
     nodeEl.click();
 
     // Wait for async onCampaignNodeSelected
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     expect(document.getElementById("screen-equipment")?.style.display).toBe(
       "flex",
@@ -200,7 +202,7 @@ describe("E2E Campaign Failure Modes", () => {
     confBtn?.click();
 
     // Wait for mission launch
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     expect(document.getElementById("screen-mission")?.style.display).toBe(
       "flex",
@@ -273,7 +275,7 @@ describe("E2E Campaign Failure Modes", () => {
     ).click();
 
     // Wait for async onCampaignNodeSelected
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     expect(document.getElementById("screen-equipment")?.style.display).toBe(
       "flex",
@@ -285,7 +287,7 @@ describe("E2E Campaign Failure Modes", () => {
     confBtn?.click();
 
     // Wait for mission launch
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     // 3. Kill a soldier
     const deadSoldier = state.roster[0];
@@ -345,7 +347,7 @@ describe("E2E Campaign Failure Modes", () => {
     node2El.click();
 
     // Wait for async onCampaignNodeSelected
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     document.getElementById("btn-goto-equipment")?.click();
 

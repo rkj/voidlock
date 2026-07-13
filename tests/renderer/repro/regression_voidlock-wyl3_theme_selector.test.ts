@@ -66,6 +66,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
+vi.useFakeTimers();
+
 describe("Theme Selector Regression", () => {
   let app: GameApp;
 
@@ -113,7 +115,7 @@ describe("Theme Selector Regression", () => {
   it("should initialize with default theme", async () => {
     const btn = document.getElementById("btn-menu-settings");
     btn?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     const themeSelect = document.getElementById(
       "settings-map-theme",
@@ -125,7 +127,7 @@ describe("Theme Selector Regression", () => {
   it("should apply and persist theme change", async () => {
     const btn = document.getElementById("btn-menu-settings");
     btn?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     const themeSelect = document.getElementById(
       "settings-map-theme",
@@ -151,11 +153,11 @@ describe("Theme Selector Regression", () => {
     vi.resetModules();
     const { bootstrap } = await import("@src/renderer/main");
     app = await bootstrap();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     const btn = document.getElementById("btn-menu-settings");
     btn?.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     const themeSelect = document.getElementById(
       "settings-map-theme",

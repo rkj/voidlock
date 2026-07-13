@@ -65,6 +65,8 @@ vi.mock("@src/engine/campaign/MetaManager", () => {
   return { MetaManager: mockConstructor };
 });
 
+vi.useFakeTimers();
+
 describe("Reset Data Location", () => {
   let app: GameApp;
   let reloadMock: any;
@@ -156,7 +158,7 @@ describe("Reset Data Location", () => {
     resetBtn?.click();
 
     // Small delay for async modal
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     expect(mockModalService.show).toHaveBeenCalled();
     expect(Storage.prototype.clear).toHaveBeenCalled();
@@ -181,7 +183,7 @@ describe("Reset Data Location", () => {
     resetBtn?.click();
 
     // Small delay for async modal
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.advanceTimersByTimeAsync(50);
 
     expect(mockModalService.show).toHaveBeenCalled();
     expect(Storage.prototype.clear).not.toHaveBeenCalled();
