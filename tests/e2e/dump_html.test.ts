@@ -32,6 +32,11 @@ describe("Dump HTML for Asset Loadout", () => {
     await page.waitForSelector(".soldier-equipment-panel", { visible: true });
 
     const html = await page.$eval(".soldier-equipment-panel", el => el.innerHTML);
-    fs.writeFileSync("dump.html", html);
+    
+    const outDir = "debug_files";
+    if (!fs.existsSync(outDir)) {
+      fs.mkdirSync(outDir, { recursive: true });
+    }
+    fs.writeFileSync(`${outDir}/dump.html`, html);
   });
 });

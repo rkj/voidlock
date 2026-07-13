@@ -167,10 +167,18 @@ export class MissionSetupManager {
   private applyCampaignRules() {
     const campaignState = this.campaignManager.getState();
     if (!campaignState) return;
-    this.allowTacticalPause = campaignState.rules.allowTacticalPause;
-    this.currentMapGeneratorType = campaignState.rules.mapGeneratorType;
-    this.baseEnemyCount = campaignState.rules.baseEnemyCount;
-    this.enemyGrowthPerMission = campaignState.rules.enemyGrowthPerMission;
+    if (campaignState.rules.allowTacticalPause !== undefined) {
+      this.allowTacticalPause = campaignState.rules.allowTacticalPause;
+    }
+    if (campaignState.rules.mapGeneratorType !== undefined) {
+      this.currentMapGeneratorType = campaignState.rules.mapGeneratorType;
+    }
+    if (campaignState.rules.baseEnemyCount !== undefined) {
+      this.baseEnemyCount = campaignState.rules.baseEnemyCount;
+    }
+    if (campaignState.rules.enemyGrowthPerMission !== undefined) {
+      this.enemyGrowthPerMission = campaignState.rules.enemyGrowthPerMission;
+    }
   }
 
   public saveCurrentConfig() {
