@@ -205,8 +205,8 @@ describe("Regression 1gudy: Tutorial Disabled Setting", () => {
     expect(hasAdvisor).toBeFalsy();
 
     // Take screenshots for proof
-    await page.screenshot({ path: "tests/e2e/screenshots/regression_1gudy_tutorial_disabled_desktop.png" });
+    await page.screenshot({ path: "tests/e2e/screenshots/regression_voidlock-1gudy_tutorial_disabled_desktop.png" });
     await page.setViewport({ width: 400, height: 800 });
-    await page.screenshot({ path: "tests/e2e/screenshots/regression_1gudy_tutorial_disabled_mobile.png" });
+    await page.screenshot({ path: "tests/e2e/screenshots/regression_voidlock-1gudy_tutorial_disabled_mobile.png" });
   });
 });

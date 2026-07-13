@@ -60,7 +60,7 @@ describe("Regression II5F - Unit Style Visibility in Campaign", () => {
 
     // Capture screenshot
     await page.screenshot({
-      path: "tests/e2e/__snapshots__/regression_ii5f_verification.png",
+      path: "tests/e2e/__snapshots__/regression_voidlock-ii5f_verification.png",
     });
   });
 });

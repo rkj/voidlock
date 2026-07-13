@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "../../src/engine/CoreEngine";
+import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MissionType,
   EngineMode,
   MapGeneratorType,
-} from "../../src/shared/types";
-import { MapFactory } from "../../src/engine/map/MapFactory";
+} from "@src/shared/types";
+import { MapFactory } from "@src/engine/map/MapFactory";
 
 describe("Initial Enemy Spawns Regression (voidlock-2uik)", () => {
   const mapConfig = {

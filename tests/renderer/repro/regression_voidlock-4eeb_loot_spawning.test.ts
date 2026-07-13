@@ -106,7 +106,7 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
   };
 });
 
-describe("regression_voidlock_4eeb_loot_spawning", () => {
+describe("regression_voidlock-4eeb_loot_spawning", () => {
   let app: GameApp;
 
   beforeEach(async () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "../../src/engine/CoreEngine";
+import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
   SquadConfig,
@@ -7,7 +7,7 @@ import {
   UnitState,
   EnemyType,
   CellType,
-} from "../../src/shared/types";
+} from "@src/shared/types";
 
 describe("Enemy Tracers Regression (voidlock-uk61)", () => {
   const mockMap: MapDefinition = {

@@ -2,14 +2,14 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { Renderer } from "../../src/renderer/Renderer";
+import { Renderer } from "@src/renderer/Renderer";
 import {
   GameState,
   CellType,
   BoundaryType,
   EngineMode,
   MissionType,
-} from "../../src/shared/types";
+} from "@src/shared/types";
 
 describe("Renderer Stale Graph Regression (voidlock-weyd)", () => {
   let canvas: HTMLCanvasElement;

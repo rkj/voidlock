@@ -8,7 +8,7 @@ import { GameApp } from "@src/renderer/app/GameApp";
 import { SquadBuilder } from "@src/renderer/components/SquadBuilder";
 import { MissionType, SquadConfig } from "@src/shared/types";
 import { t, I18nKeys } from "@src/renderer/i18n";
-import { useStandardLocale } from "./i18n/test_helpers";
+import { useStandardLocale } from "../i18n/test_helpers";
 
 // Mock dependencies
 vi.mock("@package.json", () => ({

@@ -1,8 +1,8 @@
 
 import { describe, it, expect, vi } from "vitest";
-import { TutorialManager } from "../src/renderer/controllers/TutorialManager";
-import { setLocale, t } from "../src/renderer/i18n";
-import { I18nKeys } from "../src/renderer/i18n/keys";
+import { TutorialManager } from "@src/renderer/controllers/TutorialManager";
+import { setLocale, t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 // Mocking dependencies
 const mockGameClient = {

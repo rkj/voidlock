@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { ScreenManager } from "../../src/renderer/ScreenManager";
+import { ScreenManager } from "@src/renderer/ScreenManager";
 
 describe("Regression: voidlock-g50s - Equipment to Main Menu Transition", () => {
   beforeEach(() => {

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
-import { CombatManager } from "../../../src/engine/managers/CombatManager";
-import { StatsManager } from "../../../src/engine/managers/StatsManager";
-import { LineOfSight } from "../../../src/engine/LineOfSight";
-import { PRNG } from "../../../src/shared/PRNG";
-import { Unit, GameState, UnitState, Enemy } from "../../../src/shared/types";
+import { CombatManager } from "@src/engine/managers/CombatManager";
+import { StatsManager } from "@src/engine/managers/StatsManager";
+import { LineOfSight } from "@src/engine/LineOfSight";
+import { PRNG } from "@src/shared/PRNG";
+import { Unit, GameState, UnitState, Enemy } from "@src/shared/types";
 
 describe("Regression voidlock-mfmt1: Channeling interruption", () => {
   const mockLos = {

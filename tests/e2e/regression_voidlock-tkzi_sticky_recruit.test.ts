@@ -98,7 +98,7 @@ describe("Regression TKZI - Sticky Recruitment Button", () => {
 
     // 5. Take screenshot
     await page.screenshot({
-      path: "tests/e2e/__snapshots__/regression_tkzi_sticky_recruit.png",
+      path: "tests/e2e/__snapshots__/regression_voidlock-tkzi_sticky_recruit.png",
     });
   });
 });

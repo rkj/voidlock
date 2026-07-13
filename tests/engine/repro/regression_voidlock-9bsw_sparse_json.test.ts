@@ -3,7 +3,7 @@ import { MapGenerator } from "@src/engine/MapGenerator";
 import { MapDefinition, CellType } from "@src/shared/types";
 import { Graph } from "@src/engine/Graph";
 
-describe("regression_voidlock_9bsw_sparse_json", () => {
+describe("regression_voidlock-9bsw_sparse_json", () => {
   it("should omit Void cells from MapDefinition.cells after sanitize", () => {
     const map: MapDefinition = {
       width: 2,

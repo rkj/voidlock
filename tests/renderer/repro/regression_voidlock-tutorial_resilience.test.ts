@@ -2,9 +2,9 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { TutorialManager } from "../../../src/renderer/controllers/TutorialManager";
-import { setLocale } from "../../../src/renderer/i18n";
-import { GameState, MissionType } from "../../../src/shared/types";
+import { TutorialManager } from "@src/renderer/controllers/TutorialManager";
+import { setLocale } from "@src/renderer/i18n";
+import { GameState, MissionType } from "@src/shared/types";
 
 describe("Tutorial Resilience Regression (TutorialManager)", () => {
   let gameClient: any;

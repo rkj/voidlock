@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { Page } from 'puppeteer';
-import { getNewPage } from './utils/puppeteer';
-import { E2E_URL } from './config';
+import { getNewPage } from "./utils/puppeteer";
+import { E2E_URL } from "./config";
 
 test('Mission screen should fill full height and have no scrollbars', async () => {
   const page = await getNewPage();

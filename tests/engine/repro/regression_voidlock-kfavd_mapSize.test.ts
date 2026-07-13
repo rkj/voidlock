@@ -4,7 +4,7 @@ import { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import { MetaManager } from "@src/renderer/campaign/MetaManager";
 import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
 
-describe("repro_voidlock_kfavd_mapSize", () => {
+describe("regression_voidlock-kfavd_mapSize", () => {
   let manager: CampaignManager;
   let storage: MockStorageProvider;
 

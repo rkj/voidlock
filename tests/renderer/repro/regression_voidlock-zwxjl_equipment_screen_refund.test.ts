@@ -9,7 +9,7 @@ import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider
 import { InputDispatcher } from "@src/renderer/InputDispatcher";
 import { ModalService } from "@src/renderer/ui/ModalService";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
-import { useStandardLocale } from "./i18n/test_helpers";
+import { useStandardLocale } from "../i18n/test_helpers";
 
 vi.mock("@package.json", () => ({
   default: { version: "1.0.0" },

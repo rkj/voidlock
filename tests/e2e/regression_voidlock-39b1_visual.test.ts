@@ -90,7 +90,7 @@ describe("Regression 39B1 - Map Entity Rendering", () => {
   it("should render spawn and extraction points in TacticalIcons mode", async () => {
     await setupCustomMission("TacticalIcons");
     await page.screenshot({
-      path: "tests/e2e/__snapshots__/regression_39b1_tactical.png",
+      path: "tests/e2e/__snapshots__/regression_voidlock-39b1_tactical.png",
     });
     expect(true).toBe(true);
   }, 60000);
@@ -98,7 +98,7 @@ describe("Regression 39B1 - Map Entity Rendering", () => {
   it("should render spawn and extraction points in Sprites mode", async () => {
     await setupCustomMission("Sprites");
     await page.screenshot({
-      path: "tests/e2e/__snapshots__/regression_39b1_sprites.png",
+      path: "tests/e2e/__snapshots__/regression_voidlock-39b1_sprites.png",
     });
     expect(true).toBe(true);
   }, 60000);

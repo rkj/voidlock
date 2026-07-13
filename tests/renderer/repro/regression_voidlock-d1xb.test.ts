@@ -34,7 +34,7 @@ vi.mock("@src/engine/campaign/MetaManager", () => {
   return { MetaManager: mockConstructor };
 });
 
-describe("regression_voidlock_d1xb: Clear cached squad on new campaign start", () => {
+describe("regression_voidlock-d1xb_d1xb: Clear cached squad on new campaign start", () => {
   let container: HTMLElement;
   let onStartCampaign: any;
   let onBack: any;

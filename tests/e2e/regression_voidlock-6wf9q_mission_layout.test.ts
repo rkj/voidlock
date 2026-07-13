@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import puppeteer, { Browser, Page } from 'puppeteer';
-import { E2E_URL } from './config';
+import { E2E_URL } from "./config";
 
 describe('Mission Screen Layout', () => {
   let browser: Browser;
