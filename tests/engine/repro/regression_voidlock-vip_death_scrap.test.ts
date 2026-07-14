@@ -27,7 +27,7 @@ describe("Regression: VIP Death Scrap Reward", () => {
     inventory: {},
   };
 
-  const getInternalState = (engine: CoreEngine) => (engine as any).state;
+  const getInternalState = (engine: CoreEngine) => engine.getRawState();
 
   it("should reward consolation scrap when VIP dies", () => {
     const engine = new CoreEngine({

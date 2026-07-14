@@ -34,7 +34,7 @@ describe("Regression voidlock-w2xiy: Optional Objectives", () => {
   };
 
   const getInternalState = (engine: CoreEngine): GameState =>
-    (engine as any).state;
+    engine.getRawState();
 
   it("should NOT include map-defined Recover objectives as mandatory in DestroyHive missions", () => {
     const engine = new CoreEngine({

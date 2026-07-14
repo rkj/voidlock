@@ -29,11 +29,11 @@ describe("Collection Interruption Repro", () => {
       debugOverlayEnabled: false
     });
 
-    const realUnit = (engine as any).state.units[0];
+    const realUnit = engine.getRawState().units[0];
 
     // Set initial discovery: only 0,0 is discovered.
     // We want the unit to move to 2,2 (objective) and THEN have plenty of undiscovered cells to want to explore.
-    (engine as any).state.discoveredCells = ["0,0", "0,1", "1,0", "1,1", "2,2"];
+    engine.revealCells(["0,0", "0,1", "1,0", "1,1", "2,2"]);
 
     // Teleport unit near objective
     realUnit.pos = { x: 2.1, y: 2.1 };

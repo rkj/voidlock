@@ -31,7 +31,7 @@ describe("Grenade Command Behavior", () => {
     });
 
     // Access private state for testing purposes
-    const state = (engine as any).state;
+    const state = engine.getRawState();
 
     // Disable unit damage to prevent interference
     state.units.forEach((u: any) => (u.stats.damage = 0));

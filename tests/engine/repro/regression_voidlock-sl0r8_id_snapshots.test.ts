@@ -39,7 +39,7 @@ describe("Regression voidlock-sl0r8: Snapshot-safe Entity ID sequencer", () => {
   });
 
   it("should restore entityIdCounter correctly from snapshots", () => {
-    const state = (engine as any).state;
+    const state = engine.getRawState();
     expect(state.entityIdCounter).toBe(0);
 
     // Spawn 2 loot items on active state
@@ -62,7 +62,7 @@ describe("Regression voidlock-sl0r8: Snapshot-safe Entity ID sequencer", () => {
 
     // Hydrate from snapshot
     (engine as any).hydrateFromSnapshot(snapshot);
-    const restoredState = (engine as any).state;
+    const restoredState = engine.getRawState();
     expect(restoredState.loot.length).toBe(2);
     expect(restoredState.entityIdCounter).toBe(2);
 
@@ -73,7 +73,7 @@ describe("Regression voidlock-sl0r8: Snapshot-safe Entity ID sequencer", () => {
   });
 
   it("should assign unique IDs to multiple mines placed in the same tick", () => {
-    const state = (engine as any).state;
+    const state = engine.getRawState();
     state.mines = [];
     state.entityIdCounter = 0;
 

@@ -10,6 +10,8 @@ import type {
   UseItemCommand,
   CoreEngineConfig,
   CampaignNodeType,
+  LootItem,
+  Objective,
 } from "@src/shared/types";
 import {
   MissionType,
@@ -34,6 +36,7 @@ import { TurretManager } from "./managers/TurretManager";
 import { CommandHandler } from "./managers/CommandHandler";
 import { LootManager } from "./managers/LootManager";
 import { UnitSpawner } from "./managers/UnitSpawner";
+import { VisibilityUtils } from "@src/shared/utils/VisibilityUtils";
 import { MovementManager } from "./managers/MovementManager";
 
 export class CoreEngine {
@@ -709,5 +712,55 @@ export class CoreEngine {
       settings: { ...state.settings },
       squadInventory: { ...state.squadInventory },
     };
+  }
+
+  // --- Test & Integration Seams ---
+
+  public setUnits(units: Unit[]): void {
+    this.state.units = units;
+  }
+
+  public setLoot(loot: LootItem[]): void {
+    this.state.loot = loot;
+  }
+
+  public setEnemies(enemies: Enemy[]): void {
+    this.state.enemies = enemies;
+  }
+
+  public revealCells(cellCoords: string[]): void {
+    for (const coord of cellCoords) {
+      const [xStr, yStr] = coord.split(',');
+      const x = parseInt(xStr, 10);
+      const y = parseInt(yStr, 10);
+      if (!isNaN(x) && !isNaN(y)) {
+        VisibilityUtils.markCellDiscovered(this.state, x, y);
+      }
+    }
+  }
+
+  public updateUnit(unitId: string, updates: Partial<Unit>): void {
+    const unit = this.state.units.find(u => u.id === unitId);
+    if (unit) {
+      Object.assign(unit, updates);
+    }
+  }
+
+  public updateEnemy(enemyId: string, updates: Partial<Enemy>): void {
+    const enemy = this.state.enemies.find(e => e.id === enemyId);
+    if (enemy) {
+      Object.assign(enemy, updates);
+    }
+  }
+
+  public updateObjective(objectiveId: string, updates: Partial<Objective>): void {
+    const obj = this.state.objectives.find(o => o.id === objectiveId);
+    if (obj) {
+      Object.assign(obj, updates);
+    }
+  }
+
+  public getRawState(): GameState {
+    return this.state;
   }
 }

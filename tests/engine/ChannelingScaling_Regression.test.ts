@@ -44,11 +44,11 @@ describe('Channeling Scaling Regression', () => {
     };
     
     const loot = [
-        { id: 'loot-1', pos: { x: 5, y: 5 }, type: 'credits' as const, value: 100 }
+        { id: 'loot-1', pos: { x: 5, y: 5 }, itemId: 'scrap_crate', type: 'credits' as const, value: 100 }
     ];
 
-    (engine as any).state.units = [unit];
-    (engine as any).state.loot = loot;
+    engine.setUnits([unit]);
+    engine.setLoot(loot);
   });
 
   function updateEngine(steps: number) {

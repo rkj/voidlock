@@ -92,7 +92,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
       aiEnabled: true,
     });
 
-    const actualState = (engine as any).state;
+    const actualState = engine.getRawState();
     (engine as any).lootManager.spawnLoot(actualState, "medkit", {
       x: 3.5,
       y: 0.5,
@@ -180,7 +180,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
       aiEnabled: true,
     });
 
-    const actualState = (engine as any).state;
+    const actualState = engine.getRawState();
     const lootId = "loot-1";
     actualState.loot = [
       {
@@ -282,7 +282,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
       aiEnabled: false, // Manual control for u2
     });
 
-    const actualState = (engine as any).state;
+    const actualState = engine.getRawState();
     const lootId = "loot-1";
     actualState.loot = [
       {
@@ -315,7 +315,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
     expect(u2.state).toBe(UnitState.Channeling);
 
     // Speed up u1's channeling by manually reducing remaining time
-    (engine as any).state.units[0].channeling.remaining = 0.01;
+    engine.updateUnit(engine.getRawState().units[0].id, { channeling: { ...engine.getRawState().units[0].channeling, remaining: 0.01 } });
 
     // Update again. u1 should finish and remove loot.
     engine.update(64);

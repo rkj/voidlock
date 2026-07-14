@@ -52,7 +52,7 @@ describe("Escort VIP Mission", () => {
       debugOverlayEnabled: false,
       missionType: MissionType.EscortVIP
     });
-    const vip = (engine as any).state.units.find((u: any) =>
+    const vip = engine.getRawState().units.find((u: any) =>
       u.id.startsWith("vip-"),
     );
 
@@ -68,7 +68,7 @@ describe("Escort VIP Mission", () => {
     }
 
     // Now extract the soldier too
-    const assault = (engine as any).state.units.find((u: any) => u.id.startsWith("assault-"));
+    const assault = engine.getRawState().units.find((u: any) => u.id.startsWith("assault-"));
     assault.state = UnitState.Extracted;
     engine.update(100);
 
@@ -87,7 +87,7 @@ describe("Escort VIP Mission", () => {
       debugOverlayEnabled: false,
       missionType: MissionType.EscortVIP
     });
-    const vip = (engine as any).state.units.find((u: any) =>
+    const vip = engine.getRawState().units.find((u: any) =>
       u.id.startsWith("vip-"),
     );
 
@@ -113,7 +113,7 @@ describe("Escort VIP Mission", () => {
       missionType: MissionType.EscortVIP
     });
 
-    const assault = (engine as any).state.units.find((u: any) =>
+    const assault = engine.getRawState().units.find((u: any) =>
       u.id.startsWith("assault-"),
     );
     expect(assault).toBeDefined();
@@ -128,7 +128,7 @@ describe("Escort VIP Mission", () => {
     expect(state.status).toBe("Playing");
 
     // Now kill VIP to end mission
-    const vip = (engine as any).state.units.find((u: any) => u.id.startsWith("vip-"));
+    const vip = engine.getRawState().units.find((u: any) => u.id.startsWith("vip-"));
     vip.hp = 0;
     engine.update(100);
     expect(engine.getState().status).toBe("Lost");

@@ -101,7 +101,7 @@ describe("Soldier Exploration AI", () => {
   it("should move towards extraction once the entire map is discovered", () => {
     // Force map to be fully discovered
     // Manually add all floor cells to discoveredCells
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     internalState.objectives = []; // Objectives complete
     mockMap.cells.forEach((c) => {
       internalState.discoveredCells.push(`${c.x},${c.y}`);

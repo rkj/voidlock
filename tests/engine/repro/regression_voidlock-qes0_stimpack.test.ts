@@ -32,7 +32,7 @@ describe("Stimpack Item", () => {
       debugOverlayEnabled: false
     });
 
-    const units = (engine as any).state.units;
+    const units = engine.getRawState().units;
     units[0].hp = 50;
 
     const cmd: any = {

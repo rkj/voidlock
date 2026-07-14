@@ -33,7 +33,7 @@ describe("Regression voidlock-vr39a.7: Elite Escort/DestroyHive win conditions",
   };
 
   const getInternalState = (engine: CoreEngine): GameState =>
-    (engine as any).state;
+    engine.getRawState();
 
   it("should LOSE Elite Escort mission if VIP extracts but other mandatory objectives are not complete", () => {
     const engine = new CoreEngine({

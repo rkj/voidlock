@@ -32,7 +32,7 @@ describe("Timed Actions (Extraction/Collection)", () => {
       debugOverlayEnabled: false
     });
 
-    const realUnit = (engine as any).state.units[0];
+    const realUnit = engine.getRawState().units[0];
     // Teleport unit near extraction
     realUnit.pos = { x: 3.5, y: 4.5 };
 
@@ -89,7 +89,7 @@ describe("Timed Actions (Extraction/Collection)", () => {
       debugOverlayEnabled: false
     });
 
-    const realUnit = (engine as any).state.units[0];
+    const realUnit = engine.getRawState().units[0];
     realUnit.pos = { x: 1.5, y: 2.5 };
 
     // Move to objective
@@ -134,7 +134,7 @@ describe("Timed Actions (Extraction/Collection)", () => {
       debugOverlayEnabled: false
     });
 
-    const realUnit = (engine as any).state.units[0];
+    const realUnit = engine.getRawState().units[0];
     realUnit.pos = { x: 4.5, y: 4.5 }; // Already at extraction
 
     // Trigger check
@@ -173,7 +173,7 @@ describe("Timed Actions (Extraction/Collection)", () => {
       debugOverlayEnabled: false
     });
 
-    const realUnit = (engine as any).state.units[0];
+    const realUnit = engine.getRawState().units[0];
     realUnit.pos = { x: 4.5, y: 4.5 };
     engine.update(16);
     expect(engine.getState().units[0].state).toBe(UnitState.Channeling);
@@ -209,7 +209,7 @@ describe("Timed Actions (Extraction/Collection)", () => {
       debugOverlayEnabled: false
     });
 
-    const realUnit = (engine as any).state.units[0];
+    const realUnit = engine.getRawState().units[0];
     realUnit.pos = { x: 4.5, y: 4.5 }; // Already at extraction
 
     // Trigger check (both scaled and real are 100)

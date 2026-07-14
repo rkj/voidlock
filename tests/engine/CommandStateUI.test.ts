@@ -121,7 +121,7 @@ describe("Unit Command State UI Tracking", () => {
       innateMaxHp: 100,
     });
 
-    (engine as any).state.discoveredCells = ["0,0"];
+    engine.revealCells(["0,0"]);
 
     // Tick engine to trigger AI (use 16ms to avoid multiple simulation steps)
     engine.update(16);

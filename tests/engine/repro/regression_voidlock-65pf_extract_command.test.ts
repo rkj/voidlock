@@ -101,10 +101,10 @@ describe("Regression 65pf: Extract Command", () => {
     });
 
     // Access internal unit to teleport
-    (engine as any).state.units[0].pos = { x: 4.5, y: 4.5 };
-    (engine as any).state.units[0].state = UnitState.Idle;
-    (engine as any).state.units[0].path = undefined;
-    (engine as any).state.units[0].targetPos = undefined;
+    engine.updateUnit(engine.getRawState().units[0].id, { pos: { x: 4.5, y: 4.5 } });
+    engine.updateUnit(engine.getRawState().units[0].id, { state: UnitState.Idle });
+    engine.updateUnit(engine.getRawState().units[0].id, { path: undefined });
+    engine.updateUnit(engine.getRawState().units[0].id, { targetPos: undefined });
 
     // Update engine
     engine.update(100);
@@ -122,11 +122,11 @@ describe("Regression 65pf: Extract Command", () => {
       unitIds: ["u1"],
     });
 
-    (engine as any).state.units[0].pos = { x: 4.5, y: 4.5 };
-    (engine as any).state.units[0].state = UnitState.Idle;
-    (engine as any).state.units[0].path = undefined;
-    (engine as any).state.units[0].targetPos = undefined;
-    (engine as any).state.units[0].stats.speed = 60;
+    engine.updateUnit(engine.getRawState().units[0].id, { pos: { x: 4.5, y: 4.5 } });
+    engine.updateUnit(engine.getRawState().units[0].id, { state: UnitState.Idle });
+    engine.updateUnit(engine.getRawState().units[0].id, { path: undefined });
+    engine.updateUnit(engine.getRawState().units[0].id, { targetPos: undefined });
+    engine.updateUnit(engine.getRawState().units[0].id, { stats: { ...engine.getRawState().units[0].stats, speed: 60 } });
 
     // Start channeling
     engine.update(100);

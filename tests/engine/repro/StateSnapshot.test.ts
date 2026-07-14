@@ -28,7 +28,7 @@ describe("State Snapshot Integrity", () => {
 
     // Replace internal state object (this is what managers do now to support structural sharing)
     // We use unknown to access private state for testing
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     const oldUnit = internalState.units[0];
     internalState.units[0] = {
       ...oldUnit,

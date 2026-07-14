@@ -157,7 +157,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
      expect(unit.activePlan?.priority).toBeLessThanOrEqual(2);
 
      // 3. Reduce HP to < 25% and put enemy ON TOP of unit to force retreat
-     const internalState = (engine as any).state;
+     const internalState = engine.getRawState();
      internalState.units[0].hp = 10;
      internalState.units[0].maxHp = 100;
      internalState.enemies[0].pos = { ...internalState.units[0].pos };
@@ -206,7 +206,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
     expect(unit.activePlan?.priority).toBe(4);
 
     // 3. Teleport unit near the door and set state to Moving through it
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     internalState.units[0].pos = { x: 4.9, y: 10.5 };
     internalState.units[0].state = UnitState.Moving;
     internalState.units[0].targetPos = { x: 5.5, y: 10.5 };
@@ -236,7 +236,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
     expect(unit.activePlan?.priority).toBe(4);
 
     // 2. Reveal a new area manually in engine state
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     // Cell (15, 15) is behind two walls, so it's undiscovered.
     internalState.discoveredCells.push("15,15");
     if (internalState.gridState) {
@@ -267,7 +267,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
     });
 
     // 2. Run until unit has an objective plan
-    (engine as any).state.objectives[0].visible = true;
+    engine.updateObjective(engine.getRawState().objectives[0].id, { visible: true });
     
     let unit = engine.getState().units[0];
     for (let i = 0; i < 40 && (!unit.activePlan || unit.activePlan.priority !== 3); i++) {
@@ -277,7 +277,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
     expect(unit.activePlan?.priority).toBe(3);
 
     // 3. Change objective state in engine state
-    (engine as any).state.objectives[0].state = "Completed";
+    engine.updateObjective(engine.getRawState().objectives[0].id, { state: "Completed" });
 
     // 4. Update and check if plan is invalidated
     engine.update(16);
@@ -299,7 +299,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
     const goal = unit.activePlan!.goal;
 
     // 2. Teleport unit to goal and reset targetPos to simulate arrival
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     internalState.units[0].pos = { ...goal };
     internalState.units[0].state = UnitState.Idle;
     internalState.units[0].targetPos = undefined;

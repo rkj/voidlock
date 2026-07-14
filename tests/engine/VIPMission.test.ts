@@ -30,7 +30,7 @@ describe("VIP Mission Mechanics", () => {
   };
 
   const getInternalState = (engine: CoreEngine): GameState =>
-    (engine as any).state;
+    engine.getRawState();
 
   it("should fail immediately if a VIP dies", () => {
     const engine = new CoreEngine({

@@ -5,6 +5,7 @@ import {
   CellType,
   MapDefinition,
   SquadConfig,
+  UnitState,
 } from "@src/shared/types";
 
 describe("Boss Mission Objectives and Rewards", () => {
@@ -106,7 +107,7 @@ describe("Boss Mission Objectives and Rewards", () => {
     // MissionManager.updateObjectives rewards scrap.
 
     // We can simulate completion by setting state and calling update
-    (engine as any).state.objectives.find(
+    engine.getRawState().objectives.find(
       (o: any) => o.id === recoverObj.id,
     ).state = "Completed";
     engine.update(16);
@@ -117,7 +118,7 @@ describe("Boss Mission Objectives and Rewards", () => {
 
     // 2. Complete Boss Hive objective
     const hiveObj = state.objectives.find((o) => o.kind === "Kill")!;
-    (engine as any).state.objectives.find(
+    engine.getRawState().objectives.find(
       (o: any) => o.id === hiveObj.id,
     ).state = "Completed";
     engine.update(16);
@@ -131,7 +132,7 @@ describe("Boss Mission Objectives and Rewards", () => {
     const lastRecoverObj = state.objectives.filter(
       (o) => o.kind === "Recover",
     )[1];
-    (engine as any).state.objectives.find(
+    engine.getRawState().objectives.find(
       (o: any) => o.id === lastRecoverObj.id,
     ).state = "Completed";
     engine.update(16);
@@ -143,7 +144,7 @@ describe("Boss Mission Objectives and Rewards", () => {
     expect(state.stats.scrapGained).toBe(initialScrap + 375);
 
     // 4. Extract units to win
-    (engine as any).state.units.forEach((u: any) => (u.state = "Extracted"));
+    engine.getRawState().units.forEach((u) => engine.updateUnit(u.id, { state: UnitState.Extracted }));
     engine.update(16);
 
     state = engine.getState();
@@ -219,7 +220,7 @@ describe("Boss Mission Objectives and Rewards", () => {
 
     // 1. Complete a Recover objective
     const recoverObj = state.objectives.find((o) => o.kind === "Recover")!;
-    (engine as any).state.objectives.find(
+    engine.getRawState().objectives.find(
       (o: any) => o.id === recoverObj.id,
     ).state = "Completed";
     engine.update(16);
@@ -230,7 +231,7 @@ describe("Boss Mission Objectives and Rewards", () => {
 
     // 2. Complete Elite Hive objective
     const hiveObj = state.objectives.find((o) => o.kind === "Kill")!;
-    (engine as any).state.objectives.find(
+    engine.getRawState().objectives.find(
       (o: any) => o.id === hiveObj.id,
     ).state = "Completed";
     engine.update(16);
@@ -242,7 +243,7 @@ describe("Boss Mission Objectives and Rewards", () => {
     expect(state.status).toBe("Playing");
 
     // 3. Extract units to win
-    (engine as any).state.units.forEach((u: any) => (u.state = "Extracted"));
+    engine.getRawState().units.forEach((u) => engine.updateUnit(u.id, { state: UnitState.Extracted }));
     engine.update(16);
 
     state = engine.getState();

@@ -101,7 +101,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     });
 
     // Mark cells as discovered/visible
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     for (let x = 0; x < 10; x++) {
       internalState.discoveredCells.push(`${x},0`);
       internalState.gridState[x] |= 3; // discovered + visible
@@ -179,7 +179,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       innateMaxHp: 100,
     });
 
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     internalState.discoveredCells = [];
     for (let i = 0; i < internalState.gridState.length; i++) internalState.gridState[i] = 0;
 
@@ -261,7 +261,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     // Change profile to RETREAT. Normally it would want to "Retreating" (also Priority 2)
     // but it should stay on "Rushing" because it's committed.
     // Use an immutable-style update to change the state cleanly.
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     internalState.units[0] = { ...internalState.units[0], aiProfile: AIProfile.RETREAT };
     
     engine.update(16);
@@ -317,7 +317,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       innateMaxHp: 100,
     });
 
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     internalState.discoveredCells = [];
     for (let i = 0; i < internalState.gridState.length; i++) internalState.gridState[i] = 0;
 
@@ -405,7 +405,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     });
 
     // Mark neighbors discovered
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     // Discover all 8 neighbors plus current cell (5,5) and a 5x5 area to have multiple candidates
     for (let x = 3; x <= 7; x++) {
       for (let y = 3; y <= 7; y++) {
@@ -527,7 +527,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     });
 
     // Mark cells discovered
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     for (let x = 0; x < 3; x++) {
       internalState.discoveredCells.push(`${x},0`);
       internalState.gridState[x] |= 3;
@@ -590,7 +590,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       isDeployed: true,
     });
 
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     // Mark only (0,0) as discovered
     internalState.discoveredCells = ["0,0"];
     for (let i = 0; i < internalState.gridState.length; i++) internalState.gridState[i] = 0;
@@ -660,7 +660,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       }
     });
 
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     const unitManager = (engine as any).unitManager;
 
     // 2. Setup an enemy that IS ALREADY tracked as visible to avoid invalidation trigger (hasNewEnemy)
@@ -733,7 +733,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       }
     });
 
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     const unitManager = (engine as any).unitManager;
 
     // 2. Setup an enemy that IS ALREADY tracked as visible to avoid invalidation trigger
@@ -820,7 +820,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     });
 
     // Mark some cells discovered for kiting, but leave some undiscovered for exploration
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     for (let x = 0; x < 5; x++) {
       for (let y = 0; y < 10; y++) {
         internalState.discoveredCells.push(`${x},${y}`);
@@ -856,7 +856,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     // 3. Kill the enemy (set HP to 0)
     // IMPORTANT: Refresh state reference as engine.update might have replaced it
-    const stateAfterTick = (engine as any).state;
+    const stateAfterTick = engine.getRawState();
     stateAfterTick.enemies[0] = { ...stateAfterTick.enemies[0], hp: 0 };
 
     // 4. Update. UnitManager should detect allVisibleEnemiesGone and invalidate the plan.
@@ -915,7 +915,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     });
 
     // Mark cells discovered and visible
-    const internalState = (engine as any).state;
+    const internalState = engine.getRawState();
     for (let x = 0; x < 10; x++) {
       for (let y = 0; y < 10; y++) {
         internalState.discoveredCells.push(`${x},${y}`);
@@ -941,7 +941,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     expect(unit.activePlan?.priority).toBe(2);
 
     // 3. Kill the enemy (set HP to 0)
-    const stateAfterTick = (engine as any).state;
+    const stateAfterTick = engine.getRawState();
     stateAfterTick.enemies[0] = { ...stateAfterTick.enemies[0], hp: 0 };
 
     // 4. Update. UnitManager should detect allVisibleEnemiesGone and invalidate the plan.

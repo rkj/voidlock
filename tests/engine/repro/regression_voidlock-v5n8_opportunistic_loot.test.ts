@@ -68,7 +68,7 @@ describe("Regression voidlock-v5n8: Opportunistic Loot Pickup", () => {
 
   it("should autonomously move to and pick up visible loot", () => {
     // Add loot at (3, 0)
-    const actualState = (engine as any).state;
+    const actualState = engine.getRawState();
     (engine as any).lootManager.spawnLoot(actualState, "medkit", {
       x: 3.5,
       y: 0.5,
@@ -120,7 +120,7 @@ describe("Regression voidlock-v5n8: Opportunistic Loot Pickup", () => {
     });
 
     // Add only ONE loot at (3, 0)
-    const actualState = (engine as any).state;
+    const actualState = engine.getRawState();
     (engine as any).lootManager.spawnLoot(actualState, "medkit", {
       x: 3.5,
       y: 0.5,
@@ -149,7 +149,7 @@ describe("Regression voidlock-v5n8: Opportunistic Loot Pickup", () => {
 
   it("should autonomously move to and pick up visible objectives", () => {
     // Add a recover objective at (3, 3)
-    const actualState = (engine as any).state;
+    const actualState = engine.getRawState();
     actualState.objectives.push({
       id: "obj-1",
       kind: "Recover",

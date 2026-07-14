@@ -34,7 +34,7 @@ describe("Mission Win/Loss Conditions", () => {
   };
 
   const getInternalState = (engine: CoreEngine): GameState =>
-    (engine as any).state;
+    engine.getRawState();
 
   describe("Expendable Crew Missions (Intel/Hive)", () => {
     it("should win RecoverIntel after all objectives are completed AND squad is dead or extracted", () => {

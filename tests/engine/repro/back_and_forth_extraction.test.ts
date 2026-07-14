@@ -62,14 +62,14 @@ describe('AI Back and Forth Repro', () => {
     });
 
     // 3. Complete all objectives
-    (engine as any).state.enemies = []; // Clear enemies to avoid distraction/death
+    engine.setEnemies([]); // Clear enemies to avoid distraction/death
     const objectives = state.objectives || [];
     for (const obj of objectives) {
       const objPos = obj.targetCell!;
       // Teleport unit near objective
-      (engine as any).state.units[0].pos = { x: objPos.x + 0.5, y: objPos.y + 0.5 };
-      (engine as any).state.units[0].targetPos = undefined;
-      (engine as any).state.units[0].path = undefined;
+      engine.updateUnit(engine.getRawState().units[0].id, { pos: { x: objPos.x + 0.5, y: objPos.y + 0.5 } });
+      engine.updateUnit(engine.getRawState().units[0].id, { targetPos: undefined });
+      engine.updateUnit(engine.getRawState().units[0].id, { path: undefined });
       
       // Wait for pickup
       for(let i=0; i<60; i++) engine.update(100);
@@ -81,26 +81,26 @@ describe('AI Back and Forth Repro', () => {
     // 4. Discover extraction
     const ext = state.map.extraction!;
     // Teleport unit near extraction to discover it
-    (engine as any).state.units[0].pos = { x: ext.x + 0.5, y: ext.y + 0.5 };
+    engine.updateUnit(engine.getRawState().units[0].id, { pos: { x: ext.x + 0.5, y: ext.y + 0.5 } });
     engine.update(100);
     
     // 5. Move unit AWAY from extraction so ObjectiveBehavior wants to move back to it
-    (engine as any).state.units[0].pos = { x: 5.5, y: 5.5 };
-    (engine as any).state.units[0].state = UnitState.Idle;
-    (engine as any).state.units[0].activeCommand = undefined;
-    (engine as any).state.units[0].explorationTarget = undefined;
-    (engine as any).state.units[0].targetPos = undefined;
-    (engine as any).state.units[0].path = undefined;
+    engine.updateUnit(engine.getRawState().units[0].id, { pos: { x: 5.5, y: 5.5 } });
+    engine.updateUnit(engine.getRawState().units[0].id, { state: UnitState.Idle });
+    engine.updateUnit(engine.getRawState().units[0].id, { activeCommand: undefined });
+    engine.updateUnit(engine.getRawState().units[0].id, { explorationTarget: undefined });
+    engine.updateUnit(engine.getRawState().units[0].id, { targetPos: undefined });
+    engine.updateUnit(engine.getRawState().units[0].id, { path: undefined });
     
     state = engine.getState();
 
     // 6. Observe behavior over many ticks
     let extracted = false;
-    (engine as any).state.units[0].hp = 99999;
-    (engine as any).state.units[0].maxHp = 99999;
+    engine.updateUnit(engine.getRawState().units[0].id, { hp: 99999 });
+    engine.updateUnit(engine.getRawState().units[0].id, { maxHp: 99999 });
 
     for(let i=0; i<1000; i++) {
-      (engine as any).state.enemies = []; // keep enemies cleared
+      engine.setEnemies([]); // keep enemies cleared
       engine.update(100);
       const s = engine.getState();
       const u = s.units[0];

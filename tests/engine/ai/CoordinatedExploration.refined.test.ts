@@ -251,7 +251,7 @@ describe("Coordinated Exploration Refined", () => {
 
     // Manually discover u1's target in the engine's REAL state
     const key = `${Math.floor(target1.x)},${Math.floor(target1.y)}`;
-    (engine as any).state.discoveredCells.push(key);
+    engine.revealCells([key]);
 
     // Run update again
     engine.update(100);

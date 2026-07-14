@@ -34,7 +34,7 @@ describe("Scrap Economy Regression", () => {
     inventory: {},
   };
 
-  const getInternalState = (engine: CoreEngine) => (engine as any).state;
+  const getInternalState = (engine: CoreEngine) => engine.getRawState();
 
   it("should reward scrap for killing elite enemies", () => {
     const engine = new CoreEngine({

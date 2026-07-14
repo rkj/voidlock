@@ -84,7 +84,7 @@ describe("Regression voidlock-go7km: Snapshot object aliasing", () => {
     expect(snapshotEnemy?.hp).toBe(80);
 
     // 2. Mutate the live state
-    const liveState = (engine as any).state;
+    const liveState = engine.getRawState();
     liveState.units[0].hp = 50;
     liveState.enemies[0].hp = 10;
 

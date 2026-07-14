@@ -90,12 +90,12 @@ describe("Anti-Backtracking", () => {
     });
 
     // We need to make sure the unit has LOS to the enemy and knows about the cells.
-    (engine as any).state.discoveredCells = Array(10).fill(0).map((_, i) => `${i},0`);
+    engine.revealCells(Array(10).fill(0).map((_, i) => `${i},0`));
     // Mark (0,0) visible so the enemy is detected
-    (engine as any).state.gridState[0 * mockMap.width + 0] |= 1;
+    engine.getRawState().gridState[0 * mockMap.width + 0] |= 1;
     // Mark all as discovered in gridState
     for (let x = 0; x < 10; x++) {
-        (engine as any).state.gridState[0 * mockMap.width + x] |= 2;
+        engine.getRawState().gridState[0 * mockMap.width + x] |= 2;
     }
 
     // Update engine to trigger AI re-evaluation

@@ -70,7 +70,7 @@ describe("Regression MPLV: Objective Ignored During Exploration", () => {
       agentControlEnabled: true,
       debugOverlayEnabled: false
     });
-    const state = (engine as any).state;
+    const state = engine.getRawState();
     state.discoveredCells = [];
 
     // Discover some cells far away to trigger exploration

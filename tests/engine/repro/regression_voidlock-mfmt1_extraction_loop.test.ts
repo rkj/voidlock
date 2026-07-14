@@ -89,8 +89,8 @@ describe("Regression MFMT1 - Extraction Loop", () => {
     console.log(`Objective state: ${state.objectives[0].state}, Unit state: ${state.units[0].state}`);
     
     // Ensure all cells are discovered for auto-extraction to trigger
-    (engine as any).state.discoveredCells = ["0,0", "1,0", "2,0", "3,0", "4,0", "5,0"];
-    for (let i = 0; i < 6; i++) (engine as any).state.gridState[i] |= 2;
+    engine.revealCells(["0,0", "1,0", "2,0", "3,0", "4,0", "5,0"]);
+    for (let i = 0; i < 6; i++) engine.getRawState().gridState[i] |= 2;
 
     // 3. Manually move unit to extraction cell (0.1, 0.1) in the engine's state copy
     // and hope it persists? No, it won't.

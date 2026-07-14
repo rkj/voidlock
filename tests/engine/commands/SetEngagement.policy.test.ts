@@ -94,11 +94,14 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
   });
 
   it("should attack if policy is IGNORE but unit is overwatching", () => {
-    const u1Obj = (engine as any).state.units.find((u: any) => u.id === "u1");
-    u1Obj.activeCommand = {
-      type: CommandType.OVERWATCH_POINT,
-      target: { x: 5, y: 5 },
-    };
+    const u1Obj = engine.getRawState().units.find((u) => u.id === "u1");
+    if (u1Obj) {
+      u1Obj.activeCommand = {
+        type: CommandType.OVERWATCH_POINT,
+        target: { x: 5, y: 5 },
+        unitIds: [u1Obj.id],
+      };
+    }
 
     engine.update(100);
 
@@ -130,7 +133,7 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
 
   it("should NOT reset Manual IGNORE to ENGAGE when idle", () => {
     // Remove enemy to ensure unit is safe and not isolated (no threats)
-    (engine as any).state.enemies = [];
+    engine.setEnemies([]);
 
     // Set Manual IGNORE
     engine.applyCommand({

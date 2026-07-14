@@ -33,7 +33,7 @@ describe("Regression voidlock-lece: Elite/Boss mission completion", () => {
   };
 
   const getInternalState = (engine: CoreEngine): GameState =>
-    (engine as any).state;
+    engine.getRawState();
 
   it("should win Elite Default mission only after extraction, even if objectives are complete", () => {
     const engine = new CoreEngine({

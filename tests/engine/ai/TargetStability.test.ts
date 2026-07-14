@@ -146,7 +146,7 @@ describe("AI Target Stability", () => {
     const otherEnemyId = initialTargetId === "e1" ? "e2" : "e1";
 
     // Modify internal state enemy position
-    const internalEnemy = (engine as any).state.enemies.find(
+    const internalEnemy = engine.getRawState().enemies.find(
       (e: Enemy) => e.id === otherEnemyId,
     )!;
     if (otherEnemyId === "e1") {
@@ -264,7 +264,7 @@ describe("AI Target Stability", () => {
 
     // Move the OTHER enemy slightly closer
     const otherEnemyId = initialTargetId === "e1" ? "e2" : "e1";
-    const internalEnemy = (engine as any).state.enemies.find(
+    const internalEnemy = engine.getRawState().enemies.find(
       (e: Enemy) => e.id === otherEnemyId,
     )!;
 
@@ -381,7 +381,7 @@ describe("AI Target Stability", () => {
 
     const otherSoldierId = initialTargetId === "s1" ? "s2" : "s1";
     // We need to modify internal state
-    const internalOtherSoldier = (engine as any).state.units.find(
+    const internalOtherSoldier = engine.getRawState().units.find(
       (u: Unit) => u.id === otherSoldierId,
     )!;
 

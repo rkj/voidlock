@@ -23,7 +23,7 @@ describe("Regression mqdp: VIP Death Mission Success", () => {
 
   const squadConfig = { soldiers: [{ archetypeId: "assault" }], inventory: {} };
 
-  const getInternalState = (engine: CoreEngine) => (engine as any).state;
+  const getInternalState = (engine: CoreEngine) => engine.getRawState();
 
   it("should definitely fail if VIP dies", () => {
     const engine = new CoreEngine({

@@ -79,7 +79,7 @@ describe("Regression MPLV: Exploration Target Overlaps Objective", () => {
     // Objective O is at (5,5). It is currently NOT visible because it's at distance ~7.
 
     // 1. Move unit closer so objective becomes visible
-    (engine as any).state.units[0].pos = { x: 2.5, y: 2.5 };
+    engine.updateUnit(engine.getRawState().units[0].id, { pos: { x: 2.5, y: 2.5 } });
 
     // 2. Update.
     // updateObjectives should mark it visible.

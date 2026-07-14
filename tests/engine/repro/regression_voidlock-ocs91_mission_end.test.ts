@@ -33,7 +33,7 @@ describe("Mission End Regression (voidlock-ocs91)", () => {
   };
 
   const getInternalState = (engine: CoreEngine): GameState =>
-    (engine as any).state;
+    engine.getRawState();
 
   it("should NOT end RecoverIntel mission until all soldiers are dead or extracted", () => {
     const intelMap: MapDefinition = {

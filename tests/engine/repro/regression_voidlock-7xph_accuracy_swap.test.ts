@@ -21,7 +21,7 @@ describe("Regression 7xph - Accuracy Stats Reset on Weapon Swap", () => {
     spawnPoints: [{ id: "sp1", pos: { x: 8, y: 8 }, radius: 1 }],
   };
 
-  const getInternalState = (engine: CoreEngine) => (engine as any).state;
+  const getInternalState = (engine: CoreEngine) => engine.getRawState();
 
   it("should maintain soldierAim and equipment bonuses when swapping weapons", () => {
     const squadConfig: SquadConfig = {

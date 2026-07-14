@@ -65,14 +65,14 @@ describe("AI Commitment Guard", () => {
 
     // 2. Manually inject an activePlan with priority 2 (Combat-level)
     // and set it to expire in the future.
-    const u1 = (engine as any).state.units[0];
+    const u1 = engine.getRawState().units[0];
     const target = { x: 5, y: 5 };
     const path = (engine as any).pathfinder.findPath({ x: 1, y: 1 }, target, true);
     
     u1.activePlan = {
       behavior: "TestPlan",
       goal: { x: target.x + 0.5, y: target.y + 0.5 },
-      committedUntil: (engine as any).state.t + 5000,
+      committedUntil: engine.getRawState().t + 5000,
       priority: 2, // Combat priority
     };
     // Set state to Moving to simulate a plan in progress
@@ -123,11 +123,11 @@ describe("AI Commitment Guard", () => {
     });
 
     // 2. Manually inject an activePlan with priority 3 (Objective-level)
-    const u1 = (engine as any).state.units[0];
+    const u1 = engine.getRawState().units[0];
     u1.activePlan = {
       behavior: "TestPlan",
       goal: { x: 9.5, y: 9.5 },
-      committedUntil: (engine as any).state.t + 5000,
+      committedUntil: engine.getRawState().t + 5000,
       priority: 3, // Objective priority
     };
 
