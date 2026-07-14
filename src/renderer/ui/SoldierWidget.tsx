@@ -19,8 +19,8 @@ import {
 import { Icons } from "@src/renderer/Icons";
 import { StatDisplayComponent } from "@src/renderer/ui/StatDisplay";
 import { UnitUtils } from "@src/shared/utils/UnitUtils";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 import { computeDisplayWeaponStats, getStatusDisplayInfo } from "./UIHelpers";
 
 export type SoldierWidgetData =
@@ -463,6 +463,12 @@ export function SquadBuilderSoldier(props: {
   );
 }
 
+export interface SoldierWidgetElement extends HTMLElement {
+  __soldierWidgetOptions?: SoldierWidgetOptions;
+  __soldierWidgetListenersAttached?: boolean;
+  __soldierWidgetHash?: string;
+}
+
 export class SoldierWidget {
   public static render(
     data: SoldierWidgetData,
@@ -495,30 +501,31 @@ export class SoldierWidget {
   }
 
   private static applyClickHandlers(container: HTMLElement, options: SoldierWidgetOptions) {
-    (container as any).__soldierWidgetOptions = options;
+    const el = container as SoldierWidgetElement;
+    el.__soldierWidgetOptions = options;
     if (!options.onClick) return;
 
-    if ((container as any).__soldierWidgetListenersAttached) {
+    if (el.__soldierWidgetListenersAttached) {
       return;
     }
 
-    (container as any).__soldierWidgetListenersAttached = true;
-    container.classList.add("clickable");
-    container.tabIndex = 0;
+    el.__soldierWidgetListenersAttached = true;
+    el.classList.add("clickable");
+    el.tabIndex = 0;
 
-    container.addEventListener("click", (e) => {
-      const currentOptions = (container as any).__soldierWidgetOptions;
+    el.addEventListener("click", (e) => {
+      const currentOptions = el.__soldierWidgetOptions;
       currentOptions?.onClick?.(e);
     });
 
-    container.addEventListener("dblclick", (e) => {
-      const currentOptions = (container as any).__soldierWidgetOptions;
+    el.addEventListener("dblclick", (e) => {
+      const currentOptions = el.__soldierWidgetOptions;
       currentOptions?.onDoubleClick?.(e);
     });
 
-    container.addEventListener("keydown", (e) => {
+    el.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
-        const currentOptions = (container as any).__soldierWidgetOptions;
+        const currentOptions = el.__soldierWidgetOptions;
         if (currentOptions?.onClick) {
           currentOptions.onClick(e);
           e.preventDefault();
@@ -589,8 +596,9 @@ export class SoldierWidget {
       parts.push(String(data.recoveryTime));
     }
     if ("activeCommand" in data && data.activeCommand) {
-      parts.push((data.activeCommand as any).label || "");
-      parts.push((data.activeCommand as any).type || "");
+      const cmd = data.activeCommand as { label?: string; type?: string };
+      parts.push(cmd.label || "");
+      parts.push(cmd.type || "");
     }
     if ("commandQueue" in data && data.commandQueue) {
       parts.push(String(data.commandQueue.length));
@@ -609,17 +617,18 @@ export class SoldierWidget {
     parts.push(eq.rightHand || "");
 
     if ("stats" in data && data.stats) {
-      parts.push(String(data.stats.speed || ""));
-      parts.push(String(data.stats.soldierAim || ""));
-      parts.push(String(data.stats.equipmentAccuracyBonus || ""));
-      parts.push(String((data.stats as any).accuracy || ""));
-      parts.push(String((data.stats as any).damage || ""));
+      const stats = data.stats as { speed?: number; soldierAim?: number; equipmentAccuracyBonus?: number; accuracy?: number; damage?: number };
+      parts.push(String(stats.speed || ""));
+      parts.push(String(stats.soldierAim || ""));
+      parts.push(String(stats.equipmentAccuracyBonus || ""));
+      parts.push(String(stats.accuracy || ""));
+      parts.push(String(stats.damage || ""));
     }
     if ("engagementPolicy" in data) {
-      parts.push(String((data as any).engagementPolicy || ""));
+      parts.push(String((data as Record<string, unknown>).engagementPolicy || ""));
     }
     if ("carriedObjectiveId" in data) {
-      parts.push(String((data as any).carriedObjectiveId || ""));
+      parts.push(String((data as Record<string, unknown>).carriedObjectiveId || ""));
     }
 
     return parts.join("|");
@@ -630,23 +639,24 @@ export class SoldierWidget {
     data: SoldierWidgetData,
     options: SoldierWidgetOptions,
   ): void {
+    const el = container as SoldierWidgetElement;
     const hash = SoldierWidget.getSoldierWidgetHash(data, options);
-    if ((container as any).__soldierWidgetHash === hash) {
+    if (el.__soldierWidgetHash === hash) {
       const rawStatus = "status" in data && data.status
         ? data.status
         : "state" in data && data.state
           ? data.state
           : "Healthy";
-      container.classList.toggle("selected", !!options.selected);
-      container.classList.toggle("active", !!options.selected && options.context === "roster");
-      container.classList.toggle("dead", rawStatus === "Dead");
-      container.classList.toggle("wounded", rawStatus === "Wounded");
-      container.classList.toggle("extracted", rawStatus === "Extracted");
+      el.classList.toggle("selected", !!options.selected);
+      el.classList.toggle("active", !!options.selected && options.context === "roster");
+      el.classList.toggle("dead", rawStatus === "Dead");
+      el.classList.toggle("wounded", rawStatus === "Wounded");
+      el.classList.toggle("extracted", rawStatus === "Extracted");
 
-      (container as any).__soldierWidgetOptions = options;
+      el.__soldierWidgetOptions = options;
       return;
     }
-    (container as any).__soldierWidgetHash = hash;
+    el.__soldierWidgetHash = hash;
 
     const rawStatus = "status" in data && data.status
       ? data.status
@@ -654,8 +664,8 @@ export class SoldierWidget {
         ? data.state
         : "Healthy";
 
-    SoldierWidget.applyBaseClasses(container, options, String(rawStatus));
-    SoldierWidget.applyClickHandlers(container, options);
+    SoldierWidget.applyBaseClasses(el, options, String(rawStatus));
+    SoldierWidget.applyClickHandlers(el, options);
 
     const name = getName(data);
     const tacticalNumber = getTacticalNumber(data);
@@ -663,8 +673,8 @@ export class SoldierWidget {
     if (options.prefix) displayName = `${options.prefix}${displayName}`;
     const level = getLevel(data);
 
-    container.innerHTML = "";
-    const content = SoldierWidget.buildContent({ data, options, displayName, level, rawStatus: String(rawStatus), container });
-    if (content) container.appendChild(content);
+    el.innerHTML = "";
+    const content = SoldierWidget.buildContent({ data, options, displayName, level, rawStatus: String(rawStatus), container: el });
+    if (content) el.appendChild(content);
   }
 }

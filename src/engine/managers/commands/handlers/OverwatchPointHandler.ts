@@ -1,18 +1,20 @@
 import type {
-  Unit,
-  OverwatchPointCommand} from "@src/shared/types";
+  Unit} from "@src/shared/types";
 import {
   CommandType,
   UnitState,
   AIProfile
 } from "@src/shared/types";
-import type { IUnitCommandHandler, CommandExecParams } from "../IUnitCommandHandler";
+import type { IUnitCommandHandler, CommandExecParams } from "@src/engine/managers/commands/IUnitCommandHandler";
 
 export class OverwatchPointHandler implements IUnitCommandHandler {
   public type = CommandType.OVERWATCH_POINT;
 
   public execute({ unit, cmd, state, isManual, registry, director }: CommandExecParams): Unit {
-    const overwatchCmd = cmd as OverwatchPointCommand;
+    if (cmd.type !== CommandType.OVERWATCH_POINT) {
+      throw new Error("OverwatchPointHandler: Invalid command type");
+    }
+    const overwatchCmd = cmd;
     let currentUnit = { ...unit };
 
     if (

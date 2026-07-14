@@ -2,14 +2,14 @@ import {
   UnitState,
   CommandType,
   MissionType
-} from "../../../shared/types";
-import type { Unit, GameState, AIPlan } from "../../../shared/types";
-import type { BehaviorContext } from "../../interfaces/AIContext";
-import { MathUtils } from "../../../shared/utils/MathUtils";
+} from "@src/shared/types";
+import type { Unit, GameState, AIPlan } from "@src/shared/types";
+import type { BehaviorContext } from "@src/engine/interfaces/AIContext";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
-import { SPEED_NORMALIZATION_CONST, ITEMS, AI } from "../../config/GameConstants";
-import { Logger } from "../../../shared/Logger";
-import type { GameGrid } from "../../GameGrid";
+import { SPEED_NORMALIZATION_CONST, ITEMS, AI } from "@src/engine/config/GameConstants";
+import { Logger } from "@src/shared/Logger";
+import type { GameGrid } from "@src/engine/GameGrid";
 
 function calcChannelDuration(unit: Unit, baseTime: number): number {
   return baseTime * (SPEED_NORMALIZATION_CONST / unit.stats.speed);

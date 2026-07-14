@@ -1,5 +1,5 @@
 import type { StorageProvider } from "./StorageProvider";
-import { Logger } from "../../shared/Logger";
+import { Logger } from "@src/shared/Logger";
 
 /**
  * StorageProvider implementation using browser's LocalStorage.
@@ -18,7 +18,7 @@ export class LocalStorageProvider implements StorageProvider {
     try {
       const json = localStorage.getItem(key);
       if (json === null) return null;
-      return JSON.parse(json) as T;
+      return JSON.parse(json);
     } catch (e) {
       Logger.error(`LocalStorageProvider: Failed to load key "${key}"`, e);
       return null;

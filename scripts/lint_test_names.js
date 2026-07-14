@@ -46,8 +46,8 @@ for (const file of testFiles) {
   
   // 2. Check directory convention
   let expectedDir = '';
-  if (relativePath.includes('e2e/')) {
-    // E2E tests stay in e2e folder
+  if (relativePath.startsWith('e2e/')) {
+    // E2E tests stay in e2e folder or its subfolders
     expectedDir = 'e2e';
   } else if (relativePath.includes('renderer/')) {
     expectedDir = 'renderer/repro';
@@ -59,9 +59,16 @@ for (const file of testFiles) {
     expectedDir = 'engine/repro';
   }
   
-  if (expectedDir && dir !== expectedDir) {
-    console.error(`Violation (Directory): "${relativePath}" should be under "tests/${expectedDir}"`);
-    violationsCount++;
+  if (expectedDir) {
+    if (expectedDir === 'e2e') {
+      if (!dir.startsWith('e2e')) {
+        console.error(`Violation (Directory): "${relativePath}" should be under "tests/e2e/"`);
+        violationsCount++;
+      }
+    } else if (dir !== expectedDir) {
+      console.error(`Violation (Directory): "${relativePath}" should be under "tests/${expectedDir}"`);
+      violationsCount++;
+    }
   }
 }
 

@@ -122,7 +122,7 @@ export type Archetype = {
   feet?: string;
 };
 
-export { ArchetypeLibrary } from "../../content/libraries";
+export { ArchetypeLibrary } from "@src/content/libraries";
 
 export enum EnemyType {
   XenoMite = "xeno-mite",
@@ -138,7 +138,7 @@ export enum EnemyType {
   Tutorial = "tutorial",
 }
 
-export { EnemyArchetypeLibrary } from "../../content/libraries";
+export { EnemyArchetypeLibrary } from "@src/content/libraries";
 
 export type Enemy = Entity & {
   type: EnemyType;

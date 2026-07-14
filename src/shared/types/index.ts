@@ -3,4 +3,4 @@ export * from "./items";
 export * from "./map";
 export * from "./units";
 export * from "./gamestate";
-export * from "../campaign_types";
+export * from "@src/shared/campaign_types";

@@ -1,5 +1,5 @@
 import type { GameState, Command } from "@src/shared/types";
-import type { IGlobalCommandHandler } from "../../IGlobalCommandHandler";
+import type { IGlobalCommandHandler } from "@src/engine/managers/commands/IGlobalCommandHandler";
 import type { UnitManager } from "@src/engine/managers/UnitManager";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 

@@ -12,8 +12,8 @@ import {
   calculateMapSize,
   calculateSpawnPoints,
 } from "@src/shared/campaign_types";
-import type { GameConfig } from "../ConfigManager";
-import { ConfigManager } from "../ConfigManager";
+import type { GameConfig } from "@src/renderer/ConfigManager";
+import { ConfigManager } from "@src/renderer/ConfigManager";
 import { MapUtility } from "@src/renderer/MapUtility";
 import { MapValidator } from "@src/shared/validation/MapValidator";
 import { MapFactory } from "@src/engine/map/MapFactory";
@@ -24,8 +24,8 @@ import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
 import type { ModalService } from "@src/renderer/ui/ModalService";
 import { Logger } from "@src/shared/Logger";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export class MissionSetupManager {
   public fogOfWarEnabled = ConfigManager.getDefault().fogOfWarEnabled;
@@ -131,7 +131,7 @@ export class MissionSetupManager {
 
     const addToggleListener = (id: string, prop: keyof this) => {
       addListener(id, "change", (el: HTMLInputElement) => {
-        (this as any)[prop] = el.checked;
+        (this as unknown as Record<string, boolean>)[prop as string] = el.checked;
       });
     };
 

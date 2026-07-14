@@ -1,8 +1,8 @@
 import { createElement, Fragment } from "@src/renderer/jsx";
 import type { CampaignTabId, CampaignShellMode } from "./CampaignShell";
 import type { CampaignState, MetaStats } from "@src/shared/campaign_types";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 interface TopBarProps {
   mode: CampaignShellMode;

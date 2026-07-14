@@ -91,7 +91,7 @@ export type EquipmentState = {
   leftHand?: string;
 };
 
-export { ItemLibrary } from "../../content/libraries";
+export { ItemLibrary } from "@src/content/libraries";
 
 export type WeaponType = "Melee" | "Ranged";
 
@@ -107,4 +107,4 @@ export type Weapon = {
   cost: number;
 };
 
-export { WeaponLibrary } from "../../content/libraries";
+export { WeaponLibrary } from "@src/content/libraries";

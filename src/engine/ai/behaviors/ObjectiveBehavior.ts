@@ -1,26 +1,25 @@
 import type {
-  PickupCommand,
   Vector2,
   Objective,
   Unit,
   GameState,
-  AIPlan} from "../../../shared/types";
+  AIPlan} from "@src/shared/types";
 import {
   UnitState,
   CommandType,
   MissionType
-} from "../../../shared/types";
-import type { BehaviorContext, ObjectiveContext, VisibleItem } from "../../interfaces/AIContext";
+} from "@src/shared/types";
+import type { BehaviorContext, ObjectiveContext, VisibleItem } from "@src/engine/interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
-import type { IDirector } from "../../interfaces/IDirector";
+import type { IDirector } from "@src/engine/interfaces/IDirector";
 import {
   isCellVisible,
   isCellDiscovered,
-} from "../../../shared/VisibilityUtils";
-import { MathUtils } from "../../../shared/utils/MathUtils";
-import { MapUtils } from "../../../shared/utils/MapUtils";
-import { Logger } from "../../../shared/Logger";
-import type { GameGrid } from "../../GameGrid";
+} from "@src/shared/VisibilityUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { MapUtils } from "@src/shared/utils/MapUtils";
+import { Logger } from "@src/shared/Logger";
+import type { GameGrid } from "@src/engine/GameGrid";
 
 type ObjContext = BehaviorContext & ObjectiveContext;
 
@@ -112,7 +111,7 @@ function getVisibleItemsFromGrid(ctx: ActionContext): VisibleItem[] {
     })
     .filter((o): o is VisibleItem => o !== null);
 
-  return ([...lootItems, ...objectiveItems] as VisibleItem[]).filter((item) => {
+  return [...lootItems, ...objectiveItems].filter((item) => {
     if ("visible" in item && item.visible) return true;
     const cell = MathUtils.toCellCoord(item.pos);
     return isCellVisible(state, cell.x, cell.y);
@@ -139,7 +138,11 @@ function handleLootCollection(ctx: ActionContext): boolean {
 
   const targetedIds = state.units
     .filter((u) => u.id !== unit.id && u.activeCommand?.type === CommandType.PICKUP)
-    .map((u) => (u.activeCommand as PickupCommand).lootId);
+    .map((u) => {
+      const cmd = u.activeCommand;
+      return cmd && cmd.type === CommandType.PICKUP ? cmd.lootId : "";
+    })
+    .filter((id) => id !== "");
 
   const availableLoot = visibleLoot.filter((l) => {
     if (targetedIds.includes(l.id)) return false;

@@ -1,7 +1,7 @@
 import { InputPriority } from "@src/renderer/types/input";
-import { InputDispatcher } from "../InputDispatcher";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { InputDispatcher } from "@src/renderer/InputDispatcher";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export interface ModalOptions {
   title?: string;

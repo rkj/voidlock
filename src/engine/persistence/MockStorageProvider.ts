@@ -13,7 +13,7 @@ export class MockStorageProvider implements StorageProvider {
   public load<T>(key: string): T | null {
     const json = this.storage.get(key);
     if (json === undefined) return null;
-    return JSON.parse(json) as T;
+    return JSON.parse(json);
   }
 
   public remove(key: string, _deleteFromCloud?: boolean): void {

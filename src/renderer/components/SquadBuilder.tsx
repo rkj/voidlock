@@ -9,8 +9,8 @@ import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { CampaignShell } from "@src/renderer/ui/CampaignShell";
 import type { ModalService } from "@src/renderer/ui/ModalService";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 type DragData =
   | { type: "campaign"; id: string; archetypeId: string }

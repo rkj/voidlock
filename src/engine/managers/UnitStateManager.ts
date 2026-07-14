@@ -1,14 +1,14 @@
 import type {
   GameState,
-  Unit} from "../../shared/types";
+  Unit} from "@src/shared/types";
 import {
   UnitState,
   CommandType,
-} from "../../shared/types";
+} from "@src/shared/types";
 import type { CommandExecutor } from "./CommandExecutor";
 import type { StatsManager } from "./StatsManager";
 import type { LootManager } from "./LootManager";
-import type { IDirector } from "../interfaces/IDirector";
+import type { IDirector } from "@src/engine/interfaces/IDirector";
 
 export interface ProcessChannelingParams {
   unit: Unit;

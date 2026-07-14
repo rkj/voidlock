@@ -1,10 +1,10 @@
-import type { CampaignState, CampaignSoldier } from "../../shared/campaign_types";
+import type { CampaignState, CampaignSoldier } from "@src/shared/campaign_types";
 import {
   DEFAULT_ARCHETYPES,
   CAMPAIGN_DEFAULTS,
-} from "../config/CampaignDefaults";
+} from "@src/engine/config/CampaignDefaults";
 import { SoldierFactory } from "./SoldierFactory";
-import type { PRNG } from "../../shared/PRNG";
+import type { PRNG } from "@src/shared/PRNG";
 
 /**
  * Handles roster-related logic for the campaign.

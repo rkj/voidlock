@@ -1,13 +1,13 @@
 import type {
   MapDefinition,
   IMapValidationResult,
-  Vector2} from "../../shared/types";
+  Vector2} from "@src/shared/types";
 import {
   CellType,
   BoundaryType,
-} from "../../shared/types";
-import type { Direction } from "../Graph";
-import { Graph } from "../Graph";
+} from "@src/shared/types";
+import type { Direction } from "@src/engine/Graph";
+import { Graph } from "@src/engine/Graph";
 
 type GraphType = InstanceType<typeof Graph>;
 

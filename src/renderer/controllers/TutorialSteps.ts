@@ -1,7 +1,7 @@
-import type { TutorialManager } from "./TutorialManager";
+import type { TutorialManager, TutorialSelection } from "./TutorialManager";
 import { GameState } from "@src/shared/types";
-import { t, getCurrentLocale } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t, getCurrentLocale } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export interface AdvisorAction {
   label: string;
@@ -19,16 +19,12 @@ export interface AdvisorMessage {
   actions?: AdvisorAction[];
 }
 
-export interface TutorialSelection {
-  pendingAction?: string | null;
-}
-
 export interface TutorialStep {
   id: string;
   directive: string;
   directiveMobile?: string;
   highlightTarget?: { selector?: string; cell?: { x: number; y: number } };
-  dynamicHighlight?: (state: GameState, menuState: string, selection: any) => { selector?: string; cell?: { x: number; y: number } } | null;
+  dynamicHighlight?: (state: GameState, menuState: string, selection: TutorialSelection) => { selector?: string; cell?: { x: number; y: number } } | null;
   condition: (state: GameState, manager: TutorialManager) => boolean;
   message?: AdvisorMessage;
   onEnter?: (manager: TutorialManager, state: GameState) => void;

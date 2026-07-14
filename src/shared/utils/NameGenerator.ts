@@ -1,4 +1,4 @@
-import type { PRNG } from "../PRNG";
+import type { PRNG } from "@src/shared/PRNG";
 
 export const FIRST_NAMES = [
   "Kyle",

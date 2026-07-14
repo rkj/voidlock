@@ -1,6 +1,6 @@
-import type { MapDefinition } from "../types/map";
-import { MapDefinitionSchema } from "../schemas/map";
-import { Logger } from "../Logger";
+import type { MapDefinition } from "@src/shared/types/map";
+import { MapDefinitionSchema } from "@src/shared/schemas/map";
+import { Logger } from "@src/shared/Logger";
 
 export interface MapValidationResult {
   success: boolean;
@@ -23,7 +23,7 @@ export class MapValidator {
       Logger.warn("MapValidator: Invalid map data:", errorMsg);
       return { success: false, error: errorMsg };
     }
-    return { success: true, data: result.data as MapDefinition };
+    return { success: true, data: result.data };
   }
 
   /**

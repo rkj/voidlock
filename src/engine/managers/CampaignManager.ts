@@ -1,1 +1,1 @@
-export * from "../campaign/CampaignManager";
+export * from "@src/engine/campaign/CampaignManager";

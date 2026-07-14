@@ -1,12 +1,12 @@
 import type {
   Unit,
   Command,
-  GameState} from "../../shared/types";
+  GameState} from "@src/shared/types";
 import {
   CommandType
-} from "../../shared/types";
-import type { Pathfinder } from "../Pathfinder";
-import type { IDirector } from "../interfaces/IDirector";
+} from "@src/shared/types";
+import type { Pathfinder } from "@src/engine/Pathfinder";
+import type { IDirector } from "@src/engine/interfaces/IDirector";
 import { UnitCommandRegistry } from "./commands/UnitCommandRegistry";
 import { MoveToHandler } from "./commands/handlers/MoveToHandler";
 import { EscortUnitHandler } from "./commands/handlers/EscortUnitHandler";

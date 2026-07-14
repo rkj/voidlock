@@ -10,6 +10,7 @@ export default defineConfig({
   test: {
     environment: "node",
     globals: true,
+    maxWorkers: 2,
     include: ["tests/**/*.test.ts"],
     exclude: ["node_modules", "dist", "tests/e2e"],
     onConsoleLog(log: string, type: 'stdout' | 'stderr'): boolean | void {

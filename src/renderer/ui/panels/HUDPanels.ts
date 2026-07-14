@@ -8,8 +8,8 @@ import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import type { UIBinder } from "@src/renderer/ui/UIBinder";
-import { t } from "../../i18n";
-import { I18nKeys } from "../../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 /**
  * Deployed from HUDManager as part of ADR 0052.

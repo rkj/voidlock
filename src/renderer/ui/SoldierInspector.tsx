@@ -15,8 +15,8 @@ import { Icons } from "@src/renderer/Icons";
 import { StatDisplayComponent } from "@src/renderer/ui/StatDisplay";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import { SPEED_NORMALIZATION_CONST } from "@src/shared/constants";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 import type { ModalService } from "@src/renderer/ui/ModalService";
 

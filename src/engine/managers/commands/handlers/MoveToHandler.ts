@@ -1,11 +1,10 @@
 import type {
-  Unit,
-  MoveCommand} from "@src/shared/types";
+  Unit} from "@src/shared/types";
 import {
   CommandType,
   UnitState
 } from "@src/shared/types";
-import type { IUnitCommandHandler, CommandExecParams } from "../IUnitCommandHandler";
+import type { IUnitCommandHandler, CommandExecParams } from "@src/engine/managers/commands/IUnitCommandHandler";
 import type { Pathfinder } from "@src/engine/Pathfinder";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 
@@ -13,9 +12,11 @@ export class MoveToHandler implements IUnitCommandHandler {
   public type = CommandType.MOVE_TO;
 
   constructor(private pathfinder: Pathfinder) {}
-
   public execute({ unit, cmd, isManual }: CommandExecParams): Unit {
-    const moveCmd = cmd as MoveCommand;
+    if (cmd.type !== CommandType.MOVE_TO) {
+      throw new Error("MoveToHandler: Invalid command type");
+    }
+    const moveCmd = cmd;
     const currentUnit = { ...unit };
 
     if (

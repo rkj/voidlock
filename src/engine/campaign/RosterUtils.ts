@@ -1,6 +1,6 @@
-import type { CampaignSoldier } from "../../shared/campaign_types";
-import { SOLDIER_NAMES } from "../config/SoldierNames";
-import type { PRNG } from "../../shared/PRNG";
+import type { CampaignSoldier } from "@src/shared/campaign_types";
+import { SOLDIER_NAMES } from "@src/engine/config/SoldierNames";
+import type { PRNG } from "@src/shared/PRNG";
 
 /**
  * Utility functions for roster management.

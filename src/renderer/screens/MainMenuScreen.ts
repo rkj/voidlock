@@ -1,4 +1,4 @@
-import type { InputDispatcher } from "../InputDispatcher";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
 import { BaseScreen } from "./BaseScreen";
 
 export class MainMenuScreen extends BaseScreen {

@@ -2,18 +2,18 @@ import type {
   GameState,
   Unit,
   Enemy,
-  Attacker} from "../../shared/types";
+  Attacker} from "@src/shared/types";
 import {
   UnitState,
   CommandType,
   WeaponLibrary
-} from "../../shared/types";
-import type { LineOfSight } from "../LineOfSight";
-import type { PRNG } from "../../shared/PRNG";
+} from "@src/shared/types";
+import type { LineOfSight } from "@src/engine/LineOfSight";
+import type { PRNG } from "@src/shared/PRNG";
 import type { StatsManager } from "./StatsManager";
-import { isCellVisible } from "../../shared/VisibilityUtils";
-import { MathUtils } from "../../shared/utils/MathUtils";
-import { COMBAT } from "../config/GameConstants";
+import { isCellVisible } from "@src/shared/VisibilityUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { COMBAT } from "@src/engine/config/GameConstants";
 
 export interface HandleAttackParams {
   attacker: Attacker;

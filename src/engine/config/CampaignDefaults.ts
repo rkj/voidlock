@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import pkg from "../../../package.json";
 
 export const DEFAULT_ARCHETYPES = ["assault", "medic", "scout"] as const;

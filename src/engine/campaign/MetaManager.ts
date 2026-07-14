@@ -1,8 +1,8 @@
-import type { MetaStats } from "../../shared/campaign_types";
-import type { StorageProvider } from "../persistence/StorageProvider";
-import { CAMPAIGN_DEFAULTS } from "../config/CampaignDefaults";
-import { MetaStatsSchema } from "../../shared/schemas";
-import { Logger } from "../../shared/Logger";
+import type { MetaStats } from "@src/shared/campaign_types";
+import type { StorageProvider } from "@src/engine/persistence/StorageProvider";
+import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
+import { MetaStatsSchema } from "@src/shared/schemas";
+import { Logger } from "@src/shared/Logger";
 
 const STORAGE_KEY = CAMPAIGN_DEFAULTS.META_STORAGE_KEY;
 
@@ -26,9 +26,9 @@ export class MetaManager {
       const data = this.storage.load<unknown>(STORAGE_KEY);
       const result = MetaStatsSchema.safeParse(data || {});
       if (result.success) {
-        return result.data as MetaStats;
-      } 
-        Logger.warn(
+        return result.data;
+      }
+      Logger.warn(
           "MetaManager: Validation failed, using defaults.",
           result.error.format(),
         );

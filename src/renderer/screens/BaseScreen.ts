@@ -1,9 +1,9 @@
-import type { InputDispatcher } from "../InputDispatcher";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
 import type { ShortcutInfo } from "@src/renderer/types/input";
 import { InputPriority } from "@src/renderer/types/input";
-import { UIUtils } from "../utils/UIUtils";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { UIUtils } from "@src/renderer/utils/UIUtils";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export abstract class BaseScreen {
   protected container: HTMLElement;

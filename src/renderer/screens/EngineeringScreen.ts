@@ -1,7 +1,7 @@
 import type { MetaManager } from "@src/renderer/campaign/MetaManager";
-import type { InputDispatcher } from "../InputDispatcher";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 import { BaseScreen } from "./BaseScreen";
 
 export interface EngineeringScreenConfig {

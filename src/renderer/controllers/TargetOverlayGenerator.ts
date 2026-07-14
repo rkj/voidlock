@@ -13,8 +13,8 @@ import {
 import type { RoomDiscoveryManager } from "./RoomDiscoveryManager";
 import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export type OverlayType =
   | "CELL"
@@ -103,7 +103,7 @@ export class TargetOverlayGenerator {
     return options;
   }
 
-  private static _cachedMap: any = null;
+  private static _cachedMap: GameState["map"] | null = null;
   private static _cachedIntersections: { x: number; y: number; connections: number }[] = [];
 
   private static generateIntersection(gameState: GameState): OverlayOption[] {

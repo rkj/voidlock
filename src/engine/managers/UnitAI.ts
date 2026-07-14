@@ -1,25 +1,25 @@
 import type {
   GameState,
   Unit,
-  Door} from "../../shared/types";
+  Door} from "@src/shared/types";
 import {
   UnitState
-} from "../../shared/types";
-import type { GameGrid } from "../GameGrid";
-import type { LineOfSight } from "../LineOfSight";
-import { VipAI } from "../ai/VipAI";
-import type { PRNG } from "../../shared/PRNG";
-import type { Behavior } from "../ai/behaviors/Behavior";
-import { VipBehavior } from "../ai/behaviors/VipBehavior";
-import { SafetyBehavior } from "../ai/behaviors/SafetyBehavior";
-import { InteractionBehavior } from "../ai/behaviors/InteractionBehavior";
-import { CombatBehavior } from "../ai/behaviors/CombatBehavior";
-import { ObjectiveBehavior } from "../ai/behaviors/ObjectiveBehavior";
-import { ExplorationBehavior } from "../ai/behaviors/ExplorationBehavior";
-import { isCellDiscovered } from "../../shared/VisibilityUtils";
-import type { IDirector } from "../interfaces/IDirector";
-import type { AIContext } from "../interfaces/AIContext";
-import { Logger } from "../../shared/Logger";
+} from "@src/shared/types";
+import type { GameGrid } from "@src/engine/GameGrid";
+import type { LineOfSight } from "@src/engine/LineOfSight";
+import { VipAI } from "@src/engine/ai/VipAI";
+import type { PRNG } from "@src/shared/PRNG";
+import type { Behavior } from "@src/engine/ai/behaviors/Behavior";
+import { VipBehavior } from "@src/engine/ai/behaviors/VipBehavior";
+import { SafetyBehavior } from "@src/engine/ai/behaviors/SafetyBehavior";
+import { InteractionBehavior } from "@src/engine/ai/behaviors/InteractionBehavior";
+import { CombatBehavior } from "@src/engine/ai/behaviors/CombatBehavior";
+import { ObjectiveBehavior } from "@src/engine/ai/behaviors/ObjectiveBehavior";
+import { ExplorationBehavior } from "@src/engine/ai/behaviors/ExplorationBehavior";
+import { isCellDiscovered } from "@src/shared/VisibilityUtils";
+import type { IDirector } from "@src/engine/interfaces/IDirector";
+import type { AIContext } from "@src/engine/interfaces/AIContext";
+import { Logger } from "@src/shared/Logger";
 
 export interface UnitAIProcessParams {
   unit: Unit;

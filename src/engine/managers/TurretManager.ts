@@ -1,8 +1,8 @@
-import type { GameState, Enemy } from "../../shared/types";
-import type { LineOfSight } from "../LineOfSight";
-import type { PRNG } from "../../shared/PRNG";
+import type { GameState, Enemy } from "@src/shared/types";
+import type { LineOfSight } from "@src/engine/LineOfSight";
+import type { PRNG } from "@src/shared/PRNG";
 import type { CombatManager } from "./CombatManager";
-import { MathUtils } from "../../shared/utils/MathUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export class TurretManager {
   constructor(private los: LineOfSight) {}

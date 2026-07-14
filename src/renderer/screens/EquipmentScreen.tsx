@@ -11,10 +11,10 @@ import { NameGenerator } from "@src/shared/utils/NameGenerator";
 import { PRNG } from "@src/shared/PRNG";
 import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
-import type { InputDispatcher } from "../InputDispatcher";
-import { FocusManager } from "../utils/FocusManager";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
+import { FocusManager } from "@src/renderer/utils/FocusManager";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 import { BaseScreen } from "./BaseScreen";
 
 import type { ModalService } from "@src/renderer/ui/ModalService";
@@ -699,14 +699,7 @@ export class EquipmentScreen extends BaseScreen {
                 if (current > 0) {
                   const s = this.isCampaign ? this.manager.getState() : null;
                   if (s) {
-                    if (typeof this.manager.refundScrap === "function") {
-                      this.manager.refundScrap(item.cost);
-                    } else {
-                      s.scrap += item.cost;
-                      if (typeof (this.manager as any).save === "function") {
-                        (this.manager as any).save();
-                      }
-                    }
+                    this.manager.refundScrap(item.cost);
                   }
                   this.config.inventory[item.id] = current - 1;
                   this.render();

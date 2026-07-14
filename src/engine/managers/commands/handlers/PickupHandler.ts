@@ -1,18 +1,20 @@
 import type {
-  Unit,
-  PickupCommand} from "@src/shared/types";
+  Unit} from "@src/shared/types";
 import {
   CommandType,
   UnitState
 } from "@src/shared/types";
-import type { IUnitCommandHandler, CommandExecParams } from "../IUnitCommandHandler";
+import type { IUnitCommandHandler, CommandExecParams } from "@src/engine/managers/commands/IUnitCommandHandler";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export class PickupHandler implements IUnitCommandHandler {
   public type = CommandType.PICKUP;
 
   public execute({ unit, cmd, state, isManual, registry, director }: CommandExecParams): Unit {
-    const pickupCmd = cmd as PickupCommand;
+    if (cmd.type !== CommandType.PICKUP) {
+      throw new Error("PickupHandler: Invalid command type");
+    }
+    const pickupCmd = cmd;
     let currentUnit = { ...unit };
 
     if (

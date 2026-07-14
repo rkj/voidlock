@@ -7,10 +7,10 @@ import type { NavigationOrchestrator } from "./NavigationOrchestrator";
 import type { UIOrchestrator } from "./UIOrchestrator";
 import type { GameClient } from "@src/engine/GameClient";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
-import type { HUDManager } from "../ui/HUDManager";
-import type { MenuController } from "../MenuController";
+import type { HUDManager } from "@src/renderer/ui/HUDManager";
+import type { MenuController } from "@src/renderer/MenuController";
 import { Logger } from "@src/shared/Logger";
-import type { ModalService } from "../ui/ModalService";
+import type { ModalService } from "@src/renderer/ui/ModalService";
 import { MapValidator } from "@src/shared/validation/MapValidator";
 import prologueMap from "@src/content/maps/prologue.json";
 

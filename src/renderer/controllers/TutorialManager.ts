@@ -1,23 +1,23 @@
 import type { GameClient } from "@src/engine/GameClient";
 import type { GameState} from "@src/shared/types";
 import { MissionType } from "@src/shared/types";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 import type { ScreenId } from "@src/renderer/ScreenManager";
 import { Logger } from "@src/shared/Logger";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import type { Vector2 } from "@src/shared/types/geometry";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
-import type { Renderer } from "../Renderer";
+import type { Renderer } from "@src/renderer/Renderer";
 import { getPrologueSteps } from "./TutorialSteps";
 import type { TutorialStep, AdvisorMessage, AdvisorAction } from "./TutorialSteps";
 export type { TutorialStep, AdvisorMessage, AdvisorAction };
 
 export interface TutorialSelection {
-  pendingAction: unknown;
-  pendingItemId: unknown;
-  pendingTargetId: unknown;
-  pendingMode: unknown;
+  pendingAction: string | null;
+  pendingItemId: string | null;
+  pendingTargetId: string | null;
+  pendingMode: string | null;
 }
 
 interface TutorialMenuController {
@@ -406,7 +406,7 @@ export class TutorialManager {
       if (!step.dynamicHighlight) return;
 
       const menuState = this.menuController.menuState;
-      const selection = {
+      const selection: TutorialSelection = {
           pendingAction: this.menuController.selection.pendingAction,
           pendingItemId: this.menuController.selection.pendingItemId,
           pendingTargetId: this.menuController.selection.pendingTargetId,

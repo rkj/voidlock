@@ -4,20 +4,20 @@ import type {
   Vector2,
   GameState,
   UseItemCommand,
-  MapDefinition} from "../shared/types";
+  MapDefinition} from "@src/shared/types";
 import {
   EnemyType,
   EnemyArchetypeLibrary,
   CellType,
   UnitState,
   MissionType,
-} from "../shared/types";
-import type { PRNG } from "../shared/PRNG";
+} from "@src/shared/types";
+import type { PRNG } from "@src/shared/PRNG";
 import type { IDirector, ItemEffectHandler } from "./interfaces/IDirector";
 import {
   DIRECTOR,
 } from "./config/GameConstants";
-import { MathUtils } from "../shared/utils/MathUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 import { StatsManager } from "./managers/StatsManager";
 
 export interface DirectorDeps {

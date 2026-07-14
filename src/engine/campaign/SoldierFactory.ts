@@ -1,6 +1,6 @@
-import type { CampaignSoldier } from "../../shared/campaign_types";
-import { ArchetypeLibrary } from "../../shared/types";
-import type { PRNG } from "../../shared/PRNG";
+import type { CampaignSoldier } from "@src/shared/campaign_types";
+import { ArchetypeLibrary } from "@src/shared/types";
+import type { PRNG } from "@src/shared/PRNG";
 import { RosterUtils } from "./RosterUtils";
 
 /**
@@ -28,15 +28,21 @@ export class SoldierFactory {
     }
 
     const prng = options.prng;
-    if (!options.id && !prng) {
-      throw new Error("SoldierFactory: PRNG is required for deterministic ID generation when no ID is provided.");
+    let finalId = options.id;
+    if (!finalId) {
+      if (!prng) {
+        throw new Error("SoldierFactory: PRNG is required for deterministic ID generation when no ID is provided.");
+      }
+      finalId = `soldier_${Math.floor(prng.next() * 1000000)}`;
     }
 
-    const finalId =
-      options.id ||
-      `soldier_${Math.floor(prng!.next() * 1000000)}`;
-    const finalName =
-      options.name || RosterUtils.getRandomName(existingRoster, prng!);
+    let finalName = options.name;
+    if (!finalName) {
+      if (!prng) {
+        throw new Error("SoldierFactory: PRNG is required for random name generation when no name is provided.");
+      }
+      finalName = RosterUtils.getRandomName(existingRoster, prng);
+    }
 
     return {
       id: finalId,

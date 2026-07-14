@@ -2,13 +2,13 @@ import type {
   CampaignState,
   CampaignNode,
   MissionReport,
-  SoldierMissionResult} from "../../shared/campaign_types";
+  SoldierMissionResult} from "@src/shared/campaign_types";
 import {
   calculateLevel,
   STAT_BOOSTS,
-} from "../../shared/campaign_types";
-import { XP_REWARDS } from "../config/GameConstants";
-import { CAMPAIGN_DEFAULTS } from "../config/CampaignDefaults";
+} from "@src/shared/campaign_types";
+import { XP_REWARDS } from "@src/engine/config/GameConstants";
+import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 
 /**
  * Handles mission result processing and campaign progression.

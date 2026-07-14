@@ -8,10 +8,11 @@ export class InputDispatcher {
   private nextOrder: number = 0;
 
   public constructor() {
-    if ((window as any).__INPUT_DISPATCHER_INSTANCE__) {
-      (window as any).__INPUT_DISPATCHER_INSTANCE__.destroy();
+    const existing = Reflect.get(window, "__INPUT_DISPATCHER_INSTANCE__") as { destroy: () => void } | undefined;
+    if (existing) {
+      existing.destroy();
     }
-    (window as any).__INPUT_DISPATCHER_INSTANCE__ = this;
+    Reflect.set(window, "__INPUT_DISPATCHER_INSTANCE__", this);
 
     this.handleKeyDownBound = this.handleKeyDown.bind(this);
     this.handleMouseDownBound = this.handleMouseDown.bind(this);

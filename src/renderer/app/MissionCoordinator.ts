@@ -17,10 +17,10 @@ import type { GameClient } from "@src/engine/GameClient";
 import type { ScreenManager } from "@src/renderer/ScreenManager";
 import type { MenuController } from "@src/renderer/MenuController";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
-import type { ThemeManager } from "../ThemeManager";
-import type { AssetManager } from "../visuals/AssetManager";
+import type { ThemeManager } from "@src/renderer/ThemeManager";
+import type { AssetManager } from "@src/renderer/visuals/AssetManager";
 
-import { ConfigManager } from "../ConfigManager";
+import { ConfigManager } from "@src/renderer/ConfigManager";
 
 export interface MissionCoordinatorConfig {
   campaignShell: CampaignShell;

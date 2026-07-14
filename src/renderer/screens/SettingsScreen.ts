@@ -1,18 +1,18 @@
-import { ConfigManager } from "../ConfigManager";
-import type { GlobalConfig } from "../ConfigManager";
-import { UnitStyleSelector } from "../components/UnitStyleSelector";
+import { ConfigManager } from "@src/renderer/ConfigManager";
+import type { GlobalConfig } from "@src/renderer/ConfigManager";
+import { UnitStyleSelector } from "@src/renderer/components/UnitStyleSelector";
 import { Logger, LogLevel } from "@src/shared/Logger";
-import type { InputDispatcher } from "../InputDispatcher";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
 import type { ShortcutInfo } from "@src/renderer/types/input";
-import type { ThemeManager } from "../ThemeManager";
+import type { ThemeManager } from "@src/renderer/ThemeManager";
 import type { CloudSyncService } from "@src/services/CloudSyncService";
-import type { ModalService } from "../ui/ModalService";
+import type { ModalService } from "@src/renderer/ui/ModalService";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
-import { t, getAvailableLocales, setLocale } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t, getAvailableLocales, setLocale } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 import { BaseScreen } from "./BaseScreen";
 
-import type { AssetManager } from "../visuals/AssetManager";
+import type { AssetManager } from "@src/renderer/visuals/AssetManager";
 
 export interface SettingsScreenConfig {
   containerId: string;

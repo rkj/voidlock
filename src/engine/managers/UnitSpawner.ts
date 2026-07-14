@@ -2,14 +2,14 @@ import type {
   MapDefinition,
   Unit,
   SquadConfig,
-  Vector2} from "../../shared/types";
+  Vector2} from "@src/shared/types";
 import {
   UnitState,
   ArchetypeLibrary,
-} from "../../shared/types";
-import type { PRNG } from "../../shared/PRNG";
-import { MathUtils } from "../../shared/utils/MathUtils";
-import { MapUtils } from "../../shared/utils/MapUtils";
+} from "@src/shared/types";
+import type { PRNG } from "@src/shared/PRNG";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { MapUtils } from "@src/shared/utils/MapUtils";
 import { StatsManager } from "./StatsManager";
 
 export class UnitSpawner {

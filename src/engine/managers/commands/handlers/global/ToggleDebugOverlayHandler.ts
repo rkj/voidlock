@@ -4,7 +4,7 @@ import type {
 import {
   CommandType
 } from "@src/shared/types";
-import type { IGlobalCommandHandler } from "../../IGlobalCommandHandler";
+import type { IGlobalCommandHandler } from "@src/engine/managers/commands/IGlobalCommandHandler";
 
 export class ToggleDebugOverlayHandler implements IGlobalCommandHandler<ToggleDebugOverlayCommand> {
   public readonly type = CommandType.TOGGLE_DEBUG_OVERLAY;

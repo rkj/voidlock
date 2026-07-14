@@ -1,8 +1,8 @@
-import type { Vector2, Door} from "../shared/types";
-import { CellType, BoundaryType } from "../shared/types";
+import type { Vector2, Door} from "@src/shared/types";
+import { CellType, BoundaryType } from "@src/shared/types";
 import type { Graph, Boundary } from "./Graph";
 import { UNIT_RADIUS } from "./config/GameConstants";
-import { MathUtils } from "../shared/utils/MathUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export interface UpdateVisibleCellsParams {
   origin: Vector2;

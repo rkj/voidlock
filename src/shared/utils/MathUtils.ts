@@ -1,4 +1,4 @@
-import type { Vector2 } from "../types/geometry";
+import type { Vector2 } from "@src/shared/types/geometry";
 
 export class MathUtils {
   /**

@@ -1,6 +1,6 @@
-import type { Unit, Vector2 } from "../../shared/types";
-import type { GameGrid } from "../GameGrid";
-import { MathUtils } from "../../shared/utils/MathUtils";
+import type { Unit, Vector2 } from "@src/shared/types";
+import type { GameGrid } from "@src/engine/GameGrid";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export interface EscortSlot {
   targetCell: Vector2;

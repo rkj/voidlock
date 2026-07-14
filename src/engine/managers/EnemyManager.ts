@@ -1,25 +1,25 @@
 import type {
   GameState,
   Enemy,
-  Door} from "../../shared/types";
+  Door} from "@src/shared/types";
 import {
   EnemyType,
   EnemyArchetypeLibrary,
   UnitState
-} from "../../shared/types";
-import type { GameGrid } from "../GameGrid";
-import type { Pathfinder } from "../Pathfinder";
-import type { LineOfSight } from "../LineOfSight";
-import type { PRNG } from "../../shared/PRNG";
-import type { IEnemyAI} from "../ai/EnemyAI";
-import { SwarmMeleeAI } from "../ai/EnemyAI";
-import { RangedKiteAI } from "../ai/RangedKiteAI";
+} from "@src/shared/types";
+import type { GameGrid } from "@src/engine/GameGrid";
+import type { Pathfinder } from "@src/engine/Pathfinder";
+import type { LineOfSight } from "@src/engine/LineOfSight";
+import type { PRNG } from "@src/shared/PRNG";
+import type { IEnemyAI} from "@src/engine/ai/EnemyAI";
+import { SwarmMeleeAI } from "@src/engine/ai/EnemyAI";
+import { RangedKiteAI } from "@src/engine/ai/RangedKiteAI";
 import type { CombatManager } from "./CombatManager";
 import type { MovementManager } from "./MovementManager";
 import {
   SCRAP_REWARDS,
-} from "../config/GameConstants";
-import { MathUtils } from "../../shared/utils/MathUtils";
+} from "@src/engine/config/GameConstants";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export interface EnemyUpdateParams {
   state: GameState;

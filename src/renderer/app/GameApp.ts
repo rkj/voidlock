@@ -17,26 +17,27 @@ import type {
 import {
   calculateSpawnPoints
 } from "@src/shared/campaign_types";
+// eslint-disable-next-line no-restricted-imports
 import pkg from "../../../package.json";
-import { ConfigManager } from "../ConfigManager";
+import { ConfigManager } from "@src/renderer/ConfigManager";
 import { CampaignFlowCoordinator } from "./CampaignFlowCoordinator";
-import { CampaignScreen } from "../screens/CampaignScreen";
-import { DebriefScreen } from "../screens/DebriefScreen";
-import { EquipmentScreen } from "../screens/EquipmentScreen";
-import { MissionSetupScreen } from "../screens/MissionSetupScreen";
-import { CampaignSummaryScreen } from "../screens/CampaignSummaryScreen";
-import { StatisticsScreen } from "../screens/StatisticsScreen";
-import { EngineeringScreen } from "../screens/EngineeringScreen";
-import { SettingsScreen } from "../screens/SettingsScreen";
-import { MainMenuScreen } from "../screens/MainMenuScreen";
-import { SquadBuilder } from "../components/SquadBuilder";
-import { GlobalShortcuts } from "../GlobalShortcuts";
+import { CampaignScreen } from "@src/renderer/screens/CampaignScreen";
+import { DebriefScreen } from "@src/renderer/screens/DebriefScreen";
+import { EquipmentScreen } from "@src/renderer/screens/EquipmentScreen";
+import { MissionSetupScreen } from "@src/renderer/screens/MissionSetupScreen";
+import { CampaignSummaryScreen } from "@src/renderer/screens/CampaignSummaryScreen";
+import { StatisticsScreen } from "@src/renderer/screens/StatisticsScreen";
+import { EngineeringScreen } from "@src/renderer/screens/EngineeringScreen";
+import { SettingsScreen } from "@src/renderer/screens/SettingsScreen";
+import { MainMenuScreen } from "@src/renderer/screens/MainMenuScreen";
+import { SquadBuilder } from "@src/renderer/components/SquadBuilder";
+import { GlobalShortcuts } from "@src/renderer/GlobalShortcuts";
 import { AppServiceRegistry } from "./AppServiceRegistry";
-import type { Renderer } from "../Renderer";
+import type { Renderer } from "@src/renderer/Renderer";
 import { Logger } from "@src/shared/Logger";
-import type { AdvisorOverlay } from "../ui/AdvisorOverlay";
-import { t, applyLocale } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import type { AdvisorOverlay } from "@src/renderer/ui/AdvisorOverlay";
+import { t, applyLocale } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 const VERSION = pkg.version;
 

@@ -1,4 +1,4 @@
-import { ConfigManager } from "../ConfigManager";
+import { ConfigManager } from "@src/renderer/ConfigManager";
 import { type I18nKey, I18nKeys } from "./keys";
 export { type I18nKey, I18nKeys };
 import { enCorporate } from "./locales/en-corporate";
@@ -18,16 +18,19 @@ const locales: Record<string, LocaleData> = {
 let currentLocaleId = "en-corporate";
 let currentLocaleData = locales[currentLocaleId];
 
-function resolvePath(obj: any, path: string): any {
-  return path.split(".").reduce((acc, part) => {
-    return acc && acc[part] !== undefined ? acc[part] : undefined;
+function resolvePath(obj: unknown, path: string): unknown {
+  return path.split(".").reduce<unknown>((acc, part) => {
+    if (acc && typeof acc === "object" && part in acc) {
+      return (acc as Record<string, unknown>)[part];
+    }
+    return undefined;
   }, obj);
 }
 
 /**
  * Translates a key to the current locale.
  */
-export function t(key: I18nKey, params?: Record<string, any>): string {
+export function t(key: I18nKey, params?: Record<string, unknown>): string {
   let text = currentLocaleData[key] || (enStandard as LocaleData)[key] || key;
   if (params) {
     text = text.replace(/\{([^}]+)\}/g, (match: string, path: string) => {

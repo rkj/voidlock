@@ -1,13 +1,13 @@
 import type {
   MapDefinition,
   Grid,
-  CanMoveParams} from "../shared/types";
+  CanMoveParams} from "@src/shared/types";
 import {
   CellType,
   BoundaryType,
-} from "../shared/types";
+} from "@src/shared/types";
 import { Graph } from "./Graph";
-import { MathUtils } from "../shared/utils/MathUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export type { CanMoveParams };
 

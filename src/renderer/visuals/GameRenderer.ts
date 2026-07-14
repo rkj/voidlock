@@ -14,7 +14,7 @@ import { UnitLayer } from "./UnitLayer";
 import { EffectLayer } from "./EffectLayer";
 import { OverlayLayer } from "./OverlayLayer";
 import { Graph } from "@src/engine/Graph";
-import type { ThemeManager } from "../ThemeManager";
+import type { ThemeManager } from "@src/renderer/ThemeManager";
 import type { AssetManager } from "./AssetManager";
 
 export interface GameRendererConfig {

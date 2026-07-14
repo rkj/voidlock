@@ -1,8 +1,8 @@
 import type { GameClient } from "@src/engine/GameClient";
-import type { MenuController } from "../MenuController";
-import type { HUDManager } from "../ui/HUDManager";
+import type { MenuController } from "@src/renderer/MenuController";
+import type { HUDManager } from "@src/renderer/ui/HUDManager";
 import type { MissionRunner } from "./MissionRunner";
-import type { Renderer } from "../Renderer";
+import type { Renderer } from "@src/renderer/Renderer";
 import type { Unit, Vector2 } from "@src/shared/types";
 import { UnitState, CommandType } from "@src/shared/types";
 import { MathUtils } from "@src/shared/utils/MathUtils";

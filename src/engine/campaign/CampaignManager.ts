@@ -4,13 +4,13 @@ import type { GameRules } from "@src/shared/campaign_types";
 import { Logger } from "@src/shared/Logger";
 import { PRNG } from "@src/shared/PRNG";
 import { MapGeneratorType } from "@src/shared/types";
-import type { StorageProvider } from "../persistence/StorageProvider";
-import { SectorMapGenerator } from "../generators/SectorMapGenerator";
+import type { StorageProvider } from "@src/engine/persistence/StorageProvider";
+import { SectorMapGenerator } from "@src/engine/generators/SectorMapGenerator";
 import { RosterManager } from "./RosterManager";
 import { MissionReconciler } from "./MissionReconciler";
 import { EventManager } from "./EventManager";
 import { MetaManager } from "./MetaManager";
-import { CAMPAIGN_DEFAULTS } from "../config/CampaignDefaults";
+import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 
 const STORAGE_KEY: string = CAMPAIGN_DEFAULTS.STORAGE_KEY;
 
@@ -39,15 +39,15 @@ export class CampaignManager {
     const cloned = structuredClone(data);
 
     if (cloned && typeof cloned === "object") {
-      const stateObj = cloned as any;
-      if (!stateObj.version) {
-        stateObj.version = "1.0.0";
+      if (!Reflect.get(cloned, "version")) {
+        Reflect.set(cloned, "version", "1.0.0");
       }
-      if (stateObj.seed === undefined) {
-        stateObj.seed = 0;
+      if (Reflect.get(cloned, "seed") === undefined) {
+        Reflect.set(cloned, "seed", 0);
       }
-      if (!stateObj.rules) {
-        stateObj.rules = {
+      const rules = Reflect.get(cloned, "rules");
+      if (!rules || typeof rules !== "object") {
+        Reflect.set(cloned, "rules", {
           mode: "Custom",
           difficulty: "Clone",
           deathRule: "Clone",
@@ -61,28 +61,28 @@ export class CampaignManager {
           enemyGrowthPerMission: 1.0,
           economyMode: "Open",
           skipPrologue: false,
-        };
+        });
       } else {
         // Handle partial rules
-        if (!stateObj.rules.mode) stateObj.rules.mode = "Custom";
-        if (!stateObj.rules.difficulty) stateObj.rules.difficulty = "Clone";
-        if (!stateObj.rules.deathRule) stateObj.rules.deathRule = "Clone";
-        if (stateObj.rules.allowTacticalPause === undefined) stateObj.rules.allowTacticalPause = true;
-        if (!stateObj.rules.mapGeneratorType) stateObj.rules.mapGeneratorType = "DenseShip";
-        if (stateObj.rules.difficultyScaling === undefined) stateObj.rules.difficultyScaling = 1.0;
-        if (stateObj.rules.resourceScarcity === undefined) stateObj.rules.resourceScarcity = 1.0;
-        if (stateObj.rules.startingScrap === undefined) stateObj.rules.startingScrap = 500;
-        if (stateObj.rules.mapGrowthRate === undefined) stateObj.rules.mapGrowthRate = 0.5;
-        if (stateObj.rules.baseEnemyCount === undefined) stateObj.rules.baseEnemyCount = 3;
-        if (stateObj.rules.enemyGrowthPerMission === undefined) stateObj.rules.enemyGrowthPerMission = 1.0;
-        if (!stateObj.rules.economyMode) stateObj.rules.economyMode = "Open";
-        if (stateObj.rules.skipPrologue === undefined) stateObj.rules.skipPrologue = false;
+        if (!Reflect.get(rules, "mode")) Reflect.set(rules, "mode", "Custom");
+        if (!Reflect.get(rules, "difficulty")) Reflect.set(rules, "difficulty", "Clone");
+        if (!Reflect.get(rules, "deathRule")) Reflect.set(rules, "deathRule", "Clone");
+        if (Reflect.get(rules, "allowTacticalPause") === undefined) Reflect.set(rules, "allowTacticalPause", true);
+        if (!Reflect.get(rules, "mapGeneratorType")) Reflect.set(rules, "mapGeneratorType", "DenseShip");
+        if (Reflect.get(rules, "difficultyScaling") === undefined) Reflect.set(rules, "difficultyScaling", 1.0);
+        if (Reflect.get(rules, "resourceScarcity") === undefined) Reflect.set(rules, "resourceScarcity", 1.0);
+        if (Reflect.get(rules, "startingScrap") === undefined) Reflect.set(rules, "startingScrap", 500);
+        if (Reflect.get(rules, "mapGrowthRate") === undefined) Reflect.set(rules, "mapGrowthRate", 0.5);
+        if (Reflect.get(rules, "baseEnemyCount") === undefined) Reflect.set(rules, "baseEnemyCount", 3);
+        if (Reflect.get(rules, "enemyGrowthPerMission") === undefined) Reflect.set(rules, "enemyGrowthPerMission", 1.0);
+        if (!Reflect.get(rules, "economyMode")) Reflect.set(rules, "economyMode", "Open");
+        if (Reflect.get(rules, "skipPrologue") === undefined) Reflect.set(rules, "skipPrologue", false);
       }
-      if (!stateObj.nodes) {
-        stateObj.nodes = [];
+      if (!Reflect.get(cloned, "nodes")) {
+        Reflect.set(cloned, "nodes", []);
       }
-      if (!stateObj.roster) {
-        stateObj.roster = [];
+      if (!Reflect.get(cloned, "roster")) {
+        Reflect.set(cloned, "roster", []);
       }
     }
 
@@ -530,7 +530,7 @@ export class CampaignManager {
     this.save();
   }
 
-  public applyEventChoice(nodeId: string, choice: import("../../shared/campaign_types").EventChoice, prng: import("../../shared/PRNG").PRNG): { text: string; ambush: boolean } {
+  public applyEventChoice(nodeId: string, choice: import("@src/shared/campaign_types").EventChoice, prng: import("@src/shared/PRNG").PRNG): { text: string; ambush: boolean } {
     if (!this.state) return { text: "", ambush: false };
     const em = new EventManager();
     const result = em.applyEventChoice({ state: this.state, nodeId, choice, prng });

@@ -1,5 +1,5 @@
 import type { MapDefinition, Vector2, Objective, Enemy } from "@src/shared/types";
-import { CENTER_OFFSET } from "../constants";
+import { CENTER_OFFSET } from "@src/shared/constants";
 
 /**
  * Common map-related utility functions.

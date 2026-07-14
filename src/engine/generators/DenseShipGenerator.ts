@@ -2,12 +2,12 @@ import type {
   MapDefinition,
   Cell,
   Vector2,
-} from "../../shared/types";
-import { CellType, BoundaryType } from "../../shared/types";
-import { PRNG } from "../../shared/PRNG";
-import { Graph } from "../Graph";
+} from "@src/shared/types";
+import { CellType, BoundaryType } from "@src/shared/types";
+import { PRNG } from "@src/shared/PRNG";
+import { Graph } from "@src/engine/Graph";
 import { GeneratorUtils } from "./GeneratorUtils";
-import { MathUtils } from "../../shared/utils/MathUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 import { GridShipGeneratorBase } from "./GridShipGeneratorBase";
 
 type GenCellType = "Void" | "Corridor" | "Room";

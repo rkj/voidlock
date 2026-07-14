@@ -2,7 +2,7 @@ import type { Vector2 } from "./geometry";
 import type { LootItem, Mine, Turret } from "./items";
 import type { MapDefinition, Objective, MapGeneratorType } from "./map";
 import type { Command, Enemy, SquadConfig, Unit, UnitStyle } from "./units";
-import type { CampaignNodeType } from "../campaign_types";
+import type { CampaignNodeType } from "@src/shared/campaign_types";
 
 export enum EngineMode {
   Simulation = "Simulation",

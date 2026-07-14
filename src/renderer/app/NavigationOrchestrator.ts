@@ -1,30 +1,30 @@
-import type { ScreenManager, ScreenId } from "../ScreenManager";
-import type { CampaignShell, CampaignTabId, CampaignShellMode } from "../ui/CampaignShell";
+import type { ScreenManager, ScreenId } from "@src/renderer/ScreenManager";
+import type { CampaignShell, CampaignTabId, CampaignShellMode } from "@src/renderer/ui/CampaignShell";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
-import type { ThemeManager } from "../ThemeManager";
+import type { ThemeManager } from "@src/renderer/ThemeManager";
 import type { MissionSetupManager } from "./MissionSetupManager";
-import type { SquadBuilder } from "../components/SquadBuilder";
+import type { SquadBuilder } from "@src/renderer/components/SquadBuilder";
 import type { CampaignNode } from "@src/shared/campaign_types";
 import type { SquadConfig } from "@src/shared/types";
 import { MissionType } from "@src/shared/types";
-import type { MainMenuScreen } from "../screens/MainMenuScreen";
-import type { CampaignScreen } from "../screens/CampaignScreen";
-import type { DebriefScreen } from "../screens/DebriefScreen";
-import type { EquipmentScreen } from "../screens/EquipmentScreen";
-import type { MissionSetupScreen } from "../screens/MissionSetupScreen";
-import type { CampaignSummaryScreen } from "../screens/CampaignSummaryScreen";
-import type { StatisticsScreen } from "../screens/StatisticsScreen";
-import type { EngineeringScreen } from "../screens/EngineeringScreen";
-import type { SettingsScreen } from "../screens/SettingsScreen";
-import type { ModalService } from "../ui/ModalService";
-import { EventModal, OutcomeModal } from "../ui/EventModal";
+import type { MainMenuScreen } from "@src/renderer/screens/MainMenuScreen";
+import type { CampaignScreen } from "@src/renderer/screens/CampaignScreen";
+import type { DebriefScreen } from "@src/renderer/screens/DebriefScreen";
+import type { EquipmentScreen } from "@src/renderer/screens/EquipmentScreen";
+import type { MissionSetupScreen } from "@src/renderer/screens/MissionSetupScreen";
+import type { CampaignSummaryScreen } from "@src/renderer/screens/CampaignSummaryScreen";
+import type { StatisticsScreen } from "@src/renderer/screens/StatisticsScreen";
+import type { EngineeringScreen } from "@src/renderer/screens/EngineeringScreen";
+import type { SettingsScreen } from "@src/renderer/screens/SettingsScreen";
+import type { ModalService } from "@src/renderer/ui/ModalService";
+import { EventModal, OutcomeModal } from "@src/renderer/ui/EventModal";
 import { PRNG } from "@src/shared/PRNG";
 import { CampaignEvents } from "@src/content/CampaignEvents";
-import type { TutorialManager } from "../controllers/TutorialManager";
+import type { TutorialManager } from "@src/renderer/controllers/TutorialManager";
 import { Logger } from "@src/shared/Logger";
 
-import { I18nKeys } from "../i18n/keys";
-import { t } from "../i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { t } from "@src/renderer/i18n";
 
 export interface NavigationScreens {
   mainMenu: MainMenuScreen;

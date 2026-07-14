@@ -1,6 +1,6 @@
-import type { MapDefinition} from "../../../shared/types";
-import { CellType, BoundaryType } from "../../../shared/types";
-import { Graph } from "../../Graph";
+import type { MapDefinition} from "@src/shared/types";
+import { CellType, BoundaryType } from "@src/shared/types";
+import { Graph } from "@src/engine/Graph";
 
 // Helper to convert MapDefinition to an adjacency list for graph traversal
 export function mapToAdjacencyList(map: MapDefinition): Map<string, string[]> {

@@ -8,7 +8,7 @@ import {
   UnitState,
   ItemLibrary
 } from "@src/shared/types";
-import type { IUnitCommandHandler, CommandExecParams } from "../IUnitCommandHandler";
+import type { IUnitCommandHandler, CommandExecParams } from "@src/engine/managers/commands/IUnitCommandHandler";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import {
@@ -21,7 +21,10 @@ export class UseItemHandler implements IUnitCommandHandler {
   public type = CommandType.USE_ITEM;
 
   public execute({ unit, cmd, state, isManual, registry, director }: CommandExecParams): Unit {
-    const useItemCmd = cmd as UseItemCommand;
+    if (cmd.type !== CommandType.USE_ITEM) {
+      throw new Error("UseItemHandler: Invalid command type");
+    }
+    const useItemCmd = cmd;
     let currentUnit = { ...unit };
 
     if (

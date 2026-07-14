@@ -3,10 +3,10 @@ import {
   EnemyArchetypeSchema,
   ItemSchema,
   WeaponSchema,
-} from "../shared/schemas/libraries";
-import type { Archetype } from "../shared/types/units";
-import { AIProfile, EnemyType } from "../shared/types/units";
-import type { Item, Weapon } from "../shared/types/items";
+} from "@src/shared/schemas/libraries";
+import type { Archetype } from "@src/shared/types/units";
+import { AIProfile, EnemyType } from "@src/shared/types/units";
+import type { Item, Weapon } from "@src/shared/types/items";
 
 // --- Archetype Library ---
 const rawArchetypeLibrary = {

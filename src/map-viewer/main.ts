@@ -1,6 +1,6 @@
 import { MapRenderer } from "./MapRenderer";
-import type { MapDefinition } from "../shared/types";
-import { ThemeManager } from "../renderer/ThemeManager";
+import type { MapDefinition } from "@src/shared/types";
+import { ThemeManager } from "@src/renderer/ThemeManager";
 
 const mapInput = document.getElementById("map-input") as HTMLTextAreaElement;
 const loadBtn = document.getElementById("load-btn") as HTMLButtonElement;

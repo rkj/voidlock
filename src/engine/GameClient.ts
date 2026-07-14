@@ -10,16 +10,16 @@ import type {
   CommandLogEntry,
   MapGenerationConfig,
   CampaignNodeType,
-  CoreEngineConfig} from "../shared/types";
+  CoreEngineConfig} from "@src/shared/types";
 import {
   MapGeneratorType,
   UnitStyle,
   MissionType,
   CommandType,
   EngineMode,
-} from "../shared/types";
+} from "@src/shared/types";
 import type { MapFactory } from "./map/MapFactory";
-import { Logger } from "../shared/Logger";
+import { Logger } from "@src/shared/Logger";
 
 // Factory type for creating MapFactory instances based on config
 type MapGeneratorFactory = (config: MapGenerationConfig) => MapFactory;
@@ -234,6 +234,10 @@ export class GameClient {
   }
 
   private static resolveInitConfig(cfg: GameClientInitConfig) {
+    const defaultSquadConfig: SquadConfig = { soldiers: [], inventory: {} };
+    const defaultCommandLog: CommandLogEntry[] = [];
+    const defaultInitialSnapshots: GameState[] = [];
+
     return {
       seed: cfg.seed,
       mapGeneratorType: cfg.mapGeneratorType,
@@ -243,7 +247,7 @@ export class GameClient {
       agentControlEnabled: cfg.agentControlEnabled ?? true,
       unitStyle: cfg.unitStyle ?? UnitStyle.TacticalIcons,
       themeId: cfg.themeId ?? "default",
-      squadConfig: cfg.squadConfig ?? ({ soldiers: [], inventory: {} } as SquadConfig),
+      squadConfig: cfg.squadConfig ?? defaultSquadConfig,
       missionType: cfg.missionType ?? MissionType.Default,
       width: cfg.width ?? 16,
       height: cfg.height ?? 16,
@@ -254,7 +258,7 @@ export class GameClient {
       startPaused: cfg.startPaused ?? false,
       allowTacticalPause: cfg.allowTacticalPause ?? true,
       mode: cfg.mode ?? EngineMode.Simulation,
-      commandLog: cfg.commandLog ?? ([] as CommandLogEntry[]),
+      commandLog: cfg.commandLog ?? defaultCommandLog,
       campaignNodeId: cfg.campaignNodeId,
       targetTick: cfg.targetTick ?? 0,
       baseEnemyCount: cfg.baseEnemyCount ?? 3,
@@ -266,7 +270,7 @@ export class GameClient {
       skipDeployment: cfg.skipDeployment ?? true,
       debugSnapshots: cfg.debugSnapshots ?? false,
       debugSnapshotInterval: cfg.debugSnapshotInterval ?? 0,
-      initialSnapshots: cfg.initialSnapshots ?? ([] as GameState[]),
+      initialSnapshots: cfg.initialSnapshots ?? defaultInitialSnapshots,
     };
   }
 

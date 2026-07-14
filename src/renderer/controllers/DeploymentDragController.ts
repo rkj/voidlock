@@ -1,7 +1,7 @@
 import type { GameState } from "@src/shared/types";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
-import type { InputManagerConfig } from "../InputManager";
+import type { InputManagerConfig } from "@src/renderer/InputManager";
 
 export class DeploymentDragController {
   private draggingUnitId: string | null = null;

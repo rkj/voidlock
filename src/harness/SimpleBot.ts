@@ -1,6 +1,6 @@
 import type { Bot } from "./Bot";
-import type { GameState, Command} from "../shared/types";
-import { CommandType, UnitState } from "../shared/types";
+import type { GameState, Command} from "@src/shared/types";
+import { CommandType, UnitState } from "@src/shared/types";
 
 export class SimpleBot implements Bot {
   act(state: GameState): Command | null {

@@ -1,5 +1,5 @@
-import type { GameState, Vector2 } from "../../shared/types";
-import { SCRAP_REWARDS, MISSION_SCALING } from "../config/GameConstants";
+import type { GameState, Vector2 } from "@src/shared/types";
+import { SCRAP_REWARDS, MISSION_SCALING } from "@src/engine/config/GameConstants";
 
 export class LootManager {
   /**

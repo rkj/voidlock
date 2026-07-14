@@ -1,8 +1,8 @@
-import type { IMovableEntity, Door } from "../../shared/types";
-import { UnitState } from "../../shared/types";
-import type { GameGrid } from "../GameGrid";
-import { SPEED_NORMALIZATION_CONST, MOVEMENT } from "../config/GameConstants";
-import { MathUtils } from "../../shared/utils/MathUtils";
+import type { IMovableEntity, Door } from "@src/shared/types";
+import { UnitState } from "@src/shared/types";
+import type { GameGrid } from "@src/engine/GameGrid";
+import { SPEED_NORMALIZATION_CONST, MOVEMENT } from "@src/engine/config/GameConstants";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export class MovementManager {
   constructor(private gameGrid: GameGrid) {}

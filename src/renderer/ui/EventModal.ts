@@ -1,9 +1,9 @@
 import type {
   CampaignEventDefinition,
   EventChoice,
-} from "../../shared/campaign_types";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+} from "@src/shared/campaign_types";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 import type { ModalService, ModalInstance } from "./ModalService";
 
 export class EventModal {

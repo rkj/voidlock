@@ -3,11 +3,11 @@ import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
 import type { GameClient } from "@src/engine/GameClient";
 import { UnitStyle } from "@src/shared/types";
 import { ReplayController } from "@src/renderer/controllers/ReplayController";
-import type { InputDispatcher } from "../InputDispatcher";
-import type { ThemeManager } from "../ThemeManager";
-import type { AssetManager } from "../visuals/AssetManager";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
+import type { ThemeManager } from "@src/renderer/ThemeManager";
+import type { AssetManager } from "@src/renderer/visuals/AssetManager";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 import { BaseScreen } from "./BaseScreen";
 
 export interface DebriefScreenConfig {

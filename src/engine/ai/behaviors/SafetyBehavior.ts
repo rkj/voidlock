@@ -3,21 +3,21 @@ import type {
   Unit,
   GameState,
   Door,
-  AIPlan} from "../../../shared/types";
+  AIPlan} from "@src/shared/types";
 import {
   UnitState,
   CommandType
-} from "../../../shared/types";
-import type { BehaviorContext, AIContext } from "../../interfaces/AIContext";
+} from "@src/shared/types";
+import type { BehaviorContext, AIContext } from "@src/engine/interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
-import type { IDirector } from "../../interfaces/IDirector";
-import { isCellVisible, isCellDiscovered } from "../../../shared/VisibilityUtils";
-import { MathUtils } from "../../../shared/utils/MathUtils";
-import type { LineOfSight } from "../../LineOfSight";
-import type { GameGrid } from "../../GameGrid";
-import { Logger } from "../../../shared/Logger";
+import type { IDirector } from "@src/engine/interfaces/IDirector";
+import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import type { LineOfSight } from "@src/engine/LineOfSight";
+import type { GameGrid } from "@src/engine/GameGrid";
+import { Logger } from "@src/shared/Logger";
 import { calculateTravelTimeMs } from "./BehaviorUtils";
-import { AI } from "../../config/GameConstants";
+import { AI } from "@src/engine/config/GameConstants";
 
 interface ThreatEntry {
   enemy: { pos: Vector2; hp: number };

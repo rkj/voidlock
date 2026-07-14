@@ -4,6 +4,7 @@ import * as fs from "fs";
 import * as path from "path";
 
 let browser: Browser | null = null;
+const openPages: Page[] = [];
 
 export async function getBrowser(): Promise<Browser> {
   if (browser) return browser;
@@ -24,10 +25,23 @@ export async function getBrowser(): Promise<Browser> {
   return browser;
 }
 
+export async function closePage(page: Page) {
+  const index = openPages.indexOf(page);
+  if (index !== -1) {
+    openPages.splice(index, 1);
+  }
+  try {
+    const context = page.browserContext();
+    await page.close();
+    await context.close();
+  } catch (e) {}
+}
+
 export async function closeBrowser() {
-  if (browser) {
-    await browser.close();
-    browser = null;
+  // Close all open pages/contexts to free memory, but keep the browser instance alive!
+  const pagesCopy = [...openPages];
+  for (const page of pagesCopy) {
+    await closePage(page);
   }
 }
 
@@ -35,6 +49,8 @@ export async function getNewPage(): Promise<Page> {
   const browser = await getBrowser();
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
+  
+  openPages.push(page);
   
   // Set viewport
   await page.setViewport({ width: 1024, height: 768 });
@@ -66,8 +82,4 @@ export async function getNewPage(): Promise<Page> {
   };
   
   return page;
-}
-
-export async function closePage(page: Page) {
-  await page.close();
 }

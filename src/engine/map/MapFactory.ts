@@ -9,25 +9,25 @@ import type {
   SpawnPoint,
   Vector2,
   ObjectiveDefinition,
-  IMapValidationResult} from "../../shared/types";
+  IMapValidationResult} from "@src/shared/types";
 import {
   MapGeneratorType,
   CellType,
   BoundaryType
-} from "../../shared/types";
-import { TreeShipGenerator } from "../generators/TreeShipGenerator";
-import { SpaceshipGenerator } from "../generators/SpaceshipGenerator";
-import { DenseShipGenerator } from "../generators/DenseShipGenerator";
-import type { Direction } from "../Graph";
-import { Graph } from "../Graph";
-import type { GraphCell } from "../Graph";
+} from "@src/shared/types";
+import { TreeShipGenerator } from "@src/engine/generators/TreeShipGenerator";
+import { SpaceshipGenerator } from "@src/engine/generators/SpaceshipGenerator";
+import { DenseShipGenerator } from "@src/engine/generators/DenseShipGenerator";
+import type { Direction } from "@src/engine/Graph";
+import { Graph } from "@src/engine/Graph";
+import type { GraphCell } from "@src/engine/Graph";
 import { MapSanitizer } from "./MapSanitizer";
 import { MapValidator } from "./MapValidator";
-import { PRNG } from "../../shared/PRNG";
+import { PRNG } from "@src/shared/PRNG";
 import {
   PlacementValidator,
   OccupantType,
-} from "../generators/PlacementValidator";
+} from "@src/engine/generators/PlacementValidator";
 
 export class MapFactory {
   private config: MapGenerationConfig;
@@ -499,14 +499,22 @@ export class MapFactory {
     }
 
     const cells: Cell[] = [];
-    const ctx = {
-      walls: [] as WallDefinition[],
-      doors: [] as Door[],
-      spawnPoints: [] as SpawnPoint[],
-      objectives: [] as ObjectiveDefinition[],
-      squadSpawns: [] as Vector2[],
-      extraction: undefined as Vector2 | undefined,
-      squadSpawn: undefined as Vector2 | undefined,
+    const ctx: {
+      walls: WallDefinition[];
+      doors: Door[];
+      spawnPoints: SpawnPoint[];
+      objectives: ObjectiveDefinition[];
+      squadSpawns: Vector2[];
+      extraction: Vector2 | undefined;
+      squadSpawn: Vector2 | undefined;
+    } = {
+      walls: [],
+      doors: [],
+      spawnPoints: [],
+      objectives: [],
+      squadSpawns: [],
+      extraction: undefined,
+      squadSpawn: undefined,
     };
 
     for (let y = 0; y < height; y++) {

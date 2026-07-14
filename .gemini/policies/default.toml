@@ -39,7 +39,16 @@ modes = ["default", "plan", "autoEdit"]
 
 [[rule]]
 toolName = "run_shell_command"
-commandPrefix = ["git status", "jj diff", "jj log", "jj show", "jj status"]
+commandPrefix = [
+  "git status",
+  "jj diff",
+  "jj log",
+  "jj show",
+  "jj status",
+  "jj bookmark",
+  "jj commit",
+  "jj restore",
+]
 decision = "allow"
 priority = 100
 modes = ["default", "plan", "autoEdit"]
@@ -59,6 +68,9 @@ commandPrefix = [
   "npx ts-node",
   "npx vite build",
   "npx vitest",
+  "node scripts",
+  "rm scripts",
+  "python3 scripts",
 ]
 decision = "allow"
 priority = 100
@@ -77,6 +89,11 @@ commandPrefix = [
   "tail",
   "tree",
   "wc",
+  "cut",
+  "diff",
+  "find",
+  "sort",
+  "uniq",
 ]
 decision = "allow"
 priority = 100
@@ -88,6 +105,9 @@ commandPrefix = [
   "br list",
   "br show",
   "br ready",
+  "br update",
+  "br close",
+  "br",
 ]
 decision = "allow"
 priority = 100

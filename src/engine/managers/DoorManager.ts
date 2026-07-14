@@ -1,7 +1,7 @@
-import type { GameState, Door} from "../../shared/types";
-import { UnitState, BoundaryType } from "../../shared/types";
-import type { GameGrid } from "../GameGrid";
-import { MathUtils } from "../../shared/utils/MathUtils";
+import type { GameState, Door} from "@src/shared/types";
+import { UnitState, BoundaryType } from "@src/shared/types";
+import type { GameGrid } from "@src/engine/GameGrid";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export class DoorManager {
   private doors: Map<string, Door>;

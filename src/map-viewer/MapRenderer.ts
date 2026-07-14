@@ -1,7 +1,7 @@
-import type { MapDefinition} from "../shared/types";
-import { CellType, BoundaryType } from "../shared/types";
-import { Graph } from "../engine/Graph";
-import type { ThemeManager } from "../renderer/ThemeManager";
+import type { MapDefinition} from "@src/shared/types";
+import { CellType, BoundaryType } from "@src/shared/types";
+import { Graph } from "@src/engine/Graph";
+import type { ThemeManager } from "@src/renderer/ThemeManager";
 
 export class MapRenderer {
   private ctx: CanvasRenderingContext2D;

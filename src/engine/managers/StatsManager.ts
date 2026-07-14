@@ -1,10 +1,10 @@
-import type { Unit, UnitStats } from "../../shared/types";
+import type { Unit, UnitStats } from "@src/shared/types";
 import {
   ArchetypeLibrary,
   ItemLibrary,
   WeaponLibrary,
-} from "../../shared/types";
-import { SPEED_NORMALIZATION_CONST } from "../config/GameConstants";
+} from "@src/shared/types";
+import { SPEED_NORMALIZATION_CONST } from "@src/engine/config/GameConstants";
 
 export class StatsManager {
   public static normalizeFireRate(baseFireRate: number, speed: number): number {

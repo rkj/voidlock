@@ -1,11 +1,11 @@
 import type {
   CampaignNode,
   CampaignNodeType,
-  GameRules} from "../../shared/types";
+  GameRules} from "@src/shared/types";
 import {
   MissionType,
-} from "../../shared/types";
-import { PRNG } from "../../shared/PRNG";
+} from "@src/shared/types";
+import { PRNG } from "@src/shared/PRNG";
 
 export interface SectorMapOptions {
   layers?: number;

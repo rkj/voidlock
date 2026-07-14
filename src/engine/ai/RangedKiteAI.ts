@@ -3,10 +3,10 @@ import type {
   Unit,
   Vector2,
   Grid,
-  GameState} from "../../shared/types";
-import type { Pathfinder } from "../Pathfinder";
+  GameState} from "@src/shared/types";
+import type { Pathfinder } from "@src/engine/Pathfinder";
 import { BaseEnemyAI } from "./EnemyAI";
-import { MathUtils } from "../../shared/utils/MathUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export class RangedKiteAI extends BaseEnemyAI {
   constructor() {

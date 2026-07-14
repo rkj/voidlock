@@ -3,9 +3,9 @@ import type {
   Cell,
   Vector2,
   Direction,
-} from "../../shared/types";
-import { CellType } from "../../shared/types";
-import { PRNG } from "../../shared/PRNG";
+} from "@src/shared/types";
+import { CellType } from "@src/shared/types";
+import { PRNG } from "@src/shared/PRNG";
 import { GeneratorUtils } from "./GeneratorUtils";
 
 import { GridShipGeneratorBase } from "./GridShipGeneratorBase";

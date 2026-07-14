@@ -1,10 +1,10 @@
-import type { GameState, Enemy, Unit, Grid } from "../../shared/types";
-import { UnitState } from "../../shared/types";
-import type { Pathfinder } from "../Pathfinder";
-import type { PRNG } from "../../shared/PRNG";
-import type { LineOfSight } from "../LineOfSight";
-import { MathUtils } from "../../shared/utils/MathUtils";
-import { AI } from "../config/GameConstants";
+import type { GameState, Enemy, Unit, Grid } from "@src/shared/types";
+import { UnitState } from "@src/shared/types";
+import type { Pathfinder } from "@src/engine/Pathfinder";
+import type { PRNG } from "@src/shared/PRNG";
+import type { LineOfSight } from "@src/engine/LineOfSight";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { AI } from "@src/engine/config/GameConstants";
 
 export interface ThinkParams {
   enemy: Enemy;

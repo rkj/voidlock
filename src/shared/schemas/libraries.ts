@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AIProfile, EnemyType } from "../types/units";
+import { AIProfile, EnemyType } from "@src/shared/types/units";
 
 export const ArchetypeSchema = z.object({
   id: z.string(),

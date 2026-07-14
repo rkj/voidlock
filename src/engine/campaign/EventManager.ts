@@ -1,9 +1,9 @@
 import type {
   CampaignState,
   EventChoice,
-} from "../../shared/campaign_types";
-import type { PRNG } from "../../shared/PRNG";
-import { MissionType } from "../../shared/types";
+} from "@src/shared/campaign_types";
+import type { PRNG } from "@src/shared/PRNG";
+import { MissionType } from "@src/shared/types";
 import { MissionReconciler } from "./MissionReconciler";
 import { SoldierFactory } from "./SoldierFactory";
 

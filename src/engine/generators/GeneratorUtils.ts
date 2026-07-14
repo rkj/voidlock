@@ -1,8 +1,8 @@
-import type { Cell, ObjectiveDefinition, SpawnPoint, Vector2 } from "../../shared/types";
-import { CellType } from "../../shared/types";
-import type { PRNG } from "../../shared/PRNG";
+import type { Cell, ObjectiveDefinition, SpawnPoint, Vector2 } from "@src/shared/types";
+import { CellType } from "@src/shared/types";
+import type { PRNG } from "@src/shared/PRNG";
 import { PlacementValidator, OccupantType } from "./PlacementValidator";
-import { MathUtils } from "../../shared/utils/MathUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export class GeneratorUtils {
   /**
@@ -40,11 +40,28 @@ export class GeneratorUtils {
       if (!cells || cells.length === 0) continue;
 
       const c = cells[prng.nextInt(0, cells.length - 1)];
-      objectives.push({
-        id: `obj-${objectives.length + 1}`,
-        kind,
-        targetCell: { x: c.x, y: c.y },
-      } as ObjectiveDefinition);
+      let objDef: ObjectiveDefinition;
+      if (kind === "Recover") {
+        objDef = {
+          id: `obj-${objectives.length + 1}`,
+          kind: "Recover",
+          targetCell: { x: c.x, y: c.y },
+        };
+      } else if (kind === "Kill") {
+        objDef = {
+          id: `obj-${objectives.length + 1}`,
+          kind: "Kill",
+          targetEnemyId: "",
+          targetCell: { x: c.x, y: c.y },
+        };
+      } else {
+        objDef = {
+          id: `obj-${objectives.length + 1}`,
+          kind: "Escort",
+          targetCell: { x: c.x, y: c.y },
+        };
+      }
+      objectives.push(objDef);
       placementValidator.occupy(c, OccupantType.Objective, rid);
       placed++;
     }
@@ -57,11 +74,28 @@ export class GeneratorUtils {
         if (placed >= count) break;
         const rid = `room-forced-obj-${c.x}-${c.y}`;
         c.roomId = rid;
-        objectives.push({
-          id: `obj-${objectives.length + 1}`,
-          kind,
-          targetCell: { x: c.x, y: c.y },
-        } as ObjectiveDefinition);
+        let objDef: ObjectiveDefinition;
+        if (kind === "Recover") {
+          objDef = {
+            id: `obj-${objectives.length + 1}`,
+            kind: "Recover",
+            targetCell: { x: c.x, y: c.y },
+          };
+        } else if (kind === "Kill") {
+          objDef = {
+            id: `obj-${objectives.length + 1}`,
+            kind: "Kill",
+            targetEnemyId: "",
+            targetCell: { x: c.x, y: c.y },
+          };
+        } else {
+          objDef = {
+            id: `obj-${objectives.length + 1}`,
+            kind: "Escort",
+            targetCell: { x: c.x, y: c.y },
+          };
+        }
+        objectives.push(objDef);
         placementValidator.occupy(c, OccupantType.Objective, rid);
         placed++;
       }
@@ -167,8 +201,12 @@ export class GeneratorUtils {
     cells.forEach((c) => {
       if (c.type === CellType.Floor && c.roomId) {
         if (excludeCorridors && c.roomId.startsWith("corridor-")) return;
-        if (!roomsMap.has(c.roomId)) roomsMap.set(c.roomId, []);
-        roomsMap.get(c.roomId)!.push(c);
+        let roomCells = roomsMap.get(c.roomId);
+        if (!roomCells) {
+          roomCells = [];
+          roomsMap.set(c.roomId, roomCells);
+        }
+        roomCells.push(c);
       }
     });
     return roomsMap;

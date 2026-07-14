@@ -1,16 +1,18 @@
 import type {
-  Unit,
-  SetEngagementCommand} from "@src/shared/types";
+  Unit} from "@src/shared/types";
 import {
   CommandType
 } from "@src/shared/types";
-import type { IUnitCommandHandler, CommandExecParams } from "../IUnitCommandHandler";
+import type { IUnitCommandHandler, CommandExecParams } from "@src/engine/managers/commands/IUnitCommandHandler";
 
 export class SetEngagementHandler implements IUnitCommandHandler {
   public type = CommandType.SET_ENGAGEMENT;
 
   public execute({ unit, cmd }: CommandExecParams): Unit {
-    const engagementCmd = cmd as SetEngagementCommand;
+    if (cmd.type !== CommandType.SET_ENGAGEMENT) {
+      throw new Error("SetEngagementHandler: Invalid command type");
+    }
+    const engagementCmd = cmd;
     const currentUnit = { ...unit };
 
     currentUnit.engagementPolicy = engagementCmd.mode;

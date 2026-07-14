@@ -4,7 +4,7 @@ import {
   type Direction,
   type MapDefinition,
   type Vector2,
-} from "../shared/types";
+} from "@src/shared/types";
 
 export type { Direction };
 

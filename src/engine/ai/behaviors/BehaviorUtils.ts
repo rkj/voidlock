@@ -2,14 +2,14 @@ import type {
   Vector2,
   GameState,
   Unit,
-  Door} from "../../../shared/types";
+  Door} from "@src/shared/types";
 import {
   UnitState
-} from "../../../shared/types";
-import type { GameGrid } from "../../GameGrid";
-import { isCellDiscovered } from "../../../shared/VisibilityUtils";
-import { MathUtils } from "../../../shared/utils/MathUtils";
-import { SPEED_NORMALIZATION_CONST } from "../../config/GameConstants";
+} from "@src/shared/types";
+import type { GameGrid } from "@src/engine/GameGrid";
+import { isCellDiscovered } from "@src/shared/VisibilityUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { SPEED_NORMALIZATION_CONST } from "@src/engine/config/GameConstants";
 
 export function calculateTravelTimeMs(unit: Unit, distance: number): number {
   if (unit.stats.speed <= 0) return 0;

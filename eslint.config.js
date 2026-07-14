@@ -42,8 +42,14 @@ export default tseslint.config(
       "max-lines-per-function": ["warn", { max: 150, skipBlankLines: true, skipComments: true }],
 
       // ── Type safety ──
-      "@typescript-eslint/no-explicit-any": "warn",
-      "@typescript-eslint/no-non-null-assertion": "warn",
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "no-restricted-imports": ["error", {
+        patterns: [{
+          group: ["../*"],
+          message: "Use @src/ instead of relative parent imports."
+        }]
+      }],
       "@typescript-eslint/no-unsafe-assignment": "off", // too noisy with existing code
       "@typescript-eslint/no-unsafe-member-access": "off",
       "@typescript-eslint/no-unsafe-call": "off",
@@ -102,6 +108,24 @@ export default tseslint.config(
       "@typescript-eslint/restrict-plus-operands": "off",
       "@typescript-eslint/no-base-to-string": "off",
       "no-case-declarations": "off",
+    },
+  },
+
+  // ── Engine & Shared strict type assertions ───────────────────
+  {
+    files: [
+      "src/engine/**/*.ts",
+      "src/engine/**/*.tsx",
+      "src/shared/**/*.ts",
+      "src/shared/**/*.tsx"
+    ],
+    ignores: [
+      "**/tests/**"
+    ],
+    rules: {
+      "@typescript-eslint/consistent-type-assertions": ["error", {
+        assertionStyle: "never"
+      }],
     },
   },
 

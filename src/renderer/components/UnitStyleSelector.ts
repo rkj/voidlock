@@ -1,8 +1,8 @@
 import { UnitStyle } from "@src/shared/types";
-import type { AssetManager } from "../visuals/AssetManager";
-import type { ThemeManager } from "../ThemeManager";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import type { AssetManager } from "@src/renderer/visuals/AssetManager";
+import type { ThemeManager } from "@src/renderer/ThemeManager";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export class UnitStyleSelector {
   private container: HTMLElement | null;

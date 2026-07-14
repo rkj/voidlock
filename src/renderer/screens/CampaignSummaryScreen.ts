@@ -1,9 +1,9 @@
 import type { CampaignState} from "@src/shared/campaign_types";
 import { calculateLevel } from "@src/shared/campaign_types";
-import type { InputDispatcher } from "../InputDispatcher";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
 import { BaseScreen } from "./BaseScreen";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export class CampaignSummaryScreen extends BaseScreen {
   private onMainMenu: () => void;

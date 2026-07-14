@@ -1,5 +1,5 @@
-import type { Vector2, Door} from "../shared/types";
-import { CellType, BoundaryType } from "../shared/types";
+import type { Vector2, Door} from "@src/shared/types";
+import { CellType, BoundaryType } from "@src/shared/types";
 import type { Graph } from "./Graph";
 
 export class Pathfinder {

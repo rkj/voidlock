@@ -1,4 +1,4 @@
-import { I18nKeys } from "../keys";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export const plCorporate = {
   [I18nKeys.menu.subtitle]: "Zasoby Terminala",

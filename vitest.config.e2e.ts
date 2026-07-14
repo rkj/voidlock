@@ -8,7 +8,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["tests/e2e/**/*.test.ts"],
+    include: process.env.E2E_ALL ? ["tests/e2e/**/*.test.ts"] : ["tests/e2e/journeys/**/*.test.ts"],
     environment: "node",
     globals: true,
     globalSetup: "./tests/e2e/setup.ts",

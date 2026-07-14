@@ -9,7 +9,7 @@ import {
 } from "firebase/firestore";
 import type { Auth} from "firebase/auth";
 import { getAuth } from "firebase/auth";
-import { Logger } from "../shared/Logger";
+import { Logger } from "@src/shared/Logger";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,

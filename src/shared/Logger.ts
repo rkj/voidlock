@@ -113,5 +113,6 @@ export class Logger {
 
 // Expose to window for runtime adjustment in browser
 if (typeof window !== "undefined") {
-  (window as unknown as { Logger: typeof Logger }).Logger = Logger;
+  Reflect.set(window, "Logger", Logger);
 }
+

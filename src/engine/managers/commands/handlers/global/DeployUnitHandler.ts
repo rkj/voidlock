@@ -4,7 +4,7 @@ import type {
 import {
   CommandType
 } from "@src/shared/types";
-import type { IGlobalCommandHandler } from "../../IGlobalCommandHandler";
+import type { IGlobalCommandHandler } from "@src/engine/managers/commands/IGlobalCommandHandler";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 

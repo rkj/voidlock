@@ -1,7 +1,7 @@
-import type { GameState, Command} from "../../shared/types";
-import { CommandType } from "../../shared/types";
+import type { GameState, Command} from "@src/shared/types";
+import { CommandType } from "@src/shared/types";
 import type { UnitManager } from "./UnitManager";
-import type { IDirector } from "../interfaces/IDirector";
+import type { IDirector } from "@src/engine/interfaces/IDirector";
 import { GlobalCommandRegistry } from "./commands/GlobalCommandRegistry";
 import { DeployUnitHandler } from "./commands/handlers/global/DeployUnitHandler";
 import { UndeployUnitHandler } from "./commands/handlers/global/UndeployUnitHandler";

@@ -1,14 +1,14 @@
 import type {
   GameState,
   LootItem,
-  Objective} from "../../shared/types";
+  Objective} from "@src/shared/types";
 import {
   UnitState,
-} from "../../shared/types";
-import { SpatialGrid } from "../../shared/utils/SpatialGrid";
-import { MathUtils } from "../../shared/utils/MathUtils";
-import { MapUtils } from "../../shared/utils/MapUtils";
-import type { VisibleItem } from "../interfaces/AIContext";
+} from "@src/shared/types";
+import { SpatialGrid } from "@src/shared/utils/SpatialGrid";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { MapUtils } from "@src/shared/utils/MapUtils";
+import type { VisibleItem } from "@src/engine/interfaces/AIContext";
 
 /**
  * Handles opportunistic pickup logic and item assignments to units.

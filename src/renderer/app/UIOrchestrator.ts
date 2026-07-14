@@ -1,10 +1,10 @@
 import type { GameClient } from "@src/engine/GameClient";
-import type { ModalService } from "../ui/ModalService";
+import type { ModalService } from "@src/renderer/ui/ModalService";
 import { Logger } from "@src/shared/Logger";
 import type { GameState } from "@src/shared/types";
-import { TimeUtility } from "../TimeUtility";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { TimeUtility } from "@src/renderer/TimeUtility";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export interface UIOrchestratorDependencies {
   gameClient: GameClient;

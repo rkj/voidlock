@@ -1,10 +1,10 @@
-import type { GameState } from "../../shared/types";
-import { UnitState } from "../../shared/types";
-import type { LineOfSight } from "../LineOfSight";
+import type { GameState } from "@src/shared/types";
+import { UnitState } from "@src/shared/types";
+import type { LineOfSight } from "@src/engine/LineOfSight";
 import { DoorManager } from "./DoorManager";
-import { MathUtils } from "../../shared/utils/MathUtils";
-import { MapUtils } from "../../shared/utils/MapUtils";
-import { VisibilityUtils } from "../../shared/utils/VisibilityUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { MapUtils } from "@src/shared/utils/MapUtils";
+import { VisibilityUtils } from "@src/shared/utils/VisibilityUtils";
 
 interface UnitVisibilityCache {
   lastX: number;

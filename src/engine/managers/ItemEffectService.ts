@@ -1,15 +1,15 @@
 import type {
   GameState,
   UseItemCommand,
-  Vector2} from "../../shared/types";
+  Vector2} from "@src/shared/types";
 import {
   ItemLibrary,
   UnitState
-} from "../../shared/types";
-import type { ItemEffectHandler } from "../interfaces/IDirector";
-import { ITEMS, DIRECTOR } from "../config/GameConstants";
-import { MathUtils } from "../../shared/utils/MathUtils";
-import { VisibilityUtils } from "../../shared/utils/VisibilityUtils";
+} from "@src/shared/types";
+import type { ItemEffectHandler } from "@src/engine/interfaces/IDirector";
+import { ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { VisibilityUtils } from "@src/shared/utils/VisibilityUtils";
 
 export class ItemEffectService implements ItemEffectHandler {
   public handleUseItem(state: GameState, cmd: UseItemCommand): void {

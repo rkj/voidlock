@@ -4,7 +4,7 @@ import type {
 import {
   CommandType
 } from "@src/shared/types";
-import type { IGlobalCommandHandler } from "../../IGlobalCommandHandler";
+import type { IGlobalCommandHandler } from "@src/engine/managers/commands/IGlobalCommandHandler";
 
 export class UndeployUnitHandler implements IGlobalCommandHandler<UndeployUnitCommand> {
   public readonly type = CommandType.UNDEPLOY_UNIT;

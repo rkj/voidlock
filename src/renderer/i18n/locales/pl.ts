@@ -1,4 +1,4 @@
-import { I18nKeys } from "../keys";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export const pl = {
   [I18nKeys.menu.subtitle]: "Taktyczna Walka Drużynowa",

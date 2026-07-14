@@ -1,13 +1,13 @@
 import type {
   SquadSoldierConfig,
-  EquipmentState} from "../types";
+  EquipmentState} from "@src/shared/types";
 import {
   ArchetypeLibrary,
   ItemLibrary,
   WeaponLibrary
-} from "../types";
-import type { CampaignSoldier } from "../campaign_types";
-import { SPEED_NORMALIZATION_CONST } from "../constants";
+} from "@src/shared/types";
+import type { CampaignSoldier } from "@src/shared/campaign_types";
+import { SPEED_NORMALIZATION_CONST } from "@src/shared/constants";
 
 /**
  * Shared utility for calculating effective soldier stats including equipment bonuses.

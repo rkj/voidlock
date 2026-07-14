@@ -3,9 +3,9 @@ import type {
   Unit,
   Command,
   Vector2,
-} from "../../shared/types";
+} from "@src/shared/types";
 import type { IDirector } from "./IDirector";
-import type { SpatialGrid } from "../../shared/utils/SpatialGrid";
+import type { SpatialGrid } from "@src/shared/utils/SpatialGrid";
 
 export interface VisibleItem {
   id: string;

@@ -18,9 +18,9 @@ import {
   EngineMode,
   CommandType,
 } from "@src/shared/types";
-import { PRNG } from "../shared/PRNG";
+import { PRNG } from "@src/shared/PRNG";
 import { Logger } from "@src/shared/Logger";
-import { MathUtils } from "../shared/utils/MathUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 import { GameGrid } from "./GameGrid";
 import { Pathfinder } from "./Pathfinder";
 import { LineOfSight } from "./LineOfSight";

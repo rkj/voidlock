@@ -1,7 +1,7 @@
-import type { GameState, Unit, Door, AIPlan } from "../../../shared/types";
-import type { BehaviorContext } from "../../interfaces/AIContext";
-import type { PRNG } from "../../../shared/PRNG";
-import type { IDirector } from "../../interfaces/IDirector";
+import type { GameState, Unit, Door, AIPlan } from "@src/shared/types";
+import type { BehaviorContext } from "@src/engine/interfaces/AIContext";
+import type { PRNG } from "@src/shared/PRNG";
+import type { IDirector } from "@src/engine/interfaces/IDirector";
 
 export interface BehaviorResult {
   unit: Unit;

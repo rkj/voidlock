@@ -1,4 +1,4 @@
-import type { InputManagerConfig } from "../InputManager";
+import type { InputManagerConfig } from "@src/renderer/InputManager";
 import type { DeploymentDragController } from "./DeploymentDragController";
 
 export class TouchGestureRecognizer {

@@ -5,8 +5,8 @@ import { TimeUtility } from "@src/renderer/TimeUtility";
 import { UIBinder } from "@src/renderer/ui/UIBinder";
 import { HUDTopBar, HUDSoldierPanel, HUDRightPanel, HUDMobileActionPanel, HUDTutorialDirective } from "@src/renderer/ui/HUD";
 import { FocusManager } from "@src/renderer/utils/FocusManager";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 import {
   DeploymentPanel,

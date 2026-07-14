@@ -1,1 +1,1 @@
-export * from "../campaign/MetaManager";
+export * from "@src/engine/campaign/MetaManager";

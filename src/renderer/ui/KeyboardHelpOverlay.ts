@@ -1,8 +1,8 @@
 import type { InputContext, ShortcutInfo } from "@src/renderer/types/input";
 import { InputPriority } from "@src/renderer/types/input";
-import type { InputDispatcher } from "../InputDispatcher";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export class KeyboardHelpOverlay implements InputContext {
   public id = "KeyboardHelpOverlay";

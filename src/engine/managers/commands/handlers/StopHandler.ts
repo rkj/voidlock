@@ -3,7 +3,7 @@ import {
   CommandType,
   UnitState,
 } from "@src/shared/types";
-import type { IUnitCommandHandler, CommandExecParams } from "../IUnitCommandHandler";
+import type { IUnitCommandHandler, CommandExecParams } from "@src/engine/managers/commands/IUnitCommandHandler";
 
 export class StopHandler implements IUnitCommandHandler {
   public type = CommandType.STOP;

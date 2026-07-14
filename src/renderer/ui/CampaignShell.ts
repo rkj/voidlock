@@ -1,8 +1,8 @@
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { MetaManager } from "@src/renderer/campaign/MetaManager";
-import type { InputDispatcher } from "../InputDispatcher";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
 import { InputPriority } from "@src/renderer/types/input";
-import { UIUtils } from "../utils/UIUtils";
+import { UIUtils } from "@src/renderer/utils/UIUtils";
 import { CampaignShellTopBar, CampaignShellFooter } from "./CampaignShellUI";
 
 export type CampaignTabId =

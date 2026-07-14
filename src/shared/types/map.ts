@@ -58,7 +58,7 @@ export interface MapGenerationConfig {
   bonusLootCount?: number; // Optional, defaults to 0
 }
 
-import { MapDefinitionSchema } from "../schemas/map";
+import { MapDefinitionSchema } from "@src/shared/schemas/map";
 import { z } from "zod";
 
 export type MapDefinition = z.infer<typeof MapDefinitionSchema>;

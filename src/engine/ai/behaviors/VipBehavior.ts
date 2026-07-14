@@ -1,10 +1,10 @@
-import { UnitState } from "../../../shared/types";
-import type { BehaviorContext } from "../../interfaces/AIContext";
+import { UnitState } from "@src/shared/types";
+import type { BehaviorContext } from "@src/engine/interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
-import type { LineOfSight } from "../../LineOfSight";
-import type { VipAI } from "../VipAI";
-import { MathUtils } from "../../../shared/utils/MathUtils";
-import type { AIPlan } from "../../../shared/types";
+import type { LineOfSight } from "@src/engine/LineOfSight";
+import type { VipAI } from "@src/engine/ai/VipAI";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import type { AIPlan } from "@src/shared/types";
 
 export class VipBehavior implements Behavior<BehaviorContext> {
   public readonly name = "Vip";

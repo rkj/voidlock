@@ -28,6 +28,7 @@ import {
 } from "@src/shared/schemas/campaign";
 import type { CampaignState, CampaignSummary } from "@src/shared/campaign_types";
 import { Logger } from "@src/shared/Logger";
+// eslint-disable-next-line no-restricted-imports
 import pkg from "../../package.json";
 
 /**

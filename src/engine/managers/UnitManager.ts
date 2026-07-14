@@ -2,15 +2,15 @@ import type {
   GameState,
   Unit,
   Vector2,
-  Door} from "../../shared/types";
+  Door} from "@src/shared/types";
 import {
   UnitState,
   CommandType
-} from "../../shared/types";
-import type { PRNG } from "../../shared/PRNG";
-import type { GameGrid } from "../GameGrid";
-import type { Pathfinder } from "../Pathfinder";
-import type { LineOfSight } from "../LineOfSight";
+} from "@src/shared/types";
+import type { PRNG } from "@src/shared/PRNG";
+import type { GameGrid } from "@src/engine/GameGrid";
+import type { Pathfinder } from "@src/engine/Pathfinder";
+import type { LineOfSight } from "@src/engine/LineOfSight";
 import type { LootManager } from "./LootManager";
 import { StatsManager } from "./StatsManager";
 import type { MovementManager } from "./MovementManager";
@@ -21,13 +21,13 @@ import type { ExecuteCommandParams } from "./CommandExecutor";
 import { FormationManager } from "./FormationManager";
 import { ItemDistributionService } from "./ItemDistributionService";
 import { UnitStateManager } from "./UnitStateManager";
-import type { IDirector } from "../interfaces/IDirector";
-import type { AIContext } from "../interfaces/AIContext";
-import { isCellVisible } from "../../shared/VisibilityUtils";
-import { MathUtils } from "../../shared/utils/MathUtils";
-import { MapUtils } from "../../shared/utils/MapUtils";
-import { MOVEMENT } from "../config/GameConstants";
-import { isMapFullyDiscovered } from "../ai/behaviors/BehaviorUtils";
+import type { IDirector } from "@src/engine/interfaces/IDirector";
+import type { AIContext } from "@src/engine/interfaces/AIContext";
+import { isCellVisible } from "@src/shared/VisibilityUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { MapUtils } from "@src/shared/utils/MapUtils";
+import { MOVEMENT } from "@src/engine/config/GameConstants";
+import { isMapFullyDiscovered } from "@src/engine/ai/behaviors/BehaviorUtils";
 
 const PERSISTENT_COMMAND_TYPES = new Set([
   CommandType.PICKUP,

@@ -3,14 +3,14 @@ import type {
   Unit,
   Vector2,
   Grid,
-  Command} from "../../shared/types";
+  Command} from "@src/shared/types";
 import {
   UnitState,
   CommandType
-} from "../../shared/types";
-import { isCellVisible, isCellDiscovered } from "../../shared/VisibilityUtils";
-import { MathUtils } from "../../shared/utils/MathUtils";
-import { AI } from "../config/GameConstants";
+} from "@src/shared/types";
+import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { AI } from "@src/engine/config/GameConstants";
 
 export class VipAI {
   constructor(private grid: Grid) {}

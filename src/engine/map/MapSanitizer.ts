@@ -1,13 +1,13 @@
 import type {
   MapDefinition,
   WallDefinition,
-  BoundaryDefinition} from "../../shared/types";
+  BoundaryDefinition} from "@src/shared/types";
 import {
   CellType,
   BoundaryType
-} from "../../shared/types";
-import type { Direction } from "../Graph";
-import { Graph } from "../Graph";
+} from "@src/shared/types";
+import type { Direction } from "@src/engine/Graph";
+import { Graph } from "@src/engine/Graph";
 
 const DIRS: { dx: number; dy: number; d: Direction }[] = [
   { dx: 0, dy: -1, d: "n" },

@@ -1,4 +1,4 @@
-import type { GameClient } from "../engine/GameClient";
+import type { GameClient } from "@src/engine/GameClient";
 import type { Bot } from "./Bot";
 
 export class BotHarness {

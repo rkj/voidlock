@@ -4,21 +4,21 @@ import type {
   Objective,
   SquadConfig,
   CampaignNodeType,
-  Vector2} from "../../shared/types";
+  Vector2} from "@src/shared/types";
 import {
   MissionType,
   CellType,
   UnitState,
   EnemyType
-} from "../../shared/types";
-import type { PRNG } from "../../shared/PRNG";
-import { MathUtils } from "../../shared/utils/MathUtils";
-import { MapUtils } from "../../shared/utils/MapUtils";
+} from "@src/shared/types";
+import type { PRNG } from "@src/shared/PRNG";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { MapUtils } from "@src/shared/utils/MapUtils";
 import type { EnemyManager } from "./EnemyManager";
 import type { LootManager } from "./LootManager";
-import { PlacementValidator } from "../generators/PlacementValidator";
-import { isCellVisible, isCellDiscovered } from "../../shared/VisibilityUtils";
-import { HIVE, SCRAP_REWARDS, MISSION_SCALING } from "../config/GameConstants";
+import { PlacementValidator } from "@src/engine/generators/PlacementValidator";
+import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
+import { HIVE, SCRAP_REWARDS, MISSION_SCALING } from "@src/engine/config/GameConstants";
 
 export interface SetupMissionParams {
   state: GameState;
@@ -104,11 +104,40 @@ export class MissionManager {
         const carryRequired = obj.carryRequired !== undefined
           ? obj.carryRequired
           : (obj.id.includes("artifact") || obj.id.includes("prologue-disk") || (missionType === MissionType.Prologue && (obj.id.startsWith("obj-") || obj.kind === "Recover")));
-        objectives.push({
-          ...obj,
-          state: "Pending",
-          carryRequired,
-        } as Objective);
+        let objective: Objective;
+        if (obj.kind === "Recover") {
+          if (!obj.targetCell) {
+            throw new Error(`Recover objective ${obj.id} is missing targetCell`);
+          }
+          objective = {
+            id: obj.id,
+            kind: "Recover",
+            targetCell: obj.targetCell,
+            state: "Pending",
+            carryRequired,
+          };
+        } else if (obj.kind === "Kill") {
+          if (!obj.targetEnemyId) {
+            throw new Error(`Kill objective ${obj.id} is missing targetEnemyId`);
+          }
+          objective = {
+            id: obj.id,
+            kind: "Kill",
+            targetEnemyId: obj.targetEnemyId,
+            state: "Pending",
+            carryRequired,
+          };
+        } else {
+          objective = {
+            id: obj.id,
+            kind: "Escort",
+            targetCell: obj.targetCell,
+            targetEnemyId: obj.targetEnemyId,
+            state: "Pending",
+            carryRequired,
+          };
+        }
+        objectives.push(objective);
       }
     });
 

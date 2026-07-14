@@ -1,4 +1,4 @@
-import type { GameState } from "../types";
+import type { GameState } from "@src/shared/types";
 import { MathUtils } from "./MathUtils";
 
 export class VisibilityUtils {

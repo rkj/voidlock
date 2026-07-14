@@ -1,19 +1,19 @@
 import {
   UnitState,
   CommandType
-} from "../../../shared/types";
-import type { Unit, GameState, Door, Vector2, AIPlan } from "../../../shared/types";
-import type { BehaviorContext, ExplorationContext } from "../../interfaces/AIContext";
+} from "@src/shared/types";
+import type { Unit, GameState, Door, Vector2, AIPlan } from "@src/shared/types";
+import type { BehaviorContext, ExplorationContext } from "@src/engine/interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
-import type { IDirector } from "../../interfaces/IDirector";
+import type { IDirector } from "@src/engine/interfaces/IDirector";
 import {
   findClosestUndiscoveredCell,
 } from "./BehaviorUtils";
-import type { GameGrid } from "../../GameGrid";
-import { isCellDiscovered } from "../../../shared/VisibilityUtils";
-import { MathUtils } from "../../../shared/utils/MathUtils";
-import { Logger } from "../../../shared/Logger";
-import { AI } from "../../config/GameConstants";
+import type { GameGrid } from "@src/engine/GameGrid";
+import { isCellDiscovered } from "@src/shared/VisibilityUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { Logger } from "@src/shared/Logger";
+import { AI } from "@src/engine/config/GameConstants";
 
 type ExplContext = BehaviorContext & ExplorationContext;
 

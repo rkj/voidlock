@@ -2,8 +2,8 @@ import { ConfigManager } from "@src/renderer/ConfigManager";
 import type { CampaignOverrides } from "@src/shared/campaign_types";
 import { UnitStyle, MapGeneratorType } from "@src/shared/types";
 import type { MetaStats } from "@src/shared/campaign_types";
-import { t } from "../../i18n";
-import { I18nKeys } from "../../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export interface NewCampaignWizardOptions {
   onStartCampaign: (

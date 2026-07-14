@@ -1,16 +1,16 @@
 import {
   UnitState,
   CommandType
-} from "../../../shared/types";
-import type { Unit, GameState, Door, Enemy, AIPlan } from "../../../shared/types";
-import type { BehaviorContext } from "../../interfaces/AIContext";
+} from "@src/shared/types";
+import type { Unit, GameState, Door, Enemy, AIPlan } from "@src/shared/types";
+import type { BehaviorContext } from "@src/engine/interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
-import type { GameGrid } from "../../GameGrid";
-import type { IDirector } from "../../interfaces/IDirector";
-import { isCellVisible } from "../../../shared/VisibilityUtils";
-import { MathUtils } from "../../../shared/utils/MathUtils";
+import type { GameGrid } from "@src/engine/GameGrid";
+import type { IDirector } from "@src/engine/interfaces/IDirector";
+import { isCellVisible } from "@src/shared/VisibilityUtils";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 import { calculateTravelTimeMs } from "./BehaviorUtils";
-import { AI } from "../../config/GameConstants";
+import { AI } from "@src/engine/config/GameConstants";
 
 interface ProfileHandlerParams {
   currentUnit: Unit;

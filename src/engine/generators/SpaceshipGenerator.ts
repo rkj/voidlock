@@ -2,9 +2,9 @@ import type {
   MapDefinition,
   Vector2,
   Direction,
-} from "../../shared/types";
-import { CellType } from "../../shared/types";
-import { PRNG } from "../../shared/PRNG";
+} from "@src/shared/types";
+import { CellType } from "@src/shared/types";
+import { PRNG } from "@src/shared/PRNG";
 import { OccupantType } from "./PlacementValidator";
 import { GridShipGeneratorBase } from "./GridShipGeneratorBase";
 

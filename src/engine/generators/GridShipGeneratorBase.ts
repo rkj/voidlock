@@ -7,8 +7,8 @@ import type {
   Vector2,
   WallDefinition,
   Direction,
-} from "../../shared/types";
-import { CellType } from "../../shared/types";
+} from "@src/shared/types";
+import { CellType } from "@src/shared/types";
 import { PlacementValidator } from "./PlacementValidator";
 
 export abstract class GridShipGeneratorBase {
