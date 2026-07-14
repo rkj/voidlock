@@ -48,6 +48,8 @@ commandPrefix = [
   "jj bookmark",
   "jj commit",
   "jj restore",
+  "jj git push",
+  "jj file",
 ]
 decision = "allow"
 priority = 100
