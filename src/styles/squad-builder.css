@@ -1,0 +1,134 @@
+/* Squad Builder Drag & Drop */
+.squad-builder-container {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  width: 100%;
+  flex: 1;
+  min-height: 500px;
+  overflow: hidden;
+  align-items: stretch;
+}
+
+.roster-panel {
+  flex: 1; /* Grows to fill available space (Spec 8.1) */
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* Prevent panel itself from scrolling */
+  padding: 0; /* Remove .panel padding to allow sticky actions to touch edges */
+}
+
+.roster-panel .panel-title {
+  padding: 15px 15px 10px 15px; /* Restore padding lost from .roster-panel */
+}
+
+.roster-list {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 0 15px; /* Restore horizontal padding */
+}
+
+.roster-actions {
+  flex-shrink: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--color-border-strong);
+  margin-top: 8px;
+}
+
+.deployment-panel {
+  flex: 0 0 320px; /* Fits content/capped to prevent whitespace (Spec 8.1) */
+  gap: 12px;
+}
+
+.soldier-card {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  cursor: grab;
+  user-select: none;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: auto;
+  width: 100%;
+  overflow: visible;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.soldier-card strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+.soldier-card:hover {
+  border-color: var(--color-primary);
+  background: var(--color-border);
+}
+
+.soldier-card.dragging {
+  opacity: 0.5;
+  border: 1px dashed var(--color-primary);
+}
+
+.soldier-card.selected-for-deployment {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent);
+  background: rgba(var(--color-accent-rgb), 0.1);
+}
+
+.deployment-slot.ready-for-placement {
+  border-color: var(--color-primary);
+  background: rgba(var(--color-primary-rgb), 0.1);
+  cursor: pointer;
+}
+
+.deployment-slot.ready-for-placement:hover {
+  background: rgba(var(--color-primary-rgb), 0.2);
+}
+
+.deployment-slot {
+  min-height: 100px;
+  height: auto;
+  border: 2px dashed var(--color-border-strong);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.2s;
+  box-sizing: border-box;
+  padding: 8px;
+  margin-bottom: 4px;
+}
+
+.deployment-slot.drag-over {
+  border-color: var(--color-primary);
+  background: var(--color-success-muted);
+}
+
+.deployment-slot.occupied {
+  border-style: solid;
+  border-color: var(--color-primary);
+  background: var(--color-surface-elevated);
+  cursor: pointer;
+}
+
+.deployment-slot strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  max-width: 90%;
+  text-align: center;
+}
+

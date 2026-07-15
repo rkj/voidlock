@@ -1,0 +1,362 @@
+/* SoldierWidget Styles */
+.soldier-info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.soldier-identity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.soldier-identity .u-icon {
+  font-size: 1.2em;
+}
+
+.soldier-identity .u-burden {
+  color: var(--color-danger);
+  font-size: 1em;
+}
+
+.soldier-info-header .u-hp {
+  font-weight: bold;
+}
+
+.soldier-base-stats {
+  font-size: 0.7em;
+  display: flex;
+  gap: 8px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.soldier-weapon-stats {
+  font-size: 0.65em;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid var(--color-surface-elevated);
+  padding-top: 2px;
+}
+
+.weapon-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 1px 2px;
+}
+
+.weapon-row.active-weapon {
+  background: var(--color-surface-elevated);
+}
+
+.weapon-label {
+  color: var(--color-text-dim);
+  flex: 0 0 24px;
+}
+
+.weapon-stats-list {
+  display: flex;
+  gap: 8px;
+}
+
+.weapon-empty {
+  color: var(--color-border-strong);
+}
+
+.soldier-status-row {
+  font-size: 0.75em;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* Debrief Specific */
+.soldier-name-lvl {
+  font-size: 1.1em;
+  font-weight: bold;
+}
+
+.soldier-lvl {
+  font-size: 0.7em;
+  color: var(--color-text-muted);
+  font-weight: normal;
+}
+
+.soldier-status-badge {
+  font-weight: bold;
+  border: 1px solid;
+  padding: 2px 8px;
+  font-size: 0.8em;
+  border-radius: 4px;
+}
+
+.debrief-xp-container {
+  margin-top: 8px;
+}
+
+.debrief-xp-container .xp-text {
+  font-size: 0.75em;
+  color: var(--color-text-muted);
+  margin-bottom: 4px;
+}
+
+.debrief-stats-summary {
+  margin-top: 10px;
+  font-size: 0.85em;
+  color: var(--color-text-muted);
+}
+
+.highlight-text {
+  color: var(--color-text);
+}
+
+.promo-text {
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+.recovery-text {
+  color: var(--color-warning);
+}
+
+/* Roster Specific */
+.roster-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-right: 25px;
+  gap: 10px;
+}
+
+.roster-item-header strong {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+  line-height: 1.2;
+}
+
+.active-name {
+  color: var(--color-accent);
+}
+
+.roster-item-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.roster-price {
+  font-weight: bold;
+  color: var(--color-text);
+  font-size: 0.9em;
+}
+
+.roster-item-details {
+  font-size: 0.75em;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.roster-item-stats {
+  font-size: 0.7em;
+  color: var(--color-text-dim);
+  margin-top: 4px;
+}
+
+.soldier-widget-roster {
+  margin-bottom: 10px;
+  padding: 10px;
+}
+
+/* Squad Builder Specific */
+.squad-builder-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-right: 25px;
+  gap: 10px;
+}
+
+.squad-builder-card-header strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.squad-builder-price {
+  font-weight: bold;
+  color: var(--color-text);
+  font-size: 0.9em;
+  flex-shrink: 0;
+}
+
+.squad-builder-card-subtitle {
+  font-size: 0.75em;
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+  padding-right: 25px;
+}
+
+.squad-builder-card-stats {
+  font-size: 0.75em;
+  color: var(--color-text-muted);
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* Container Queries for SoldierWidget */
+@container (max-width: 200px) {
+  .weapon-stats-list {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .squad-builder-card-stats {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+@container (max-width: 160px) {
+  .weapon-stats-list {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .weapon-row {
+    align-items: flex-start;
+  }
+
+  .roster-item-header,
+  .roster-item-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .roster-item-meta {
+    margin-top: 2px;
+  }
+}
+
+@container (max-width: 150px) {
+  .soldier-identity strong {
+    font-size: 0.8em;
+  }
+  .weapon-label {
+    display: none;
+  }
+}
+
+/* Stat Display Component */
+.stat-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: inherit;
+  --stat-value-color: var(--color-text);
+}
+
+.stat-display img {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.stat-display .stat-value {
+  color: var(--stat-value-color);
+}
+
+/* Container query for stat-display responsiveness */
+@container (max-width: 150px) {
+  .stat-display {
+    flex-direction: column;
+    gap: 1px;
+    text-align: center;
+  }
+  .stat-display img {
+    width: 12px;
+    height: 12px;
+  }
+  .stat-display .stat-value {
+    font-size: 0.75em;
+  }
+}
+
+/* Container query for menu-item responsiveness */
+@container (max-width: 250px) {
+  .menu-item {
+    padding: 4px 8px;
+    font-size: 0.9em;
+  }
+}
+
+/* Container queries for soldier-item responsiveness */
+@container (max-width: 200px) {
+  .soldier-item {
+    padding: 2px 4px;
+  }
+  .soldier-info-header {
+    flex-direction: column;
+    height: auto;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .u-status-text {
+    font-size: 0.7em;
+  }
+  .weapon-stats-list {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .weapon-label {
+    display: none;
+  }
+}
+
+/* Container queries for soldier-card responsiveness (Squad Builder) */
+@container (max-width: 280px) {
+  .squad-builder-card-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .squad-builder-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .squad-builder-price {
+    font-size: 0.8em;
+  }
+}
+
+/* Layout Panels as Containers */
+.roster-panel,
+.deployment-panel,
+.right-panel,
+.soldier-panel,
+#setup-content,
+.debrief-summary,
+.summary-panel,
+.command-menu,
+.soldier-item,
+.soldier-card,
+.stat-box {
+  container-type: inline-size;
+}
+

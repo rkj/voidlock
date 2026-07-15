@@ -20,68 +20,38 @@ export function HUDTopBar() {
       
       <div
         id="top-threat-container"
+        class="threat-container"
         data-bind-display="status"
         data-bind-transform="threatVisibility"
         data-bind-class="missionType|threatDimmed"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "10px",
-          flexGrow: "1",
-          justifyContent: "center",
-          maxWidth: "450px",
-          margin: "0 20px"
-        }}
       >
-        <span
-          style={{
-            fontSize: "0.8em",
-            color: "var(--color-text-dim)",
-            whiteSpace: "nowrap",
-            letterSpacing: "1px"
-          }}
-        >
-          {t(I18nKeys.hud.threat_index)}
-        </span>
+        <span class="threat-label">{t(I18nKeys.hud.threat_index)}</span>
         <div id="top-threat-bar" class="threat-bar">
           {/* Robust Flex-based Dividers every 10% */}
-          <div
-            style={{
-              position: "absolute",
-              inset: "0",
-              display: "flex",
-              pointerEvents: "none",
-              zIndex: "1"
-            }}
-          >
-            <div style={{ width: "10%", height: "100%", borderRight: "1px solid var(--color-border-dim)", boxSizing: "border-box" }}></div>
-            <div style={{ width: "10%", height: "100%", borderRight: "1px solid var(--color-border-dim)", boxSizing: "border-box" }}></div>
-            <div style={{ width: "10%", height: "100%", borderRight: "1px solid var(--color-border-dim)", boxSizing: "border-box" }}></div>
-            <div style={{ width: "10%", height: "100%", borderRight: "1px solid var(--color-border-dim)", boxSizing: "border-box" }}></div>
-            <div style={{ width: "10%", height: "100%", borderRight: "1px solid var(--color-border-dim)", boxSizing: "border-box" }}></div>
-            <div style={{ width: "10%", height: "100%", borderRight: "1px solid var(--color-border-dim)", boxSizing: "border-box" }}></div>
-            <div style={{ width: "10%", height: "100%", borderRight: "1px solid var(--color-border-dim)", boxSizing: "border-box" }}></div>
-            <div style={{ width: "10%", height: "100%", borderRight: "1px solid var(--color-border-dim)", boxSizing: "border-box" }}></div>
-            <div style={{ width: "10%", height: "100%", borderRight: "1px solid var(--color-border-dim)", boxSizing: "border-box" }}></div>
-            <div style={{ width: "10%", height: "100%", boxSizing: "border-box" }}></div>
+          <div class="threat-dividers">
+            <div class="threat-divider"></div>
+            <div class="threat-divider"></div>
+            <div class="threat-divider"></div>
+            <div class="threat-divider"></div>
+            <div class="threat-divider"></div>
+            <div class="threat-divider"></div>
+            <div class="threat-divider"></div>
+            <div class="threat-divider"></div>
+            <div class="threat-divider"></div>
+            <div class="threat-divider"></div>
           </div>
-          <div 
-            id="top-threat-fill" 
-            class="threat-fill" 
-            data-bind-style-width="stats.threatLevel" 
+          <div
+            id="top-threat-fill"
+            class="threat-fill"
+            data-bind-style-width="stats.threatLevel"
             data-bind-class="stats.threatLevel|threatFillClass"
           ></div>
         </div>
         <span
           id="top-threat-value"
+          class="threat-value"
           data-bind-text="stats.threatLevel|threatPercent"
           data-bind-class="stats.threatLevel|threatValueClass"
-          style={{
-            fontSize: "0.8em",
-            color: "var(--color-success)",
-            minWidth: "40px",
-            fontWeight: "bold"
-          }}
         >
           0%
         </span>
@@ -103,21 +73,12 @@ export function HUDTopBar() {
           data-bind-value="settings.targetTimeScale"
           data-bind-transform="speedSlider"
           data-bind-min="settings.allowTacticalPause|minSpeedValue"
-          style={{ width: "80px", margin: "0" }}
           title={t(I18nKeys.hud.speed_tooltip, { min: "0.1", max: "10.0" })}
         />
         <span id="speed-value" data-bind-text="settings" data-bind-transform="speedText">1.0x</span>
       </div>
 
-      <button
-        id="btn-give-up"
-        style={{
-          backgroundColor: "var(--color-danger-button-bg)",
-          borderColor: "var(--color-danger-button-border)",
-          color: "var(--color-danger-button-text)",
-          marginLeft: "10px"
-        }}
-      >
+      <button id="btn-give-up">
         {t(I18nKeys.hud.abort_operation)}
       </button>
     </div>

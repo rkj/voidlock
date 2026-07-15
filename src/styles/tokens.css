@@ -1,0 +1,231 @@
+:root {
+  /* UI Colors */
+  --color-bg: #1a1a1a;
+  --color-surface: #111;
+  --color-surface-elevated: #222;
+  --color-border: #333;
+  --color-border-strong: #444;
+  --color-text: #eee;
+  --color-text-muted: #aaa;
+  --color-text-dim: #666;
+  --color-primary: #0f0; /* Voidlock Green */
+  --color-primary-rgb: 0, 255, 0;
+  --color-accent: #0af;
+  --color-accent-rgb: 0, 170, 255;
+  --color-danger: #f00;
+  --color-danger-rgb: 255, 0, 0;
+  --color-error: var(--color-danger);
+  --color-warning: #ff9800;
+  --color-success: #4caf50;
+  --color-success-rgb: 76, 175, 80;
+  --color-success-muted: rgba(var(--color-success-rgb), 0.2);
+  --color-info: #00ffff;
+  --color-info-rgb: 0, 255, 255;
+  --color-objective: #ffa500;
+  --color-objective-rgb: 255, 165, 0;
+  --color-hive: #9900ff;
+
+  /* Specific Component Colors */
+  --color-border-dim: #666;
+  --color-danger-button-bg: #442222;
+  --color-danger-button-border: #ff4444;
+  --color-danger-button-text: #ffcccc;
+  --color-modal-backdrop: rgba(0, 0, 0, 0.85);
+  --color-modal-backdrop-blur: 4px;
+  --color-modal-input-bg: rgba(0, 0, 0, 0.3);
+  --color-event-choice-bg: rgba(255, 255, 255, 0.05);
+  --color-dead-bg: #500;
+  --color-extracted: #0aa;
+  --color-loot-pip-shadow: rgba(255, 152, 0, 0.5);
+  --color-wizard-status-bg: rgba(0, 0, 0, 0.2);
+  --color-unlock-card-bg: rgba(var(--color-primary-rgb), 0.05);
+  --color-primary-glow: rgba(var(--color-primary-rgb), 0.1);
+  --color-accent-glow: rgba(var(--color-accent-rgb), 0.1);
+  --color-danger-glow: rgba(var(--color-danger-rgb), 0.1);
+  --color-overlay-bg: rgba(0, 0, 0, 0.5);
+  --color-shell-footer-bg: rgba(0, 0, 0, 0.6);
+  --color-victory-bg: rgba(0, 0, 0, 0.95);
+  --color-victory-glow: rgba(var(--color-primary-rgb), 0.2);
+  --color-gameover-bg: rgba(20, 0, 0, 0.95);
+  --color-gameover-glow: rgba(var(--color-danger-rgb), 0.2);
+  --color-bg-darker: rgba(0, 0, 0, 0.8);
+  --color-bg-light: rgba(255, 255, 255, 0.05);
+  --color-bg-lighter: rgba(255, 255, 255, 0.1);
+  --color-bg-subtle: rgba(0, 0, 0, 0.2);
+  --color-black-30: rgba(0, 0, 0, 0.3);
+  --color-white-02: rgba(255, 255, 255, 0.02);
+
+  /* Basic Colors */
+  --color-black: #000000;
+  --color-black-rgb: 0, 0, 0;
+  --color-white: #ffffff;
+  --color-white-rgb: 255, 255, 255;
+
+  /* Game World Colors (Canvas) */
+  --color-wall: #00ffff;
+  --color-floor: #0a0a0a;
+  --color-grid: #111;
+  --color-door-closed: #ffd700;
+  --color-door-locked: #f00;
+  --color-door-locked-rgb: 255, 0, 0;
+  --color-door-destroyed: #550000;
+  --color-door-dim: #aa8800;
+  --color-los-soldier: rgba(var(--color-primary-rgb), 0.4);
+  --color-los-enemy: rgba(var(--color-door-locked-rgb), 0.4);
+  --color-los-soldier-fade: rgba(var(--color-primary-rgb), 0);
+  --color-los-enemy-fade: rgba(var(--color-door-locked-rgb), 0);
+  --color-fog-discovered: rgba(var(--color-black-rgb), 0.6);
+  --color-fog-unexplored: var(--color-black);
+  --color-connection-active: var(--color-white);
+  --color-connection-cleared: #00ff00;
+  --color-connection-default: #aaaaaa;
+
+  /* Objective & Zone Backgrounds */
+  --color-objective-bg: rgba(var(--color-objective-rgb), 0.1);
+  --color-spawn-bg: rgba(var(--color-danger-rgb), 0.05);
+  --color-extraction-bg: rgba(var(--color-info-rgb), 0.1);
+  --color-missing: #f0f;
+
+  /* CRT Effects */
+  --crt-scanline-opacity: 0.06;
+  --crt-phosphor-glow: 0 0 5px rgba(var(--color-primary-rgb), 0.5);
+  --crt-curve: 12px;
+
+  /* CRT & Scanline Colors */
+  --color-scanline-transparent: rgba(18, 16, 16, 0);
+  --color-scanline-dark: rgba(0, 0, 0, 0.1);
+  --color-scanline-darker: rgba(0, 0, 0, 0.25);
+  --color-scanline-red: rgba(255, 0, 0, 0.06);
+  --color-scanline-red-faint: rgba(255, 0, 0, 0.03);
+  --color-scanline-blue: rgba(0, 0, 255, 0.06);
+  --color-scanline-blue-faint: rgba(0, 0, 150, 0.03);
+
+  /* Common UI Effects */
+  --color-shadow-standard: rgba(0, 0, 0, 0.5);
+  --color-shadow-strong: rgba(0, 0, 0, 0.8);
+  --color-shadow-heavy: rgba(0, 0, 0, 0.55);
+  --color-glow-primary-strong: rgba(var(--color-primary-rgb), 0.5);
+  --color-glow-primary-medium: rgba(var(--color-primary-rgb), 0.3);
+  --color-glow-primary-subtle: rgba(var(--color-primary-rgb), 0.2);
+  --color-glow-primary-faint: rgba(var(--color-primary-rgb), 0.01);
+  --color-glow-accent-strong: rgba(0, 170, 255, 0.4);
+  --color-glow-accent-medium: rgba(0, 170, 255, 0.3);
+
+  /* Screen Specific */
+  --color-main-menu-radial-1: rgba(0, 255, 140, 0.08);
+  --color-main-menu-radial-2: rgba(0, 170, 255, 0.08);
+  --color-vignette-center: rgba(0, 0, 0, 0.1);
+  --color-vignette-edge: rgba(0, 0, 0, 0.75);
+
+  /* Tutorial Specific */
+  --color-tutorial-highlight-glow: rgba(var(--color-primary-rgb), 0.7);
+  --color-tutorial-glow: rgba(var(--color-primary-rgb), 0.3);
+
+  /* Advisor Specific */
+  --color-advisor-bg: rgba(0, 0, 0, 0.9);
+  --color-advisor-glow: rgba(var(--color-primary-rgb), 0.5);
+  --color-advisor-glow-subtle: rgba(var(--color-primary-rgb), 0.2);
+  --color-advisor-text-shadow: rgba(var(--color-primary-rgb), 0.8);
+  --color-advisor-border: rgba(var(--color-primary-rgb), 0.3);
+
+  /* Deployment Slots */
+  --color-deployment-locked-bg: rgba(0, 170, 255, 0.05);
+
+  /* Campaign Nodes */
+  --color-node-bg-opaque: rgba(0, 0, 0, 0.9);
+  --color-node-shop: #ffd700; /* gold */
+  --color-node-event: #9932cc; /* dark orchid */
+}
+
+/* Themes */
+body.theme-industrial {
+  --color-primary: #ffaa00;
+  --color-primary-rgb: 255, 170, 0;
+  --color-accent: #888;
+  --color-wall: #cc8800;
+  --color-info: #ffaa00;
+  --color-door-closed: #aa6600;
+}
+
+body.theme-hive {
+  --color-primary: #9900ff;
+  --color-primary-rgb: 153, 0, 255;
+  --color-accent: #0f0;
+  --color-wall: #660099;
+  --color-info: #9900ff;
+  --color-door-closed: #440066;
+  --color-floor: #050008;
+}
+
+/* Phosphor Color Modes */
+body.crt-amber {
+  --color-primary: #ffb000;
+  --color-primary-rgb: 255, 176, 0;
+  --color-success: #ffb000;
+  --color-success-muted: rgba(255, 176, 0, 0.2);
+}
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Courier New", Courier, monospace;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* CRT Scanline Overlay */
+body::before {
+  content: " ";
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(
+    var(--color-scanline-transparent) 50%,
+    var(--color-scanline-dark) 50%
+  ), linear-gradient(
+    90deg,
+    var(--color-scanline-red-faint),
+    rgba(var(--color-primary-rgb), 0.01),
+    var(--color-scanline-blue-faint)
+  );
+  z-index: 9999;
+  background-size: 100% 3px, 3px 100%;
+  pointer-events: none;
+  opacity: var(--crt-scanline-opacity);
+}
+
+/* Focus Management (ADR 0037) */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 10px rgba(var(--color-primary-rgb), 0.5);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+#app {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--crt-curve);
+  border: 4px solid var(--color-surface);
+  box-shadow: inset 0 0 100px var(--color-shadow-standard), 0 0 20px var(--color-shadow-strong);
+  display: flex;
+  flex-direction: column;
+}
+

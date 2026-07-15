@@ -1,0 +1,253 @@
+/* SoldierInspector Styles */
+.inspector-empty-wrapper {
+  padding: 20px;
+}
+
+.inspector-placeholder {
+  color: var(--color-border-strong);
+}
+
+.placeholder-icon {
+  font-size: 3em;
+  margin-bottom: 10px;
+}
+
+.inspector-recruit-options {
+  max-width: 400px;
+  margin-top: 20px;
+}
+
+.recruit-btn-large,
+.revive-btn-large {
+  padding: 15px;
+}
+
+.btn-label {
+  font-weight: bold;
+}
+
+.btn-sub {
+  font-size: 0.8em;
+  color: var(--color-text-dim);
+}
+
+.inspector-details-content {
+  margin-top: 10px;
+}
+
+.dead-warning {
+  max-width: 400px;
+  border-radius: 2px;
+  border: 1px solid var(--color-danger);
+  background-color: var(--color-danger-glow);
+  padding: 12px;
+  text-align: center;
+  color: var(--color-danger);
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.soldier-attributes-panel {
+  max-width: 400px;
+  border-radius: 2px;
+  border-left: 3px solid var(--color-accent);
+  padding: 12px;
+}
+
+.inspector-panel-title {
+  margin: 0 0 12px 0;
+  letter-spacing: 1px;
+  color: var(--color-accent);
+}
+
+.inspector-panel-title-alt {
+  margin: 0 0 12px 0;
+  letter-spacing: 1px;
+  color: var(--color-primary);
+}
+
+.inspector-stats-grid {
+  /* gap: 20px from flex-row */
+}
+
+.weapon-performance-panel {
+  max-width: 400px;
+  border-radius: 2px;
+  border-left: 3px solid var(--color-primary);
+  padding: 12px;
+}
+
+.weapon-block-empty {
+  color: var(--color-text-dim);
+  font-size: 0.75em;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+.weapon-block {
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-surface-elevated);
+  padding-bottom: 12px;
+}
+
+.weapon-block-title {
+  font-size: 0.85em;
+  font-weight: bold;
+  color: var(--color-primary);
+  margin-bottom: 8px;
+  
+  letter-spacing: 0.5px;
+}
+
+.weapon-block-stats {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.inspector-slots-grid {
+  display: grid;
+  grid-template-columns: 110px 110px;
+  grid-template-rows: 110px 110px;
+  gap: 15px;
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--color-bg-subtle);
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+}
+
+.slot-title {
+  font-size: 0.65em;
+  color: var(--color-text-dim);
+  position: absolute;
+  top: 5px;
+  
+  letter-spacing: 0.5px;
+}
+
+.slot-item-name {
+  font-size: 0.75em;
+  text-align: center;
+  font-weight: bold;
+  color: var(--color-primary);
+  padding: 0 5px;
+}
+
+.slot-remove-btn {
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  color: var(--color-danger);
+  cursor: pointer;
+  font-size: 1.2em;
+}
+
+.slot-empty-plus {
+  font-size: 1.5em;
+  color: var(--color-border-strong);
+}
+
+.armory-category-title {
+  font-size: 0.9em;
+  color: var(--color-primary);
+  margin: 20px 0 10px 0;
+  
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 5px;
+}
+
+.armory-item {
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  font-size: 0.85em;
+}
+
+.armory-item-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.armory-item-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 0.95em;
+  width: 100%;
+}
+
+.price-owned {
+  color: var(--color-primary);
+}
+
+.price-cost {
+  color: var(--color-text-muted);
+}
+
+.armory-item-stats {
+  font-size: 0.8em;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+  display: flex;
+  gap: 10px;
+}
+
+/* Container Queries for Inspector */
+@container (max-width: 350px) {
+  .inspector-stats-grid {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .inspector-slots-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    width: 100%;
+  }
+  .paper-doll-slot {
+    width: 100%;
+    aspect-ratio: 1;
+  }
+}
+
+
+/* Roster soldier header card (SoldierInspector.tsx) */
+.inspector-header-card {
+  background: var(--color-surface-elevated);
+}
+
+.inspector-soldier-name {
+  margin: 0;
+  font-size: 1.2em;
+  color: var(--color-accent);
+}
+
+.inspector-soldier-meta {
+  font-size: 0.8em;
+  color: var(--color-text-muted);
+}
+
+.inspector-rename-btn {
+  padding: 4px 8px;
+  font-size: 1em;
+  margin: 0;
+}
+
+.status-badge {
+  font-size: 0.7em;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.status-badge.status-healthy {
+  background: var(--color-primary);
+}
+
+.status-badge.status-dead {
+  background: var(--color-danger);
+}
+
+.status-badge.status-wounded {
+  background: var(--color-hive);
+}

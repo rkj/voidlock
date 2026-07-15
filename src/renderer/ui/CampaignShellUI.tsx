@@ -28,60 +28,56 @@ export function CampaignShellTopBar({
   const currentSector = state?.currentSector ?? 1;
 
   return (
-    <div id="campaign-shell-top-bar" class="campaign-top-bar flex-row justify-between align-center" style={{ padding: "0 10px", flexWrap: "wrap" }}>
-      <div class="flex-col" style={{ flexShrink: "0" }}>
+    <div id="campaign-shell-top-bar" class="campaign-top-bar flex-row justify-between align-center">
+      <div class="shell-title flex-col">
         {mode === "campaign" && (
           <Fragment>
-            <div style={{ fontSize: "0.7em", color: "var(--color-text-dim)", letterSpacing: "1px" }}>{t(I18nKeys.hud.shell.active_contract)}</div>
-            <div style={{ fontSize: "0.9em", fontWeight: "bold", color: "var(--color-primary)" }}>
+            <div class="shell-mode-label">{t(I18nKeys.hud.shell.active_contract)}</div>
+            <div class="shell-mode-value">
               {state ? t(I18nKeys.hud.shell.sector, { sector: currentSector }) : t(I18nKeys.hud.shell.new_authorization)}
             </div>
           </Fragment>
         )}
         {mode === "statistics" && (
           <Fragment>
-            <div style={{ fontSize: "0.7em", color: "var(--color-text-dim)", letterSpacing: "1px" }}>{t(I18nKeys.hud.shell.operational_logs)}</div>
-            <div style={{ fontSize: "0.9em", fontWeight: "bold", color: "var(--color-primary)" }}>{t(I18nKeys.hud.shell.asset_statistics)}</div>
+            <div class="shell-mode-label">{t(I18nKeys.hud.shell.operational_logs)}</div>
+            <div class="shell-mode-value">{t(I18nKeys.hud.shell.asset_statistics)}</div>
           </Fragment>
         )}
         {mode === "custom" && (
           <Fragment>
-            <div style={{ fontSize: "0.7em", color: "var(--color-text-dim)", letterSpacing: "1px" }}>{t(I18nKeys.hud.shell.simulated_operation)}</div>
-            <div style={{ fontSize: "0.9em", fontWeight: "bold", color: "var(--color-primary)" }}>{t(I18nKeys.hud.shell.simulation_protocol)}</div>
+            <div class="shell-mode-label">{t(I18nKeys.hud.shell.simulated_operation)}</div>
+            <div class="shell-mode-value">{t(I18nKeys.hud.shell.simulation_protocol)}</div>
           </Fragment>
         )}
         {mode === "global" && (
           <Fragment>
-            <div style={{ fontSize: "0.7em", color: "var(--color-text-dim)", letterSpacing: "1px" }}>{t(I18nKeys.hud.shell.terminal)}</div>
-            <div style={{ fontSize: "0.9em", fontWeight: "bold", color: "var(--color-primary)" }}>{t(I18nKeys.hud.shell.global_configuration)}</div>
+            <div class="shell-mode-label">{t(I18nKeys.hud.shell.terminal)}</div>
+            <div class="shell-mode-value">{t(I18nKeys.hud.shell.global_configuration)}</div>
           </Fragment>
         )}
       </div>
 
-      <div class="shell-controls-right flex-row align-center gap-20" style={{ flexShrink: "1", minWidth: "0", overflow: "visible", maxWidth: "100%" }}>
+      <div class="shell-controls-right flex-row align-center gap-20">
         {mode === "campaign" && state && (
           <div class="shell-resources flex-row gap-15">
             <div class="resource-item" title={t(I18nKeys.hud.credits)}>
-              <span style={{ color: "var(--color-text-dim)" }}>{t(I18nKeys.hud.credits)}</span>
-              <span style={{ color: "var(--color-primary)", fontWeight: "bold" }}>{scrap}</span>
+              <span class="resource-label">{t(I18nKeys.hud.credits)}</span>
+              <span class="resource-value">{scrap}</span>
             </div>
             <div class="resource-item" title={t(I18nKeys.hud.intel)}>
-              <span style={{ color: "var(--color-text-dim)" }}>{t(I18nKeys.hud.intel)}</span>
-              <span style={{ color: "var(--color-accent)", fontWeight: "bold" }}>{intel}</span>
+              <span class="resource-label">{t(I18nKeys.hud.intel)}</span>
+              <span class="resource-value-accent">{intel}</span>
             </div>
           </div>
         )}
 
-        <div class="shell-tabs flex-row gap-5" style={{ overflowX: "auto", flexShrink: "0", minWidth: "0", maxWidth: "100%", scrollbarWidth: "none" }}>
+        <div class="shell-tabs flex-row gap-5">
           {showTabs && renderTabs({ mode, state, activeTabId, activeMissionType, onTabChange })}
         </div>
 
         {mode !== "none" && (
-          <button 
-            class="back-button" 
-            style={{ margin: "0", padding: "5px 12px", height: "32px", fontSize: "0.85em", display: "flex", alignItems: "center", flexShrink: "0" }}
-            onClick={onMenu}
-          >
+          <button class="back-button shell-menu-button" onClick={onMenu}>
             {t(I18nKeys.menu.main)}
           </button>
         )}
@@ -97,34 +93,20 @@ interface FooterProps {
 
 export function CampaignShellFooter({ metaStats, syncStatus }: FooterProps) {
   return (
-    <div id="campaign-shell-footer" class="campaign-footer flex-row align-center gap-20" style={{
-      background: "var(--color-shell-footer-bg)",
-      backdropFilter: "blur(var(--color-modal-backdrop-blur, 4px))",
-      borderTop: "1px solid var(--color-border)",
-      fontSize: "0.7em",
-      color: "var(--color-text-dim)",
-      padding: "4px 10px",
-      pointerEvents: "none",
-      boxSizing: "border-box",
-      height: "28px",
-      flexShrink: "0",
-      overflow: "hidden",
-      flexWrap: "nowrap"
-    }}>
+    <div id="campaign-shell-footer" class="campaign-footer flex-row align-center gap-20">
+      <div class="footer-stat flex-row gap-5">
+        <span class="footer-stat-label">{t(I18nKeys.hud.kills)}</span>
+        <span class="footer-stat-value">{metaStats.totalKills.toLocaleString()}</span>
+      </div>
+      <div class="footer-stat flex-row gap-5">
+        <span class="footer-stat-label">{t(I18nKeys.hud.contracts)}</span>
+        <span class="footer-stat-value">{metaStats.totalCampaignsStarted.toLocaleString()}</span>
+      </div>
+      <div class="footer-stat flex-row gap-5">
+        <span class="footer-stat-label">{t(I18nKeys.hud.wins)}</span>
+        <span class="footer-stat-value">{metaStats.totalMissionsWon.toLocaleString()}</span>
+      </div>
 
-      <div class="flex-row gap-5" style={{ alignItems: "center", flexShrink: "0" }}>
-        <span style={{ letterSpacing: "1px", opacity: "0.7" }}>{t(I18nKeys.hud.kills)}</span>
-        <span style={{ color: "var(--color-primary)", fontWeight: "bold" }}>{metaStats.totalKills.toLocaleString()}</span>
-      </div>
-      <div class="flex-row gap-5" style={{ alignItems: "center", flexShrink: "0" }}>
-        <span style={{ letterSpacing: "1px", opacity: "0.7" }}>{t(I18nKeys.hud.contracts)}</span>
-        <span style={{ color: "var(--color-primary)", fontWeight: "bold" }}>{metaStats.totalCampaignsStarted.toLocaleString()}</span>
-      </div>
-      <div class="flex-row gap-5" style={{ alignItems: "center", flexShrink: "0" }}>
-        <span style={{ letterSpacing: "1px", opacity: "0.7" }}>{t(I18nKeys.hud.wins)}</span>
-        <span style={{ color: "var(--color-primary)", fontWeight: "bold" }}>{metaStats.totalMissionsWon.toLocaleString()}</span>
-      </div>
-      
       <div class="flex-grow"></div>
 
       <SyncStatusUI syncStatus={syncStatus} />
@@ -204,7 +186,6 @@ function renderTabs({
     <button
       class={`tab-button shell-tab ${activeTabId === tab.id ? "active" : ""}`}
       data-id={tab.id}
-      style={{ padding: "5px 12px", height: "32px", fontSize: "0.85em", display: "flex", alignItems: "center" }}
       onClick={() => onTabChange(tab.id)}
     >
       {tab.label}

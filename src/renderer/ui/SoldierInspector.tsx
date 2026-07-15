@@ -186,18 +186,17 @@ export class SoldierInspector {
   ): HTMLElement | DocumentFragment {
     return (
       <Fragment>
-        <div class="flex-row justify-between align-center w-full p-10 card" style={{ background: "var(--color-surface-elevated)" }}>
+        <div class="inspector-header-card flex-row justify-between align-center w-full p-10 card">
           <div class="flex-row align-center gap-10">
             <div class="flex-col">
-              <h3 style={{ margin: "0", fontSize: "1.2em", color: "var(--color-accent)" }}>{rosterSoldier.name}</h3>
-              <div style={{ fontSize: "0.8em", color: "var(--color-text-muted)" }}>
+              <h3 class="inspector-soldier-name">{rosterSoldier.name}</h3>
+              <div class="inspector-soldier-meta">
                 {t(I18nKeys.units.lvl, { level: rosterSoldier.level })} {t("units.archetype." + rosterSoldier.archetypeId)}
               </div>
             </div>
             <button
-              class="icon-button"
+              class="icon-button inspector-rename-btn"
               title={t(I18nKeys.screen.inspector.rename_asset)}
-              style={{ padding: "4px 8px", fontSize: "1em", margin: "0" }}
               onClick={() => {
                 void (async () => {
                   const newName = await this.modalService.prompt(
@@ -216,13 +215,13 @@ export class SoldierInspector {
             </button>
           </div>
           <div
-            class="status-badge"
-            style={{
-              fontSize: "0.7em",
-              padding: "2px 6px",
-              borderRadius: "4px",
-              background: rosterSoldier.status === "Healthy" ? "var(--color-primary)" : (rosterSoldier.status === "Dead" ? "var(--color-danger)" : "var(--color-hive)")
-            }}
+            class={`status-badge ${
+              rosterSoldier.status === "Healthy"
+                ? "status-healthy"
+                : rosterSoldier.status === "Dead"
+                  ? "status-dead"
+                  : "status-wounded"
+            }`}
           >
             {this.getStatusDisplay(rosterSoldier.status)}
           </div>

@@ -1,0 +1,499 @@
+/* --- Mobile Responsiveness (ADR 0038) --- */
+
+/* Detection via pointer coarse (fallback for without class) */
+@media (pointer: coarse) {
+  :root {
+    --hit-target-min: 44px;
+  }
+}
+
+/* Global hit target minimums when mobile-touch is detected */
+.mobile-touch button,
+.mobile-touch .tab-button,
+.mobile-touch .menu-item,
+.mobile-touch .soldier-item,
+.mobile-touch .soldier-card,
+.mobile-touch .deployment-slot,
+.mobile-touch .roster-item,
+.mobile-touch .stat-box,
+.mobile-touch .paper-doll-slot,
+.mobile-touch .equipment-slot,
+.mobile-touch .campaign-node,
+.mobile-touch select,
+.mobile-touch .btn-recruit,
+.mobile-touch .btn-revive,
+.mobile-touch .replay-btn,
+.mobile-touch .replay-speed-btn,
+.mobile-touch .summary-button,
+.mobile-touch .menu-button,
+.mobile-touch .menu-import-label,
+.mobile-touch .slot-remove,
+.mobile-touch .slot-remove-btn,
+.mobile-touch .back-button,
+.mobile-touch .primary-button,
+.mobile-touch .danger-button,
+.mobile-touch .stat-display {
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Specific overrides for dense UI components */
+
+.mobile-touch .top-bar {
+  height: 52px;
+}
+
+.mobile-touch .top-bar button {
+  height: 44px !important;
+}
+
+.mobile-touch .campaign-top-bar {
+  height: auto !important;
+  min-height: 52px;
+  flex-wrap: wrap;
+  gap: 10px;
+  overflow: visible !important;
+}
+
+.mobile-touch .shell-controls-right {
+  gap: 10px !important;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.mobile-touch .shell-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 0;
+}
+
+.mobile-touch .tab-button,
+.mobile-touch .campaign-top-bar .back-button {
+  height: 44px !important;
+  padding: 0 15px !important;
+  flex-shrink: 0;
+}
+
+.mobile-touch .soldier-panel {
+  padding: 5px 10px;
+}
+
+.mobile-touch .soldier-item {
+  min-height: 52px;
+}
+
+.mobile-touch .menu-item {
+  padding: 10px 15px;
+  margin-bottom: 8px;
+}
+
+.mobile-touch .menu-button {
+  padding: 12px 24px;
+  width: 100% !important;
+  max-width: 350px;
+}
+
+/* Roster / Squad Builder */
+.mobile-touch .soldier-card {
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.mobile-touch .deployment-slot {
+  min-height: 120px;
+}
+
+.mobile-touch .slot-remove {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-touch .roster-item-header,
+.mobile-touch .squad-builder-card-header,
+.mobile-touch .squad-builder-card-subtitle {
+  padding-right: 60px;
+}
+
+/* Checkboxes and Labels */
+.mobile-touch input[type="checkbox"] {
+  width: 28px;
+  height: 28px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.mobile-touch label {
+  padding: 12px 0;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Sliders */
+.mobile-touch input[type="range"] {
+  height: 44px;
+}
+
+#speed-control.mobile-touch input[type="range"],
+.mobile-touch #game-speed {
+  width: 120px;
+}
+
+/* Select boxes */
+.mobile-touch select {
+  height: 44px;
+  padding: 8px;
+}
+
+/* Paper Doll / Equipment */
+.mobile-touch .paper-doll-slot {
+  width: 110px;
+  height: 110px;
+}
+
+.mobile-touch .equipment-slot {
+  padding: 12px;
+}
+
+/* Replay controls */
+.mobile-touch .replay-controls {
+  height: 80px;
+}
+
+.mobile-touch .replay-btn,
+.mobile-touch .replay-speed-btn {
+  height: 44px;
+}
+
+.mobile-touch .replay-progress-container {
+  height: 50px;
+}
+
+.mobile-touch .replay-scrubber::-webkit-slider-thumb {
+  width: 20px;
+  height: 32px;
+}
+
+.mobile-touch .replay-scrubber::-moz-range-thumb {
+  width: 20px;
+  height: 32px;
+}
+
+.mobile-touch canvas {
+  touch-action: none;
+}
+
+.mobile-touch .stat-display {
+  padding: 8px 6px;
+}
+
+.mobile-only {
+  display: none !important;
+}
+
+/* Mobile Responsiveness (Spec 10 / ADR 0038) */
+@media (max-width: 767px) {
+  .campaign-top-bar {
+    flex-direction: column !important;
+    height: auto !important;
+    padding: 8px !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+    overflow: visible !important;
+  }
+
+  .shell-controls-right {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  .shell-resources {
+    flex: 1 1 auto;
+  }
+
+  .shell-tabs {
+    order: 10;
+    width: 100%;
+    overflow-x: auto;
+    display: flex;
+    padding: 4px 0;
+    -webkit-overflow-scrolling: touch;
+    gap: 5px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .shell-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+    height: 44px !important; /* Standard touch target height */
+    padding: 0 15px !important;
+  }
+
+  .stats-row {
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    padding: 4px 0 !important;
+    border-bottom: 1px solid rgba(var(--color-primary-rgb), 0.1);
+  }
+
+  .stats-row span:first-child {
+    flex: 1 1 120px;
+    font-size: 0.85em;
+  }
+
+  .stats-row span:last-child {
+    flex: 0 0 auto;
+    font-weight: bold;
+    text-align: right;
+  }
+
+  .resource-item {
+    font-size: 0.8em !important;
+    padding: 4px 8px !important;
+  }
+
+  .difficulty-cards-container {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .difficulty-card {
+    flex: none !important;
+    width: 100% !important;
+  }
+
+  .mobile-only {
+    display: block !important;
+  }
+
+  #screen-mission {
+    flex-direction: column;
+  }
+
+  .right-panel {
+    position: fixed !important;
+    top: 48px;
+    right: 0;
+    bottom: 0;
+    width: 280px !important;
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.3s ease-out;
+    box-shadow: -5px 0 15px var(--color-overlay-bg);
+    border-left: 2px solid var(--color-primary);
+    background: var(--color-bg) !important;
+  }
+
+  .right-panel.active {
+    transform: translateX(0);
+  }
+
+  .soldier-panel {
+    position: fixed !important;
+    top: 48px;
+    left: 0;
+    bottom: 0;
+    width: 280px !important;
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-out;
+    box-shadow: 5px 0 15px var(--color-overlay-bg);
+    border-right: 2px solid var(--color-primary);
+    padding: 10px !important;
+    overflow-y: auto !important;
+    background: var(--color-surface) !important;
+    height: auto !important;
+  }
+
+  .soldier-panel.active {
+    transform: translateX(0);
+  }
+
+  #soldier-list {
+    flex-direction: column !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    height: auto !important;
+    gap: 10px !important;
+  }
+
+  #soldier-list .soldier-item {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    margin-bottom: 0 !important;
+  }
+
+  /* Adjust Top Bar for mobile */
+  .top-bar {
+    padding: 0 5px !important;
+    height: 48px !important;
+    gap: 5px !important;
+  }
+
+  #speed-control label,
+  #speed-value,
+  #btn-give-up,
+  .time-label,
+  #speed-control input[type="range"] {
+    display: none !important;
+  }
+
+  #speed-control {
+    margin-left: 0 !important;
+    gap: 0 !important;
+  }
+
+  #top-threat-container {
+    margin: 0 !important;
+    max-width: none !important;
+    min-width: 50px;
+  }
+
+  #top-threat-container span:first-child {
+    display: none !important; /* Hide "Threat" text */
+  }
+
+  #game-status {
+    min-width: 45px;
+    font-size: 0.8em !important;
+  }
+
+  /* Drawer Toggles */
+  .drawer-toggle {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--color-surface-elevated);
+    border: 1px solid var(--color-primary);
+    color: var(--color-primary);
+    font-size: 0.7em;
+    font-weight: bold;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  #btn-toggle-squad {
+    margin-right: 5px;
+  }
+
+  #btn-toggle-right {
+    margin-left: 5px;
+  }
+
+  #mobile-action-panel {
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border-strong);
+    padding: 10px;
+    overflow-y: auto;
+    flex-shrink: 0;
+    max-height: 40vh;
+  }
+
+  .mobile-touch #mobile-action-panel .command-menu {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+
+  .debrief-container {
+    flex-direction: column !important;
+    overflow-y: auto !important;
+  }
+
+  .debrief-summary {
+    flex: 0 0 auto !important;
+    max-width: 100% !important;
+    border-right: none !important;
+    border-bottom: 2px solid var(--color-border-strong) !important;
+    padding: 20px !important;
+  }
+
+  .debrief-replay-viewport {
+    height: 400px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .equipment-main-content {
+    flex-direction: column !important;
+    overflow-y: auto !important;
+  }
+
+  .equipment-main-content .panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex-shrink: 0 !important;
+    margin-bottom: 10px;
+    height: auto !important;
+    min-height: 200px;
+    overflow: visible !important;
+  }
+
+  .equipment-main-content .scroll-content,
+  .squad-builder-container .scroll-content,
+  .squad-builder-container .roster-list,
+  .debrief-container .scroll-content,
+  .debrief-summary {
+    overflow-y: visible !important;
+    max-height: none !important;
+  }
+}
+
+#btn-toggle-squad,
+#btn-toggle-right {
+  display: none;
+}
+
+/* Inspect Popover (ADR 0038) */
+.inspect-popover {
+  position: fixed;
+  background: var(--color-surface-elevated);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  z-index: 3000;
+  pointer-events: none;
+  box-shadow: 0 4px 15px var(--color-shadow-standard);
+  animation: popover-fade-in 0.15s ease-out;
+  white-space: nowrap;
+}
+
+@keyframes popover-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stat-display[data-tooltip] {
+  cursor: help;
+}
+
+.mobile-touch .stat-display[data-tooltip] {
+  cursor: pointer;
+}
+
+.inspecting {
+  outline: 1px solid var(--color-primary);
+  background: rgba(var(--color-primary-rgb), 0.1) !important;
+}

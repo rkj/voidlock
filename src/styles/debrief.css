@@ -1,0 +1,233 @@
+/* Debrief Screen */
+.debrief-screen {
+  background-color: var(--color-bg);
+  z-index: 1000;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+}
+
+.debrief-container {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Left Pane: Summary */
+.debrief-summary {
+  flex: 0 0 40%;
+  max-width: 40%;
+  border-right: 2px solid var(--color-border-strong);
+  display: flex;
+  flex-direction: column;
+  padding: 30px;
+  overflow-y: auto;
+  background: var(--color-surface);
+}
+
+/* Right Pane: Replay */
+.debrief-replay-viewport {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-black);
+  position: relative;
+}
+
+.debrief-replay-canvas-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.debrief-replay-canvas-container canvas {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Playback Controls */
+.replay-controls {
+  height: 60px;
+  background: var(--color-surface-elevated);
+  border-top: 1px solid var(--color-border-strong);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 15px;
+}
+
+.replay-btn {
+  height: 32px;
+  padding: 0 15px;
+  font-size: 0.8em;
+  min-width: 80px;
+  margin: 0;
+}
+
+.replay-speed-group {
+  display: flex;
+  gap: 5px;
+  margin-left: 20px;
+}
+
+.replay-speed-btn {
+  height: 32px;
+  padding: 0 10px;
+  min-width: 45px;
+  margin: 0;
+  font-size: 0.75em;
+  opacity: 0.6;
+}
+
+.replay-speed-btn.active {
+  opacity: 1;
+  background: var(--color-primary);
+  color: var(--color-black);
+}
+
+.replay-progress-container {
+  flex: 1;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  margin: 0 20px;
+  position: relative;
+}
+
+.replay-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--color-border);
+  z-index: 0;
+}
+
+.replay-progress-fill {
+  height: 4px;
+  background: var(--color-primary);
+  width: 0%;
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.replay-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+  margin: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.replay-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 24px;
+  background: var(--color-primary);
+  cursor: pointer;
+  border-radius: 0;
+  box-shadow: 0 0 10px var(--color-primary);
+  border: 1px solid var(--color-black);
+}
+
+.replay-scrubber::-moz-range-thumb {
+  width: 10px;
+  height: 24px;
+  background: var(--color-primary);
+  cursor: pointer;
+  border-radius: 0;
+  box-shadow: 0 0 10px var(--color-primary);
+  border: 1px solid var(--color-black);
+}
+
+.debrief-header {
+  font-size: 2em;
+  margin: 0 0 5px 0;
+  
+}
+
+.debrief-header.success {
+  color: var(--color-success);
+}
+
+.debrief-header.failed {
+  color: var(--color-danger);
+}
+
+.debrief-subheader {
+  color: var(--color-text-muted);
+  margin-bottom: 20px;
+  font-size: 1.1em;
+}
+
+.debrief-panel {
+  margin-bottom: 20px;
+}
+
+.debrief-panel-title {
+  font-size: 1em;
+  color: var(--color-accent);
+  
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 5px;
+}
+
+.debrief-stat-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 1em;
+}
+
+.debrief-resource-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+.debrief-resource-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 1.1em;
+}
+
+.debrief-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+.debrief-button {
+  flex: 1;
+  padding: 12px;
+  font-size: 1.1em;
+  
+  letter-spacing: 2px;
+}
+
+.debrief-button.secondary {
+  background-color: var(--color-surface-elevated);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+

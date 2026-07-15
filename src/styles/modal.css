@@ -1,0 +1,290 @@
+/* Modal System */
+#modal-container {
+  position: fixed;
+  z-index: 2000;
+  pointer-events: none;
+}
+
+#modal-container > * {
+  pointer-events: auto;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--color-modal-backdrop);
+  backdrop-filter: blur(var(--color-modal-backdrop-blur));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: backdrop-fade-in 0.2s ease-out;
+  /* z-index stays inline: it is dynamic (ModalOptions.zIndex) */
+}
+
+@keyframes backdrop-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Values match the inline styles that used to override this rule. */
+.modal-window {
+  background-color: var(--color-surface-elevated);
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 0 30px var(--color-primary-glow);
+  min-width: 300px;
+  max-width: 80vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modal-fade-in 0.2s ease-out;
+}
+
+.modal-title {
+  margin: 0;
+  color: var(--color-primary);
+  letter-spacing: 2px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 10px;
+}
+
+.modal-message {
+  line-height: 1.6;
+  font-size: 1.1em;
+}
+
+.modal-buttons {
+  margin-top: 10px;
+}
+
+.modal-prompt-input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  background: var(--color-modal-input-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.primary-button {
+  background-color: var(--color-primary);
+  color: var(--color-black);
+  font-weight: bold;
+}
+
+.danger-button {
+  background-color: var(--color-danger);
+  color: var(--color-white);
+  border-color: var(--color-danger);
+  font-weight: bold;
+}
+
+.danger-button:hover {
+  background-color: var(--color-white);
+  color: var(--color-danger);
+  box-shadow: 0 0 10px var(--color-danger);
+}
+
+.event-choice-button {
+  width: 100%;
+  text-align: left;
+  background: var(--color-event-choice-bg);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.event-choice-button:hover {
+  transform: translateX(5px);
+  background: var(--color-primary-glow);
+  border-color: var(--color-primary);
+}
+
+.event-choice-label {
+  font-weight: bold;
+  color: var(--color-text);
+}
+
+.event-choice-desc {
+  font-size: 0.85em;
+  color: var(--color-text-dim);
+  margin-top: 4px;
+}
+
+.event-choice-details {
+  margin-top: 8px;
+  font-size: 0.75em;
+}
+
+.event-choice-cost {
+  color: var(--color-error);
+}
+
+.event-choice-reward {
+  color: var(--color-primary);
+}
+
+.event-choice-risk {
+  color: var(--color-warning);
+}
+
+.deployment-slot.locked {
+  border-style: solid;
+  border-color: var(--color-accent);
+  background: var(--color-deployment-locked-bg);
+}
+
+.btn-recruit,
+.btn-revive {
+  margin-top: 10px;
+  width: 100%;
+  background-color: var(--color-surface-elevated);
+  border: 1px dashed var(--color-primary);
+  color: var(--color-primary);
+  padding: 8px;
+  font-size: 0.8em;
+  
+  letter-spacing: 1px;
+  transition: all 0.2s;
+}
+
+.btn-recruit:hover,
+.btn-revive:hover {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  border-style: solid;
+}
+
+.btn-recruit:disabled,
+.btn-revive:disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-dim);
+  cursor: not-allowed;
+  background-color: var(--color-surface);
+  box-shadow: none;
+}
+
+.btn-revive {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.btn-revive:hover {
+  background-color: var(--color-warning);
+  color: var(--color-surface);
+}
+
+.slot-label {
+  color: var(--color-text-dim);
+  font-size: 0.8em;
+  
+  pointer-events: none;
+}
+
+.slot-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: var(--color-danger);
+  font-weight: bold;
+  cursor: pointer;
+  padding: 2px 6px;
+  background: var(--color-black-30);
+  font-size: 0.8em;
+}
+
+.slot-remove:hover {
+  background: var(--color-danger);
+  color: white;
+}
+
+.remove-soldier-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.2em;
+  padding: 0 5px;
+  z-index: 10;
+}
+
+
+/* Keyboard help overlay (KeyboardHelpOverlay.ts) */
+.help-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--color-modal-backdrop);
+  z-index: 5000;
+  backdrop-filter: blur(var(--color-modal-backdrop-blur, 4px));
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.help-overlay-window {
+  background-color: var(--color-surface-elevated);
+  border: 2px solid var(--color-accent);
+  min-width: 400px;
+  max-width: 80vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 0 30px var(--color-accent-glow);
+}
+
+.help-overlay-title {
+  margin: 0;
+  color: var(--color-accent);
+  letter-spacing: 2px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 10px;
+}
+
+.help-section {
+  margin-top: 20px;
+}
+
+.help-section-header {
+  color: var(--color-text-dim);
+  font-size: 0.9em;
+  margin: 0 0 5px 0;
+}
+
+.help-row {
+  border-bottom: 1px solid var(--color-event-choice-bg, rgba(255, 255, 255, 0.05));
+  padding: 5px 0;
+}
+
+.shortcut-key {
+  color: var(--color-primary);
+  font-weight: bold;
+  font-family: monospace;
+  background-color: var(--color-primary-glow);
+  padding: 2px 6px;
+  border-radius: 4px;
+  min-width: 60px;
+  text-align: center;
+}
+
+.shortcut-desc {
+  color: var(--color-text);
+  margin-left: 20px;
+  flex: 1;
+}
+
+.help-overlay-footer {
+  margin-top: 30px;
+  text-align: center;
+  color: var(--color-text-dim);
+  font-size: 0.8em;
+}

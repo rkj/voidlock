@@ -4,9 +4,27 @@ This directory contains global and component-specific stylesheets for Voidlock.
 
 ## Files
 
-- `main.css`: Core stylesheet containing variable definitions, layout utilities, and global component styles.
-- `advisor.css`: Styles for the Advisor ("Mother") overlay.
-- `tutorial.css`: Styles for the tutorial highlights and directives.
+- `main.css`: Pure `@import` manifest. **Import order is cascade order** — later
+  files override earlier ones at equal specificity, and `mobile.css` must stay last.
+- `tokens.css`: CSS variables (`:root`), themes, phosphor modes, focus management.
+- `base.css`: Screens, transitions, title bar, centered/mission screen layout.
+- `controls.css`: Buttons, form controls, lists.
+- `setup.css`: Mission setup screen layout.
+- `hud.css`: Top bar, threat indicator, HUD panels.
+- `layout-utilities.css`: Flex/spacing utilities, scrollbar discipline.
+- `components.css`: Panels, badges, stats grid, style preview, equipment slots, cards.
+- `debrief.css`: Debrief screen, summary/replay panes, playback controls.
+- `campaign-map.css`: Sector map viewport, campaign nodes, scanline/grain overlays.
+- `squad-builder.css`: Squad builder drag & drop.
+- `modal.css`: Modal system, event modal choices, keyboard help overlay.
+- `campaign-shell.css`: Campaign shell top bar/tabs/footer, summary screen.
+- `cloud-sync.css`: Cloud sync indicator.
+- `soldier-inspector.css`: Soldier inspector panel.
+- `hud-manager.css`: HUDManager widgets, deployment, objectives, enemy intel, game over.
+- `soldier-widget.css`: Soldier widget/cards, roster, container queries.
+- `mobile.css`: Mobile responsiveness (ADR 0038) + inspect popover. Keep last.
+- `advisor.css`: Styles for the Advisor ("Mother") overlay (runtime-injected, not in manifest).
+- `tutorial.css`: Tutorial highlights and directives (linked separately in index.html).
 
 ## CSS Theming (ADR 0061)
 

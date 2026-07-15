@@ -93,12 +93,6 @@ export class ModalService {
     input.type = "text";
     input.value = defaultValue;
     input.className = "modal-prompt-input";
-    input.style.width = "100%";
-    input.style.marginTop = "10px";
-    input.style.padding = "8px";
-    input.style.background = "var(--color-modal-input-bg)";
-    input.style.border = "1px solid var(--color-border)";
-    input.style.color = "var(--color-text)";
 
     return this.show({
       title,
@@ -144,23 +138,10 @@ export class ModalService {
   ) {
     const backdrop = document.createElement("div");
     backdrop.className = "modal-backdrop";
-    backdrop.style.position = "fixed";
-    backdrop.style.inset = "0";
-    backdrop.style.backgroundColor = "var(--color-modal-backdrop)";
     backdrop.style.zIndex = (options.zIndex || 2000).toString();
-    backdrop.style.backdropFilter = "blur(var(--color-modal-backdrop-blur))";
-    backdrop.style.display = "flex";
-    backdrop.style.alignItems = "center";
-    backdrop.style.justifyContent = "center";
 
     const modal = document.createElement("div");
     modal.className = "modal-window flex-col gap-20 p-40";
-    modal.style.backgroundColor = "var(--color-surface-elevated)";
-    modal.style.border = "2px solid var(--color-primary)";
-    modal.style.minWidth = "300px";
-    modal.style.maxWidth = "80vw";
-    modal.style.boxShadow = "0 0 30px var(--color-primary-glow)";
-    modal.style.animation = "modal-fade-in 0.2s ease-out";
 
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
@@ -168,12 +149,8 @@ export class ModalService {
     if (options.title) {
       const titleElement = document.createElement("h2");
       titleElement.id = "modal-title";
+      titleElement.className = "modal-title";
       titleElement.textContent = options.title;
-      titleElement.style.margin = "0";
-      titleElement.style.color = "var(--color-primary)";
-      titleElement.style.letterSpacing = "2px";
-      titleElement.style.borderBottom = "1px solid var(--color-border)";
-      titleElement.style.paddingBottom = "10px";
       modal.appendChild(titleElement);
       modal.setAttribute("aria-labelledby", "modal-title");
     }
@@ -181,9 +158,8 @@ export class ModalService {
     if (options.message) {
       const messageElement = document.createElement("p");
       messageElement.id = "modal-message";
+      messageElement.className = "modal-message";
       messageElement.textContent = options.message;
-      messageElement.style.lineHeight = "1.6";
-      messageElement.style.fontSize = "1.1em";
       modal.appendChild(messageElement);
       modal.setAttribute("aria-describedby", "modal-message");
     }
@@ -212,8 +188,7 @@ export class ModalService {
 
     if (options.buttons && options.buttons.length > 0) {
       const buttonsContainer = document.createElement("div");
-      buttonsContainer.className = "flex-row gap-10 justify-center";
-      buttonsContainer.style.marginTop = "10px";
+      buttonsContainer.className = "modal-buttons flex-row gap-10 justify-center";
 
       options.buttons.forEach((btnOptions) => {
         const btn = document.createElement("button");

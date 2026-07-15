@@ -1,0 +1,207 @@
+/*
+ * Campaign Map (sector map screen).
+ * Rule order matters within this file: node type colors come before node
+ * state rules so that states (equal specificity) win over types.
+ */
+
+.atmospheric-bg {
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: var(--color-black);
+}
+
+.bg-station {
+  background-image: url("/assets/station.jpg");
+}
+
+.bg-voidlock {
+  background-image: image-set(
+    url("/Voidlock.webp") type("image/webp"),
+    url("/Voidlock.png") type("image/png")
+  );
+}
+
+.campaign-map-viewport {
+  flex-grow: 1;
+  position: relative;
+  overflow: auto;
+  padding: 0;
+  background-image: var(--campaign-bg, url("/assets/station.jpg"));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: var(--color-black);
+  touch-action: pan-x pan-y;
+}
+
+/* --- Nodes: base --- */
+
+.campaign-node {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  border: 1px solid var(--color-text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  z-index: 10;
+  background-color: var(--color-node-bg-opaque);
+  color: var(--color-text-muted);
+}
+
+/* --- Nodes: type colors (must precede state rules) --- */
+
+.campaign-node.combat {
+  border-color: var(--color-white);
+  color: var(--color-white);
+}
+
+.campaign-node.elite {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.campaign-node.boss {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  box-shadow: 0 0 15px var(--color-danger-glow);
+}
+
+.campaign-node.shop {
+  border-color: var(--color-node-shop);
+  color: var(--color-node-shop);
+}
+
+.campaign-node.event {
+  border-color: var(--color-node-event);
+  color: var(--color-node-event);
+}
+
+/* --- Nodes: states (override type colors) --- */
+
+.campaign-node.revealed {
+  opacity: 0.5;
+  border-color: var(--color-border-strong);
+  cursor: default;
+}
+
+.campaign-node.accessible {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow:
+    inset 0 0 10px rgba(var(--color-primary-rgb), 0.3),
+    0 0 15px rgba(var(--color-primary-rgb), 0.2);
+}
+
+.campaign-node.cleared {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: rgba(var(--color-primary-rgb), 0.4);
+  cursor: default;
+}
+
+.campaign-node.skipped {
+  opacity: 0.4;
+  border-color: var(--color-border-strong);
+  color: var(--color-text-dim);
+  filter: grayscale(1);
+  cursor: default;
+}
+
+.campaign-node.current {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  box-shadow:
+    inset 0 0 15px var(--color-glow-accent-strong),
+    0 0 20px var(--color-glow-accent-medium);
+}
+
+/* --- Nodes: hover --- */
+
+.campaign-node:hover {
+  transform: scale(1.2);
+  z-index: 10 !important;
+}
+
+.campaign-node.accessible:hover {
+  background-color: var(--color-border-strong) !important;
+  border-color: var(--color-primary) !important;
+}
+
+/* --- Node contents --- */
+
+.node-icon {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.node-icon svg {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+@keyframes pulse-animation {
+  0% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 5px var(--color-accent)); opacity: 1; }
+  50% { transform: translateX(-50%) scale(1.1); filter: drop-shadow(0 0 15px var(--color-accent)); opacity: 0.8; }
+  100% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 5px var(--color-accent)); opacity: 1; }
+}
+
+.pulse-animation {
+  animation: pulse-animation 2s infinite ease-in-out;
+}
+
+/* --- Atmosphere overlays --- */
+
+.scanline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(var(--color-scanline-transparent) 50%, var(--color-scanline-darker) 50%),
+    linear-gradient(
+      90deg,
+      var(--color-scanline-red),
+      rgba(var(--color-primary-rgb), 0.02),
+      var(--color-scanline-blue)
+    );
+  background-size:
+    100% 4px,
+    3px 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.grain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.campaign-setup-wizard {
+  overflow: hidden;
+}

@@ -162,8 +162,10 @@ export class HUDManager {
       return "threat-success";
     };
 
-    this.binder.registerTransformer("threatFillClass", (val) => `threat-fill ${getThreatClass(val as number)}`);
-    this.binder.registerTransformer("threatValueClass", (val) => `threat-value ${getThreatClass(val as number)}`);
+    // Base classes (threat-fill / threat-value) are static on the elements;
+    // additive class binding keeps them, so only return the state class here.
+    this.binder.registerTransformer("threatFillClass", (val) => getThreatClass(val as number));
+    this.binder.registerTransformer("threatValueClass", (val) => getThreatClass(val as number));
 
     this.binder.registerTransformer("threatVisibility", (_, state) => {
       const isDeployment = state.status === "Deployment";
