@@ -2,13 +2,22 @@
 
 This directory contains utility scripts for development and build processes.
 
+## Conventions
+
+- One-shot codemods and debug scripts do NOT belong here: run them from a temp dir or delete them after use (voidlock-wurft removed ~65 dead ones). Everything in this directory should be npm-wired or documented in this file.
+- Screenshot/debug captures go to `screenshots/` or `tests/e2e/screenshots/` (both gitignored), never the repo root.
+
 ## Repository Utility Scripts
 
 All major utility scripts now support `--help` and `-h` flags for usage information.
 
 - `scripts/manager.sh`: Runs the Manager Agent loop.
+- `scripts/pm.sh`: Launches the PM agent session.
+- `scripts/safe_commit.sh`: Commit helper used by the manager agent flow.
 - `scripts/analyze_rejected_commands.sh`: Analyzes policy-denied commands.
 - `scripts/timeline/run.sh`: Runs the timeline generation pipeline.
+- `scripts/update_all_goldens.ts` / `update_golden.ts` / `update_tree_ship_golden.ts`: Regenerate map-generator ASCII goldens (see `tests/data/README.md`).
+- `scripts/TreeShipGenerator_dump.ts`: Dumps a generated map to `tests/data/map_16x16.txt` for inspection.
 
 ## Asset Processor
 

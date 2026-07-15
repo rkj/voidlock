@@ -7,10 +7,8 @@ export default tseslint.config(
     ignores: [
       "dist/**",
       "node_modules/**",
-      "scripts/fix_test_*",
       "public/**",
       "*.config.*",
-      "fix_mocks.cjs",
     ],
   },
 
