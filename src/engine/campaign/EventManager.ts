@@ -4,8 +4,12 @@ import type {
 } from "@src/shared/campaign_types";
 import type { PRNG } from "@src/shared/PRNG";
 import { MissionType } from "@src/shared/types";
+import {
+  DEFAULT_ARCHETYPES,
+  CAMPAIGN_DEFAULTS,
+} from "@src/engine/config/CampaignDefaults";
 import { MissionReconciler } from "./MissionReconciler";
-import { SoldierFactory } from "./SoldierFactory";
+import { RosterManager } from "./RosterManager";
 
 /**
  * Handles narrative event logic for the campaign.
@@ -70,28 +74,8 @@ export class EventManager {
     }
 
     // 3. Handle Rewards
-    if (!ambushOccurred) {
-      if (choice.reward) {
-        if (choice.reward.scrap) {
-          state.scrap += choice.reward.scrap;
-          outcomeText += `Gained ${choice.reward.scrap} Credits. `;
-        }
-        if (choice.reward.intel) {
-          state.intel += choice.reward.intel;
-          outcomeText += `Gained ${choice.reward.intel} Intel. `;
-        }
-        if (choice.reward.recruit) {
-          const archetypes = ["assault", "medic", "scout", "heavy"];
-          const archId =
-            archetypes[Math.floor(prng.next() * archetypes.length)];
-
-          const newSoldier = SoldierFactory.createSoldier(archId, state.roster, {
-            prng,
-          });
-          state.roster.push(newSoldier);
-          outcomeText += `Recruited ${newSoldier.name} (${archId}). `;
-        }
-      }
+    if (!ambushOccurred && choice.reward) {
+      outcomeText += this.applyRewards(state, choice.reward, prng);
     }
 
     if (outcomeText === "") outcomeText = "Nothing happened.";
@@ -108,5 +92,36 @@ export class EventManager {
     }
 
     return { text: outcomeText.trim(), ambush: ambushOccurred };
+  }
+
+  private applyRewards(
+    state: CampaignState,
+    reward: NonNullable<EventChoice["reward"]>,
+    prng: PRNG,
+  ): string {
+    let text = "";
+    if (reward.scrap) {
+      state.scrap += reward.scrap;
+      text += `Gained ${reward.scrap} Credits. `;
+    }
+    if (reward.intel) {
+      state.intel += reward.intel;
+      text += `Gained ${reward.intel} Intel. `;
+    }
+    if (reward.recruit) {
+      if (state.roster.length >= CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE) {
+        text += "A survivor wanted to join, but the roster is full. ";
+      } else {
+        const archetypes =
+          state.unlockedArchetypes.length > 0
+            ? state.unlockedArchetypes
+            : [...DEFAULT_ARCHETYPES];
+        const archId = archetypes[Math.floor(prng.next() * archetypes.length)];
+
+        const newSoldier = RosterManager.addSoldier(state, archId, prng);
+        text += `Recruited ${newSoldier.name} (${archId}). `;
+      }
+    }
+    return text;
   }
 }

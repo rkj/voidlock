@@ -36,17 +36,21 @@ describe("SoldierFactory", () => {
     expect(soldier.name).toBe(options.name);
   });
 
-  it("should use PRNG for random values if provided", () => {
+  it("should generate namespaced, collision-free recruit ids", () => {
     const prng = new PRNG(12345);
-    const soldier = SoldierFactory.createSoldier("assault", [], { prng });
+    const first = SoldierFactory.createSoldier("assault", [], { prng });
+    expect(first.id).toBe("recruit_0");
 
-    const prng2 = new PRNG(12345);
-    // Mimic factory logic: ID then Name
-    // ID uses one prng.next() if not provided
-    // Name uses one prng.next() via RosterUtils if not provided
-    const expectedIdPart = Math.floor(prng2.next() * 1000);
-    
-    expect(soldier.id).toContain(expectedIdPart.toString());
+    const second = SoldierFactory.createSoldier("assault", [first], { prng });
+    expect(second.id).toBe("recruit_1");
+
+    // Skips past ids already taken in the roster.
+    const third = SoldierFactory.createSoldier(
+      "assault",
+      [first, { ...second, id: "recruit_2" }],
+      { prng },
+    );
+    expect(third.id).toBe("recruit_3");
   });
 
   it("should avoid duplicate names from existing roster", () => {

@@ -37,6 +37,30 @@ export class RosterManager {
   }
 
   /**
+   * Adds a soldier to the roster, enforcing the roster size cap.
+   * Shared by paid recruitment and event rewards.
+   */
+  public static addSoldier(
+    state: CampaignState,
+    archetypeId: string,
+    prng: PRNG,
+    name?: string,
+  ): CampaignSoldier {
+    if (state.roster.length >= CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE) {
+      throw new Error(
+        `Roster is full (max ${CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE} soldiers).`,
+      );
+    }
+
+    const soldier = SoldierFactory.createSoldier(archetypeId, state.roster, {
+      name,
+      prng,
+    });
+    state.roster.push(soldier);
+    return soldier;
+  }
+
+  /**
    * Recruits a new soldier.
    */
   public static recruitSoldier(
@@ -50,19 +74,8 @@ export class RosterManager {
       throw new Error("Not enough Credits to recruit a soldier.");
     }
 
-    if (state.roster.length >= CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE) {
-      throw new Error(
-        `Roster is full (max ${CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE} soldiers).`,
-      );
-    }
-
     const soldierName = name ?? `Recruit ${state.roster.length + 1}`;
-    const soldier = SoldierFactory.createSoldier(archetypeId, state.roster, {
-      name: soldierName,
-      prng,
-    });
-    
-    state.roster.push(soldier);
+    const soldier = RosterManager.addSoldier(state, archetypeId, prng, soldierName);
     state.scrap -= COST;
 
     return soldier.id;

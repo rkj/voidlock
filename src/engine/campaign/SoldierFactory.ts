@@ -30,10 +30,12 @@ export class SoldierFactory {
     const prng = options.prng;
     let finalId = options.id;
     if (!finalId) {
-      if (!prng) {
-        throw new Error("SoldierFactory: PRNG is required for deterministic ID generation when no ID is provided.");
-      }
-      finalId = `soldier_${Math.floor(prng.next() * 1000000)}`;
+      // Namespace generated ids as recruit_<n> and skip past collisions so
+      // they can never clash with initial-roster ids (soldier_<i>) or each other.
+      const existingIds = new Set(existingRoster.map((s) => s.id));
+      let n = existingRoster.length;
+      while (existingIds.has(`recruit_${n}`)) n++;
+      finalId = `recruit_${n}`;
     }
 
     let finalName = options.name;
