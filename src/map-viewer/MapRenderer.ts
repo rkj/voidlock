@@ -2,13 +2,14 @@ import type { MapDefinition} from "@src/shared/types";
 import { CellType, BoundaryType } from "@src/shared/types";
 import { Graph } from "@src/engine/Graph";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
+import { computeDoorVisual, doorColorVars } from "./DoorGeometry";
 
 export class MapRenderer {
   private ctx: CanvasRenderingContext2D;
   private canvas: HTMLCanvasElement;
   private cellSize: number = 64;
   private graph: Graph | null = null;
-  private currentMapId: string | null = null;
+  private lastMap: MapDefinition | null = null;
   private showCoordinates: boolean = false;
 
   constructor(
@@ -69,63 +70,26 @@ export class MapRenderer {
 
     // Doors
     map.doors?.forEach((door) => {
-      const state = door.state || "Closed";
-      const doorInset = this.cellSize / 8;
+      const visual = computeDoorVisual(door, this.cellSize);
 
-      if (state === "Open") {
+      if (visual.state === "Open") {
         const strutColor = this.theme.getColor("--color-border-strong");
-        door.segment.forEach((segCell) => {
-          const x = segCell.x * this.cellSize;
-          const y = segCell.y * this.cellSize;
-          const s = this.cellSize;
-          if (door.orientation === "Vertical") {
-            svg += `  <rect x="${x + s - 4}" y="${y}" width="4" height="${doorInset}" fill="${strutColor}" />\n`;
-            svg += `  <rect x="${x + s - 4}" y="${y + s - doorInset}" width="4" height="${doorInset}" fill="${strutColor}" />\n`;
-          } else {
-            svg += `  <rect x="${x}" y="${y + s - 4}" width="${doorInset}" height="4" fill="${strutColor}" />\n`;
-            svg += `  <rect x="${x + s - doorInset}" y="${y + s - 4}" width="${doorInset}" height="4" fill="${strutColor}" />\n`;
-          }
+        visual.struts.forEach((r) => {
+          svg += `  <rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="${strutColor}" />\n`;
         });
         return;
       }
 
-      let doorColor = this.theme.getColor("--color-door-closed");
-      let doorStroke = this.theme.getColor("--color-door-dim");
+      const colors = doorColorVars(visual.state);
+      const doorColor = this.theme.getColor(colors.fill);
+      const doorStroke = this.theme.getColor(colors.stroke);
 
-      if (state === "Locked") {
-        doorColor = this.theme.getColor("--color-door-locked");
-        doorStroke = this.theme.getColor("--color-danger");
-      } else if (state === "Destroyed") {
-        doorColor = this.theme.getColor("--color-door-destroyed");
-        doorStroke = this.theme.getColor("--color-door-destroyed");
-      }
+      visual.panels.forEach((r) => {
+        svg += `  <rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="${doorColor}" stroke="${doorStroke}" stroke-width="2" />\n`;
 
-      const doorThickness = this.cellSize / 8;
-
-      door.segment.forEach((segCell) => {
-        const x = segCell.x * this.cellSize;
-        const y = segCell.y * this.cellSize;
-        const s = this.cellSize;
-
-        let drawX, drawY, drawWidth, drawHeight;
-
-        if (door.orientation === "Vertical") {
-          drawX = x + s - doorThickness / 2;
-          drawY = y + doorInset;
-          drawWidth = doorThickness;
-          drawHeight = s - doorInset * 2;
-        } else {
-          drawX = x + doorInset;
-          drawY = y + s - doorThickness / 2;
-          drawWidth = s - doorInset * 2;
-          drawHeight = doorThickness;
-        }
-
-        svg += `  <rect x="${drawX}" y="${drawY}" width="${drawWidth}" height="${drawHeight}" fill="${doorColor}" stroke="${doorStroke}" stroke-width="2" />\n`;
-
-        if (state === "Locked") {
-          svg += `  <line x1="${drawX}" y1="${drawY}" x2="${drawX + drawWidth}" y2="${drawY + drawHeight}" stroke="${doorStroke}" stroke-width="2" />\n`;
-          svg += `  <line x1="${drawX + drawWidth}" y1="${drawY}" x2="${drawX}" y2="${drawY + drawHeight}" stroke="${doorStroke}" stroke-width="2" />\n`;
+        if (visual.state === "Locked") {
+          svg += `  <line x1="${r.x}" y1="${r.y}" x2="${r.x + r.width}" y2="${r.y + r.height}" stroke="${doorStroke}" stroke-width="2" />\n`;
+          svg += `  <line x1="${r.x + r.width}" y1="${r.y}" x2="${r.x}" y2="${r.y + r.height}" stroke="${doorStroke}" stroke-width="2" />\n`;
         }
       });
     });
@@ -174,11 +138,12 @@ export class MapRenderer {
       this.canvas.height = height;
     }
 
-    // Update Graph if map changed
-    const mapId = `${map.width}x${map.height}-${map.cells.length}`;
-    if (this.currentMapId !== mapId) {
+    // Rebuild the Graph whenever a different map object is loaded.
+    // Keyed by object identity: a size-based key rendered stale walls when
+    // a same-size map was tweaked and reloaded (voidlock-nxn2j).
+    if (this.lastMap !== map) {
       this.graph = new Graph(map);
-      this.currentMapId = mapId;
+      this.lastMap = map;
     }
 
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -239,71 +204,31 @@ export class MapRenderer {
 
   private renderDoors(map: MapDefinition) {
     map.doors?.forEach((door) => {
-      const state = door.state || "Closed";
+      const visual = computeDoorVisual(door, this.cellSize);
 
-      if (state === "Open") {
-        const doorInset = this.cellSize / 8;
+      if (visual.state === "Open") {
         this.ctx.fillStyle = this.theme.getColor("--color-border-strong");
-        door.segment.forEach((segCell) => {
-          const x = segCell.x * this.cellSize;
-          const y = segCell.y * this.cellSize;
-          const s = this.cellSize;
-          if (door.orientation === "Vertical") {
-            this.ctx.fillRect(x + s - 4, y, 4, doorInset);
-            this.ctx.fillRect(x + s - 4, y + s - doorInset, 4, doorInset);
-          } else {
-            this.ctx.fillRect(x, y + s - 4, doorInset, 4);
-            this.ctx.fillRect(x + s - doorInset, y + s - 4, doorInset, 4);
-          }
+        visual.struts.forEach((r) => {
+          this.ctx.fillRect(r.x, r.y, r.width, r.height);
         });
         return;
       }
 
-      let doorColor = this.theme.getColor("--color-door-closed");
-      let doorStroke = this.theme.getColor("--color-door-dim");
+      const colors = doorColorVars(visual.state);
+      this.ctx.fillStyle = this.theme.getColor(colors.fill);
+      this.ctx.strokeStyle = this.theme.getColor(colors.stroke);
+      this.ctx.lineWidth = 2;
 
-      if (state === "Locked") {
-        doorColor = this.theme.getColor("--color-door-locked");
-        doorStroke = this.theme.getColor("--color-danger");
-      } else if (state === "Destroyed") {
-        doorColor = this.theme.getColor("--color-door-destroyed");
-        doorStroke = this.theme.getColor("--color-door-destroyed");
-      }
+      visual.panels.forEach((r) => {
+        this.ctx.fillRect(r.x, r.y, r.width, r.height);
+        this.ctx.strokeRect(r.x, r.y, r.width, r.height);
 
-      const doorThickness = this.cellSize / 8;
-      const doorInset = this.cellSize / 8;
-
-      door.segment.forEach((segCell) => {
-        const x = segCell.x * this.cellSize;
-        const y = segCell.y * this.cellSize;
-        const s = this.cellSize;
-
-        let drawX, drawY, drawWidth, drawHeight;
-
-        if (door.orientation === "Vertical") {
-          drawX = x + s - doorThickness / 2;
-          drawY = y + doorInset;
-          drawWidth = doorThickness;
-          drawHeight = s - doorInset * 2;
-        } else {
-          drawX = x + doorInset;
-          drawY = y + s - doorThickness / 2;
-          drawWidth = s - doorInset * 2;
-          drawHeight = doorThickness;
-        }
-
-        this.ctx.fillStyle = doorColor;
-        this.ctx.strokeStyle = doorStroke;
-        this.ctx.lineWidth = 2;
-        this.ctx.fillRect(drawX, drawY, drawWidth, drawHeight);
-        this.ctx.strokeRect(drawX, drawY, drawWidth, drawHeight);
-
-        if (state === "Locked") {
+        if (visual.state === "Locked") {
           this.ctx.beginPath();
-          this.ctx.moveTo(drawX, drawY);
-          this.ctx.lineTo(drawX + drawWidth, drawY + drawHeight);
-          this.ctx.moveTo(drawX + drawWidth, drawY);
-          this.ctx.lineTo(drawX, drawY + drawHeight);
+          this.ctx.moveTo(r.x, r.y);
+          this.ctx.lineTo(r.x + r.width, r.y + r.height);
+          this.ctx.moveTo(r.x + r.width, r.y);
+          this.ctx.lineTo(r.x, r.y + r.height);
           this.ctx.stroke();
         }
       });

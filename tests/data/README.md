@@ -10,7 +10,7 @@ test file: `<TestName>.<description>.<ext>`.
 | `goldens/broken_map_golden.json` / `.txt` | `tests/engine/repro/regression_voidlock-golden.test.ts` (regenerate via `scripts/update_golden.ts` / `scripts/update_all_goldens.ts`) |
 | `weird_fight.json` | `tests/engine/repro/regression_voidlock-zkhz_invincible_combat.test.ts` (legacy world-state dump, exercises the gridState migration shim) |
 | `map_16x16.txt` | Output of `scripts/TreeShipGenerator_dump.ts` (debug dump target) |
-| `map1.json`, `map2.json`, `map_2x2_debug.json`, `map-screenshot.json`, `map-viewer.html`, `*.jpg` | Manual debugging aids for the map viewer; not referenced by automated tests |
+| `map1.json`, `map2.json`, `map_2x2_debug.json`, `map-screenshot.json`, `*.jpg` | Manual debugging aids for the map viewer (`npm run map-viewer`); not referenced by automated tests |
 
 Generator ASCII goldens live next to their tests in
 `tests/engine/generators/snapshots/` (regenerate via

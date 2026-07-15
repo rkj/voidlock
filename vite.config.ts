@@ -16,6 +16,12 @@ export default defineConfig(({ command }) => ({
   build: {
     outDir: "../dist",
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, "src/index.html"),
+        "map-viewer": path.resolve(__dirname, "src/map-viewer.html"),
+      },
+    },
   },
   resolve: {
     alias: {

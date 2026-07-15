@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "vite --host",
+    "map-viewer": "vite --host --open /map-viewer.html",
     "build": "tsc && vite build",
     "test": "vitest run",
     "test:e2e": "vitest run --config vitest.config.e2e.ts",

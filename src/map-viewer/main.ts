@@ -1,26 +1,27 @@
 import { MapRenderer } from "./MapRenderer";
 import type { MapDefinition } from "@src/shared/types";
+import { MapSchemaValidator } from "@src/shared/validation/MapSchemaValidator";
 import { ThemeManager } from "@src/renderer/ThemeManager";
 
-const mapInput = document.getElementById("map-input") as HTMLTextAreaElement;
-const loadBtn = document.getElementById("load-btn") as HTMLButtonElement;
-const errorMsg = document.getElementById("error-msg") as HTMLDivElement;
-const zoomSlider = document.getElementById("zoom-slider") as HTMLInputElement;
-const zoomValue = document.getElementById("zoom-value") as HTMLSpanElement;
-const resetBtn = document.getElementById("reset-btn") as HTMLButtonElement;
-const downloadBtn = document.getElementById(
-  "download-btn",
-) as HTMLButtonElement;
-const downloadSvgBtn = document.getElementById(
-  "download-svg-btn",
-) as HTMLButtonElement;
-const coordsCheckbox = document.getElementById(
-  "coords-checkbox",
-) as HTMLInputElement;
-const canvas = document.getElementById("map-canvas") as HTMLCanvasElement;
-const canvasWrapper = document.getElementById(
-  "canvas-wrapper",
-) as HTMLDivElement;
+function getEl<T extends HTMLElement>(id: string, ctor: new () => T): T {
+  const el = document.getElementById(id);
+  if (!(el instanceof ctor)) {
+    throw new Error(`map-viewer: missing or wrong element #${id}`);
+  }
+  return el;
+}
+
+const mapInput = getEl("map-input", HTMLTextAreaElement);
+const loadBtn = getEl("load-btn", HTMLButtonElement);
+const errorMsg = getEl("error-msg", HTMLDivElement);
+const zoomSlider = getEl("zoom-slider", HTMLInputElement);
+const zoomValue = getEl("zoom-value", HTMLSpanElement);
+const resetBtn = getEl("reset-btn", HTMLButtonElement);
+const downloadBtn = getEl("download-btn", HTMLButtonElement);
+const downloadSvgBtn = getEl("download-svg-btn", HTMLButtonElement);
+const coordsCheckbox = getEl("coords-checkbox", HTMLInputElement);
+const canvas = getEl("map-canvas", HTMLCanvasElement);
+const canvasWrapper = getEl("canvas-wrapper", HTMLDivElement);
 
 const themeManager = new ThemeManager();
 const renderer = new MapRenderer(canvas, themeManager);
@@ -42,14 +43,12 @@ function loadMap() {
   }
 
   try {
-    const map = JSON.parse(jsonStr) as MapDefinition;
-    // Basic validation
-    if (!map.width || !map.height || !Array.isArray(map.cells)) {
-      throw new Error(
-        "Invalid MapDefinition: Missing width, height, or cells array.",
-      );
+    const parsed: unknown = JSON.parse(jsonStr);
+    const validation = MapSchemaValidator.validate(parsed);
+    if (!validation.success || !validation.data) {
+      throw new Error(validation.error ?? "Invalid MapDefinition.");
     }
-    currentMap = map;
+    currentMap = validation.data;
     render();
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : String(e);
@@ -159,6 +158,3 @@ canvasWrapper.addEventListener(
   },
   { passive: false },
 );
-
-// Load initial example if empty (optional, but good for testing)
-// For now, leave empty.
