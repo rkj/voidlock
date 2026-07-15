@@ -43,6 +43,7 @@ npm run balance-sim      # Headless simulation stats
 
 ```
 src/
+├── client/          # Main-thread worker bridge (GameClient + mission persistence)
 ├── engine/          # Simulation (Web Worker) — deterministic, no DOM
 │   ├── ai/          #   Enemy AI + unit behavior composition
 │   ├── managers/    #   Domain managers (Unit, Enemy, Combat, Movement, etc.)

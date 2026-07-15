@@ -1,4 +1,4 @@
-import type { GameClient } from "@src/engine/GameClient";
+import type { GameClient } from "@src/client/GameClient";
 import type { MenuController } from "@src/renderer/MenuController";
 import type { HUDManager } from "@src/renderer/ui/HUDManager";
 import type { MissionRunner } from "./MissionRunner";

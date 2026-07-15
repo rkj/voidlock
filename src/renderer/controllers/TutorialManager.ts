@@ -1,4 +1,4 @@
-import type { GameClient } from "@src/engine/GameClient";
+import type { GameClient } from "@src/client/GameClient";
 import type { GameState} from "@src/shared/types";
 import { MissionType } from "@src/shared/types";
 import { t } from "@src/renderer/i18n";

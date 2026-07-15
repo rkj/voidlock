@@ -1,5 +1,5 @@
 import type { AdvisorMessage } from "@src/renderer/controllers/TutorialManager";
-import type { GameClient } from "@src/engine/GameClient";
+import type { GameClient } from "@src/client/GameClient";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
 import { Logger } from "@src/shared/Logger";
 import type { InputDispatcher } from "@src/renderer/InputDispatcher";

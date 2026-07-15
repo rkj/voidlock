@@ -20,6 +20,8 @@ const mockGameClient = {
   }),
   queryState: vi.fn(),
   stop: vi.fn(),
+  clearMissionData: vi.fn(),
+  loadPersistedMissionState: vi.fn().mockReturnValue(null),
   getIsPaused: vi.fn().mockReturnValue(false),
   getTargetScale: vi.fn().mockReturnValue(1.0),
   getTimeScale: vi.fn().mockReturnValue(1.0),
@@ -35,7 +37,7 @@ const mockGameClient = {
   removeStateUpdateListener: vi.fn(),
 };
 
-vi.mock("@src/engine/GameClient", () => ({
+vi.mock("@src/client/GameClient", () => ({
   GameClient: vi.fn().mockImplementation(() => mockGameClient),
 }));
 

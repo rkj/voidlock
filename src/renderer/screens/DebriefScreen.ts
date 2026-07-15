@@ -1,6 +1,6 @@
 import type { MissionReport } from "@src/shared/campaign_types";
 import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
-import type { GameClient } from "@src/engine/GameClient";
+import type { GameClient } from "@src/client/GameClient";
 import { UnitStyle } from "@src/shared/types";
 import { ReplayController } from "@src/renderer/controllers/ReplayController";
 import type { InputDispatcher } from "@src/renderer/InputDispatcher";

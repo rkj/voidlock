@@ -1,6 +1,6 @@
 import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { GameClient } from "@src/engine/GameClient";
+import { GameClient } from "@src/client/GameClient";
 import {
   CommandType,
   MapDefinition,
@@ -12,6 +12,7 @@ import {
   MapGenerationConfig,
 } from "@src/shared/types";
 import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
+import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
 
 // Mock Worker
 const postMessageMock = vi.fn();
@@ -51,7 +52,8 @@ describe("Regression 3dz9: GameClient startTime Synchronization", () => {
 
   it("should synchronize startTime when initialized with commandLog", () => {
     vi.useFakeTimers();
-    const client = new GameClient(mockMapGeneratorFactory);
+    const provider = new MockStorageProvider();
+    const client = new GameClient(mockMapGeneratorFactory, provider);
 
     const commandLog: CommandLogEntry[] = [
       { tick: 1000, command: { type: CommandType.STOP, unitIds: [] } },
@@ -129,10 +131,9 @@ describe("Regression 3dz9: GameClient startTime Synchronization", () => {
     const lastCommand = replay?.commands[replay.commands.length - 1];
     expect(lastCommand?.t).toBe(5200);
 
-    // Verify localStorage also has the correct tick
-    const logStr = storage["voidlock_mission_log"];
-    const log: CommandLogEntry[] = JSON.parse(logStr);
-    expect(log[log.length - 1].tick).toBe(5200);
+    // Verify the storage provider also has the correct tick
+    const log = provider.load<CommandLogEntry[]>("voidlock_mission_log");
+    expect(log![log!.length - 1].tick).toBe(5200);
 
     // Verify commandStream was initialized from commandLog
     expect(replay?.commands.length).toBe(3);

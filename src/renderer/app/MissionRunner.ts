@@ -5,7 +5,7 @@ import type { MissionCoordinator } from "./MissionCoordinator";
 import type { MissionSetupManager } from "./MissionSetupManager";
 import type { NavigationOrchestrator } from "./NavigationOrchestrator";
 import type { UIOrchestrator } from "./UIOrchestrator";
-import type { GameClient } from "@src/engine/GameClient";
+import type { GameClient } from "@src/client/GameClient";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { HUDManager } from "@src/renderer/ui/HUDManager";
 import type { MenuController } from "@src/renderer/MenuController";
@@ -134,9 +134,7 @@ export class MissionRunner {
     Logger.info("Mission Complete!", report);
 
     // Clear tactical session state (ADR 0004)
-    localStorage.removeItem("voidlock_mission_config");
-    localStorage.removeItem("voidlock_mission_log");
-    localStorage.removeItem("voidlock_mission_tick");
+    this.deps.gameClient.clearMissionData();
 
     // Update campaign state via manager
     if (report.nodeId !== "custom") {

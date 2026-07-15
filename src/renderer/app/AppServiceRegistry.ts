@@ -1,4 +1,4 @@
-import { GameClient } from "@src/engine/GameClient";
+import { GameClient } from "@src/client/GameClient";
 import { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import { MetaManager } from "@src/renderer/campaign/MetaManager";
 import { ThemeManager } from "@src/renderer/ThemeManager";

@@ -18,11 +18,20 @@ import {
   CommandType,
   EngineMode,
 } from "@src/shared/types";
-import type { MapFactory } from "./map/MapFactory";
+import type { MapFactory } from "@src/engine/map/MapFactory";
 import { Logger } from "@src/shared/Logger";
+import type { StorageProvider } from "@src/engine/persistence/StorageProvider";
+import { LocalStorageProvider } from "@src/engine/persistence/LocalStorageProvider";
+import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
 
 // Factory type for creating MapFactory instances based on config
 type MapGeneratorFactory = (config: MapGenerationConfig) => MapFactory;
+
+// Mission persistence keys, owned by GameClient and stored through the
+// injected StorageProvider (voidlock-8ge53).
+export const MISSION_CONFIG_KEY = "voidlock_mission_config";
+export const MISSION_LOG_KEY = "voidlock_mission_log";
+export const MISSION_TICK_KEY = "voidlock_mission_tick";
 
 export interface GameClientInitConfig {
   seed: number;
@@ -59,7 +68,7 @@ export interface GameClientInitConfig {
   initialSnapshots?: GameState[];
 }
 
-interface MissionConfig {
+export interface MissionConfig {
   seed: number;
   mapGeneratorType: MapGeneratorType;
   mapData?: MapDefinition;
@@ -83,6 +92,9 @@ interface MissionConfig {
   nodeType?: CampaignNodeType;
   bonusLootCount: number;
   skipDeployment: boolean;
+  // Not persisted historically; optional so resume reads them as undefined.
+  debugSnapshots?: boolean;
+  debugSnapshotInterval?: number;
 }
 
 export class GameClient {
@@ -90,6 +102,7 @@ export class GameClient {
   private mainListener: ((state: GameState) => void) | null = null;
   private extraListeners: ((state: GameState) => void)[] = [];
   private mapGeneratorFactory: MapGeneratorFactory;
+  private storage: StorageProvider;
   private isStopped: boolean = false;
   private currentSessionId: string | null = null;
 
@@ -120,10 +133,21 @@ export class GameClient {
   private isPaused: boolean = false;
   private allowTacticalPause: boolean = true;
 
-  constructor(mapGeneratorFactory: MapGeneratorFactory) {
+  constructor(
+    mapGeneratorFactory: MapGeneratorFactory,
+    storage?: StorageProvider,
+  ) {
     this.mapGeneratorFactory = mapGeneratorFactory;
+    // Mission persistence goes through the StorageProvider abstraction so the
+    // persistence layer can see/clear these keys (voidlock-8ge53). Fall back
+    // to in-memory storage where localStorage is unavailable (node tests).
+    this.storage =
+      storage ??
+      (typeof localStorage !== "undefined"
+        ? new LocalStorageProvider()
+        : new MockStorageProvider());
     // Vite handles this import with ?worker suffix
-    this.worker = new Worker(new URL("./worker.ts", import.meta.url), {
+    this.worker = new Worker(new URL("../engine/worker.ts", import.meta.url), {
       type: "module",
     });
 
@@ -162,24 +186,15 @@ export class GameClient {
           this.snapshots = msg.payload.snapshots;
         }
 
-        if (
-          typeof localStorage !== "undefined" &&
-          msg.payload.settings.mode === EngineMode.Simulation
-        ) {
+        if (msg.payload.settings.mode === EngineMode.Simulation) {
           const now = Date.now();
           if (now - this.lastTickPersistTime >= 1000) {
             this.lastTickPersistTime = now;
-            localStorage.setItem(
-              "voidlock_mission_tick",
-              Math.floor(msg.payload.t).toString(),
-            );
+            this.storage.save(MISSION_TICK_KEY, Math.floor(msg.payload.t));
           }
 
           if (msg.payload.commandLog) {
-            localStorage.setItem(
-              "voidlock_mission_log",
-              JSON.stringify(msg.payload.commandLog),
-            );
+            this.storage.save(MISSION_LOG_KEY, msg.payload.commandLog);
           }
         }
 
@@ -216,7 +231,7 @@ export class GameClient {
     };
     this.postInitMessage(initConfig);
 
-    if (p.mode === EngineMode.Simulation && typeof localStorage !== "undefined") {
+    if (p.mode === EngineMode.Simulation) {
       this.persistSimulationConfig({
         seed: p.seed, mapGeneratorType: p.mapGeneratorType, mapData: p.mapData,
         fogOfWarEnabled: p.fogOfWarEnabled, debugOverlayEnabled: p.debugOverlayEnabled,
@@ -360,29 +375,34 @@ export class GameClient {
     commandLog: CommandLogEntry[],
     targetTick: number,
   ): void {
-    this.saveMissionConfig(config);
-    if (commandLog.length > 0) {
-      localStorage.setItem("voidlock_mission_log", JSON.stringify(commandLog));
-    } else {
-      localStorage.setItem("voidlock_mission_log", "[]");
-    }
+    this.storage.save(MISSION_CONFIG_KEY, config);
+    this.storage.save(MISSION_LOG_KEY, commandLog);
     if (targetTick > 0) {
-      localStorage.setItem("voidlock_mission_tick", targetTick.toString());
+      this.storage.save(MISSION_TICK_KEY, targetTick);
     }
   }
 
-  private saveMissionConfig(config: MissionConfig) {
-    if (typeof localStorage !== "undefined") {
-      localStorage.setItem("voidlock_mission_config", JSON.stringify(config));
-    }
+  /**
+   * Loads the persisted in-progress mission, if any.
+   * Encapsulates the mission persistence keys so callers never touch storage.
+   */
+  public loadPersistedMissionState(): {
+    config: MissionConfig;
+    commandLog: CommandLogEntry[];
+    targetTick: number;
+  } | null {
+    const config = this.storage.load<MissionConfig>(MISSION_CONFIG_KEY);
+    if (!config) return null;
+    const commandLog =
+      this.storage.load<CommandLogEntry[]>(MISSION_LOG_KEY) ?? [];
+    const targetTick = this.storage.load<number>(MISSION_TICK_KEY) ?? 0;
+    return { config, commandLog, targetTick };
   }
 
   public clearMissionData() {
-    if (typeof localStorage !== "undefined") {
-      localStorage.removeItem("voidlock_mission_config");
-      localStorage.removeItem("voidlock_mission_log");
-      localStorage.removeItem("voidlock_mission_tick");
-    }
+    this.storage.remove(MISSION_CONFIG_KEY);
+    this.storage.remove(MISSION_LOG_KEY);
+    this.storage.remove(MISSION_TICK_KEY);
   }
 
   public applyCommand(cmd: Command) {

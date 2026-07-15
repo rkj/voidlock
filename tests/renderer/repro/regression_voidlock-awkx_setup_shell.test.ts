@@ -31,7 +31,7 @@ const mockGameClient = {
   getReplayData: vi.fn().mockReturnValue({ seed: 123, commandLog: [] }),
 };
 
-vi.mock("@src/engine/GameClient", () => ({
+vi.mock("@src/client/GameClient", () => ({
   GameClient: vi.fn().mockImplementation(() => mockGameClient),
 }));
 

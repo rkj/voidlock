@@ -13,7 +13,7 @@ import type { CampaignNode, MissionReport } from "@src/shared/campaign_types";
 import { TimeUtility } from "@src/renderer/TimeUtility";
 import { Logger } from "@src/shared/Logger";
 import type { CampaignShell } from "@src/renderer/ui/CampaignShell";
-import type { GameClient } from "@src/engine/GameClient";
+import type { GameClient } from "@src/client/GameClient";
 import type { ScreenManager } from "@src/renderer/ScreenManager";
 import type { MenuController } from "@src/renderer/MenuController";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
@@ -219,16 +219,11 @@ export class MissionCoordinator {
     syncSpeedUI: () => void,
     onCampaignNodeResolved: (node: CampaignNode | null) => void,
   ) {
-    const configStr = localStorage.getItem("voidlock_mission_config");
-    const logStr = localStorage.getItem("voidlock_mission_log");
-    const tickStr = localStorage.getItem("voidlock_mission_tick");
-
-    if (!configStr) return;
+    const persisted = this.gameClient.loadPersistedMissionState();
+    if (!persisted) return;
 
     try {
-      const config = JSON.parse(configStr);
-      const commandLog = logStr ? JSON.parse(logStr) : [];
-      const targetTick = tickStr ? parseInt(tickStr, 10) : 0;
+      const { config, commandLog, targetTick } = persisted;
 
       let campaignNode: CampaignNode | null = null;
       if (config.campaignNodeId) {
@@ -286,7 +281,7 @@ export class MissionCoordinator {
         nodeType: config.nodeType,
         startingPoints: undefined,
         bonusLootCount: config.bonusLootCount || 0,
-        skipDeployment: config.skipDeployment !== undefined ? config.skipDeployment : true,
+        skipDeployment: config.skipDeployment ?? true,
         debugSnapshots: config.debugSnapshots,
         debugSnapshotInterval: config.debugSnapshotInterval || 0,
       });

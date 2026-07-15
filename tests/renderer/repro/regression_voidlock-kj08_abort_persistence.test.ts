@@ -9,7 +9,7 @@ vi.mock("@package.json", () => ({
   default: { version: "1.0.0" },
 }));
 
-vi.mock("@src/engine/GameClient", () => ({
+vi.mock("@src/client/GameClient", () => ({
   GameClient: vi.fn().mockImplementation(() => ({
     onStateUpdate: vi.fn(),
     queryState: vi.fn(),
@@ -24,6 +24,13 @@ vi.mock("@src/engine/GameClient", () => ({
     getTargetScale: vi.fn().mockReturnValue(1.0),
     setTimeScale: vi.fn(),
     getTimeScale: vi.fn().mockReturnValue(1.0),
+    loadPersistedMissionState: vi.fn().mockReturnValue(null),
+    // Mirror the real client: clearing mission data removes the persisted keys.
+    clearMissionData: vi.fn(() => {
+      localStorage.removeItem("voidlock_mission_config");
+      localStorage.removeItem("voidlock_mission_log");
+      localStorage.removeItem("voidlock_mission_tick");
+    }),
   })),
 }));
 

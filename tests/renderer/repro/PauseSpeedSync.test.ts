@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { UIOrchestrator } from "@src/renderer/app/UIOrchestrator";
 import { HUDManager } from "@src/renderer/ui/HUDManager";
-import { GameClient } from "@src/engine/GameClient";
+import { GameClient } from "@src/client/GameClient";
 import { ModalService } from "@src/renderer/ui/ModalService";
 import { TimeUtility } from "@src/renderer/TimeUtility";
 import { GameState, MissionType } from "@src/shared/types";

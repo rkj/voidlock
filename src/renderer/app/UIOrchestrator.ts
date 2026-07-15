@@ -1,4 +1,4 @@
-import type { GameClient } from "@src/engine/GameClient";
+import type { GameClient } from "@src/client/GameClient";
 import type { ModalService } from "@src/renderer/ui/ModalService";
 import { Logger } from "@src/shared/Logger";
 import type { GameState } from "@src/shared/types";

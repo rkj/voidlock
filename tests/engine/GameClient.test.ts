@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { GameClient } from "@src/engine/GameClient";
+import { GameClient } from "@src/client/GameClient";
 import {
   MapGeneratorType,
   UnitStyle,

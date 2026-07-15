@@ -6,7 +6,7 @@ import { I18nKeys } from "@src/renderer/i18n/keys";
 import { useStandardLocale } from "../i18n/test_helpers";
 
 // Mock dependencies
-vi.mock("@src/engine/GameClient", () => ({
+vi.mock("@src/client/GameClient", () => ({
   GameClient: vi.fn().mockImplementation(() => ({
     initialize: vi.fn().mockResolvedValue(undefined),
     start: vi.fn(),

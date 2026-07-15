@@ -29,7 +29,7 @@ const mockGameClient = {
   loadReplay: vi.fn(),
 };
 
-vi.mock("@src/engine/GameClient", () => ({
+vi.mock("@src/client/GameClient", () => ({
   GameClient: vi.fn().mockImplementation(() => mockGameClient),
 }));
 

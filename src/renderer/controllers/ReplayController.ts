@@ -1,4 +1,4 @@
-import type { GameClient } from "@src/engine/GameClient";
+import type { GameClient } from "@src/client/GameClient";
 import type { GameState, UnitStyle } from "@src/shared/types";
 import { EngineMode } from "@src/shared/types";
 import { Renderer } from "@src/renderer/Renderer";

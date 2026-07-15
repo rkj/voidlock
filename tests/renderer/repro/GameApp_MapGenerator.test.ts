@@ -11,7 +11,7 @@ vi.mock("@package.json", () => ({
   default: { version: "1.0.0" },
 }));
 
-vi.mock("@src/engine/GameClient", () => ({
+vi.mock("@src/client/GameClient", () => ({
   GameClient: vi.fn().mockImplementation(() => ({
     onStateUpdate: vi.fn(),
     queryState: vi.fn(),

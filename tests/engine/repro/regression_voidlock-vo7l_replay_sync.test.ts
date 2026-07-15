@@ -1,6 +1,6 @@
 import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { GameClient } from "@src/engine/GameClient";
+import { GameClient } from "@src/client/GameClient";
 import {
   CommandType,
   MapDefinition,

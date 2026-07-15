@@ -13,7 +13,7 @@ vi.mock("@package.json", () => ({
   default: { version: "1.0.0" },
 }));
 
-vi.mock("@src/engine/GameClient", () => ({
+vi.mock("@src/client/GameClient", () => ({
   GameClient: vi.fn().mockImplementation(() => ({
     onStateUpdate: vi.fn(),
     queryState: vi.fn(),
@@ -21,6 +21,8 @@ vi.mock("@src/engine/GameClient", () => ({
     removeStateUpdateListener: vi.fn(),
     init: vi.fn(), pause: vi.fn(), resume: vi.fn(),
     stop: vi.fn(),
+    clearMissionData: vi.fn(),
+    loadPersistedMissionState: vi.fn().mockReturnValue(null),
     freezeForDialog: vi.fn(), unfreezeFromDialog: vi.fn(),
     getIsPaused: vi.fn().mockReturnValue(false),
     getTargetScale: vi.fn().mockReturnValue(1.0),

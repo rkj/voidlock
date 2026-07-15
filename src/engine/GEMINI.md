@@ -6,7 +6,6 @@ Core simulation logic for Voidlock. Deterministic, tick-based, runs in a Web Wor
 
 - `CoreEngine.ts`: Main orchestrator. Manages state, initializes managers, runs the game loop. Supports time scaling, visibility pruning, and state snapshots for replay. Implementation includes a try/catch error boundary in `simulationStep` to prevent Web Worker crashes, setting `status: "Error"` on failure.
 - `Director.ts`: Enemy spawning based on threat levels and timers. Also handles global commander abilities and unit items. Supports MissionType-based suppression (e.g., Prologue).
-- `GameClient.ts`: Main-thread bridge to the worker. Exposes typed methods for commands, debug actions, and time control.
 - `GameGrid.ts`: Logical grid with walkability and movement validation (respects walls and doors).
 - `Graph.ts`: Edge-based map representation — cells and boundaries (walls/doors) as first-class objects (ADR 0001).
 - `LineOfSight.ts`: Geometric LOS/LOF raycasting with unit radius and door strut handling (ADR 0026).

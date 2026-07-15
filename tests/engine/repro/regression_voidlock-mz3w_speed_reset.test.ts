@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { GameClient } from "@src/engine/GameClient";
+import { GameClient } from "@src/client/GameClient";
 import { MapGenerationConfig, MapDefinition } from "@src/shared/types";
 import { MapFactory } from "@src/engine/map/MapFactory";
 

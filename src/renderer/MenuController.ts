@@ -19,7 +19,7 @@ import { SelectionManager } from "./controllers/SelectionManager";
 import { RoomDiscoveryManager } from "./controllers/RoomDiscoveryManager";
 import { TargetOverlayGenerator } from "./controllers/TargetOverlayGenerator";
 import { CommandBuilder } from "./controllers/CommandBuilder";
-import type { GameClient } from "@src/engine/GameClient";
+import type { GameClient } from "@src/client/GameClient";
 import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { Logger } from "@src/shared/Logger";

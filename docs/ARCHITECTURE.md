@@ -47,7 +47,16 @@ Core game simulation: deterministic, isolated, no DOM access.
 
 **Constraints:** No DOM access, no side effects beyond state mutations, deterministic.
 
-### 1.2 `src/renderer/` — Presentation (Main Thread)
+### 1.2 `src/client/` — Worker Bridge (Main Thread)
+
+Main-thread infrastructure that owns the engine Web Worker.
+
+- **GameClient:** Spawns the worker (`src/engine/worker.ts`), sends commands, receives state updates, tracks replay data
+- **Mission Persistence:** Persists in-progress mission state (`voidlock_mission_*` keys) through the injected `StorageProvider`
+
+**Constraints:** May import engine types/bootstrap and shared code; the engine must never import from here.
+
+### 1.3 `src/renderer/` — Presentation (Main Thread)
 
 Canvas rendering, DOM UI, input handling, screen flow.
 
@@ -56,17 +65,16 @@ Canvas rendering, DOM UI, input handling, screen flow.
 - **Input System:** Centralized keyboard/mouse/touch dispatcher with priority-based handling (ADR 0037)
 - **Hierarchical Command Menu:** Keyboard-first tactical interface
 - **UI Components:** Vanilla TSX components (ADR 0051), no framework
-- **Worker Bridge:** Message passing to/from engine worker
 
 **Constraints:** No simulation logic, no direct state mutation, vanilla TypeScript.
 
-### 1.3 `src/content/` — Game Data
+### 1.4 `src/content/` — Game Data
 
 Static data definitions: content packs, maps, archetypes, tile definitions.
 
 **Constraints:** Pure data (JSON-serializable), immutable at runtime.
 
-### 1.4 `src/shared/` — Cross-Cutting
+### 1.5 `src/shared/` — Cross-Cutting
 
 Types, constants, and utilities shared across engine and renderer.
 
