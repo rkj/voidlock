@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { MapGeneratorType, Door } from "@src/shared/types";
 import { LineOfSight } from "@src/engine/LineOfSight";
 import { GameGrid } from "@src/engine/GameGrid";

@@ -273,7 +273,7 @@ function validateSquadReachability(map: MapDefinition, graph: GraphType, issues:
   }
 }
 
-export class MapValidator {
+export class MapSemanticValidator {
   public static validate(map: MapDefinition): IMapValidationResult {
     const issues: string[] = [];
     const { width, height } = map;

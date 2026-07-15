@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { TreeShipGenerator } from "@src/engine/generators/TreeShipGenerator";
 import { CellType } from "@src/shared/types";
-import { MapValidator } from "@src/engine/map/MapValidator";
+import { MapSemanticValidator } from "@src/engine/map/MapSemanticValidator";
 
 describe("TreeShipGenerator", () => {
   it("should generate a valid map with a tree structure", () => {
@@ -28,7 +28,7 @@ describe("TreeShipGenerator", () => {
     expect(map.width).toBe(40);
     expect(map.height).toBe(40);
 
-    const validation = MapValidator.validate(map);
+    const validation = MapSemanticValidator.validate(map);
     expect(validation.isValid).toBe(true);
 
     const floors = map.cells.filter((c) => c.type === CellType.Floor);

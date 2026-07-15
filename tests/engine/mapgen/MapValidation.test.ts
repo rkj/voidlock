@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { MapDefinition, CellType, MapGeneratorType, BoundaryType } from "@src/shared/types";
 
 describe("MapGenerator.validate", () => {

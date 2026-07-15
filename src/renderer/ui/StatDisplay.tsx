@@ -68,13 +68,4 @@ export class StatDisplay {
     `.trim();
   }
 
-  /**
-   * Updates an existing stat-display element with a new value.
-   */
-  public static update(el: HTMLElement, value: string | number) {
-    const valSpan = el.querySelector(".stat-value");
-    if (valSpan && valSpan.textContent !== value.toString()) {
-      valSpan.textContent = value.toString();
-    }
-  }
 }

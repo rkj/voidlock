@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { TileAssembly, MapGeneratorType } from "@src/shared/types";
 import { SpaceHulkTileLibrary } from "@src/content/spaceHulkTiles";
 

@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import {
   TileAssembly,
   CellType,
   BoundaryType,
   MapGeneratorType,
 } from "@src/shared/types";
-import { SpaceHulkTiles } from "@src/content/tiles";
+import { SpaceHulkTileLibrary as SpaceHulkTiles } from "@src/content/spaceHulkTiles";
 import { Graph } from "@src/engine/Graph";
 
 describe("MapGenerator.assemble", () => {

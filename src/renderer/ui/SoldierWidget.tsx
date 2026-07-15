@@ -37,7 +37,6 @@ export interface SoldierWidgetOptions {
   price?: string;
   onClick?: (e: Event) => void;
   onDoubleClick?: (e: MouseEvent) => void;
-  onRename?: () => void;
   isDeployed?: boolean; // for squad-builder
 }
 
@@ -133,7 +132,6 @@ function getWeaponStats(unit: Unit, weaponId?: string): WeaponHUDStats | null {
 export function TacticalSoldier(props: {
   unit: Unit;
   displayName: string;
-  options: SoldierWidgetOptions;
 }) {
   const { unit, displayName } = props;
   const policyIcon = unit.engagementPolicy === "IGNORE" ? "🏃" : "⚔️";
@@ -545,7 +543,7 @@ export class SoldierWidget {
     const { data, options, displayName, level, rawStatus, container } = params;
     switch (options.context) {
       case "tactical":
-        return (<TacticalSoldier unit={data as Unit} displayName={displayName} options={options} />) as HTMLElement;
+        return (<TacticalSoldier unit={data as Unit} displayName={displayName} />) as HTMLElement;
       case "debrief":
         return (<DebriefSoldier res={data as SoldierMissionResult} displayName={displayName} currentLevel={level} />) as HTMLElement;
       case "roster": {

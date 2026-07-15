@@ -11,7 +11,7 @@ import type { HUDManager } from "@src/renderer/ui/HUDManager";
 import type { MenuController } from "@src/renderer/MenuController";
 import { Logger } from "@src/shared/Logger";
 import type { ModalService } from "@src/renderer/ui/ModalService";
-import { MapValidator } from "@src/shared/validation/MapValidator";
+import { MapSchemaValidator } from "@src/shared/validation/MapSchemaValidator";
 import prologueMap from "@src/content/maps/prologue.json";
 
 export interface MissionRunnerDependencies {
@@ -45,10 +45,6 @@ export class MissionRunner {
     this.navigationOrchestrator = nav;
   }
 
-  public setUIOrchestrator(ui: UIOrchestrator) {
-    this.uiOrchestrator = ui;
-  }
-
   public getSelectedUnitId(): string | null {
     return this.selectedUnitId;
   }
@@ -72,7 +68,7 @@ export class MissionRunner {
     let mapGeneratorType = config.mapGeneratorType;
 
     if (config.missionType === MissionType.Prologue) {
-      const validation = MapValidator.validate(prologueMap);
+      const validation = MapSchemaValidator.validate(prologueMap);
       if (!validation.success || !validation.data) {
         throw new Error(`Invalid prologue map: ${validation.error || "No data"}`);
       }

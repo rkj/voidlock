@@ -8,7 +8,7 @@ export interface MapValidationResult {
   data?: MapDefinition;
 }
 
-export class MapValidator {
+export class MapSchemaValidator {
   /**
    * Validates map data against the MapDefinition schema.
    * @param data The raw map data to validate.
@@ -20,7 +20,7 @@ export class MapValidator {
       const errorMsg = result.error.issues
         .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
         .join("; ");
-      Logger.warn("MapValidator: Invalid map data:", errorMsg);
+      Logger.warn("MapSchemaValidator: Invalid map data:", errorMsg);
       return { success: false, error: errorMsg };
     }
     return { success: true, data: result.data };

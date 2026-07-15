@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { SpaceshipGenerator } from "@src/engine/generators/SpaceshipGenerator";
 import { CellType, MapGeneratorType, BoundaryType } from "@src/shared/types";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { Graph, Direction } from "@src/engine/Graph";
 import { PRNG } from "@src/shared/PRNG";
 

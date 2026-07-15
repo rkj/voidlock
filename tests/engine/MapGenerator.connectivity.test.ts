@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { SpaceshipGenerator } from "@src/engine/generators/SpaceshipGenerator";
 import { TreeShipGenerator } from "@src/engine/generators/TreeShipGenerator";
 import {

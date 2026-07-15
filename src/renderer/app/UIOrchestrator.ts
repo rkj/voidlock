@@ -3,6 +3,8 @@ import type { ModalService } from "@src/renderer/ui/ModalService";
 import { Logger } from "@src/shared/Logger";
 import type { GameState } from "@src/shared/types";
 import { TimeUtility } from "@src/renderer/TimeUtility";
+import { DebugUtility } from "@src/renderer/DebugUtility";
+import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 
@@ -93,13 +95,14 @@ export class UIOrchestrator {
     const state = this.deps.getCurrentGameState();
     if (!state) return;
 
-    const json = JSON.stringify(state, null, 2);
-    try {
-      await navigator.clipboard.writeText(json);
-      Logger.info(t(I18nKeys.hud.debug.copy_state_success));
-    } catch (err) {
-      Logger.error(t(I18nKeys.hud.debug.copy_state_error, { error: String(err) }));
-    }
+    // DebugUtility includes replay data and falls back to logging the JSON
+    // when the Clipboard API is unavailable.
+    await DebugUtility.copyWorldState(
+      state,
+      this.deps.gameClient.getReplayData(),
+      CAMPAIGN_DEFAULTS.VERSION,
+      this.deps.modalService,
+    );
   }
 
   public togglePause() {
@@ -124,12 +127,8 @@ export class UIOrchestrator {
   }
 
   public setupAdditionalUIBindings(callbacks: {
-    onAbortMission: () => void;
-    onRetryMission: () => void;
-    onForceWin: () => void;
-    onForceLose: () => void;
     onTimeScaleChange?: (scale: number) => void;
-  }) {
+  } = {}) {
     // Handle global speed slider input (ADR 0048)
     document.addEventListener("input", (e) => {
       const target = e.target as HTMLInputElement;

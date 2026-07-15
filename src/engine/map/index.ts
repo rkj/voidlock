@@ -1,3 +1,3 @@
 export * from "./MapFactory";
 export * from "./MapSanitizer";
-export * from "./MapValidator";
+export * from "./MapSemanticValidator";

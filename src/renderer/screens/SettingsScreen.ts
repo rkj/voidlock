@@ -33,7 +33,6 @@ export class SettingsScreen extends BaseScreen {
   private onBack: () => void;
   private onLocaleChange: () => void;
   private unitStyleSelector?: UnitStyleSelector;
-  private authUnsubscribe?: () => void;
 
   constructor(config: SettingsScreenConfig) {
     super(config.containerId, config.inputDispatcher, "settings");
@@ -48,14 +47,6 @@ export class SettingsScreen extends BaseScreen {
   public override show() {
     super.show();
     this.render();
-  }
-
-  public override hide() {
-    super.hide();
-    if (this.authUnsubscribe) {
-      this.authUnsubscribe();
-      this.authUnsubscribe = undefined;
-    }
   }
 
   protected override getShortcuts(): ShortcutInfo[] {

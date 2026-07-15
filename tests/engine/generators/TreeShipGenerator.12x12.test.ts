@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { TreeShipGenerator } from "@src/engine/generators/TreeShipGenerator";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { calculateFillRate } from "@src/engine/tests/utils/GraphUtils";
 
 describe("TreeShipGenerator 12x12", () => {

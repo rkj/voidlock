@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MapValidator } from "@src/engine/map/MapValidator";
+import { MapSemanticValidator } from "@src/engine/map/MapSemanticValidator";
 import { MapDefinition } from "@src/shared/types";
 import * as fs from "fs";
 import * as path from "path";
@@ -17,7 +17,7 @@ describe("PlacementValidator - Loot in Corridors", () => {
     // Manually add bonus loot in a corridor (1, 2)
     map.bonusLoot = [{ x: 1, y: 2 }];
 
-    const result = MapValidator.validate(map);
+    const result = MapSemanticValidator.validate(map);
 
     // This is expected to FAIL (result.isValid will be true) until we implement the check for bonusLoot
     expect(
@@ -48,9 +48,9 @@ describe("PlacementValidator - Loot in Corridors", () => {
       targetCell: { x: 1, y: 2 },
     });
 
-    const result = MapValidator.validate(map);
+    const result = MapSemanticValidator.validate(map);
 
-    // This should PASS its isValid check (result.isValid is false) because MapValidator already checks objectives
+    // This should PASS its isValid check (result.isValid is false) because MapSemanticValidator already checks objectives
     expect(
       result.isValid,
       "Map should be invalid due to objective in corridor",
@@ -79,7 +79,7 @@ describe("PlacementValidator - Loot in Corridors", () => {
 
     map.bonusLoot = [{ x: ss.x, y: ss.y }];
 
-    const result = MapValidator.validate(map);
+    const result = MapSemanticValidator.validate(map);
     expect(
       result.isValid,
       "Map should be invalid due to loot overlapping with squad spawn",

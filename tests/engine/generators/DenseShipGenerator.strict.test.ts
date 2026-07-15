@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { DenseShipGenerator } from "@src/engine/generators/DenseShipGenerator";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { CellType } from "@src/shared/types";
 import * as fs from "fs";
 import * as path from "path";

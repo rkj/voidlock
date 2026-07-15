@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { MapFactory } from "../../../src/engine/map/MapFactory";
 import { MapSanitizer } from "../../../src/engine/map/MapSanitizer";
-import { MapValidator } from "../../../src/engine/map/MapValidator";
+import { MapSemanticValidator } from "../../../src/engine/map/MapSemanticValidator";
 import {
   MapGeneratorType,
   CellType,
@@ -27,14 +27,14 @@ describe("Modular Map Generation", () => {
     expect(hasVoid).toBe(false);
   });
 
-  it("MapValidator should identify issues in an invalid map", () => {
+  it("MapSemanticValidator should identify issues in an invalid map", () => {
     const invalidMap = {
       width: 0,
       height: 16,
       cells: [],
       walls: [],
     } as unknown as MapDefinition;
-    const result = MapValidator.validate(invalidMap);
+    const result = MapSemanticValidator.validate(invalidMap);
     expect(result.isValid).toBe(false);
     expect(result.issues).toContain(
       "Map dimensions (width and height) must be positive.",

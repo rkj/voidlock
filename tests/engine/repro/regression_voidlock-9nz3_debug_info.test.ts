@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { MapGeneratorType } from "@src/shared/types";
 
 describe("Regression voidlock-9nz3: Map Generator Name", () => {

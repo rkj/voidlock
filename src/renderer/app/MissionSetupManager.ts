@@ -15,7 +15,7 @@ import {
 import type { GameConfig } from "@src/renderer/ConfigManager";
 import { ConfigManager } from "@src/renderer/ConfigManager";
 import { MapUtility } from "@src/renderer/MapUtility";
-import { MapValidator } from "@src/shared/validation/MapValidator";
+import { MapSchemaValidator } from "@src/shared/validation/MapSchemaValidator";
 import { MapFactory } from "@src/engine/map/MapFactory";
 import { NameGenerator } from "@src/shared/utils/NameGenerator";
 import { PRNG } from "@src/shared/PRNG";
@@ -495,7 +495,7 @@ export class MissionSetupManager {
   public async loadStaticMap(json: string) {
     try {
       const parsed = JSON.parse(json);
-      const validation = MapValidator.validate(parsed);
+      const validation = MapSchemaValidator.validate(parsed);
       if (!validation.success) {
         await this.modalService.alert(
           t(I18nKeys.mission.setup.invalid_map_format, { error: validation.error }),
@@ -517,7 +517,7 @@ export class MissionSetupManager {
     reader.onload = async (ev) => {
       try {
         const parsed = JSON.parse(ev.target?.result as string);
-        const validation = MapValidator.validate(parsed);
+        const validation = MapSchemaValidator.validate(parsed);
         if (!validation.success) {
           await this.modalService.alert(
             t(I18nKeys.mission.setup.invalid_map_format, { error: validation.error }),

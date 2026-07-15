@@ -113,12 +113,7 @@ describe("Pause and Speed Synchronization Repro", () => {
   it("Reproduction: Slider input sets raw value instead of logarithmic scale", () => {
     // Note: We use the existing 'game-speed' ID which we'll fix in implementation
     // For now we mock the binding to simulate the current behavior
-    uiOrchestrator.setupAdditionalUIBindings({
-        onAbortMission: () => {},
-        onRetryMission: () => {},
-        onForceWin: () => {},
-        onForceLose: () => {}
-    });
+    uiOrchestrator.setupAdditionalUIBindings();
 
     const speedSlider = document.getElementById("game-speed") as HTMLInputElement;
     

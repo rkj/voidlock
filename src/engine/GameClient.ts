@@ -112,7 +112,6 @@ export class GameClient {
   private initialThemeId: string = "default";
   private commandStream: RecordedCommand[] = [];
   private snapshots: GameState[] = [];
-  private startTime: number = 0;
   private lastTickPersistTime: number = 0;
 
   // Speed State
@@ -203,7 +202,7 @@ export class GameClient {
     const map = this.generateOrLoadMap({ seed: p.seed, width: p.width, height: p.height, mapGeneratorType: p.mapGeneratorType, spawnPointCount: p.spawnPointCount, bonusLootCount: p.bonusLootCount, mapData: p.mapData });
 
     this.initialMap = map;
-    this.initCommandStream(p.commandLog, p.targetTick);
+    this.initCommandStream(p.commandLog);
     this.initSpeedState(p.startPaused, effectiveAllowTacticalPause, p.initialTimeScale);
 
     const initConfig: CoreEngineConfig = {
@@ -334,11 +333,7 @@ export class GameClient {
     return generator.generate();
   }
 
-  private initCommandStream(commandLog: CommandLogEntry[], targetTick: number): void {
-    this.startTime = Date.now();
-    const lastCommandTick = commandLog.length > 0 ? commandLog[commandLog.length - 1].tick : 0;
-    this.startTime -= Math.max(lastCommandTick, targetTick);
-
+  private initCommandStream(commandLog: CommandLogEntry[]): void {
     this.commandStream = commandLog.length > 0
       ? commandLog.map((cl) => ({ t: cl.tick, cmd: cl.command }))
       : [];

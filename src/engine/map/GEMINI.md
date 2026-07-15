@@ -4,9 +4,9 @@ This directory contains the modular map generation system (ADR 0016).
 
 ## Components
 
-- `MapFactory.ts`: The main orchestrator for map generation. It handles the `generate`, `load`, `assemble`, and `fromAscii` methods. It delegates actual generation to specific strategies and post-processing to `MapSanitizer` and `MapValidator`.
+- `MapFactory.ts`: The main orchestrator for map generation. It handles the `generate`, `load`, `assemble`, and `fromAscii` methods. It delegates actual generation to specific strategies and post-processing to `MapSanitizer` and `MapSemanticValidator`.
 - `MapSanitizer.ts`: Contains logic for cleaning up map artifacts, standardizing wall segments, and culling unreachable cells.
-- `MapValidator.ts`: Implements rules for map correctness, including connectivity checks and entity placement constraints.
+- `MapSemanticValidator.ts`: Implements rules for map correctness, including connectivity checks and entity placement constraints.
 - `index.ts`: Barrel file exporting all components of the map system.
 
 ## Usage

@@ -25,14 +25,4 @@ describe("StatDisplay", () => {
     expect(html).toContain("--stat-value-color: blue");
     expect(html).toContain("gap: 5px");
   });
-
-  it("should update existing element value", () => {
-    const container = document.createElement("div");
-    container.innerHTML = StatDisplay.render("icon.png", 10, "Strength");
-    const el = container.firstChild as HTMLElement;
-
-    StatDisplay.update(el, 20);
-    const valSpan = el.querySelector(".stat-value");
-    expect(valSpan?.textContent).toBe("20");
-  });
 });

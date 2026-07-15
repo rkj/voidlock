@@ -189,14 +189,7 @@ export class GameApp {
     );
 
     // 4. Setup global UI and shortcuts
-    this.registry.uiOrchestrator.setupAdditionalUIBindings({
-      onAbortMission: () => { void this.registry.missionRunner.abortMission(); },
-      onRetryMission: () => this.registry.missionRunner.launchMission(),
-      onForceWin: () =>
-        this.gameClient.applyCommand({ type: CommandType.DEBUG_FORCE_WIN }),
-      onForceLose: () =>
-        this.gameClient.applyCommand({ type: CommandType.DEBUG_FORCE_LOSE }),
-    });
+    this.registry.uiOrchestrator.setupAdditionalUIBindings();
 
     // 5. Bind events
     this.setupInputBindings();

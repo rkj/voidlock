@@ -145,12 +145,6 @@ export class NewCampaignWizard {
     skipPrologueGroup.appendChild(skipPrologueLabel);
     form.appendChild(skipPrologueGroup);
 
-    if (this.selectedDifficulty === "extreme") {
-      pauseCheck.checked = false;
-      pauseCheck.disabled = true;
-      pauseLabel.style.opacity = "0.5";
-    }
-
     const { advancedWrapper, seedInput, genSelect, scalingSlider, scarcitySlider, deathSelect } = this.buildAdvancedOptions();
     form.appendChild(advancedWrapper);
 

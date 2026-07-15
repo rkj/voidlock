@@ -8,7 +8,7 @@ import {
   MapGenerationConfig,
   EngineMode,
 } from "@src/shared/types";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 
 // Mock Worker
 const postMessageMock = vi.fn();

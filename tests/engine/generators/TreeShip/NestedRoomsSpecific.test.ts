@@ -2,7 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { describe, it, expect } from "vitest";
 import { TreeShipGenerator } from "@src/engine/generators/TreeShipGenerator";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { CellType, BoundaryType } from "@src/shared/types";
 import { Graph } from "@src/engine/Graph";
 import { MapSanitizer } from "@src/engine/map/MapSanitizer";

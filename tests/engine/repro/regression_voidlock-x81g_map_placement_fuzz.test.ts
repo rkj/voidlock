@@ -1,5 +1,5 @@
 import { describe, it } from "vitest";
-import { MapGenerator } from "@src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { MapGeneratorType, MapDefinition } from "@src/shared/types";
 
 describe("Map Placement Fuzzing (voidlock-gemini-x81g)", () => {

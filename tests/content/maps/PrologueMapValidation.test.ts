@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MapValidator } from '@src/engine/map/MapValidator';
+import { MapSemanticValidator } from '@src/engine/map/MapSemanticValidator';
 import { MapDefinition, CellType, WallDefinition, Door, SpawnPoint, ObjectiveDefinition, Vector2 } from '@src/shared/types';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -135,7 +135,7 @@ describe('Prologue Map Generation & Validation', () => {
         fs.writeFileSync(outputPath, JSON.stringify(map, null, 2));
         
         // Validate
-        const validation = MapValidator.validate(map);
+        const validation = MapSemanticValidator.validate(map);
         if (!validation.isValid) {
             console.error(JSON.stringify(validation.issues, null, 2));
         }

@@ -22,7 +22,7 @@ import type { Direction } from "@src/engine/Graph";
 import { Graph } from "@src/engine/Graph";
 import type { GraphCell } from "@src/engine/Graph";
 import { MapSanitizer } from "./MapSanitizer";
-import { MapValidator } from "./MapValidator";
+import { MapSemanticValidator } from "./MapSemanticValidator";
 import { PRNG } from "@src/shared/PRNG";
 import {
   PlacementValidator,
@@ -78,7 +78,7 @@ export class MapFactory {
     MapSanitizer.sanitize(map);
 
     // Auto-validate after generation
-    const validation = MapValidator.validate(map);
+    const validation = MapSemanticValidator.validate(map);
     if (!validation.isValid) {
       throw new Error("Generated map has validation issues: " + validation.issues.join(", "));
     }
@@ -115,7 +115,7 @@ export class MapFactory {
   }
 
   public validate(map: MapDefinition): IMapValidationResult {
-    return MapValidator.validate(map);
+    return MapSemanticValidator.validate(map);
   }
 
   public load(mapDefinition: MapDefinition): MapDefinition {
