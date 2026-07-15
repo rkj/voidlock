@@ -34,8 +34,14 @@ coverage/
 *.sln
 *.sw?
 .trekker/
-*.png
+# Screenshot/debug capture output (deliberate assets like public/*.png and
+# tests/data/goldens/*.png ARE tracked — never blanket-ignore *.png, it
+# silently swallows referenced assets; see voidlock-jn0an)
+/*.png
+screenshots/
+tests/e2e/screenshots/
 tests/e2e/__snapshots__
+coverage/
 
 # Beads runtime files (SQLite DB is per-workspace, not committed)
 .beads/beads.db
