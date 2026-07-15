@@ -1,3 +1,4 @@
+import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -71,7 +72,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
 
     // 2. Spawn an enemy in LOS
     engine.addEnemy({
-      id: "enemy1",
+      id: asEnemyId("enemy1"),
       type: EnemyType.XenoMite,
       pos: { x: 2.5, y: 2.5 },
       hp: 50,
@@ -97,7 +98,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
   it("should invalidate Combat plan when all visible enemies die", () => {
     // 1. Spawn enemy to trigger Combat plan
     engine.addEnemy({
-        id: "enemy1",
+        id: asEnemyId("enemy1"),
         type: EnemyType.XenoMite,
         pos: { x: 2.5, y: 2.5 },
         hp: 50,
@@ -135,7 +136,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
   it("should invalidate plan when HP drops below 25%", () => {
      // 1. Spawn an enemy to provide a threat
      engine.addEnemy({
-        id: "enemy1",
+        id: asEnemyId("enemy1"),
         type: EnemyType.XenoMite,
         pos: { x: 2.5, y: 2.5 },
         hp: 50,

@@ -147,7 +147,7 @@ export class DeploymentPanel {
     const squadList = deploymentDiv.querySelector(".deployment-squad-list") as HTMLElement;
     if (squadList && currentHash !== this.lastDeploymentHash) {
       this.lastDeploymentHash = currentHash;
-      const existingIds = new Set(units.map(u => u.id));
+      const existingIds = new Set<string>(units.map(u => u.id));
 
       units.forEach((u) => {
         let item = squadList.querySelector(`[data-unit-id="${u.id}"]`) as HTMLButtonElement;
@@ -417,7 +417,7 @@ export class SoldierListPanel {
       }
     }
 
-    const existingIds = new Set(state.units.map(u => u.id));
+    const existingIds = new Set<string>(state.units.map(u => u.id));
     state.units.forEach((unit) => {
       let el = listContainer.querySelector(`.soldier-item[data-unit-id="${unit.id}"]`) as HTMLDivElement;
       if (!el) {

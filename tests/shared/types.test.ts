@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import {
   CellType,
@@ -46,7 +47,7 @@ describe("Shared Types", () => {
   it("should include path in Unit type", () => {
     // @ts-ignore
     const unitWithOutPath: Unit = {
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0, y: 0 },
       hp: 100,
       maxHp: 100,
@@ -70,7 +71,7 @@ describe("Shared Types", () => {
 
     // @ts-ignore
     const unitWithPath: Unit = {
-      id: "u2",
+      id: asUnitId("u2"),
       pos: { x: 0, y: 0 },
       hp: 100,
       maxHp: 100,
@@ -112,7 +113,7 @@ describe("Shared Types", () => {
 
     // @ts-ignore
     const unit: Unit = {
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 1, y: 1 },
       hp: 80,
       maxHp: 100,
@@ -138,7 +139,7 @@ describe("Shared Types", () => {
 
     // @ts-ignore
     const enemy: Enemy = {
-      id: "z1",
+      id: asEnemyId("z1"),
       pos: { x: 10, y: 10 },
       hp: 30,
       maxHp: 30,

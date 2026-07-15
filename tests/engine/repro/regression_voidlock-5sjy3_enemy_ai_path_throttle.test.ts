@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SwarmMeleeAI } from "@src/engine/ai/EnemyAI";
 import { RangedKiteAI } from "@src/engine/ai/RangedKiteAI";
@@ -56,7 +57,7 @@ describe("Regression voidlock-5sjy3: Enemy AI pathfinding and target-finding thr
 
     // @ts-ignore
     const enemy: Enemy = {
-      id: "enemy_1", // Numeric value 1
+      id: asEnemyId("enemy_1"), // Numeric value 1
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -72,7 +73,7 @@ describe("Regression voidlock-5sjy3: Enemy AI pathfinding and target-finding thr
 
     // @ts-ignore
     const target: Unit = {
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 2.5, y: 2.5 },
       hp: 100,
       maxHp: 100,

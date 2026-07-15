@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -42,7 +43,7 @@ describe("Stutter Step Repro", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -68,7 +69,7 @@ describe("Stutter Step Repro", () => {
     // Enemy at distance 5 (well within range 10)
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 5.5, y: 0.5 },
       hp: 1000,
@@ -84,7 +85,7 @@ describe("Stutter Step Repro", () => {
     // Give MOVE command past the enemy
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 15, y: 0 },
     });
 

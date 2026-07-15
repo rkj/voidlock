@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -40,7 +41,7 @@ describe("UnitManager Recalculate Stats Regression", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,

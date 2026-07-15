@@ -9,6 +9,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Combat Accuracy (Percentage Model)", () => {
   let engine: CoreEngine;
   const mockMap: MapDefinition = {
@@ -44,7 +45,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
     // accuracy = 100 -> 100% hit if distance <= range
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -67,7 +68,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 10.5, y: 0.5 }, // distance = 10.0
       hp: 1000,
       maxHp: 1000,
@@ -95,7 +96,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
     // accuracy = 50, range = 10, distance = 10 -> (50/100) * (10/10) = 0.5
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -118,7 +119,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 10.5, y: 0.5 }, // distance = 10.0
       hp: 10000,
       maxHp: 10000,
@@ -150,7 +151,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
     // accuracy = 50, range = 10, distance = 1.0 -> (50/100) * (10/1) = 5.0 -> 1.0
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -173,7 +174,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 1.5, y: 0.5 }, // distance = 1.0
       hp: 10000,
       maxHp: 10000,
@@ -203,7 +204,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
   it("should have 100% hit chance if accuracy is very high (e.g. 1000)", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -226,7 +227,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 10.5, y: 0.5 }, // distance = 10.0
       hp: 1000,
       maxHp: 1000,
@@ -253,7 +254,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
     // distance = 10.0, accuracy = 100, range = 15 -> (100/100) * (15/10) = 1.5 -> 1.0
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 10000,
       maxHp: 10000,
@@ -276,7 +277,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 10.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -306,7 +307,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
   it("should have 0% hit chance if accuracy is 0", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -329,7 +330,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 1.5, y: 0.5 }, // distance = 1.0
       hp: 1000,
       maxHp: 1000,
@@ -356,7 +357,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
     // accuracy = 50, range = 11, distance = 10 -> (50/100) * (11/10) = 0.55
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 10000,
       maxHp: 10000,
@@ -379,7 +380,7 @@ describe("Combat Accuracy (Percentage Model)", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 10.5, y: 0.5 }, // distance = 10.0
       hp: 100,
       maxHp: 100,

@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { GameClient } from "@src/engine/GameClient";
 import {
@@ -146,7 +147,7 @@ describe("Repro VO7L: Replay Command Synchronization", () => {
     // However, if the engine state comes back with a different tick for this command,
     // we should prefer the engine's authoritative log.
 
-    client.applyCommand({ type: CommandType.STOP, unitIds: ["s1"] });
+    client.applyCommand({ type: CommandType.STOP, unitIds: [asUnitId("s1")] });
 
     // Simulate next state update from worker which has processed the command at tick 16
     (client as any).worker.onmessage({

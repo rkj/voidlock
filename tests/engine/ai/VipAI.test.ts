@@ -12,6 +12,7 @@ import {
 } from "@src/shared/types";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("VIP AI Behavior", () => {
   const mockMap: MapDefinition = {
     width: 5,
@@ -52,7 +53,7 @@ describe("VIP AI Behavior", () => {
     // VIP at (4,0)
     // @ts-ignore
     engine.addUnit({
-      id: "vip-1",
+      id: asUnitId("vip-1"),
       archetypeId: "vip",
       pos: { x: 4.5, y: 0.5 },
       hp: 100,
@@ -77,7 +78,7 @@ describe("VIP AI Behavior", () => {
     // Soldier at (0,0)
     // @ts-ignore
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       archetypeId: "assault",
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
@@ -107,7 +108,7 @@ describe("VIP AI Behavior", () => {
     // Move soldier near VIP (past the wall)
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["s1"],
+      unitIds: [asUnitId("s1")],
       target: { x: 3, y: 0 },
     });
 
@@ -134,7 +135,7 @@ describe("VIP AI Behavior", () => {
     // Rescued VIP at (2,2)
     // @ts-ignore
     engine.addUnit({
-      id: "vip-1",
+      id: asUnitId("vip-1"),
       archetypeId: "vip",
       pos: { x: 2.5, y: 2.5 },
       hp: 100,
@@ -159,7 +160,7 @@ describe("VIP AI Behavior", () => {
     // Enemy at (2,1)
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 2.5, y: 1.5 },
       hp: 50,
       maxHp: 50,
@@ -206,7 +207,7 @@ describe("VIP AI Behavior", () => {
     // Rescued VIP at (0,0)
     // @ts-ignore
     engine.addUnit({
-      id: "vip-1",
+      id: asUnitId("vip-1"),
       archetypeId: "vip",
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
@@ -249,7 +250,7 @@ describe("VIP AI Behavior", () => {
     // Rescued VIP at (0,0)
     // @ts-ignore
     engine.addUnit({
-      id: "vip-1",
+      id: asUnitId("vip-1"),
       archetypeId: "vip",
       pos: { x: 0.5, y: 0.5 },
       hp: 100,

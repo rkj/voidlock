@@ -1,3 +1,4 @@
+import { asLootId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import { 
@@ -78,8 +79,8 @@ describe("Repro LXRDt: Recover Objective Pickup", () => {
     // Initial state: ensure it has the PICKUP command
     engine.applyCommand({
       type: CommandType.PICKUP,
-      unitIds: ["u1"],
-      lootId: "artifact1",
+      unitIds: [asUnitId("u1")],
+      lootId: asLootId("artifact1"),
       label: "Recovering"
     });
 
@@ -122,8 +123,8 @@ describe("Repro LXRDt: Recover Objective Pickup", () => {
     
     engine.applyCommand({
       type: CommandType.PICKUP,
-      unitIds: ["u1"],
-      lootId: "artifact1",
+      unitIds: [asUnitId("u1")],
+      lootId: asLootId("artifact1"),
       label: "Recovering"
     });
 

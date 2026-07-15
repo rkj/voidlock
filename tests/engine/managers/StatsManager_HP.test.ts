@@ -2,12 +2,13 @@ import { describe, it, expect } from "vitest";
 import { StatsManager } from "@src/engine/managers/StatsManager";
 import { Unit, UnitState, AIProfile } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("StatsManager HP Mismatch", () => {
   it("should preserve innate maxHp bonuses (e.g. from levels) during recalculation", () => {
     const statsManager = new StatsManager();
     
     const unit: Unit = {
-      id: "test-unit",
+      id: asUnitId("test-unit"),
       archetypeId: "assault", // baseHp is 100
       hp: 150,
       innateMaxHp: 150, // 100 base + 50 level bonus

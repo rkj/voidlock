@@ -12,6 +12,8 @@ import {
   UnitState,
   MissionType,
 } from "@src/shared/types";
+import { asEnemyId } from "@src/shared/types/ids";
+import type { EnemyId } from "@src/shared/types/ids";
 import type { PRNG } from "@src/shared/PRNG";
 import type { IDirector, ItemEffectHandler } from "./interfaces/IDirector";
 import {
@@ -103,7 +105,7 @@ export class Director implements IDirector {
           y: spawnPoint.pos.y + 0.5 + jitter.y,
         };
         const enemy = this.createEnemy(
-          `tutorial-enemy`,
+          asEnemyId("tutorial-enemy"),
           pos,
           EnemyType.Tutorial,
           1,
@@ -182,7 +184,7 @@ export class Director implements IDirector {
       };
 
       const enemy = this.createEnemy(
-        `enemy-pre-${this.enemyIdCounter++}`,
+        asEnemyId(`enemy-pre-${this.enemyIdCounter++}`),
         pos,
         type,
         difficulty,
@@ -328,7 +330,7 @@ export class Director implements IDirector {
   }
 
   private createEnemy(
-    id: string,
+    id: EnemyId,
     pos: Vector2,
     type: EnemyType,
     difficulty: number,
@@ -364,7 +366,7 @@ export class Director implements IDirector {
     };
 
     const enemy = this.createEnemy(
-      `enemy-${this.enemyIdCounter++}`,
+      asEnemyId(`enemy-${this.enemyIdCounter++}`),
       pos,
       type,
       difficulty,

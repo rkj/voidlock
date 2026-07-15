@@ -3,6 +3,7 @@ import { CoreEngine } from '@src/engine/CoreEngine';
 import { EngineMode, UnitState, MissionType, AIProfile } from '@src/shared/types';
 import { createMockUnit } from '@src/engine/tests/utils/MockFactory';
 
+import { asUnitId } from "@src/shared/types/ids";
 describe('Channeling Scaling Regression (voidlock-1nra9)', () => {
   let engine: CoreEngine;
   const TICK_RATE = 16;
@@ -32,7 +33,7 @@ describe('Channeling Scaling Regression (voidlock-1nra9)', () => {
 
     // Directly inject channeling unit into internal state for test
     const unit = {
-        ...createMockUnit({ id: 'u1', pos: { x: 5, y: 5 } }),
+        ...createMockUnit({ id: asUnitId('u1'), pos: { x: 5, y: 5 } }),
         state: UnitState.Channeling,
         aiProfile: AIProfile.RUSH,
         channeling: {

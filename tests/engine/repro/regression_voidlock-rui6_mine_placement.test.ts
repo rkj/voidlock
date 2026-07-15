@@ -1,3 +1,4 @@
+import { asItemId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -44,7 +45,7 @@ describe("Regression voidlock-rui6: Landmine Placement & Scaling", () => {
     engine30.applyCommand({
       type: CommandType.USE_ITEM,
       unitIds: [unit30.id],
-      itemId: "mine",
+      itemId: asItemId("mine"),
       target: { x: 2, y: 2 },
     });
 
@@ -70,7 +71,7 @@ describe("Regression voidlock-rui6: Landmine Placement & Scaling", () => {
     engine15.applyCommand({
       type: CommandType.USE_ITEM,
       unitIds: [unit15.id],
-      itemId: "mine",
+      itemId: asItemId("mine"),
       target: { x: 2, y: 2 },
     });
 
@@ -95,7 +96,7 @@ describe("Regression voidlock-rui6: Landmine Placement & Scaling", () => {
     engine60.applyCommand({
       type: CommandType.USE_ITEM,
       unitIds: [unit60.id],
-      itemId: "mine",
+      itemId: asItemId("mine"),
       target: { x: 2, y: 2 },
     });
 
@@ -122,7 +123,7 @@ describe("Regression voidlock-rui6: Landmine Placement & Scaling", () => {
     engine.applyCommand({
       type: CommandType.USE_ITEM,
       unitIds: [unit.id],
-      itemId: "mine",
+      itemId: asItemId("mine"),
       target: { x: 2, y: 2 },
     });
 

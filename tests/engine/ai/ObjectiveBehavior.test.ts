@@ -4,6 +4,7 @@ import { PRNG } from "@src/shared/PRNG";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
 import { Unit, GameState, UnitState, CommandType } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("ObjectiveBehavior", () => {
   it("should prioritize extraction when in extraction cell and objectives are complete", () => {
     const mockGameGrid: any = { isWalkable: () => true };
@@ -12,7 +13,7 @@ describe("ObjectiveBehavior", () => {
 
     // @ts-ignore
     const unit: Unit = {
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 }, // In extraction cell (0,0)
       hp: 100,
       maxHp: 100,

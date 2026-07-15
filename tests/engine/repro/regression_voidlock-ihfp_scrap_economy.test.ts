@@ -1,3 +1,4 @@
+import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -51,7 +52,7 @@ describe("Scrap Economy Regression", () => {
     // Add an elite enemy (difficulty 2)
     // @ts-ignore
     engine.addEnemy({
-      id: "elite-1",
+      id: asEnemyId("elite-1"),
       pos: { x: 1, y: 1 },
       hp: 10,
       maxHp: 10,

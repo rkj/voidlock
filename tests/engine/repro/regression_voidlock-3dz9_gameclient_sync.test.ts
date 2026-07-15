@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { GameClient } from "@src/engine/GameClient";
 import {
@@ -106,7 +107,7 @@ describe("Regression 3dz9: GameClient startTime Synchronization", () => {
 
     const cmd: MoveCommand = {
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 1, y: 1 },
     };
     client.applyCommand(cmd);

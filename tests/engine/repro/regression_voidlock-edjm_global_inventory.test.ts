@@ -1,3 +1,4 @@
+import { asItemId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -44,7 +45,7 @@ describe("Global Squad Inventory", () => {
     const cmd: Command = {
       type: CommandType.USE_ITEM,
       unitIds: [units[0].id],
-      itemId: "medkit",
+      itemId: asItemId("medkit"),
       target: { x: 1, y: 1 },
     };
 

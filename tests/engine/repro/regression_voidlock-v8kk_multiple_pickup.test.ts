@@ -1,3 +1,4 @@
+import { asLootId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -47,7 +48,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
   it("should not allow second unit to start channeling if another unit is already channeling", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       archetypeId: "assault",
       pos: { x: 2.5, y: 0.5 },
       hp: 100,
@@ -70,7 +71,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
     });
     // @ts-ignore
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
       archetypeId: "assault",
       pos: { x: 2.5, y: 1.5 },
       hp: 100,
@@ -134,7 +135,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
     // Unit 1: Manual pickup
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       archetypeId: "assault",
       pos: { x: 3.5, y: 0.5 },
       hp: 100,
@@ -158,7 +159,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
     // Unit 2: Autonomous
     // @ts-ignore
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
       archetypeId: "assault",
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
@@ -181,7 +182,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
     });
 
     const actualState = engine.getRawState();
-    const lootId = "loot-1";
+    const lootId = asLootId("loot-1");
     actualState.loot = [
       {
         id: lootId,
@@ -193,7 +194,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
     // Manually issue pickup command to u1
     engine.applyCommand({
       type: CommandType.PICKUP,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       lootId: lootId,
     });
 
@@ -237,7 +238,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
 
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       archetypeId: "assault",
       pos: { x: 3.5, y: 0.5 }, // Right on top of loot
       hp: 100,
@@ -260,7 +261,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
     });
     // @ts-ignore
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
       archetypeId: "assault",
       pos: { x: 3.5, y: 0.5 }, // Also right on top
       hp: 100,
@@ -283,7 +284,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
     });
 
     const actualState = engine.getRawState();
-    const lootId = "loot-1";
+    const lootId = asLootId("loot-1");
     actualState.loot = [
       {
         id: lootId,
@@ -295,12 +296,12 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
     // Manually issue pickup commands
     engine.applyCommand({
       type: CommandType.PICKUP,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       lootId: lootId,
     });
     engine.applyCommand({
       type: CommandType.PICKUP,
-      unitIds: ["u2"],
+      unitIds: [asUnitId("u2")],
       lootId: lootId,
     });
 

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import { CommandType, MapDefinition, CellType } from "@src/shared/types";
 
+import { asEnemyId, asItemId, asUnitId } from "@src/shared/types/ids";
 describe("Grenade Command Behavior", () => {
   const mockMap: MapDefinition = {
     width: 20,
@@ -87,9 +88,9 @@ describe("Grenade Command Behavior", () => {
     // Use grenade on target-enemy
     engine.applyCommand({
       type: CommandType.USE_ITEM,
-      unitIds: ["unit-1"],
-      itemId: "frag_grenade",
-      targetUnitId: "target-enemy",
+      unitIds: [asUnitId("unit-1")],
+      itemId: asItemId("frag_grenade"),
+      targetUnitId: asEnemyId("target-enemy"),
     });
 
     engine.update(100);

@@ -9,6 +9,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Autonomous Targeting Logic", () => {
   let engine: CoreEngine;
   const map: MapDefinition = {
@@ -42,7 +43,7 @@ describe("Autonomous Targeting Logic", () => {
     // Add one unit
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 100,
       maxHp: 100,
@@ -69,7 +70,7 @@ describe("Autonomous Targeting Logic", () => {
     // Score = (100-100) + (100/1) = 100
     // @ts-ignore
     engine.addEnemy({
-      id: "e_close",
+      id: asEnemyId("e_close"),
       pos: { x: 5.5, y: 4.5 },
       hp: 100,
       maxHp: 100,
@@ -85,7 +86,7 @@ describe("Autonomous Targeting Logic", () => {
     // Score = (100-30) + (100/2) = 70 + 50 = 120
     // @ts-ignore
     engine.addEnemy({
-      id: "e_weak",
+      id: asEnemyId("e_weak"),
       pos: { x: 5.5, y: 3.5 },
       hp: 30,
       maxHp: 100,
@@ -113,7 +114,7 @@ describe("Autonomous Targeting Logic", () => {
     // Score = 0 + 100/3 = 33.3
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 2.5 },
       hp: 100,
       maxHp: 100,
@@ -135,7 +136,7 @@ describe("Autonomous Targeting Logic", () => {
     // Score = 0 + 100/1 = 100 (Higher than e1)
     // @ts-ignore
     engine.addEnemy({
-      id: "e2",
+      id: asEnemyId("e2"),
       pos: { x: 5.5, y: 4.5 },
       hp: 100,
       maxHp: 100,
@@ -163,7 +164,7 @@ describe("Autonomous Targeting Logic", () => {
   it("should switch target if current target dies", () => {
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 4.5 },
       hp: 10,
       maxHp: 100,
@@ -177,7 +178,7 @@ describe("Autonomous Targeting Logic", () => {
     });
     // @ts-ignore
     engine.addEnemy({
-      id: "e2",
+      id: asEnemyId("e2"),
       pos: { x: 5.5, y: 3.5 },
       hp: 100,
       maxHp: 100,
@@ -206,7 +207,7 @@ describe("Autonomous Targeting Logic", () => {
     // e1 starts in range
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 4.5 }, // Distance 1
       hp: 100,
       maxHp: 100,
@@ -232,7 +233,7 @@ describe("Autonomous Targeting Logic", () => {
     // Add another enemy in range
     // @ts-ignore
     engine.addEnemy({
-      id: "e2",
+      id: asEnemyId("e2"),
       pos: { x: 5.5, y: 6.5 }, // Distance 1
       hp: 100,
       maxHp: 100,

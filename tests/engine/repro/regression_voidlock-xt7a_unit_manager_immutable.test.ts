@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -42,7 +43,7 @@ describe("UnitManager Immutable Integration Regression", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -67,7 +68,7 @@ describe("UnitManager Immutable Integration Regression", () => {
   it("unit should move to target when not attacking", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 5, y: 5 },
     });
 
@@ -92,7 +93,7 @@ describe("UnitManager Immutable Integration Regression", () => {
     // Add an enemy in range
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 2.5, y: 0.5 },
       hp: 100,
@@ -122,7 +123,7 @@ describe("UnitManager Immutable Integration Regression", () => {
 
     // @ts-ignore
     engine.addUnit({
-      id: "vip",
+      id: asUnitId("vip"),
 
       pos: { x: 1.5, y: 1.5 },
 
@@ -165,9 +166,9 @@ describe("UnitManager Immutable Integration Regression", () => {
     engine.applyCommand({
       type: CommandType.ESCORT_UNIT,
 
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
 
-      targetId: "vip",
+      targetId: asUnitId("vip"),
     });
 
     // Order vip to move
@@ -175,7 +176,7 @@ describe("UnitManager Immutable Integration Regression", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
 
-      unitIds: ["vip"],
+      unitIds: [asUnitId("vip")],
 
       target: { x: 5, y: 5 },
     });

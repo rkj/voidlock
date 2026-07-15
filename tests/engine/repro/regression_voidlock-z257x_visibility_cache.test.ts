@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, vi } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import { LineOfSight } from "@src/engine/LineOfSight";
@@ -53,7 +54,7 @@ describe("Visibility Caching (voidlock-z257x)", () => {
     // Add a unit
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 10,
       maxHp: 10,

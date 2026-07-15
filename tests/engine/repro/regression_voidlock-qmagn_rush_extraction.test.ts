@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -40,7 +41,7 @@ describe("AI Discipline (Extraction) - RUSH Repro", () => {
   it("Scenario A: Extraction Discipline - RUSH unit should NOT turn back to fight", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 2.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -65,7 +66,7 @@ describe("AI Discipline (Extraction) - RUSH Repro", () => {
     // Add an enemy BEHIND the unit (at 0.5, 0.5)
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 1000,
       maxHp: 1000,
@@ -81,7 +82,7 @@ describe("AI Discipline (Extraction) - RUSH Repro", () => {
     // Order extraction (to 9,0)
     engine.applyCommand({
       type: CommandType.EXTRACT,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
     });
     
     // Manually re-enable AI to simulate AI-driven extraction

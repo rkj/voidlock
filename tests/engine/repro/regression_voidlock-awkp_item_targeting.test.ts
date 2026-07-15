@@ -1,3 +1,4 @@
+import { asEnemyId, asItemId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -40,9 +41,9 @@ describe("Item Targeting (voidlock-awkp)", () => {
     // Unit 1 uses medkit on Unit 2
     const cmd: Command = {
       type: CommandType.USE_ITEM,
-      unitIds: ["unit-1"],
-      itemId: "medkit",
-      targetUnitId: "unit-2",
+      unitIds: [asUnitId("unit-1")],
+      itemId: asItemId("medkit"),
+      targetUnitId: asUnitId("unit-2"),
     };
 
     engine.applyCommand(cmd);
@@ -92,9 +93,9 @@ describe("Item Targeting (voidlock-awkp)", () => {
     // Unit 1 uses grenade on enemy-1
     const cmd: Command = {
       type: CommandType.USE_ITEM,
-      unitIds: ["unit-1"],
-      itemId: "frag_grenade",
-      targetUnitId: "enemy-1",
+      unitIds: [asUnitId("unit-1")],
+      itemId: asItemId("frag_grenade"),
+      targetUnitId: asEnemyId("enemy-1"),
     };
 
     engine.applyCommand(cmd);

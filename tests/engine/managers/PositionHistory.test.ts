@@ -6,6 +6,7 @@ import {
   UnitState,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Unit Position History", () => {
   const mockMap: MapDefinition = {
     width: 10,
@@ -40,7 +41,7 @@ describe("Unit Position History", () => {
   it("should record cell positions in positionHistory when moving", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -65,7 +66,7 @@ describe("Unit Position History", () => {
     // Move across several cells
     engine.applyCommand({
       type: "MOVE_TO" as any,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 8, y: 0 }
     });
 

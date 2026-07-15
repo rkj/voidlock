@@ -21,6 +21,7 @@ import {
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
 import type { Pathfinder } from "@src/engine/Pathfinder";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Unit Command Handlers & Registry", () => {
   let registry: UnitCommandRegistry;
   let mockPathfinder: Pathfinder;
@@ -156,7 +157,7 @@ describe("Unit Command Handlers & Registry", () => {
 
   describe("StopHandler", () => {
     it("should clear command queue, path, active command, and disable AI", () => {
-      testUnit.commandQueue = [{ type: CommandType.EXPLORE, unitIds: ["u1"] }];
+      testUnit.commandQueue = [{ type: CommandType.EXPLORE, unitIds: [asUnitId("u1")] }];
       testUnit.path = [{ x: 2, y: 2 }];
       testUnit.activeCommand = { type: CommandType.MOVE_TO, target: { x: 2, y: 2 } } as any;
       testUnit.state = UnitState.Channeling;

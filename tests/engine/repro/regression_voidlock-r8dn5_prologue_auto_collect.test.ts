@@ -1,3 +1,4 @@
+import { asLootId, asUnitId } from "@src/shared/types/ids";
 /**
  * Regression r8dn5: Tutorial pickup step gets stuck because InteractionBehavior
  * auto-collects the objective before the player can follow the tutorial prompt.
@@ -99,8 +100,8 @@ describe("Regression r8dn5: Prologue tutorial pickup step should not auto-collec
     // Player manually issues PICKUP via the tutorial prompt
     engine.applyCommand({
       type: CommandType.PICKUP,
-      unitIds: ["lucia"],
-      lootId: "prologue-disk",
+      unitIds: [asUnitId("lucia")],
+      lootId: asLootId("prologue-disk"),
       label: "Recovering",
     });
 

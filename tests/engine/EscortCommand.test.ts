@@ -8,6 +8,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Escort Command", () => {
   let engine: CoreEngine;
   const mockMap = {
@@ -30,7 +31,7 @@ describe("Escort Command", () => {
   ) => {
     // @ts-ignore
     engine.addUnit({
-      id,
+      id: asUnitId(id),
       pos: { x: x + 0.5, y: 5.5 },
       hp: 100,
       maxHp: 100,
@@ -77,8 +78,8 @@ describe("Escort Command", () => {
   it("should synchronize speed to slower target", () => {
     engine.applyCommand({
       type: CommandType.ESCORT_UNIT,
-      unitIds: ["escort1"],
-      targetId: "target",
+      unitIds: [asUnitId("escort1")],
+      targetId: asUnitId("target"),
     });
 
     // Wait to reach formation
@@ -96,8 +97,8 @@ describe("Escort Command", () => {
   it("should follow target when it moves", () => {
     engine.applyCommand({
       type: CommandType.ESCORT_UNIT,
-      unitIds: ["escort1"],
-      targetId: "target",
+      unitIds: [asUnitId("escort1")],
+      targetId: asUnitId("target"),
     });
 
     for (let i = 0; i < 100; i++) engine.update(160);
@@ -105,7 +106,7 @@ describe("Escort Command", () => {
     // Move target East
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["target"],
+      unitIds: [asUnitId("target")],
       target: { x: 15, y: 5 },
     });
 
@@ -135,8 +136,8 @@ describe("Escort Command", () => {
 
     engine.applyCommand({
       type: CommandType.ESCORT_UNIT,
-      unitIds: ["escort1", "escort2", "escort3", "escort4", "escort5"],
-      targetId: "target",
+      unitIds: [asUnitId("escort1"), asUnitId("escort2"), asUnitId("escort3"), asUnitId("escort4"), asUnitId("escort5")],
+      targetId: asUnitId("target"),
     });
 
     for (let i = 0; i < 100; i++) engine.update(160);

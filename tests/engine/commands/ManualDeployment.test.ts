@@ -8,6 +8,7 @@ import {
   CellType,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Manual Deployment Phase", () => {
   const mockMap: MapDefinition = {
     width: 5,
@@ -77,7 +78,7 @@ describe("Manual Deployment Phase", () => {
   it("allows moving a unit to a valid spawn tile", () => {
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "unit-1",
+      unitId: asUnitId("unit-1"),
       target: { x: 2.5, y: 0.5 },
     });
 
@@ -94,7 +95,7 @@ describe("Manual Deployment Phase", () => {
 
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "unit-1",
+      unitId: asUnitId("unit-1"),
       target: { x: 1.5, y: 1.5 }, // Not a spawn tile
     });
 
@@ -108,14 +109,14 @@ describe("Manual Deployment Phase", () => {
     // Force set positions to known tiles
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "unit-1",
+      unitId: asUnitId("unit-1"),
       target: { x: 0.5, y: 0.5 },
     });
     
     // Deploying unit-2 to the same tile should NOT swap unit-1
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "unit-2",
+      unitId: asUnitId("unit-2"),
       target: { x: 0.5, y: 0.5 },
     });
 

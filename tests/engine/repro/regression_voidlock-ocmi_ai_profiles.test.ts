@@ -1,3 +1,4 @@
+import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -38,7 +39,7 @@ describe("Regression OCMI: Innate AI Profiles", () => {
     // Manually add an enemy nearby
     // @ts-ignore
     engine.addEnemy({
-      id: "enemy-1",
+      id: asEnemyId("enemy-1"),
       type: EnemyType.XenoMite,
       pos: { x: 5.5, y: 1.5 },
       hp: 100,
@@ -82,7 +83,7 @@ describe("Regression OCMI: Innate AI Profiles", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "enemy-1",
+      id: asEnemyId("enemy-1"),
       type: EnemyType.XenoMite,
       pos: { x: 5.5, y: 1.5 },
       hp: 100,
@@ -152,7 +153,7 @@ describe("Regression OCMI: Innate AI Profiles", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "enemy-1",
+      id: asEnemyId("enemy-1"),
       type: EnemyType.XenoMite,
       pos: { x: 5.5, y: 1.5 },
       hp: 100,

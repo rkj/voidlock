@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, vi } from 'vitest';
 import { UnitAI } from '@src/engine/managers/UnitAI';
 import { UnitState } from '@src/shared/types';
@@ -13,7 +14,7 @@ describe('UnitAI Plan Commitment Guard (voidlock-a4ild)', () => {
     const unitAI = new UnitAI(mockGameGrid, mockLOS);
 
     const unit = {
-      ...createMockUnit({ id: 'u1', pos: { x: 5, y: 5 } }),
+      ...createMockUnit({ id: asUnitId('u1'), pos: { x: 5, y: 5 } }),
       state: UnitState.Idle,
       aiEnabled: true,
       activePlan: {
@@ -64,7 +65,7 @@ describe('UnitAI Plan Commitment Guard (voidlock-a4ild)', () => {
     const unitAI = new UnitAI(mockGameGrid, mockLOS);
 
     const unit = {
-      ...createMockUnit({ id: 'u1', pos: { x: 5, y: 5 } }),
+      ...createMockUnit({ id: asUnitId('u1'), pos: { x: 5, y: 5 } }),
       state: UnitState.Idle,
       aiEnabled: true,
       activePlan: {

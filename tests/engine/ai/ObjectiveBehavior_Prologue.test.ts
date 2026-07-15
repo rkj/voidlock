@@ -3,6 +3,7 @@ import { ObjectiveBehavior } from "@src/engine/ai/behaviors/ObjectiveBehavior";
 import { PRNG } from "@src/shared/PRNG";
 import { Unit, GameState, UnitState, CommandType, MissionType } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("ObjectiveBehavior Prologue Gating (ADR 0058)", () => {
   it("should handle objectives in non-Prologue mission types", () => {
     const mockGameGrid: any = { isWalkable: () => true };
@@ -11,7 +12,7 @@ describe("ObjectiveBehavior Prologue Gating (ADR 0058)", () => {
 
     // @ts-ignore
     const unit: Unit = {
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 5.5, y: 0.5 }, // At objective cell (5,0)
       hp: 100,
       maxHp: 100,

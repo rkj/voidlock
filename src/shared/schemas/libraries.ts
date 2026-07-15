@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EquipmentSlotsSchema } from "./common";
 import { AIProfile, EnemyType } from "@src/shared/types/units";
 
 export const ArchetypeSchema = z.object({
@@ -12,11 +13,7 @@ export const ArchetypeSchema = z.object({
   attackRange: z.number().int().nonnegative(),
   speed: z.number().int().positive(),
   aiProfile: z.nativeEnum(AIProfile),
-  rightHand: z.string().optional(),
-  leftHand: z.string().optional(),
-  body: z.string().optional(),
-  feet: z.string().optional(),
-});
+}).extend(EquipmentSlotsSchema.shape);
 
 export const EnemyArchetypeSchema = z.object({
   type: z.nativeEnum(EnemyType),

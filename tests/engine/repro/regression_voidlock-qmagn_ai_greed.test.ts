@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -41,7 +42,7 @@ describe("AI Opportunism (Shiny Object)", () => {
 
   it("Scenario C: Shiny Object - Unit should deviate to pick up objective", () => {
     engine.addUnit({
-        id: "u1",
+        id: asUnitId("u1"),
         pos: { x: 0.5, y: 2.5 },
         hp: 100, maxHp: 100,
         innateMaxHp: 100,
@@ -63,7 +64,7 @@ describe("AI Opportunism (Shiny Object)", () => {
     engine.update(100);
     
     // Start exploration (this enables AI)
-    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: ["u1"] });
+    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: [asUnitId("u1")] });
     
     // Run for enough ticks to expire the commitment (1000ms)
     // The commitment starts when ObjectiveBehavior issues PICKUP in the first tick after EXPLORE.

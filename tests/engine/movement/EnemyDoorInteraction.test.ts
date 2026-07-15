@@ -9,6 +9,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Enemy Door Interaction", () => {
   let engine: CoreEngine;
   let map: MapDefinition;
@@ -54,7 +55,7 @@ describe("Enemy Door Interaction", () => {
   it("should open a closed door when an enemy approaches", () => {
     // Enemy at (0.5, 0.5), moving to (1.5, 0.5)
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -73,7 +74,7 @@ describe("Enemy Door Interaction", () => {
     // Add dummy soldier to keep game running
     // @ts-ignore
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 5, y: 5 },
       hp: 100,
       maxHp: 100,
@@ -127,7 +128,7 @@ describe("Enemy Door Interaction", () => {
 
     // Enemy at (0.5, 0.5), moving to (1.5, 0.5)
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,

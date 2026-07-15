@@ -1,3 +1,4 @@
+import { asItemId, asLootId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -46,7 +47,7 @@ describe("Regression voidlock-z1zk: State Restoration after Manual Actions", () 
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       archetypeId: "assault",
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
@@ -82,7 +83,7 @@ describe("Regression voidlock-z1zk: State Restoration after Manual Actions", () 
     });
 
     expect(actualState.loot.length).toBe(1);
-    const lootId = actualState.loot[0].id;
+    const lootId = asLootId(actualState.loot[0].id);
 
     const unit = engine.getState().units[0];
     expect(unit.aiEnabled).toBe(true);
@@ -90,7 +91,7 @@ describe("Regression voidlock-z1zk: State Restoration after Manual Actions", () 
     // Issue manual PICKUP command
     const pickupCmd: PickupCommand = {
       type: CommandType.PICKUP,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       lootId: lootId,
     };
     engine.applyCommand(pickupCmd);
@@ -126,9 +127,9 @@ describe("Regression voidlock-z1zk: State Restoration after Manual Actions", () 
     // Issue manual USE_ITEM command (Medkit on self)
     engine.applyCommand({
       type: CommandType.USE_ITEM,
-      unitIds: ["u1"],
-      itemId: "medkit",
-      targetUnitId: "u1",
+      unitIds: [asUnitId("u1")],
+      itemId: asItemId("medkit"),
+      targetUnitId: asUnitId("u1"),
     });
 
     // Verify aiEnabled is false

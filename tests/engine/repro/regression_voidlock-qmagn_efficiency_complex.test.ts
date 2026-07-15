@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -53,7 +54,7 @@ describe("AI Efficiency (Complex Map)", () => {
   it("Scenario D: Efficiency Ratio - Should explore multi-room map efficiently", () => {
     // @ts-ignore
     engine.addUnit({
-        id: "u1",
+        id: asUnitId("u1"),
         pos: { x: 0.5, y: 5.5 }, // Start of corridor
         hp: 100, maxHp: 100,
         state: UnitState.Idle,
@@ -62,7 +63,7 @@ describe("AI Efficiency (Complex Map)", () => {
     });
 
     // Start exploration
-    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: ["u1"] });
+    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: [asUnitId("u1")] });
 
     let totalSteps = 0;
     let prevPos = { x: 0.5, y: 5.5 };

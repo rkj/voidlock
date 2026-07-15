@@ -1,3 +1,4 @@
+import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -48,7 +49,7 @@ describe("Regression 7xph - Accuracy Stats Reset on Weapon Swap", () => {
 
     // 1. Move an enemy into melee range
     getInternalState(engine).enemies.push({
-      id: "enemy1",
+      id: asEnemyId("enemy1"),
       type: EnemyType.XenoMite,
       pos: { x: 2.2, y: 2.2 }, // Very close to unit at {2.5, 2.5}
       hp: 100,

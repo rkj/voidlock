@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -48,7 +49,7 @@ describe("UnitManager Door Movement", () => {
     // Add unit at (0,0) moving to (1,0)
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 10,
       maxHp: 10,
@@ -67,7 +68,7 @@ describe("UnitManager Door Movement", () => {
       commandQueue: [
         {
           type: "MOVE_TO" as any,
-          unitIds: ["u1"],
+          unitIds: [asUnitId("u1")],
           target: { x: 1, y: 0 },
         },
       ],

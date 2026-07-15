@@ -9,6 +9,7 @@ import {
   BoundaryType,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("CoreEngine Early Door Sync", () => {
   const mockMap: MapDefinition = {
     width: 3,
@@ -55,7 +56,7 @@ describe("CoreEngine Early Door Sync", () => {
     // Trigger door open
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 10,
       maxHp: 10,

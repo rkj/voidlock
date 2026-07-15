@@ -9,6 +9,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Objective Prioritization AI", () => {
   let engine: CoreEngine;
   let mockMap: MapDefinition;
@@ -65,7 +66,7 @@ describe("Objective Prioritization AI", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,

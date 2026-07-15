@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -62,7 +63,7 @@ describe("Regression A02K: Replay Determinism", () => {
     engine1.applyCommand({
       // @ts-ignore
       type: CommandType.MOVE,
-      unitIds: ["s1"],
+      unitIds: [asUnitId("s1")],
       target: targetPos,
     });
 
@@ -95,7 +96,7 @@ describe("Regression A02K: Replay Determinism", () => {
     engine2.applyCommand({
       // @ts-ignore
       type: CommandType.MOVE,
-      unitIds: ["s1"],
+      unitIds: [asUnitId("s1")],
       target: targetPos,
     });
 

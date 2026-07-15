@@ -1,3 +1,4 @@
+import { asItemId, asLootId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -54,9 +55,9 @@ describe("Regression (voidlock-kwh9): Standardized Timed Durations", () => {
     // Unit slow uses medkit
     engine.applyCommand({
       type: CommandType.USE_ITEM,
-      unitIds: ["unit-slow"],
-      itemId: "medkit",
-      targetUnitId: "unit-slow",
+      unitIds: [asUnitId("unit-slow")],
+      itemId: asItemId("medkit"),
+      targetUnitId: asUnitId("unit-slow"),
     });
 
     engine.update(100);
@@ -70,9 +71,9 @@ describe("Regression (voidlock-kwh9): Standardized Timed Durations", () => {
     // Unit fast uses medkit
     engine.applyCommand({
       type: CommandType.USE_ITEM,
-      unitIds: ["unit-fast"],
-      itemId: "medkit",
-      targetUnitId: "unit-fast",
+      unitIds: [asUnitId("unit-fast")],
+      itemId: asItemId("medkit"),
+      targetUnitId: asUnitId("unit-fast"),
     });
 
     engine.update(100);
@@ -110,8 +111,8 @@ describe("Regression (voidlock-kwh9): Standardized Timed Durations", () => {
 
     engine.applyCommand({
       type: CommandType.PICKUP,
-      unitIds: ["unit-slow"],
-      lootId: loot.id,
+      unitIds: [asUnitId("unit-slow")],
+      lootId: asLootId(loot.id),
     });
 
     engine.update(100);

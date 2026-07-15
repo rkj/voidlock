@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -39,7 +40,7 @@ describe("AI Efficiency (Step Count)", () => {
   it("Scenario D: Efficiency Ratio - Exploration should be efficient", () => {
     // @ts-ignore
     engine.addUnit({
-        id: "u1",
+        id: asUnitId("u1"),
         pos: { x: 0.5, y: 0.5 },
         hp: 100, maxHp: 100,
         state: UnitState.Idle,
@@ -48,7 +49,7 @@ describe("AI Efficiency (Step Count)", () => {
     });
 
     // Start exploration
-    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: ["u1"] });
+    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: [asUnitId("u1")] });
 
     let totalSteps = 0;
     let prevPos = { x: 0.5, y: 0.5 };

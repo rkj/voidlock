@@ -16,6 +16,7 @@ import {
 import { EnemyManager } from "@src/engine/managers/EnemyManager";
 import { MovementManager } from "@src/engine/managers/MovementManager";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("MissionManager", () => {
   let missionManager: MissionManager;
   let prng: PRNG;
@@ -173,7 +174,7 @@ describe("MissionManager", () => {
       missionManager = new MissionManager(MissionType.ExtractArtifacts, prng);
       // @ts-ignore
       state.objectives = [{ id: "obj-1", kind: "Recover", state: "Completed" }];
-      state.units = [createMockUnit({ id: "u1", state: UnitState.Extracted })];
+      state.units = [createMockUnit({ id: asUnitId("u1"), state: UnitState.Extracted })];
 
       missionManager.checkWinLoss(state);
       expect(state.status).toBe("Won");
@@ -183,7 +184,7 @@ describe("MissionManager", () => {
       missionManager = new MissionManager(MissionType.ExtractArtifacts, prng);
       // @ts-ignore
       state.objectives = [{ id: "obj-1", kind: "Recover", state: "Completed" }];
-      state.units = [createMockUnit({ id: "u1", state: UnitState.Dead })];
+      state.units = [createMockUnit({ id: asUnitId("u1"), state: UnitState.Dead })];
 
       missionManager.checkWinLoss(state);
       expect(state.status).toBe("Lost");
@@ -192,7 +193,7 @@ describe("MissionManager", () => {
     it("should win Default mission if no objectives and unit extracted", () => {
       missionManager = new MissionManager(MissionType.Default, prng);
       state.objectives = [];
-      state.units = [createMockUnit({ id: "u1", state: UnitState.Extracted })];
+      state.units = [createMockUnit({ id: asUnitId("u1"), state: UnitState.Extracted })];
 
       missionManager.checkWinLoss(state);
       expect(state.status).toBe("Won");

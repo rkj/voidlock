@@ -1,3 +1,4 @@
+import { asItemId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CommandHandler } from "@src/engine/managers/CommandHandler";
 import {
@@ -41,8 +42,8 @@ describe("Regression umyc: Global Item Targeting", () => {
     const cmd: UseItemCommand = {
       type: CommandType.USE_ITEM,
       unitIds: [],
-      itemId: "medkit",
-      targetUnitId: "u1",
+      itemId: asItemId("medkit"),
+      targetUnitId: asUnitId("u1"),
     };
 
     handler.applyCommand(state, cmd);
@@ -56,7 +57,7 @@ describe("Regression umyc: Global Item Targeting", () => {
     const cmd: UseItemCommand = {
       type: CommandType.USE_ITEM,
       unitIds: [],
-      itemId: "frag_grenade",
+      itemId: asItemId("frag_grenade"),
       target: { x: 5, y: 5 },
     };
 
@@ -71,7 +72,7 @@ describe("Regression umyc: Global Item Targeting", () => {
     const cmd: UseItemCommand = {
       type: CommandType.USE_ITEM,
       unitIds: [],
-      itemId: "scanner",
+      itemId: asItemId("scanner"),
       target: { x: 5, y: 5 },
     };
 
@@ -87,7 +88,7 @@ describe("Regression umyc: Global Item Targeting", () => {
     const cmd: UseItemCommand = {
       type: CommandType.USE_ITEM,
       unitIds: [],
-      itemId: "mine",
+      itemId: asItemId("mine"),
       target: { x: 5, y: 5 },
     };
 

@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -81,7 +82,7 @@ describe("Replay Determinism & Desync Fix (bidg8)", () => {
       type: CommandType.DEPLOY_UNIT,
       // @ts-ignore
       unitIds: ["s1"],
-      unitId: "s1",
+      unitId: asUnitId("s1"),
       target: { x: 0.5, y: 0.5 },
     });
     engine1.applyCommand({ type: CommandType.START_MISSION });
@@ -146,7 +147,7 @@ describe("Replay Determinism & Desync Fix (bidg8)", () => {
       startingPoints: undefined,
       skipDeployment: false
     });
-    engine1.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: "s1", target: { x: 0.5, y: 0.5 } });
+    engine1.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s1"), target: { x: 0.5, y: 0.5 } });
     engine1.applyCommand({ type: CommandType.START_MISSION });
     for (let i = 0; i < 100; i++) engine1.update(16);
     const state1 = engine1.getState(false);

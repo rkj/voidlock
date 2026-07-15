@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
@@ -79,7 +80,7 @@ describe("Renderer - unitStyle", () => {
     },
     units: [
       createMockUnit({
-        id: "u1",
+        id: asUnitId("u1"),
         pos: { x: 5.5, y: 5.5 },
         archetypeId: "assault",
       }),

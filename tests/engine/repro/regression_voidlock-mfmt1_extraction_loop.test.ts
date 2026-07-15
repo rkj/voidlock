@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -51,7 +52,7 @@ describe("Regression MFMT1 - Extraction Loop", () => {
   it("should prioritize extraction when in extraction cell even if moving to exploration target", () => {
     // 1. Add unit near objective
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 5.0, y: 0.0 }, // AT objective
       hp: 100,
       maxHp: 100,
@@ -99,7 +100,7 @@ describe("Regression MFMT1 - Extraction Loop", () => {
     // I'll add TWO units. One to complete objective, one at extraction.
     
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
       pos: { x: 0.1, y: 0.1 }, // AT extraction
       hp: 100,
       maxHp: 100,
@@ -124,7 +125,7 @@ describe("Regression MFMT1 - Extraction Loop", () => {
       explorationTarget: { x: 5, y: 0 },
       activeCommand: {
         type: CommandType.MOVE_TO,
-        unitIds: ["u2"],
+        unitIds: [asUnitId("u2")],
         target: { x: 5, y: 0 },
         label: "Exploring",
       },

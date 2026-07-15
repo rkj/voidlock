@@ -8,6 +8,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("SoldierCoreAI", () => {
   const mockMap: MapDefinition = {
     width: 10,
@@ -39,7 +40,7 @@ describe("SoldierCoreAI", () => {
   it("should move toward visible enemies if in ENGAGE mode and idle", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -62,7 +63,7 @@ describe("SoldierCoreAI", () => {
     });
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 50,
       maxHp: 50,
@@ -92,7 +93,7 @@ describe("SoldierCoreAI", () => {
   it("should retreat if HP is low and enemies are present", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 20,
       maxHp: 100, // 20% HP
@@ -115,7 +116,7 @@ describe("SoldierCoreAI", () => {
     });
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 6.5, y: 5.5 },
       hp: 50,
       maxHp: 50,
@@ -147,7 +148,7 @@ describe("SoldierCoreAI", () => {
   it("should group up with allies if isolated and threats are present", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -169,7 +170,7 @@ describe("SoldierCoreAI", () => {
     });
     // @ts-ignore
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
       pos: { x: 8.5, y: 8.5 },
       hp: 100,
       maxHp: 100,
@@ -191,7 +192,7 @@ describe("SoldierCoreAI", () => {
     });
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 50,
       maxHp: 50,

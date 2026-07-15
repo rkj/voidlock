@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -41,7 +42,7 @@ describe("Regression: Unit visibility and state pruning", () => {
     // Soldier at (0,0)
     // @ts-ignore
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -85,7 +86,7 @@ describe("Regression: Unit visibility and state pruning", () => {
     engineWithWalls.clearUnits();
     // @ts-ignore
     engineWithWalls.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -110,7 +111,7 @@ describe("Regression: Unit visibility and state pruning", () => {
 
     // @ts-ignore
     engineWithWalls.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 4.5, y: 4.5 },
       hp: 100,
       maxHp: 100,
@@ -157,7 +158,7 @@ describe("Regression: Unit visibility and state pruning", () => {
 
     // @ts-ignore
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -182,7 +183,7 @@ describe("Regression: Unit visibility and state pruning", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 4.5, y: 4.5 },
       hp: 100,
       maxHp: 100,

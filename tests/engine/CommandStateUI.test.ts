@@ -8,6 +8,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Unit Command State UI Tracking", () => {
   let engine: CoreEngine;
   const map: MapDefinition = {
@@ -98,7 +99,7 @@ describe("Unit Command State UI Tracking", () => {
 
     engine.clearUnits();
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       archetypeId: "assault",
       pos: { x: 0.5, y: 0.5 },
       hp: 100,

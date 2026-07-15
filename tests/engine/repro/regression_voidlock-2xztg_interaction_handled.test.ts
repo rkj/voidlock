@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from 'vitest';
 import { InteractionBehavior } from '@src/engine/ai/behaviors/InteractionBehavior';
 import { UnitState, MissionType, CommandType } from '@src/shared/types';
@@ -11,7 +12,7 @@ describe('InteractionBehavior Handled Status (voidlock-2xztg)', () => {
 
   it('should return handled: true when unit is already channeling', () => {
     const unit = {
-      ...createMockUnit({ id: 'u1', pos: { x: 5, y: 5 } }),
+      ...createMockUnit({ id: asUnitId('u1'), pos: { x: 5, y: 5 } }),
       state: UnitState.Channeling,
       channeling: {
         action: 'Collect' as const,
@@ -47,7 +48,7 @@ describe('InteractionBehavior Handled Status (voidlock-2xztg)', () => {
 
   it('should return handled: false when unit is moving (not idle/attacking/channeling)', () => {
     const unit = {
-      ...createMockUnit({ id: 'u1', pos: { x: 5, y: 5 } }),
+      ...createMockUnit({ id: asUnitId('u1'), pos: { x: 5, y: 5 } }),
       state: UnitState.Moving,
     };
 

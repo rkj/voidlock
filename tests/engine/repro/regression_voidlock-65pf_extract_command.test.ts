@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -65,7 +66,7 @@ describe("Regression 65pf: Extract Command", () => {
 
     engine.applyCommand({
       type: CommandType.EXTRACT,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
     });
 
     // Update engine to let unit start moving
@@ -97,7 +98,7 @@ describe("Regression 65pf: Extract Command", () => {
     // Let's use the command and then teleport internal unit
     engine.applyCommand({
       type: CommandType.EXTRACT,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
     });
 
     // Access internal unit to teleport
@@ -119,7 +120,7 @@ describe("Regression 65pf: Extract Command", () => {
   it("should complete extraction correctly", () => {
     engine.applyCommand({
       type: CommandType.EXTRACT,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
     });
 
     engine.updateUnit(engine.getRawState().units[0].id, { pos: { x: 4.5, y: 4.5 } });

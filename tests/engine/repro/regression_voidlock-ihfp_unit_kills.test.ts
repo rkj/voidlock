@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import { MapDefinition, MissionType, CellType } from "@src/shared/types";
@@ -29,7 +30,7 @@ describe("Regression IHFP: Unit Kill Tracking", () => {
 
     engine.clearUnits();
     const unit = createMockUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       archetypeId: "test_archetype",
       stats: {
@@ -45,7 +46,7 @@ describe("Regression IHFP: Unit Kill Tracking", () => {
     engine.addUnit(unit);
 
     const enemy = createMockEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 1.5, y: 0.5 },
       hp: 50,
     });

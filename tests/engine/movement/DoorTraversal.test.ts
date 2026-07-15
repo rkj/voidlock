@@ -9,6 +9,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Movement through Doors", () => {
   let engine: CoreEngine;
 
@@ -55,7 +56,7 @@ describe("Movement through Doors", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -81,7 +82,7 @@ describe("Movement through Doors", () => {
     // 1. Issue Move Command to (2,0)
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 2, y: 0 },
     });
 

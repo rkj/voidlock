@@ -1,3 +1,4 @@
+import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -57,7 +58,7 @@ describe("Regression voidlock-go7km: Snapshot object aliasing", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 2.5, y: 2.5 },
       hp: 80,
       maxHp: 80,

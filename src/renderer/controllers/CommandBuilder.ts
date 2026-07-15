@@ -5,6 +5,7 @@ import type {
 import {
   CommandType
 } from "@src/shared/types";
+import { asItemId, asLootId, asUnitId } from "@src/shared/types/ids";
 
 export interface CommandContext {
   action: CommandType | null;
@@ -18,6 +19,8 @@ export interface CommandContext {
 
 /**
  * Responsible for constructing the Command object from the current selection context.
+ * This is the boundary where stringly-typed UI selection ids are minted into
+ * branded protocol ids (voidlock-i90fj).
  */
 export class CommandBuilder {
   public static build(ctx: CommandContext, unitIds: string[]): Command | null {
@@ -34,7 +37,7 @@ export class CommandBuilder {
     if (!action) return null;
 
     const base = {
-      unitIds,
+      unitIds: unitIds.map(asUnitId),
       label: label || undefined,
       queue: isShiftHeld,
     };
@@ -57,20 +60,20 @@ export class CommandBuilder {
 
       case CommandType.PICKUP:
         if (!targetId) return null;
-        return { ...base, type: action, lootId: targetId };
+        return { ...base, type: action, lootId: asLootId(targetId) };
 
       case CommandType.ESCORT_UNIT:
         if (!targetId) return null;
-        return { ...base, type: action, targetId };
+        return { ...base, type: action, targetId: asUnitId(targetId) };
 
       case CommandType.USE_ITEM:
         if (!itemId) return null;
         return {
           ...base,
           type: action,
-          itemId,
+          itemId: asItemId(itemId),
           target: targetLocation ?? undefined,
-          targetUnitId: targetId ?? undefined,
+          targetUnitId: targetId ? asUnitId(targetId) : undefined,
         };
 
       default:

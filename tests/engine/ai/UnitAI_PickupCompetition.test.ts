@@ -11,6 +11,7 @@ import {
 } from "@src/shared/types";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("UnitAI Pickup Competition", () => {
   let engine: CoreEngine;
   let mockMap: MapDefinition;
@@ -47,7 +48,7 @@ describe("UnitAI Pickup Competition", () => {
     // Soldier B (Farther, but added first so it's processed first)
     // @ts-ignore
     engine.addUnit({
-      id: "soldier-B",
+      id: asUnitId("soldier-B"),
       archetypeId: "assault",
       pos: { x: 10.5, y: 0.5 },
       hp: 100,
@@ -72,7 +73,7 @@ describe("UnitAI Pickup Competition", () => {
     // Soldier A (Closer)
     // @ts-ignore
     engine.addUnit({
-      id: "soldier-A",
+      id: asUnitId("soldier-A"),
       archetypeId: "assault",
       pos: { x: 2.5, y: 0.5 },
       hp: 100,
@@ -123,7 +124,7 @@ describe("UnitAI Pickup Competition", () => {
     // Soldier B (Farther, added first)
     // @ts-ignore
     engine.addUnit({
-      id: "soldier-B",
+      id: asUnitId("soldier-B"),
       archetypeId: "assault",
       pos: { x: 10.5, y: 0.5 },
       hp: 100,
@@ -148,7 +149,7 @@ describe("UnitAI Pickup Competition", () => {
     // Soldier A (Closer)
     // @ts-ignore
     engine.addUnit({
-      id: "soldier-A",
+      id: asUnitId("soldier-A"),
       archetypeId: "assault",
       pos: { x: 2.5, y: 0.5 },
       hp: 100,

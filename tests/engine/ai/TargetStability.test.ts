@@ -15,6 +15,7 @@ import { PRNG } from "@src/shared/PRNG";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("AI Target Stability", () => {
   let engine: CoreEngine;
 
@@ -56,7 +57,7 @@ describe("AI Target Stability", () => {
   it("Soldier should maintain focus on one target and not oscillate movement", () => {
     // 1. Setup: 1 Soldier vs 2 Enemies at similar distances
     const s1: Unit = {
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 100,
       maxHp: 100,
@@ -86,7 +87,7 @@ describe("AI Target Stability", () => {
     engine.addUnit(s1);
 
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.SwarmMelee,
       pos: { x: 5.5, y: 2.5 },
       hp: 100,
@@ -109,7 +110,7 @@ describe("AI Target Stability", () => {
     });
 
     engine.addEnemy({
-      id: "e2",
+      id: asEnemyId("e2"),
       type: EnemyType.SwarmMelee,
       pos: { x: 8.5, y: 5.5 },
       hp: 100,
@@ -179,7 +180,7 @@ describe("AI Target Stability", () => {
     // E2 at (4.5, 1.5) - Dist 3.0
 
     const s1: Unit = {
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -209,7 +210,7 @@ describe("AI Target Stability", () => {
     engine.addUnit(s1);
 
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.SwarmMelee,
       pos: { x: 1.5, y: 4.5 },
       hp: 100,
@@ -232,7 +233,7 @@ describe("AI Target Stability", () => {
     });
 
     engine.addEnemy({
-      id: "e2",
+      id: asEnemyId("e2"),
       type: EnemyType.SwarmMelee,
       pos: { x: 4.5, y: 1.5 },
       hp: 100,
@@ -295,7 +296,7 @@ describe("AI Target Stability", () => {
 
   it("Enemies should stick to their initial target for a minimum duration", () => {
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 5.5, y: 2.5 },
       hp: 100,
       maxHp: 100,
@@ -323,7 +324,7 @@ describe("AI Target Stability", () => {
     });
 
     engine.addUnit({
-      id: "s2",
+      id: asUnitId("s2"),
       pos: { x: 8.5, y: 5.5 },
       hp: 100,
       maxHp: 100,
@@ -351,7 +352,7 @@ describe("AI Target Stability", () => {
     });
 
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.SwarmMelee,
       pos: { x: 5.5, y: 5.5 },
       hp: 100,

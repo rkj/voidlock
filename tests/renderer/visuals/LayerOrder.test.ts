@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { GameRenderer } from "@src/renderer/visuals/GameRenderer";
 import { GameState, CellType, UnitState, UnitStyle } from "@src/shared/types";
@@ -92,7 +93,7 @@ describe("Layer Rendering Order", () => {
       },
       units: [
         createMockUnit({
-          id: "u1",
+          id: asUnitId("u1"),
           pos: { x: 0.5, y: 0.5 },
           state: UnitState.Idle,
         }),

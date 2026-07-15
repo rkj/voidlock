@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -45,7 +46,7 @@ describe("Autonomous RUSH Behavior Regression", () => {
   it("RUSHing unit should move towards enemy autonomously", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -70,7 +71,7 @@ describe("Autonomous RUSH Behavior Regression", () => {
     // Add enemy out of range but visible.
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 3.5, y: 0.5 },
       hp: 100,

@@ -9,6 +9,7 @@ import {
 } from "@src/shared/types";
 import { isCellVisible } from "@src/shared/VisibilityUtils";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Shooting Through Walls Repro", () => {
   let engine: CoreEngine;
   let map: MapDefinition;
@@ -42,7 +43,7 @@ describe("Shooting Through Walls Repro", () => {
     // Add Soldier at (0.5, 0.5)
     // @ts-ignore
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -66,7 +67,7 @@ describe("Shooting Through Walls Repro", () => {
     // Add Enemy at (1.5, 0.5)
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 1.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -126,7 +127,7 @@ describe("Shooting Through Walls Repro", () => {
 
     // @ts-ignore
     engine2.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -148,7 +149,7 @@ describe("Shooting Through Walls Repro", () => {
     });
     // @ts-ignore
     engine2.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -175,7 +176,7 @@ describe("Shooting Through Walls Repro", () => {
   it("should NOT allow shooting when positioned at cell edges separated by a wall", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 0.9, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -197,7 +198,7 @@ describe("Shooting Through Walls Repro", () => {
     });
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 1.1, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -223,7 +224,7 @@ describe("Shooting Through Walls Repro", () => {
   it("should NOT see or shoot an off-center enemy through a wall", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -245,7 +246,7 @@ describe("Shooting Through Walls Repro", () => {
     });
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 1.1, y: 0.5 },
       hp: 100,
       maxHp: 100,

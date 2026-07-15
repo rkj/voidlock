@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -14,7 +15,7 @@ import { AI } from "@src/engine/config/GameConstants";
 
 function createSoldier(id: string, x: number, y: number): Unit {
   return {
-    id,
+    id: asUnitId(id),
     pos: { x, y },
     hp: 100,
     maxHp: 100,
@@ -60,7 +61,7 @@ function createVip(id: string, x: number, y: number): Unit {
 
 function createRangedEnemy(id: string, x: number, y: number): Enemy {
   const enemy: Partial<Enemy> = {
-    id,
+    id: asEnemyId(id),
     pos: { x, y },
     hp: 50,
     maxHp: 50,

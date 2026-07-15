@@ -9,6 +9,7 @@ import {
 } from "@src/shared/types";
 import { MapDefinition } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Immutable Update Integrity", () => {
   it("should not mutate previous state objects during update", () => {
     const mockMap: MapDefinition = {
@@ -38,7 +39,7 @@ describe("Immutable Update Integrity", () => {
     });
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -66,7 +67,7 @@ describe("Immutable Update Integrity", () => {
     // Move unit
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 2, y: 0 },
     });
 

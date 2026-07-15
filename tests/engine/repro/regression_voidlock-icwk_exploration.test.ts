@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
@@ -43,7 +44,7 @@ describe("Exploration Efficiency Regression (ICWK)", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       archetypeId: "assault",
       pos: { x: 0.5, y: 0.5 },
       hp: 100,

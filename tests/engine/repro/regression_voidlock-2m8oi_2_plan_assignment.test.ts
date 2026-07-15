@@ -10,6 +10,7 @@ import {
   EnemyArchetypeLibrary,
 } from "@src/shared/types";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("AI Plan Assignment", () => {
   const mockMap: MapDefinition = {
     width: 20,
@@ -42,7 +43,7 @@ describe("AI Plan Assignment", () => {
   const createEnemy = (pos: { x: number; y: number }): Enemy => {
     const arch = EnemyArchetypeLibrary[EnemyType.XenoMite];
     return {
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: pos,
       hp: arch.hp,
@@ -59,7 +60,7 @@ describe("AI Plan Assignment", () => {
 
   it("SafetyBehavior should set activePlan (Priority 0) when retreating due to low HP", () => {
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 10, // Low HP
       maxHp: 100,
@@ -97,7 +98,7 @@ describe("AI Plan Assignment", () => {
 
   it("CombatBehavior should set activePlan (Priority 2) when Rushing", () => {
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -135,7 +136,7 @@ describe("AI Plan Assignment", () => {
 
   it("CombatBehavior should set activePlan (Priority 2) when Engaging (Default Behavior)", () => {
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -173,7 +174,7 @@ describe("AI Plan Assignment", () => {
 
   it("CombatBehavior should set activePlan (Priority 2) when Retreating (Combat Retreat)", () => {
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -212,7 +213,7 @@ describe("AI Plan Assignment", () => {
   it("SafetyBehavior should set activePlan (Priority 0) when Kiting (AVOID mode)", () => {
     const unitPos = { x: 1.5, y: 1.5 };
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: unitPos,
       hp: 100,
       maxHp: 100,
@@ -264,7 +265,7 @@ describe("AI Plan Assignment", () => {
 
   it("SafetyBehavior should set activePlan (Priority 0) when Grouping Up (Isolated)", () => {
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -290,7 +291,7 @@ describe("AI Plan Assignment", () => {
 
     // Add another unit far away (dist > 5)
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
       pos: { x: 8.5, y: 8.5 },
       hp: 100,
       maxHp: 100,

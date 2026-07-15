@@ -11,6 +11,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("CoreEngine with Objectives and Game Loop", () => {
   let engine: CoreEngine;
   const mockObjective: Objective = {
@@ -56,7 +57,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -82,7 +83,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
   it("should complete objective when unit reaches target", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 2, y: 0 },
     });
 
@@ -97,7 +98,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
   it("should NOT extract unit if objectives are pending", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 0, y: 2 },
     });
 
@@ -111,7 +112,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
   it("should win game when objectives complete and units extract", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 2, y: 0 },
     });
     for (let i = 0; i < 45; i++) engine.update(100);
@@ -122,7 +123,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
 
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 0, y: 2 },
     });
     for (let i = 0; i < 75; i++) engine.update(100);
@@ -137,7 +138,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
   it("should lose game if all units die", () => {
     // @ts-ignore
     engine.addEnemy({
-      id: "boss",
+      id: asEnemyId("boss"),
       pos: { x: 0.5, y: 0.5 },
       hp: 500,
       maxHp: 500,

@@ -9,6 +9,7 @@ import {
   BoundaryType,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("CoreEngine Door Sync", () => {
   const mockMap: MapDefinition = {
     width: 3,
@@ -55,7 +56,7 @@ describe("CoreEngine Door Sync", () => {
     // Trigger door open
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 10,
       maxHp: 10,
@@ -112,7 +113,7 @@ describe("CoreEngine Door Sync", () => {
     // Add a unit far away to keep game in 'Playing' state (otherwise empty squad = Lost)
     // @ts-ignore
     engine.addUnit({
-      id: "u_anchor",
+      id: asUnitId("u_anchor"),
       pos: { x: 2.5, y: 0.5 }, // Far from door (boundary 0,0-1,0)
       hp: 10,
       maxHp: 10,

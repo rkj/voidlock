@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -68,7 +69,7 @@ describe("AI Coordination (Y-Split)", () => {
   it("Scenario B: Coordinated Split - Units should target different rooms", () => {
     // @ts-ignore
     engine.addUnit({
-        id: "u1",
+        id: asUnitId("u1"),
         pos: { x: 0.5, y: 5.5 },
         hp: 100, maxHp: 100,
         state: UnitState.Idle,
@@ -77,7 +78,7 @@ describe("AI Coordination (Y-Split)", () => {
     });
     // @ts-ignore
     engine.addUnit({
-        id: "u2",
+        id: asUnitId("u2"),
         pos: { x: 0.6, y: 5.5 }, // Slightly offset
         hp: 100, maxHp: 100,
         state: UnitState.Idle,
@@ -86,7 +87,7 @@ describe("AI Coordination (Y-Split)", () => {
     });
 
     // Start exploration
-    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: ["u1", "u2"] });
+    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: [asUnitId("u1"), asUnitId("u2")] });
 
     // Run for a few ticks to allow AI to make decisions
     for(let i = 0; i < 5; i++) {

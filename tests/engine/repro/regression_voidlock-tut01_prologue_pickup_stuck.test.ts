@@ -1,3 +1,4 @@
+import { asLootId } from "@src/shared/types/ids";
 /**
  * Regression: Tutorial pickup step gets stuck because the prologue objective
  * has id "obj-1" (from the map generator), but InteractionBehavior only
@@ -72,7 +73,7 @@ describe("Regression: Prologue pickup step stuck — obj-1 id not recognized as 
     engine.applyCommand({
       type: CommandType.PICKUP,
       unitIds: [unit.id],
-      lootId: "obj-1",
+      lootId: asLootId("obj-1"),
       label: "Recovering",
     });
 

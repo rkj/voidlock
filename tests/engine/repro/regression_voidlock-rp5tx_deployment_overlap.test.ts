@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -71,25 +72,25 @@ describe("Deployment Overlap Limit Regression", () => {
     // Move all units to the target spawn point
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "unit-1",
+      unitId: asUnitId("unit-1"),
       target,
     });
 
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "unit-2",
+      unitId: asUnitId("unit-2"),
       target,
     });
 
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "unit-3",
+      unitId: asUnitId("unit-3"),
       target,
     });
 
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "unit-4",
+      unitId: asUnitId("unit-4"),
       target,
     });
 

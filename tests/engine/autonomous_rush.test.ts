@@ -11,6 +11,7 @@ import {
   EnemyType,
 } from "@src/shared/types";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Autonomous RUSH Behavior", () => {
   let engine: CoreEngine;
   const mockMap: MapDefinition = {
@@ -46,7 +47,7 @@ describe("Autonomous RUSH Behavior", () => {
   it("RUSHing unit should move towards enemy autonomously", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -75,7 +76,7 @@ describe("Autonomous RUSH Behavior", () => {
     // Let's move it to (3.5, 0.5) so distance is 3.0.
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 3.5, y: 0.5 },
       hp: 100,

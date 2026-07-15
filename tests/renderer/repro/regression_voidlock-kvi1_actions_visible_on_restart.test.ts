@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { HUDManager } from "@src/renderer/ui/HUDManager";
@@ -28,7 +29,7 @@ describe("HUDManager Regression kvi1", () => {
     map: { width: 10, height: 10, cells: [] },
     units: [
       createMockUnit({
-        id: "s1",
+        id: asUnitId("s1"),
         hp: 100,
         maxHp: 100,
         state: UnitState.Idle,

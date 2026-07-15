@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
 import { GameState, MapDefinition, UnitState } from "@src/shared/types";
@@ -91,7 +92,7 @@ describe("Renderer Move Line", () => {
       map: mockMap,
       units: [
         createMockUnit({
-          id: "s1",
+          id: asUnitId("s1"),
           pos: { x: 0.5, y: 0.5 },
           state: UnitState.Moving,
           targetPos: { x: 1.5, y: 0.5 },

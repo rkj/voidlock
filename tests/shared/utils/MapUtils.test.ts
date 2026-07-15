@@ -1,3 +1,4 @@
+import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import { MapDefinition, Objective, Enemy } from "@src/shared/types";
@@ -94,7 +95,7 @@ describe("MapUtils", () => {
         targetEnemyId: "enemy-1",
       };
       const enemies: Partial<Enemy>[] = [
-        { id: "enemy-1", pos: { x: 12.5, y: 15.5 } },
+        { id: asEnemyId("enemy-1"), pos: { x: 12.5, y: 15.5 } },
       ];
       const pos = MapUtils.resolveObjectivePosition(obj as Objective, enemies as Enemy[]);
       expect(pos).toEqual({ x: 12.5, y: 15.5 });
@@ -105,7 +106,7 @@ describe("MapUtils", () => {
         targetEnemyId: "enemy-2",
       };
       const enemies: Partial<Enemy>[] = [
-        { id: "enemy-1", pos: { x: 12.5, y: 15.5 } },
+        { id: asEnemyId("enemy-1"), pos: { x: 12.5, y: 15.5 } },
       ];
       const pos = MapUtils.resolveObjectivePosition(obj as Objective, enemies as Enemy[]);
       expect(pos).toBeNull();
@@ -123,7 +124,7 @@ describe("MapUtils", () => {
         targetEnemyId: "enemy-1",
       };
       const enemies: Partial<Enemy>[] = [
-        { id: "enemy-1", pos: { x: 12.5, y: 15.5 } },
+        { id: asEnemyId("enemy-1"), pos: { x: 12.5, y: 15.5 } },
       ];
       const pos = MapUtils.resolveObjectivePosition(obj as Objective, enemies as Enemy[]);
       expect(pos).toEqual({ x: 10 + CENTER_OFFSET, y: 10 + CENTER_OFFSET });

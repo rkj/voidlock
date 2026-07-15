@@ -10,6 +10,7 @@ import {
 } from "@src/shared/types";
 import { ensureGridState, markCellDiscovered } from "@src/shared/VisibilityUtils";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Coordinated Exploration", () => {
   let engine: CoreEngine;
   let map: MapDefinition;
@@ -81,7 +82,7 @@ describe("Coordinated Exploration", () => {
     // Add 2 units at center (2,0)
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 2.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -103,7 +104,7 @@ describe("Coordinated Exploration", () => {
     });
     // @ts-ignore
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
       pos: { x: 2.5, y: 0.5 },
       hp: 100,
       maxHp: 100,

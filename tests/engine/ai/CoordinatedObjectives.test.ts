@@ -8,6 +8,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Coordinated Objectives AI", () => {
   let engine: CoreEngine;
   let mockMap: MapDefinition;
@@ -78,7 +79,7 @@ describe("Coordinated Objectives AI", () => {
     // Unit 1 closer to objective
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 3.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -102,7 +103,7 @@ describe("Coordinated Objectives AI", () => {
     // Unit 2 further from objective
     // @ts-ignore
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -174,7 +175,7 @@ describe("Coordinated Objectives AI", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 4.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -196,7 +197,7 @@ describe("Coordinated Objectives AI", () => {
     });
     // @ts-ignore
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
       pos: { x: 4.5, y: 0.5 },
       hp: 100,
       maxHp: 100,

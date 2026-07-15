@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { MissionManager } from "@src/engine/managers/MissionManager";
 import { GameState, MissionType, UnitState } from "@src/shared/types";
@@ -57,7 +58,7 @@ describe("MissionManager Expendable Win Logic", () => {
     state.units = [
       // @ts-ignore
       {
-        id: "u1",
+        id: asUnitId("u1"),
         pos: { x: 1, y: 1 },
         hp: 100,
         maxHp: 100,
@@ -98,7 +99,7 @@ describe("MissionManager Expendable Win Logic", () => {
     state.units = [
       // @ts-ignore
       {
-        id: "u1",
+        id: asUnitId("u1"),
         pos: { x: 1, y: 1 },
         hp: 0,
         maxHp: 100,
@@ -131,7 +132,7 @@ describe("MissionManager Expendable Win Logic", () => {
     state.units = [
       // @ts-ignore
       {
-        id: "s1",
+        id: asUnitId("s1"),
         pos: { x: 1, y: 1 },
         hp: 0,
         maxHp: 100,
@@ -145,7 +146,7 @@ describe("MissionManager Expendable Win Logic", () => {
       },
       // @ts-ignore
       {
-        id: "v1",
+        id: asUnitId("v1"),
         pos: { x: 0, y: 0 },
         hp: 100,
         maxHp: 100,
@@ -173,7 +174,7 @@ describe("MissionManager Expendable Win Logic", () => {
     state.units = [
       // @ts-ignore
       {
-        id: "s1",
+        id: asUnitId("s1"),
         pos: { x: 1, y: 1 },
         hp: 100,
         maxHp: 100,
@@ -187,7 +188,7 @@ describe("MissionManager Expendable Win Logic", () => {
       },
       // @ts-ignore
       {
-        id: "v1",
+        id: asUnitId("v1"),
         pos: { x: 5, y: 5 },
         hp: 0,
         maxHp: 100,
@@ -212,7 +213,7 @@ describe("MissionManager Expendable Win Logic", () => {
     state.units = [
       // @ts-ignore
       {
-        id: "s1",
+        id: asUnitId("s1"),
         pos: { x: 0, y: 0 },
         hp: 100,
         maxHp: 100,
@@ -227,7 +228,7 @@ describe("MissionManager Expendable Win Logic", () => {
       },
       // @ts-ignore
       {
-        id: "s2",
+        id: asUnitId("s2"),
         pos: { x: 5, y: 5 },
         hp: 0,
         maxHp: 100,

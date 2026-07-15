@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { HUDManager } from "@src/renderer/ui/HUDManager";
@@ -22,7 +23,7 @@ describe("HUDManager", () => {
     status: "Playing",
     units: [
       {
-        id: "u1",
+        id: asUnitId("u1"),
         name: "Unit 1",
         archetypeId: "assault",
         pos: { x: 1, y: 1 },

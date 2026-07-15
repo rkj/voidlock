@@ -9,6 +9,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Unit WaitingForDoor State", () => {
   let engine: CoreEngine;
   let map: MapDefinition;
@@ -55,7 +56,7 @@ describe("Unit WaitingForDoor State", () => {
     // Spawn unit at 0,0
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -79,7 +80,7 @@ describe("Unit WaitingForDoor State", () => {
     // Order move to 1,0
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 1, y: 0 },
     });
 

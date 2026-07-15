@@ -1,14 +1,11 @@
 import { z } from "zod";
+import { EquipmentSlotsSchema } from "./common";
 
-export const SquadSoldierConfigSchema = z.object({
+export const SquadSoldierConfigSchema = EquipmentSlotsSchema.extend({
   id: z.string().optional(),
   name: z.string().optional(),
   tacticalNumber: z.number().optional(),
   archetypeId: z.string(),
-  rightHand: z.string().optional(),
-  leftHand: z.string().optional(),
-  body: z.string().optional(),
-  feet: z.string().optional(),
   hp: z.number().optional(),
   maxHp: z.number().optional(),
   soldierAim: z.number().optional(),

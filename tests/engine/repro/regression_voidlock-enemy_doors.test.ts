@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -12,7 +13,7 @@ import {
 
 function createUnit(id: string, x: number, y: number): Unit {
     return {
-      id,
+      id: asUnitId(id),
       pos: { x, y },
       hp: 100,
       maxHp: 100,
@@ -99,7 +100,7 @@ describe("Enemy Door Interaction Regression", () => {
     // Enemy in Room 2
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 1.5 },
       hp: 100,
       maxHp: 100,

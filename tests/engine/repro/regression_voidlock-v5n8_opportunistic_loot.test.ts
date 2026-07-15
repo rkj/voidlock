@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -43,7 +44,7 @@ describe("Regression voidlock-v5n8: Opportunistic Loot Pickup", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       archetypeId: "assault",
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
@@ -97,7 +98,7 @@ describe("Regression voidlock-v5n8: Opportunistic Loot Pickup", () => {
     // Add another unit at (0, 1)
     // @ts-ignore
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
       archetypeId: "assault",
       pos: { x: 0.5, y: 1.5 },
       hp: 100,

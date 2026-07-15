@@ -8,6 +8,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("AI Commitment Guard", () => {
   const mockMap: MapDefinition = {
     width: 10,
@@ -40,7 +41,7 @@ describe("AI Commitment Guard", () => {
     // 1. Add a unit that would normally want to EXPLORE (Priority 4)
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -99,7 +100,7 @@ describe("AI Commitment Guard", () => {
     // 1. Add a unit that is AT extraction point and at LOW HP
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 9.5, y: 9.5 }, // Extraction point is (9, 9)
       hp: 10,
       maxHp: 100,

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Vector2Schema } from "./common";
+import { EquipmentSlotsSchema } from "./common";
 
 export const MapGeneratorTypeSchema = z.enum([
   "Procedural",
@@ -32,14 +33,7 @@ export const GameRulesSchema = z.object({
   customSeed: z.number().optional(),
 });
 
-export const EquipmentStateSchema = z
-  .object({
-    body: z.string().optional(),
-    feet: z.string().optional(),
-    rightHand: z.string().optional(),
-    leftHand: z.string().optional(),
-  })
-  .default({});
+export const EquipmentStateSchema = EquipmentSlotsSchema.default({});
 
 export const CampaignSoldierSchema = z.object({
   id: z.string(),

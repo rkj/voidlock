@@ -8,6 +8,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("RangedKiteAI", () => {
   let engine: CoreEngine;
   let map: MapDefinition;
@@ -43,7 +44,7 @@ describe("RangedKiteAI", () => {
     // Enemy at (0.5, 0.5). Range 6.
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 50,
       maxHp: 50,
@@ -59,7 +60,7 @@ describe("RangedKiteAI", () => {
     // Soldier at (6.5, 6.5). Distance ~8.5. Visible. Out of range (6).
     // @ts-ignore
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 6.5, y: 6.5 },
       hp: 100,
       maxHp: 100,
@@ -95,7 +96,7 @@ describe("RangedKiteAI", () => {
     // Enemy at (5.5, 5.5). Range 6.
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 50,
       maxHp: 50,
@@ -111,7 +112,7 @@ describe("RangedKiteAI", () => {
     // Soldier at (5.5, 4.5). Distance 1. Too close (< 3).
     // @ts-ignore
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 5.5, y: 4.5 },
       hp: 100,
       maxHp: 100,
@@ -144,7 +145,7 @@ describe("RangedKiteAI", () => {
     // Enemy at (5.5, 5.5). Range 6.
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 50,
       maxHp: 50,
@@ -161,7 +162,7 @@ describe("RangedKiteAI", () => {
 
     // @ts-ignore
     engine.addUnit({
-      id: "s1",
+      id: asUnitId("s1"),
       pos: { x: 5.5, y: 1.5 },
       hp: 100,
       maxHp: 100,

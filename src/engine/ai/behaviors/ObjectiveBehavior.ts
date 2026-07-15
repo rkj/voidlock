@@ -9,6 +9,7 @@ import {
   CommandType,
   MissionType
 } from "@src/shared/types";
+import { asLootId } from "@src/shared/types/ids";
 import type { BehaviorContext, ObjectiveContext, VisibleItem } from "@src/engine/interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
@@ -43,7 +44,9 @@ function issuePickup(
     cmd: {
       type: CommandType.PICKUP,
       unitIds: [unit.id],
-      lootId: id,
+      // PICKUP addresses both loot and recover-objectives through lootId;
+      // VisibleItem ids are minted here at the command boundary.
+      lootId: asLootId(id),
       label,
     },
     state,
@@ -139,7 +142,7 @@ function handleLootCollection(ctx: ActionContext): boolean {
 
   const targetedIds = state.units
     .filter((u) => u.id !== unit.id && u.activeCommand?.type === CommandType.PICKUP)
-    .map((u) => {
+    .map((u): string => {
       const cmd = u.activeCommand;
       return cmd && cmd.type === CommandType.PICKUP ? cmd.lootId : "";
     })

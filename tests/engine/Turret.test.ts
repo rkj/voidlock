@@ -1,3 +1,4 @@
+import { asEnemyId, asItemId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -67,7 +68,7 @@ describe("Turret (Auto Cannon)", () => {
     engine.applyCommand({
       type: CommandType.USE_ITEM,
       unitIds: [unit.id],
-      itemId: "sentry_mk1",
+      itemId: asItemId("sentry_mk1"),
       target: { x: 2, y: 2 },
     });
 
@@ -99,7 +100,7 @@ describe("Turret (Auto Cannon)", () => {
     // Add an enemy at (3, 3) with high HP to survive both unit and turret for a bit
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 3.5, y: 3.5 },
       hp: 1000,
       maxHp: 1000,

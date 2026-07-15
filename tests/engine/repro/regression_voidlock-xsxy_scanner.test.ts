@@ -1,3 +1,4 @@
+import { asItemId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -42,7 +43,7 @@ describe("Scanner Item Regression", () => {
     const cmd: UseItemCommand = {
       type: CommandType.USE_ITEM,
       unitIds: [units[0].id],
-      itemId: "scanner",
+      itemId: asItemId("scanner"),
       target,
     };
 

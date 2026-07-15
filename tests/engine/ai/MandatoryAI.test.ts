@@ -12,6 +12,7 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
 import { Logger, LogLevel } from "@src/shared/Logger";
 import { countDiscoveredCells } from "@src/shared/VisibilityUtils";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Mandatory AI Scenarios (ADR 0041)", () => {
   // @ts-ignore
   beforeEach(() => {
@@ -43,7 +44,7 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
 
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 1.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -69,13 +70,13 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
     // Issue EXTRACT command
     engine.applyCommand({
       type: CommandType.EXTRACT,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
     });
 
     // Spawn enemy at (0.5, 0.5) - behind the unit
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 50,
       maxHp: 50,
@@ -140,20 +141,20 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
     engine.clearUnits();
 
     engine.addUnit({
-      id: "u1", pos: { x: 0.5, y: 5.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
+      id: asUnitId("u1"), pos: { x: 0.5, y: 5.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
       // @ts-ignore
       stats: { damage: 10, fireRate: 1000, accuracy: 1000, soldierAim: 90, speed: 30 },
       commandQueue: [], archetypeId: "test", aiEnabled: true, aiProfile: AIProfile.STAND_GROUND,
     });
     engine.addUnit({
-      id: "u2", pos: { x: 1.5, y: 5.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
+      id: asUnitId("u2"), pos: { x: 1.5, y: 5.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
       // @ts-ignore
       stats: { damage: 10, fireRate: 1000, accuracy: 1000, soldierAim: 90, speed: 30 },
       commandQueue: [], archetypeId: "test", aiEnabled: true, aiProfile: AIProfile.STAND_GROUND,
     });
 
     // Start exploration
-    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: ["u1", "u2"] });
+    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: [asUnitId("u1"), asUnitId("u2")] });
 
     // Update until they find targets
     let u1Found = false;
@@ -205,14 +206,14 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
     engine.clearUnits();
 
     engine.addUnit({
-      id: "u1", pos: { x: 0.5, y: 5.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
+      id: asUnitId("u1"), pos: { x: 0.5, y: 5.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
       // @ts-ignore
       stats: { damage: 10, fireRate: 1000, accuracy: 1000, soldierAim: 90, speed: 60 }, // 2 cells/sec
       commandQueue: [], archetypeId: "test", aiEnabled: true, aiProfile: AIProfile.STAND_GROUND,
     });
 
     // Start exploration
-    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: ["u1"] });
+    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: [asUnitId("u1")] });
 
     let pickedUp = false;
     for (let i = 0; i < 200; i++) {
@@ -259,13 +260,13 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
     engine.clearUnits();
 
     engine.addUnit({
-      id: "u1", pos: { x: 0.5, y: 0.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
+      id: asUnitId("u1"), pos: { x: 0.5, y: 0.5 }, hp: 100, maxHp: 100, state: UnitState.Idle,
       // @ts-ignore
       stats: { damage: 10, fireRate: 1000, accuracy: 1000, soldierAim: 90, speed: 60 },
       commandQueue: [], archetypeId: "test", aiEnabled: true, aiProfile: AIProfile.STAND_GROUND,
     });
 
-    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: ["u1"] });
+    engine.applyCommand({ type: CommandType.EXPLORE, unitIds: [asUnitId("u1")] });
 
     let totalSteps = 0;
     let lastPos = { x: 0.5, y: 0.5 };

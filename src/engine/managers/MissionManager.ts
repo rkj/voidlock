@@ -11,6 +11,7 @@ import {
   UnitState,
   EnemyType
 } from "@src/shared/types";
+import { asEnemyId } from "@src/shared/types/ids";
 import type { PRNG } from "@src/shared/PRNG";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
@@ -317,7 +318,7 @@ export class MissionManager {
     if (roomCandidates.length === 0) return;
 
     const hiveLoc = roomCandidates[this.prng.nextInt(0, roomCandidates.length - 1)];
-    const hiveId = nodeType === "Boss" ? "boss-hive" : "elite-hive";
+    const hiveId = asEnemyId(nodeType === "Boss" ? "boss-hive" : "elite-hive");
     const hp = nodeType === "Boss" ? HIVE.BOSS_HP : HIVE.ELITE_HP;
     const difficulty = nodeType === "Boss" ? HIVE.BOSS_DIFFICULTY : HIVE.ELITE_DIFFICULTY;
 
@@ -370,7 +371,7 @@ export class MissionManager {
     if (candidates.length === 0) return;
 
     const hiveLoc = candidates[this.prng.nextInt(0, candidates.length - 1)];
-    const hiveId = "enemy-hive";
+    const hiveId = asEnemyId("enemy-hive");
 
     enemyManager.addEnemy(state, {
       id: hiveId,

@@ -4,6 +4,7 @@ import { GameState, MissionType, EnemyType, UseItemCommand, UnitState } from "@s
 import { ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
 import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 
+import { asItemId, asUnitId } from "@src/shared/types/ids";
 describe("ItemEffectService", () => {
   let service: ItemEffectService;
   let state: GameState;
@@ -39,8 +40,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "medkit",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("medkit"),
       };
       service.handleUseItem(state, cmd);
       expect(state.units[0].hp).toBe(50 + ITEMS.DEFAULT_HEAL);
@@ -51,8 +52,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "medkit",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("medkit"),
       };
       service.handleUseItem(state, cmd);
       expect(state.units[0].hp).toBe(100);
@@ -62,10 +63,10 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u2"],
-        itemId: "medkit", // itemId medkit still defaults to self if not careful? 
+        unitIds: [asUnitId("u2")],
+        itemId: asItemId("medkit"), // itemId medkit still defaults to self if not careful? 
         // Actually Director logic: if (cmd.itemId === "medkit") targetUnitId = cmd.unitIds[0];
-        targetUnitId: "u1", 
+        targetUnitId: asUnitId("u1"),
       };
       // In Director: if (cmd.itemId === "medkit") targetUnitId = cmd.unitIds[0]; -> so it will heal u2
       service.handleUseItem(state, cmd);
@@ -75,9 +76,9 @@ describe("ItemEffectService", () => {
       const cmd2: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u2"],
+        unitIds: [asUnitId("u2")],
         itemId: "generic_heal" as any, 
-        targetUnitId: "u1",
+        targetUnitId: asUnitId("u1"),
       };
       // We need to mock ItemLibrary or use an item that exists. 
       // medkit exists.
@@ -89,8 +90,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "frag_grenade",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("frag_grenade"),
         target: { x: 5, y: 5 },
       };
       service.handleUseItem(state, cmd);
@@ -101,8 +102,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "frag_grenade",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("frag_grenade"),
         target: { x: 2, y: 2 },
       };
       service.handleUseItem(state, cmd);
@@ -115,8 +116,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "frag_grenade",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("frag_grenade"),
         target: { x: 2, y: 2 },
       };
       service.handleUseItem(state, cmd);
@@ -130,8 +131,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "frag_grenade",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("frag_grenade"),
         target: { x: 5, y: 5 },
       };
       service.handleUseItem(state, cmd);
@@ -144,8 +145,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "frag_grenade",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("frag_grenade"),
         target: { x: 2, y: 2 },
       };
       service.handleUseItem(state, cmd);
@@ -158,8 +159,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "frag_grenade",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("frag_grenade"),
         target: { x: 2, y: 2 },
       };
       service.handleUseItem(state, cmd);
@@ -172,8 +173,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "scanner",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("scanner"),
         target: { x: 5, y: 5 },
       };
       service.handleUseItem(state, cmd);
@@ -188,8 +189,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "mine",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("mine"),
         target: { x: 3, y: 3 },
       };
       service.handleUseItem(state, cmd);
@@ -204,8 +205,8 @@ describe("ItemEffectService", () => {
       const cmd: UseItemCommand = {
         // @ts-ignore
         type: "USE_ITEM",
-        unitIds: ["u1"],
-        itemId: "autocannon",
+        unitIds: [asUnitId("u1")],
+        itemId: asItemId("autocannon"),
         target: { x: 4, y: 4 },
       };
       service.handleUseItem(state, cmd);

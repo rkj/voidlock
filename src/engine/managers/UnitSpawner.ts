@@ -7,6 +7,7 @@ import {
   UnitState,
   ArchetypeLibrary,
 } from "@src/shared/types";
+import { asUnitId } from "@src/shared/types/ids";
 import type { PRNG } from "@src/shared/PRNG";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
@@ -64,7 +65,7 @@ export class UnitSpawner {
       const jitter = MathUtils.getDeterministicJitter(tacticalNumber - 1); // 0-indexed for jitter
 
       const skeleton: Unit = {
-        id: soldierConfig.id || `${arch.id}-${unitCount++}`,
+        id: asUnitId(soldierConfig.id || `${arch.id}-${unitCount++}`),
         name: soldierConfig.name || arch.name,
         tacticalNumber,
         archetypeId: arch.id,
@@ -124,7 +125,7 @@ export class UnitSpawner {
       const jitter = MathUtils.getDeterministicJitter(4 + idx); // Offset to avoid overlapping with soldiers (1-4)
 
       const skeleton: Unit = {
-        id: `vip-${idx + 1}`,
+        id: asUnitId(`vip-${idx + 1}`),
         name: vipArch.name,
         tacticalNumber: 0,
         archetypeId: "vip",

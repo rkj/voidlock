@@ -1,4 +1,6 @@
 import type { Vector2 } from "./geometry";
+import type { UnitId, EnemyId, DoorId, ItemId, LootId } from "./ids";
+import type { EquipmentState } from "./items";
 
 export enum UnitState {
   Idle = "Idle",
@@ -71,17 +73,14 @@ export type UnitStats = {
   equipmentAccuracyBonus: number;
 };
 
-export type Unit = Entity & {
+export type Unit = Entity & EquipmentState & {
+  id: UnitId;
   name?: string;
   tacticalNumber?: number;
   state: UnitState;
   stats: UnitStats;
   path?: Vector2[];
   targetPos?: Vector2;
-  rightHand?: string;
-  leftHand?: string;
-  body?: string;
-  feet?: string;
   activeWeaponId?: string;
   engagementPolicy?: EngagementPolicy;
   engagementPolicySource?: "Manual" | "Autonomous";
@@ -105,7 +104,7 @@ export type Unit = Entity & {
   isDeployed?: boolean;
 };
 
-export type Archetype = {
+export type Archetype = EquipmentState & {
   id: string;
   name: string;
   baseHp: number;
@@ -116,10 +115,6 @@ export type Archetype = {
   attackRange: number;
   speed: number; // Speed factor (x10 integer, e.g. 15 = 1.5 tiles/s)
   aiProfile: AIProfile;
-  rightHand?: string;
-  leftHand?: string;
-  body?: string;
-  feet?: string;
 };
 
 export { ArchetypeLibrary } from "@src/content/libraries";
@@ -141,6 +136,7 @@ export enum EnemyType {
 export { EnemyArchetypeLibrary } from "@src/content/libraries";
 
 export type Enemy = Entity & {
+  id: EnemyId;
   type: EnemyType;
   state: UnitState;
   damage: number;
@@ -159,15 +155,11 @@ export type Enemy = Entity & {
   targetIndex?: number;
 };
 
-export type SquadSoldierConfig = {
+export type SquadSoldierConfig = EquipmentState & {
   id?: string;
   name?: string;
   tacticalNumber?: number;
   archetypeId: string;
-  rightHand?: string;
-  leftHand?: string;
-  body?: string;
-  feet?: string;
   hp?: number;
   maxHp?: number;
   soldierAim?: number;
@@ -205,7 +197,7 @@ export enum CommandType {
 
 export type MoveCommand = {
   type: CommandType.MOVE_TO;
-  unitIds: string[];
+  unitIds: UnitId[];
   target: Vector2;
   queue?: boolean;
   label?: string;
@@ -213,22 +205,22 @@ export type MoveCommand = {
 
 export type ExtractCommand = {
   type: CommandType.EXTRACT;
-  unitIds: string[];
+  unitIds: UnitId[];
   queue?: boolean;
   label?: string;
 };
 
 export type EscortUnitCommand = {
   type: CommandType.ESCORT_UNIT;
-  unitIds: string[];
-  targetId: string;
+  unitIds: UnitId[];
+  targetId: UnitId;
   queue?: boolean;
   label?: string;
 };
 
 export type OverwatchPointCommand = {
   type: CommandType.OVERWATCH_POINT;
-  unitIds: string[];
+  unitIds: UnitId[];
   target: Vector2;
   queue?: boolean;
   label?: string;
@@ -236,58 +228,58 @@ export type OverwatchPointCommand = {
 
 export type ExploreCommand = {
   type: CommandType.EXPLORE;
-  unitIds: string[];
+  unitIds: UnitId[];
   queue?: boolean;
   label?: string;
 };
 export type OpenDoorCommand = {
   type: CommandType.OPEN_DOOR;
-  unitIds: string[];
-  doorId: string;
+  unitIds: UnitId[];
+  doorId: DoorId;
   queue?: boolean;
   label?: string;
 };
 export type LockDoorCommand = {
   type: CommandType.LOCK_DOOR;
-  unitIds: string[];
-  doorId: string;
+  unitIds: UnitId[];
+  doorId: DoorId;
   queue?: boolean;
   label?: string;
 };
 export type SetEngagementCommand = {
   type: CommandType.SET_ENGAGEMENT;
-  unitIds: string[];
+  unitIds: UnitId[];
   mode: EngagementPolicy;
   queue?: boolean;
   label?: string;
 };
 export type StopCommand = {
   type: CommandType.STOP;
-  unitIds: string[];
+  unitIds: UnitId[];
   queue?: boolean;
   label?: string;
 };
 export type ResumeAiCommand = {
   type: CommandType.RESUME_AI;
-  unitIds: string[];
+  unitIds: UnitId[];
   queue?: boolean;
   label?: string;
 };
 
 export type UseItemCommand = {
   type: CommandType.USE_ITEM;
-  unitIds: string[];
-  itemId: string;
+  unitIds: UnitId[];
+  itemId: ItemId;
   target?: Vector2;
-  targetUnitId?: string;
+  targetUnitId?: UnitId | EnemyId; // heal targets a unit; grenade may target an enemy
   queue?: boolean;
   label?: string;
 };
 
 export type PickupCommand = {
   type: CommandType.PICKUP;
-  unitIds: string[];
-  lootId: string;
+  unitIds: UnitId[];
+  lootId: LootId;
   queue?: boolean;
   label?: string;
 };
@@ -316,14 +308,14 @@ export type DebugForceLoseCommand = {
 
 export type DeployUnitCommand = {
   type: CommandType.DEPLOY_UNIT;
-  unitId: string;
+  unitId: UnitId;
   target: Vector2;
   label?: string;
 };
 
 export type UndeployUnitCommand = {
   type: CommandType.UNDEPLOY_UNIT;
-  unitId: string;
+  unitId: UnitId;
   label?: string;
 };
 

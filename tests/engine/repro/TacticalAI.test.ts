@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "../../../src/engine/CoreEngine";
 import {
@@ -54,7 +55,7 @@ describe("Tactical AI Reproduction Tests", () => {
   it("1) Units in IGNORE mode should fire while moving", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -79,7 +80,7 @@ describe("Tactical AI Reproduction Tests", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -100,7 +101,7 @@ describe("Tactical AI Reproduction Tests", () => {
     // Issue MOVE command
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 5, y: 0 },
     });
 
@@ -154,7 +155,7 @@ describe("Tactical AI Reproduction Tests", () => {
 
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 5.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -172,7 +173,7 @@ describe("Tactical AI Reproduction Tests", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -221,7 +222,7 @@ describe("Tactical AI Reproduction Tests", () => {
 
     // @ts-ignore
     engine.addUnit({
-      id: "v1",
+      id: asUnitId("v1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 100,
       maxHp: 100,
@@ -238,7 +239,7 @@ describe("Tactical AI Reproduction Tests", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 7.5, y: 5.5 },
       hp: 100,
       maxHp: 100,

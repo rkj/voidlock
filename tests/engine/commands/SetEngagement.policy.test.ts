@@ -10,6 +10,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
   let engine: CoreEngine;
   const map: MapDefinition = {
@@ -42,7 +43,7 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -65,7 +66,7 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
     });
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 1.5, y: 0.5 }, // Adjacent
       hp: 100,
       maxHp: 100,
@@ -117,7 +118,7 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
     // Change policy to ENGAGE
     engine.applyCommand({
       type: CommandType.SET_ENGAGEMENT,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       mode: "ENGAGE",
     });
 
@@ -138,7 +139,7 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
     // Set Manual IGNORE
     engine.applyCommand({
       type: CommandType.SET_ENGAGEMENT,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       mode: "IGNORE",
     });
 

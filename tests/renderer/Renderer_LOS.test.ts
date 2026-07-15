@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
 import {
@@ -100,7 +101,7 @@ describe("Renderer LOS", () => {
       map,
       units: [
         createMockUnit({
-          id: "u1",
+          id: asUnitId("u1"),
           pos: { x: 5, y: 5 },
           hp: 100,
           maxHp: 100,
@@ -120,7 +121,7 @@ describe("Renderer LOS", () => {
       ],
       enemies: [
         createMockEnemy({
-          id: "e1",
+          id: asEnemyId("e1"),
           pos: { x: 6, y: 6 },
           hp: 50,
           maxHp: 50,

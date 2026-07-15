@@ -19,6 +19,7 @@ import {
 } from "@src/shared/campaign_types";
 // eslint-disable-next-line no-restricted-imports
 import pkg from "../../../package.json";
+import { asUnitId } from "@src/shared/types/ids";
 import { ConfigManager } from "@src/renderer/ConfigManager";
 import { CampaignFlowCoordinator } from "./CampaignFlowCoordinator";
 import { CampaignScreen } from "@src/renderer/screens/CampaignScreen";
@@ -105,13 +106,13 @@ export class GameApp {
       onDeployUnit: (unitId, x, y) =>
         this.gameClient.applyCommand({
           type: CommandType.DEPLOY_UNIT,
-          unitId,
+          unitId: asUnitId(unitId),
           target: { x, y },
         }),
       onUndeployUnit: (unitId) =>
         this.gameClient.applyCommand({
           type: CommandType.UNDEPLOY_UNIT,
-          unitId,
+          unitId: asUnitId(unitId),
         }),
       onTogglePause: () => this.registry.uiOrchestrator.togglePause(),
       onToggleDebug: (enabled) => this.gameClient.toggleDebugOverlay(enabled),

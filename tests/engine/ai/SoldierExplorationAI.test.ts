@@ -12,6 +12,7 @@ import {
   markCellDiscovered,
 } from "@src/shared/VisibilityUtils";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Soldier Exploration AI", () => {
   let engine: CoreEngine;
   let mockMap: MapDefinition;
@@ -57,7 +58,7 @@ describe("Soldier Exploration AI", () => {
     engine.clearUnits(); // Clear default unit to add our own
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       archetypeId: "assault",
       pos: { x: 0.5, y: 0.5 }, // Start at (0,0)
       hp: 100,

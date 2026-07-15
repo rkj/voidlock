@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -59,7 +60,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     // Unit at (2,0), Enemy at (1,0). Engagement: AVOID.
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 2.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -86,7 +87,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     });
 
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 1.5, y: 0.5 },
       hp: 100,
@@ -152,7 +153,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     // Unit at (0,0), Target at (9,9)
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -207,7 +208,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
   it("3) Combat behavior cannot override another combat plan mid-execution (priority lock)", () => {
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 1.5, y: 1.5 },
       hp: 100,
       maxHp: 100,
@@ -235,7 +236,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     // Enemy at (5, 5) triggers Rushing (Priority 2)
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 5.5, y: 5.5 },
       hp: 100,
@@ -288,7 +289,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     engine.clearUnits();
 
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -328,7 +329,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     // Spawn enemy in LOS (dist < 10)
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 5.5, y: 0.5 },
       hp: 100,
@@ -353,7 +354,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
   it("5) Anti-backtracking rejects candidates from position history", () => {
     // 10x10 map
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 100,
       maxHp: 100,
@@ -385,7 +386,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     // Enemy at (4, 5)
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 4.5, y: 5.5 },
       hp: 100,
@@ -475,7 +476,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     // Unit at (2,0), neighbor (1,0) is in history
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 2.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -503,7 +504,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     // Enemy at (2.2, 0.5) - very close to unit, making (1,0) the only safer option
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 2.2, y: 0.5 },
       hp: 100,
@@ -553,7 +554,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     engine.clearUnits();
 
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -616,7 +617,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
   it("8) Higher-priority behavior interrupts lower-priority plan regardless of commitment", () => {
     // 1. Setup Unit with a manual Exploration Plan (Priority 4)
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -654,7 +655,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     // 2. Setup an enemy that IS ALREADY tracked as visible to avoid invalidation trigger (hasNewEnemy)
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 4.5, y: 0.5 }, 
       hp: 100,
@@ -689,7 +690,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
   it("9) Safety behavior (Priority 0) interrupts Combat plan (Priority 2) regardless of commitment", () => {
     // 1. Setup Unit with a manual Combat Plan (Priority 2)
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -727,7 +728,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     // 2. Setup an enemy that IS ALREADY tracked as visible to avoid invalidation trigger
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 1.5, y: 0.5 }, // Enemy is close!
       hp: 100,
@@ -766,7 +767,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
   it("10) Invalidation trigger (all enemies dead) correctly causes kiting plan re-evaluation", () => {
     // 1. Setup Unit with AVOID engagement and an enemy in LOS
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 100,
       maxHp: 100,
@@ -794,7 +795,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     });
 
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 4.5, y: 5.5 },
       hp: 100,
@@ -859,7 +860,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
   it("11) Invalidation trigger (all enemies dead) correctly causes combat plan re-evaluation", () => {
     // 1. Setup Unit with ENGAGE policy and an enemy in range
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 5.5, y: 5.5 },
       hp: 100,
       maxHp: 100,
@@ -887,7 +888,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     });
 
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
       pos: { x: 8.5, y: 5.5 }, // Far enough to trigger Rushing behavior
       hp: 100,

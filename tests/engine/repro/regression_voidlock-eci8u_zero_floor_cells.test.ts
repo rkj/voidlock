@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from 'vitest';
 import { InteractionBehavior } from '@src/engine/ai/behaviors/InteractionBehavior';
 import { UnitState, MissionType } from '@src/shared/types';
@@ -12,7 +13,7 @@ describe('InteractionBehavior Zero Floor Cells (voidlock-eci8u)', () => {
 
   it('should return handled: false when totalFloorCells is 0 even if at extraction', () => {
     const unit = {
-      ...createMockUnit({ id: 'u1', pos: { x: 5, y: 5 } }),
+      ...createMockUnit({ id: asUnitId('u1'), pos: { x: 5, y: 5 } }),
       state: UnitState.Idle,
       aiEnabled: true,
     };

@@ -10,6 +10,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Command: SET_ENGAGEMENT", () => {
   let engine: CoreEngine;
   const map: MapDefinition = {
@@ -42,7 +43,7 @@ describe("Command: SET_ENGAGEMENT", () => {
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -64,7 +65,7 @@ describe("Command: SET_ENGAGEMENT", () => {
     });
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 5.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
@@ -82,7 +83,7 @@ describe("Command: SET_ENGAGEMENT", () => {
     // Move past enemy
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 9, y: 0 },
     });
 
@@ -106,14 +107,14 @@ describe("Command: SET_ENGAGEMENT", () => {
     // Set IGNORE
     engine.applyCommand({
       type: CommandType.SET_ENGAGEMENT,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       mode: "IGNORE",
     });
 
     // Move past enemy
     engine.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["u1"],
+      unitIds: [asUnitId("u1")],
       target: { x: 9, y: 0 },
     });
 

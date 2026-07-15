@@ -10,6 +10,7 @@ import {
   SquadConfig,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Deployment Validation and Interaction", () => {
   const mockMap: MapDefinition = {
     width: 5,
@@ -66,7 +67,7 @@ describe("Deployment Validation and Interaction", () => {
   it("should allow deploying a unit to a valid squad spawn point", () => {
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "s1",
+      unitId: asUnitId("s1"),
       target: { x: 3.5, y: 1.5 }, // squadSpawns[2] is {x: 3, y: 1}
     });
 
@@ -82,7 +83,7 @@ describe("Deployment Validation and Interaction", () => {
 
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "s1",
+      unitId: asUnitId("s1"),
       target: { x: 0.5, y: 0.5 }, // Floor but not a spawn point
     });
 
@@ -108,7 +109,7 @@ describe("Deployment Validation and Interaction", () => {
     // Deploy s1 onto s2's position (cell 2,1)
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "s1",
+      unitId: asUnitId("s1"),
       target: s2PosBefore,
     });
 
@@ -157,19 +158,19 @@ describe("Deployment Validation and Interaction", () => {
     });
 
     // Deploy s1, s4, s5, s2 to spawns[0] to fill it up (4 units)
-    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: "s1", target: { x: 1.5, y: 1.5 } });
-    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: "s4", target: { x: 1.5, y: 1.5 } });
-    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: "s5", target: { x: 1.5, y: 1.5 } });
-    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: "s2", target: { x: 1.5, y: 1.5 } });
+    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s1"), target: { x: 1.5, y: 1.5 } });
+    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s4"), target: { x: 1.5, y: 1.5 } });
+    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s5"), target: { x: 1.5, y: 1.5 } });
+    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s2"), target: { x: 1.5, y: 1.5 } });
 
     // Deploy s3 to spawns[2] first
-    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: "s3", target: { x: 3.5, y: 1.5 } });
+    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s3"), target: { x: 3.5, y: 1.5 } });
     const s3PosBefore = { ...fullEngine.getState().units.find(u => u.id === "s3")!.pos };
 
     // Now deploy s3 onto spawns[0]. It should swap with the first occupant (s1).
     fullEngine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "s3",
+      unitId: asUnitId("s3"),
       target: { x: 1.5, y: 1.5 },
     });
 
@@ -262,7 +263,7 @@ describe("Deployment Validation and Interaction", () => {
 
     singularEngine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "s1",
+      unitId: asUnitId("s1"),
       target: { x: 4.5, y: 4.5 },
     });
 
@@ -293,7 +294,7 @@ describe("Deployment Validation and Interaction", () => {
 
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
-      unitId: "non-existent",
+      unitId: asUnitId("non-existent"),
       target: { x: 1.5, y: 1.5 },
     });
 

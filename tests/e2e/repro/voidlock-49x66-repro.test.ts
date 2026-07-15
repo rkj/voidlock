@@ -3,6 +3,7 @@ import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("voidlock-49x66: Deployment Bug Repro", () => {
   let page: Page;
 
@@ -130,7 +131,7 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
     const units = await page.$$(".deployment-unit-item");
     expect(units.length).toBeGreaterThanOrEqual(1);
     
-    const unit0Id = await units[0].evaluate(el => (el as HTMLElement).dataset.unitId);
+    const unit0Id = await units[0].evaluate(el => (el as HTMLElement).dataset.unitId ?? "");
     console.log(`Unit 0 ID: ${unit0Id}`);
     
     // Double click first unit
@@ -198,7 +199,7 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
             type: "UNDEPLOY_UNIT",
             unitId: unitId
         });
-    }, unit0Id);
+    }, asUnitId(unit0Id));
     await new Promise(r => setTimeout(r, 1000));
 
     // Re-fetch units to avoid stale handles

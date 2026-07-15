@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
@@ -26,7 +27,7 @@ describe("Renderer", () => {
     },
     units: [
       createMockUnit({
-        id: "u1",
+        id: asUnitId("u1"),
         pos: { x: 0.5, y: 0.5 },
         hp: 100,
         maxHp: 100,
@@ -47,7 +48,7 @@ describe("Renderer", () => {
     ],
     enemies: [
       createMockEnemy({
-        id: "e1",
+        id: asEnemyId("e1"),
         pos: { x: 1.5, y: 1.5 },
         hp: 50,
         maxHp: 50,
@@ -62,7 +63,7 @@ describe("Renderer", () => {
         },
       }), // Visible
       createMockEnemy({
-        id: "e2",
+        id: asEnemyId("e2"),
         pos: { x: 8.5, y: 8.5 },
         hp: 30,
         maxHp: 30,

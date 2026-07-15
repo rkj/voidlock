@@ -9,6 +9,7 @@ import {
 } from "../../src/shared/types";
 import { MapFactory } from "../../src/engine/map/MapFactory";
 
+import { asLootId, asUnitId } from "@src/shared/types/ids";
 describe("Bonus Loot (Scrap Crates)", () => {
   const squadConfig: SquadConfig = {
     soldiers: [{ id: "s1", archetypeId: "scout", hp: 1000, maxHp: 1000 }],
@@ -127,8 +128,8 @@ describe("Bonus Loot (Scrap Crates)", () => {
     // Command unit to pick up loot
     engine.applyCommand({
       type: CommandType.PICKUP,
-      unitIds: ["s1"],
-      lootId: loot.id,
+      unitIds: [asUnitId("s1")],
+      lootId: asLootId(loot.id),
     });
 
     // Run engine until pickup is complete
@@ -189,8 +190,8 @@ describe("Bonus Loot (Scrap Crates)", () => {
       .loot!.find((l) => l.itemId === "scrap_crate")!;
     engine.applyCommand({
       type: CommandType.PICKUP,
-      unitIds: ["s1"],
-      lootId: loot.id,
+      unitIds: [asUnitId("s1")],
+      lootId: asLootId(loot.id),
     });
 
     for (let i = 0; i < 300; i++) {

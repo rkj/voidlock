@@ -8,6 +8,7 @@ import {
   AIProfile,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Coordinated Exploration Refined", () => {
   let engine: CoreEngine;
   let map: MapDefinition;
@@ -108,7 +109,7 @@ describe("Coordinated Exploration Refined", () => {
     for (let i = 0; i < 2; i++) {
       // @ts-ignore
       engine.addUnit({
-        id: `u${i}`,
+        id: asUnitId(`u${i}`),
 
         pos: { x: 2.5, y: 0.5 },
 
@@ -165,7 +166,7 @@ describe("Coordinated Exploration Refined", () => {
   it("should re-evaluate target if it becomes discovered by another unit", () => {
     // @ts-ignore
     engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
 
       pos: { x: 2.5, y: 0.5 },
 
@@ -203,7 +204,7 @@ describe("Coordinated Exploration Refined", () => {
 
     // @ts-ignore
     engine.addUnit({
-      id: "u2",
+      id: asUnitId("u2"),
 
       pos: { x: 2.5, y: 0.5 },
 

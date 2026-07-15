@@ -1,3 +1,4 @@
+import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -66,7 +67,7 @@ describe("Enemy Tracers Regression (voidlock-uk61)", () => {
 
     // @ts-ignore
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       type: EnemyType.SpitterAcid,
       pos: { x: 6, y: 6 },
       hp: 100,

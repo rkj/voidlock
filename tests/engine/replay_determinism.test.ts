@@ -9,6 +9,7 @@ import {
   MissionType,
 } from "@src/shared/types";
 
+import { asUnitId } from "@src/shared/types/ids";
 describe("Replay Determinism", () => {
   const mockMap: MapDefinition = {
     width: 5,
@@ -76,7 +77,7 @@ describe("Replay Determinism", () => {
     // Give a command at tick 1600
     engine1.applyCommand({
       type: CommandType.MOVE_TO,
-      unitIds: ["s1"],
+      unitIds: [asUnitId("s1")],
       target: { x: 3, y: 3 },
     });
 

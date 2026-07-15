@@ -1,3 +1,4 @@
+import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -48,7 +49,7 @@ describe("Anti-Backtracking", () => {
     // (1,1) is the only good forward option.
 
     const unit = engine.addUnit({
-      id: "u1",
+      id: asUnitId("u1"),
       pos: { x: 5.5, y: 0.5 }, // Cell (5,0)
       hp: 100,
       maxHp: 100,
@@ -75,7 +76,7 @@ describe("Anti-Backtracking", () => {
     });
 
     engine.addEnemy({
-      id: "e1",
+      id: asEnemyId("e1"),
       pos: { x: 0.5, y: 0.5 }, // Cell (0,0)
       hp: 50,
       maxHp: 50,

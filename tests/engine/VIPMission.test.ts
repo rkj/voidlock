@@ -1,3 +1,4 @@
+import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
@@ -69,7 +70,7 @@ describe("VIP Mission Mechanics", () => {
     const vip2 = {
       ...engine.getState().units.find((u) => u.archetypeId === "vip")!,
     };
-    vip2.id = "vip-2";
+    vip2.id = asUnitId("vip-2");
     engine.addUnit(vip2);
 
     expect(
@@ -98,7 +99,7 @@ describe("VIP Mission Mechanics", () => {
     const vip2 = {
       ...engine.getState().units.find((u) => u.archetypeId === "vip")!,
     };
-    vip2.id = "vip-2";
+    vip2.id = asUnitId("vip-2");
     vip2.pos = { x: 2.5, y: 2.5 }; // Near extraction
     engine.addUnit(vip2);
 
