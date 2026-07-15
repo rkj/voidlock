@@ -1,5 +1,5 @@
 import { TreeShipGenerator } from "./src/engine/generators/TreeShipGenerator";
-import { MapGenerator } from "./src/engine/MapGenerator";
+import { MapFactory as MapGenerator } from "./src/engine/map/MapFactory";
 import * as fs from "fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

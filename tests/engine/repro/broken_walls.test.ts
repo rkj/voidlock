@@ -9,7 +9,7 @@ describe("Broken Walls Reproduction", () => {
     // Load the bad JSON
     const jsonPath = join(
       process.cwd(),
-      "tests/data/goldens/2026-01-08_6x6-dense-bad.json",
+      "tests/data/goldens/broken_walls.6x6-dense-bad.json",
     );
     const jsonContent = readFileSync(jsonPath, "utf-8");
     const exportData = JSON.parse(jsonContent);

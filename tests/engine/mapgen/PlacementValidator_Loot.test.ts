@@ -8,7 +8,7 @@ describe("PlacementValidator - Loot in Corridors", () => {
   it("should fail validation if bonus loot is in a corridor", () => {
     const goldenPath = path.join(
       process.cwd(),
-      "tests/data/goldens/2026-01-13-7x7_item_in_corridor.json",
+      "tests/data/goldens/PlacementValidator_Loot.7x7-item-in-corridor.json",
     );
     const goldenData = JSON.parse(fs.readFileSync(goldenPath, "utf-8"));
 
@@ -34,7 +34,7 @@ describe("PlacementValidator - Loot in Corridors", () => {
   it("should fail validation if an objective is in a corridor", () => {
     const goldenPath = path.join(
       process.cwd(),
-      "tests/data/goldens/2026-01-13-7x7_item_in_corridor.json",
+      "tests/data/goldens/PlacementValidator_Loot.7x7-item-in-corridor.json",
     );
     const goldenData = JSON.parse(fs.readFileSync(goldenPath, "utf-8"));
 
@@ -67,7 +67,7 @@ describe("PlacementValidator - Loot in Corridors", () => {
   it("should fail validation if bonus loot overlaps with squad spawn", () => {
     const goldenPath = path.join(
       process.cwd(),
-      "tests/data/goldens/2026-01-13-7x7_item_in_corridor.json",
+      "tests/data/goldens/PlacementValidator_Loot.7x7-item-in-corridor.json",
     );
     const goldenData = JSON.parse(fs.readFileSync(goldenPath, "utf-8"));
     const map: MapDefinition = goldenData.replayData.map;

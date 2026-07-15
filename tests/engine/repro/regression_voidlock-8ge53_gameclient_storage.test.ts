@@ -32,7 +32,6 @@ function initSimulation(client: GameClient, targetTick = 0) {
   client.init({
     seed: 42,
     mapGeneratorType: MapGeneratorType.Procedural,
-    map: mockMap,
     squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
     missionType: MissionType.Default,
     targetTick,
@@ -92,8 +91,9 @@ describe("regression voidlock-8ge53: GameClient persists via StorageProvider", (
   });
 
   it("GameClient no longer lives in src/engine", async () => {
-    // The engine directory must stay worker-side: importing the moved module
-    // from its old path should fail to resolve.
-    await expect(import("@src/engine/GameClient")).rejects.toThrow();
+    // The engine directory must stay worker-side.
+    const fs = await import("fs");
+    expect(fs.existsSync("src/engine/GameClient.ts")).toBe(false);
+    expect(fs.existsSync("src/client/GameClient.ts")).toBe(true);
   });
 });
