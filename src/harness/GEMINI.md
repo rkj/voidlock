@@ -8,7 +8,8 @@ This directory contains tools for performing headless balance simulations.
 
 ## Functionality
 
-- **Balancing**: Facilitates large-scale simulations to tune game parameters (enemy health, weapon damage, spawn rates). Run via `npm run balance-sim`.
+- **Balancing**: Facilitates large-scale simulations to tune game parameters (enemy health, weapon damage, spawn rates).
+- **Usage**: `npm run balance-sim -- --seed 1 --iterations 100 --size 8 --mission Default --timeout-minutes 5 [--json]`. Iteration `i` runs with seed `base + i`, so any anomalous run can be replayed with `--seed <seed> --iterations 1`. `--json` emits a machine-readable summary (per-run `{seed, result, ticks, casualties}` with Timeout separated from Lost) for diffing balance changes.
 
 ## Connections
 
