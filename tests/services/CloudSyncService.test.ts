@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CloudSyncService } from "@src/services/CloudSyncService";
 import { CampaignState } from "@src/shared/campaign_types";
 import { MapGeneratorType } from "@src/shared/types/map";
-import pkg from "../../package.json";
+import { APP_VERSION } from "@src/shared/version";
 import { deleteDoc } from "firebase/firestore";
 
 // Mock firebase
@@ -69,10 +69,15 @@ vi.mock("firebase/auth", () => ({
   GithubAuthProvider: class {},
 }));
 
-// Mock the firebase service to return our mocked db/auth
+// Mock the firebase bootstrap and env-config modules
 vi.mock("@src/services/firebase", () => ({
   db: {},
   auth: {},
+  isFirebaseConfigured: true,
+}));
+
+vi.mock("@src/services/firebaseConfig", () => ({
+  firebaseConfig: {},
   isFirebaseConfigured: true,
 }));
 
@@ -157,7 +162,7 @@ describe("CloudSyncService", () => {
       expect.objectContaining({
         userId: "test-uid",
         campaignId: "camp-1",
-        clientVersion: pkg.version,
+        clientVersion: APP_VERSION,
         data: mockCampaign,
         metadata: expect.objectContaining({
           sector: 1,

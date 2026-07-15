@@ -17,8 +17,7 @@ import type {
 import {
   calculateSpawnPoints
 } from "@src/shared/campaign_types";
-// eslint-disable-next-line no-restricted-imports
-import pkg from "../../../package.json";
+import { APP_VERSION } from "@src/shared/version";
 import { asUnitId } from "@src/shared/types/ids";
 import { ConfigManager } from "@src/renderer/ConfigManager";
 import { CampaignFlowCoordinator } from "./CampaignFlowCoordinator";
@@ -40,7 +39,7 @@ import type { AdvisorOverlay } from "@src/renderer/ui/AdvisorOverlay";
 import { t, applyLocale } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 
-const VERSION = pkg.version;
+const VERSION = APP_VERSION;
 
 export class GameApp {
   // Services

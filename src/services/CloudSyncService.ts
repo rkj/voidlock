@@ -1,35 +1,26 @@
-import {
-  doc,
-  setDoc,
-  getDoc,
-  getDocs,
-  collection,
-  query,
-  where,
-  deleteDoc,
-  serverTimestamp,
-  Timestamp,
-} from "firebase/firestore";
-import type {
-  User} from "firebase/auth";
-import {
-  signInAnonymously,
-  onAuthStateChanged,
-  GoogleAuthProvider,
-  GithubAuthProvider,
-  signInWithPopup,
-  linkWithPopup,
-  signOut
-} from "firebase/auth";
-import { db, auth, isFirebaseConfigured } from "./firebase";
+import type { User } from "firebase/auth";
+import type * as FirestoreNS from "firebase/firestore";
+import type * as AuthNS from "firebase/auth";
+import type * as FirebaseBootstrap from "./firebase";
+import { isFirebaseConfigured } from "./firebaseConfig";
 import {
   CampaignStateSchema,
   CampaignSummarySchema,
 } from "@src/shared/schemas/campaign";
 import type { CampaignState, CampaignSummary } from "@src/shared/campaign_types";
 import { Logger } from "@src/shared/Logger";
-// eslint-disable-next-line no-restricted-imports
-import pkg from "../../package.json";
+import { APP_VERSION } from "@src/shared/version";
+
+/**
+ * Lazily-loaded firebase modules. The SDK is only downloaded when cloud sync
+ * is configured AND enabled (voidlock-aiu1o) — every import of firebase code
+ * in this file must stay dynamic (type-only imports are fine).
+ */
+interface FirebaseModules {
+  firestore: typeof FirestoreNS;
+  auth: typeof AuthNS;
+  app: typeof FirebaseBootstrap;
+}
 
 /**
  * Service for syncing campaign data with Firebase Cloud Storage.
@@ -42,6 +33,16 @@ export class CloudSyncService {
   private initialized: boolean = false;
   private initializationPromise: Promise<void> | null = null;
   private onAuthStateChangedCallbacks: ((user: User | null) => void)[] = [];
+  private modulesPromise: Promise<FirebaseModules> | null = null;
+
+  private loadFirebase(): Promise<FirebaseModules> {
+    this.modulesPromise ??= Promise.all([
+      import("./firebase"),
+      import("firebase/firestore"),
+      import("firebase/auth"),
+    ]).then(([app, firestore, auth]) => ({ app, firestore, auth }));
+    return this.modulesPromise;
+  }
 
   /**
    * Sets whether the user desires to use cloud sync.
@@ -66,42 +67,45 @@ export class CloudSyncService {
       return Promise.resolve();
     }
 
-    this.initializationPromise = new Promise((resolve) => {
-      if (!auth) {
-        this.syncEnabled = false;
-        this.initialized = true;
-        resolve();
-        return;
-      }
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
-          this.user = user;
-          this.userId = user.uid;
-          this.syncEnabled = true;
+    this.initializationPromise = (async () => {
+      const { app, auth: authMod } = await this.loadFirebase();
+      const fbAuth = app.auth;
+      await new Promise<void>((resolve) => {
+        if (!fbAuth) {
+          this.syncEnabled = false;
           this.initialized = true;
-          this.notifyAuthStateChanged(user);
           resolve();
-        } else {
-          void (async () => {
-            try {
-              if (!auth) throw new Error("Firebase Auth not initialized");
-              const credential = await signInAnonymously(auth);
-              this.user = credential.user;
-              this.userId = credential.user.uid;
-              this.syncEnabled = true;
-              this.initialized = true;
-              this.notifyAuthStateChanged(this.user);
-              resolve();
-            } catch (error) {
-              Logger.error("Firebase anonymous sign-in failed:", error);
-              this.syncEnabled = false;
-              this.initialized = true;
-              resolve();
-            }
-          })();
+          return;
         }
+        authMod.onAuthStateChanged(fbAuth, (user) => {
+          if (user) {
+            this.user = user;
+            this.userId = user.uid;
+            this.syncEnabled = true;
+            this.initialized = true;
+            this.notifyAuthStateChanged(user);
+            resolve();
+          } else {
+            void (async () => {
+              try {
+                const credential = await authMod.signInAnonymously(fbAuth);
+                this.user = credential.user;
+                this.userId = credential.user.uid;
+                this.syncEnabled = true;
+                this.initialized = true;
+                this.notifyAuthStateChanged(this.user);
+                resolve();
+              } catch (error) {
+                Logger.error("Firebase anonymous sign-in failed:", error);
+                this.syncEnabled = false;
+                this.initialized = true;
+                resolve();
+              }
+            })();
+          }
+        });
       });
-    });
+    })();
 
     return this.initializationPromise;
   }
@@ -113,14 +117,16 @@ export class CloudSyncService {
     if (!isFirebaseConfigured) {
       throw new Error("Firebase not configured");
     }
-    const provider = new GoogleAuthProvider();
+    const { app, auth: authMod } = await this.loadFirebase();
+    const provider = new authMod.GoogleAuthProvider();
     try {
       if (this.user?.isAnonymous) {
         // Link anonymous account to Google
-        await linkWithPopup(this.user, provider);
+        await authMod.linkWithPopup(this.user, provider);
       } else {
-        if (!auth) throw new Error("Firebase Auth not initialized");
-        await signInWithPopup(auth, provider);
+        const fbAuth = app.auth;
+        if (!fbAuth) throw new Error("Firebase Auth not initialized");
+        await authMod.signInWithPopup(fbAuth, provider);
       }
     } catch (error) {
       Logger.error("Google sign-in/link failed:", error);
@@ -135,14 +141,16 @@ export class CloudSyncService {
     if (!isFirebaseConfigured) {
       throw new Error("Firebase not configured");
     }
-    const provider = new GithubAuthProvider();
+    const { app, auth: authMod } = await this.loadFirebase();
+    const provider = new authMod.GithubAuthProvider();
     try {
       if (this.user?.isAnonymous) {
         // Link anonymous account to GitHub
-        await linkWithPopup(this.user, provider);
+        await authMod.linkWithPopup(this.user, provider);
       } else {
-        if (!auth) throw new Error("Firebase Auth not initialized");
-        await signInWithPopup(auth, provider);
+        const fbAuth = app.auth;
+        if (!fbAuth) throw new Error("Firebase Auth not initialized");
+        await authMod.signInWithPopup(fbAuth, provider);
       }
     } catch (error) {
       Logger.error("GitHub sign-in/link failed:", error);
@@ -154,9 +162,12 @@ export class CloudSyncService {
    * Signs out.
    */
   async signOut(): Promise<void> {
-    if (!isFirebaseConfigured || !auth) return;
+    if (!isFirebaseConfigured) return;
+    const { app, auth: authMod } = await this.loadFirebase();
+    const fbAuth = app.auth;
+    if (!fbAuth) return;
     try {
-      await signOut(auth);
+      await authMod.signOut(fbAuth);
       // After sign out, initialize will be called by onAuthStateChanged to sign in anonymously
     } catch (error) {
       Logger.error("Sign out failed:", error);
@@ -192,18 +203,20 @@ export class CloudSyncService {
       if (!this.syncEnabled || !this.userId) return;
     }
 
+    const { app, firestore } = await this.loadFirebase();
     const docId = `${this.userId}_${campaignId}`;
+    const db = app.db;
     if (!db) throw new Error("Firebase Firestore not initialized");
-    const docRef = doc(db, "campaigns", docId);
+    const docRef = firestore.doc(db, "campaigns", docId);
 
     // Metadata helps with listing without downloading the full campaign state
-    await setDoc(
+    await firestore.setDoc(
       docRef,
       {
         userId: this.userId,
         campaignId,
-        updatedAt: serverTimestamp(),
-        clientVersion: pkg.version,
+        updatedAt: firestore.serverTimestamp(),
+        clientVersion: APP_VERSION,
         data,
         metadata: {
           sector: data.currentSector,
@@ -225,10 +238,12 @@ export class CloudSyncService {
       if (!this.syncEnabled || !this.userId) return null;
     }
 
+    const { app, firestore } = await this.loadFirebase();
     const docId = `${this.userId}_${campaignId}`;
+    const db = app.db;
     if (!db) throw new Error("Firebase Firestore not initialized");
-    const docRef = doc(db, "campaigns", docId);
-    const snapshot = await getDoc(docRef);
+    const docRef = firestore.doc(db, "campaigns", docId);
+    const snapshot = await firestore.getDoc(docRef);
 
     if (!snapshot.exists()) return null;
 
@@ -254,16 +269,21 @@ export class CloudSyncService {
       if (!this.syncEnabled || !this.userId) return [];
     }
 
+    const { app, firestore } = await this.loadFirebase();
+    const db = app.db;
     if (!db) throw new Error("Firebase Firestore not initialized");
-    const campaignsRef = collection(db, "campaigns");
-    const q = query(campaignsRef, where("userId", "==", this.userId));
-    const querySnapshot = await getDocs(q);
+    const campaignsRef = firestore.collection(db, "campaigns");
+    const q = firestore.query(
+      campaignsRef,
+      firestore.where("userId", "==", this.userId),
+    );
+    const querySnapshot = await firestore.getDocs(q);
 
     const summaries: CampaignSummary[] = [];
     querySnapshot.forEach((docSnapshot) => {
       const data = docSnapshot.data();
       const updatedAt =
-        data.updatedAt instanceof Timestamp
+        data.updatedAt instanceof firestore.Timestamp
           ? data.updatedAt.toMillis()
           : Date.now();
 
@@ -300,12 +320,14 @@ export class CloudSyncService {
       if (!this.syncEnabled || !this.userId) return;
     }
 
+    const { app, firestore } = await this.loadFirebase();
     const docId = `${this.userId}_${campaignId}`;
+    const db = app.db;
     if (!db) throw new Error("Firebase Firestore not initialized");
-    const docRef = doc(db, "campaigns", docId);
+    const docRef = firestore.doc(db, "campaigns", docId);
 
     try {
-      await deleteDoc(docRef);
+      await firestore.deleteDoc(docRef);
     } catch (error) {
       Logger.error(`CloudSyncService: Failed to delete ${campaignId}:`, error);
       throw error;

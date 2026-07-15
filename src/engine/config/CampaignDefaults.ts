@@ -1,11 +1,10 @@
-// eslint-disable-next-line no-restricted-imports
-import pkg from "../../../package.json";
+import { APP_VERSION } from "@src/shared/version";
 
 export const DEFAULT_ARCHETYPES = ["assault", "medic", "scout"] as const;
 export type DefaultArchetype = (typeof DEFAULT_ARCHETYPES)[number];
 
 export const CAMPAIGN_DEFAULTS = {
-  VERSION: pkg.version,
+  VERSION: APP_VERSION,
   STARTING_SCRAP: 100,
   STARTING_INTEL: 0,
   STARTING_SECTOR: 1, // Based on CampaignManager.ts line 158: currentSector: 1

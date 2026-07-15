@@ -1,31 +1,22 @@
 import type { FirebaseApp } from "firebase/app";
 import { initializeApp } from "firebase/app";
-import type {
-  Firestore} from "firebase/firestore";
+import type { Firestore } from "firebase/firestore";
 import {
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
 } from "firebase/firestore";
-import type { Auth} from "firebase/auth";
+import type { Auth } from "firebase/auth";
 import { getAuth } from "firebase/auth";
 import { Logger } from "@src/shared/Logger";
+import { firebaseConfig, isFirebaseConfigured } from "./firebaseConfig";
 
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-};
-
-// Check if Firebase is configured
-export const isFirebaseConfigured = !!(
-  firebaseConfig.apiKey &&
-  firebaseConfig.projectId &&
-  firebaseConfig.appId
-);
+/**
+ * Firebase SDK bootstrap. NEVER import this module statically from app code:
+ * it must only be reached via `await import("./firebase")` behind an
+ * `isFirebaseConfigured` check so the SDK stays out of the main bundle
+ * (voidlock-aiu1o). Use `./firebaseConfig` for the configured check.
+ */
 
 let app: FirebaseApp | undefined;
 let db: Firestore | undefined;
@@ -47,4 +38,4 @@ if (isFirebaseConfigured) {
   }
 }
 
-export { db, auth };
+export { db, auth, isFirebaseConfigured };
