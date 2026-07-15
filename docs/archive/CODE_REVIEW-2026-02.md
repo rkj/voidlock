@@ -1,3 +1,5 @@
+> **ARCHIVED (2026-07-14, voidlock-md2im):** Point-in-time review of v0.106.17. Do NOT work from this list — all findings were migrated to beads (`br list --label code-review`), and many are fixed. Kept for historical context only.
+
 # Voidlock — Code Review (Revised)
 
 **Version:** 0.106.17

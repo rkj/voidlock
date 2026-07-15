@@ -85,6 +85,18 @@ Types, constants, and utilities shared across engine and renderer.
 
 **Constraints:** No dependencies on engine or renderer modules.
 
+### 1.6 Supporting Directories
+
+- **`src/services/`** — Cloud sync and save management (main thread). The
+  Firebase SDK is lazy-loaded behind `isFirebaseConfigured`; nothing here may
+  be imported by the engine.
+- **`src/styles/`** — CSS. `main.css` is a pure `@import` manifest; import
+  order is cascade order (see `src/styles/GEMINI.md`).
+- **`src/map-viewer/`** — Standalone map inspector, second Vite entry
+  (`npm run map-viewer`).
+- **`src/harness/`** — Headless balance simulation (`npm run balance-sim`),
+  drives `CoreEngine` directly.
+
 ______________________________________________________________________
 
 ## 2. Web Worker Architecture
@@ -123,22 +135,32 @@ ______________________________________________________________________
 
 ### Manager Pattern
 
-CoreEngine delegates to specialized managers:
+CoreEngine delegates to specialized managers (full per-file details in
+[src/engine/managers/GEMINI.md](../src/engine/managers/GEMINI.md)):
 
 ```
 CoreEngine
-├── MissionManager       # Objectives, win/loss conditions
-├── UnitManager          # Player unit lifecycle, AI behaviors
-├── EnemyManager         # Enemy AI and spawning
-├── DoorManager          # Door states and transitions
-├── VisibilityManager    # Fog of war (LOS-based)
-├── LootManager          # Item drops and collection
-├── CombatManager        # Damage resolution
-├── MovementManager      # Pathfinding and movement
-├── CommandExecutor      # Command execution pipeline
-├── StatsManager         # Mission statistics
-└── CampaignManager      # Persistent campaign state
+├── MissionManager           # Objectives, win/loss conditions
+├── UnitManager              # Player unit lifecycle, AI behaviors
+├── UnitStateManager         # Unit state transitions
+├── UnitSpawner              # Squad/VIP materialization at mission start
+├── EnemyManager             # Enemy lifecycle and updates
+├── DoorManager              # Door states and transitions
+├── VisibilityManager        # Fog of war (gridState bitset, LOS-based)
+├── LootManager              # Item drops and collection
+├── ItemDistributionService  # Opportunistic pickup assignment
+├── ItemEffectService        # Consumable item effects (heal, grenade, ...)
+├── CombatManager            # Target selection and damage resolution
+├── MovementManager          # Path following and door interactions
+├── FormationManager         # Group movement formations
+├── TurretManager            # Deployable sentry turrets
+├── CommandHandler           # Command validation/routing
+├── CommandExecutor          # Command execution pipeline
+└── StatsManager             # Derived unit stats (HP/speed/accuracy)
 ```
+
+The campaign strategic layer (`src/engine/campaign/`: CampaignManager,
+RosterManager, MetaManager, EventManager, ...) persists between missions.
 
 ### Grid and Graph System
 
@@ -230,5 +252,5 @@ ______________________________________________________________________
 - **Specs:** [docs/spec/index.md](spec/index.md)
 - **ADRs:** [docs/adr/](adr/)
 - **Agent Guidelines:** [AGENTS.md](AGENTS.md)
-- **Manager Guidelines:** [MANAGER.md](MANAGER.md)
+- **Manager Guidelines:** [src/engine/managers/GEMINI.md](../src/engine/managers/GEMINI.md)
 - **Dev Guide:** [dev_guide.md](dev_guide.md)

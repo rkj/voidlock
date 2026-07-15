@@ -37,7 +37,7 @@ npm run balance-sim      # Headless simulation stats
 | Per-directory context | `GEMINI.md` in each directory |
 | User stories for visual audits | `docs/user_stories/` |
 | Dev guide & conventions | `docs/dev_guide.md` |
-| Code review findings | `docs/CODE_REVIEW.md` |
+| Code review findings | `br list` (label `code-review`); historical review archived in `docs/archive/` |
 
 ## Codebase Layout
 
@@ -58,10 +58,14 @@ src/
 │   ├── screens/     #   Screen implementations
 │   ├── controllers/ #   Input/command logic
 │   ├── ui/          #   HUD panels, menus, modals
-│   └── components/  #   Reusable UI components
+│   ├── components/  #   Reusable UI components
+│   └── i18n/        #   Locales and translation keys
+├── services/        # Cloud sync, save management (Firebase, lazy-loaded)
 ├── shared/          # Types, constants, utilities (used by both)
 ├── content/         # Static game data (JSON)
-└── harness/         # Bot infrastructure for balance testing
+├── styles/          # CSS (main.css is an @import manifest; order = cascade)
+├── map-viewer/      # Standalone map inspector (npm run map-viewer)
+└── harness/         # Headless balance simulation (npm run balance-sim)
 
 tests/               # All tests (mirrors src/ structure)
 docs/                # Specs, ADRs, guides
