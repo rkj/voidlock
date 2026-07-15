@@ -85,6 +85,7 @@ describe("Mobile Scrolling Regression Test", () => {
   });
 
   // Skip due to touch panning E2E simulation limits; tracked in voidlock-283w9
+  // Skipped: touch-pan assertion never passed on CI viewports — voidlock-h9e8d
   it.skip("should still allow panning the mission map via touch", async () => {
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());

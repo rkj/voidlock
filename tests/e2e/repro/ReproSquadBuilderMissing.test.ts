@@ -50,6 +50,7 @@ describe("SquadBuilder Missing Reproduction", () => {
   });
 
   // Skip due to flake in E2E campaign start setup; tracked in voidlock-283w9
+  // Skipped: squad-builder container missing in campaign briefing — voidlock-h9e8d
   it.skip("should verify that .squad-builder-container is present in Campaign Mission Briefing", async () => {
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());

@@ -18,6 +18,7 @@ describe("Mobile Tutorial Directive Verification", () => {
   });
 
   // Skip due to unresolved mobile environment tap coordinates; tracked in voidlock-283w9
+  // Skipped: mobile pause-step directive not implemented — voidlock-h9e8d
   it.skip("should show mobile-appropriate directive for the pause step", async () => {
     // Navigate to the app and clear storage
     await page.goto(`${E2E_URL}/#screen-main-menu`, { waitUntil: "load" });
