@@ -4,6 +4,7 @@ import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import type { LineOfSight } from "@src/engine/LineOfSight";
 import type { VipAI } from "@src/engine/ai/VipAI";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { AI } from "@src/engine/config/GameConstants";
 import type { AIPlan } from "@src/shared/types";
 
 export class VipBehavior implements Behavior<BehaviorContext> {
@@ -34,8 +35,9 @@ export class VipBehavior implements Behavior<BehaviorContext> {
         if (u.id === currentUnit.id || u.archetypeId === "vip" || u.hp <= 0)
           return false;
         const dist = MathUtils.getDistance(currentUnit.pos, u.pos);
-        const hasLos = this.los.hasLineOfSight(u.pos, currentUnit.pos);
-        return dist <= 1.5 || hasLos;
+        if (dist <= 1.5) return true;
+        if (dist > AI.VIP_RESCUE_LOS_RANGE) return false;
+        return this.los.hasLineOfSight(u.pos, currentUnit.pos);
       });
       if (rescueSoldier) {
         currentUnit = { ...currentUnit, aiEnabled: true };

@@ -27,7 +27,6 @@ export class RangedKiteAI extends BaseEnemyAI {
     if (dist < fleeThreshold) {
       const fleeTarget = this.findFleeTarget(enemy, target.pos, grid, pathfinder);
       if (fleeTarget) {
-        enemy.targetPos = fleeTarget;
         const path = pathfinder.findPath(
           MathUtils.toCellCoord(enemy.pos),
           MathUtils.toCellCoord(fleeTarget),
@@ -82,6 +81,8 @@ export class RangedKiteAI extends BaseEnemyAI {
       { x: start.x, y: start.y - 2 },
       { x: start.x + 2, y: start.y + 2 }, // Diagonals
       { x: start.x - 2, y: start.y - 2 },
+      { x: start.x + 2, y: start.y - 2 },
+      { x: start.x - 2, y: start.y + 2 },
     ];
 
     let best: Vector2 | null = null;
