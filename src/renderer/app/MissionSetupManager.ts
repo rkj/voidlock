@@ -533,6 +533,11 @@ export class MissionSetupManager {
         await this.modalService.alert(t(I18nKeys.mission.setup.invalid_file, { message }));
       }
     };
+    reader.onerror = () => {
+      console.error("Failed to read static map file:", reader.error);
+      const message = reader.error?.message ?? "file read error";
+      void this.modalService.alert(t(I18nKeys.mission.setup.invalid_file, { message }));
+    };
     reader.readAsText(file);
   }
 

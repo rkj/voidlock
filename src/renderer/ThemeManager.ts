@@ -79,6 +79,42 @@ export class ThemeManager {
   }
 
   /**
+   * Resolves a CSS variable to an rgba() string with the given alpha.
+   * Handles #rgb, #rrggbb, rgb() and rgba() values; unlike naive hex-alpha
+   * concatenation it does not silently break on 3-digit hex or rgb() values.
+   */
+  public getColorWithAlpha(varName: string, alpha: number): string {
+    const color = this.getColor(varName);
+    const clamped = Math.max(0, Math.min(1, alpha));
+
+    const hexMatch = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color);
+    if (hexMatch) {
+      let hex = hexMatch[1];
+      if (hex.length === 3) {
+        hex = hex
+          .split("")
+          .map((c) => c + c)
+          .join("");
+      }
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${clamped})`;
+    }
+
+    const rgbMatch = /^rgba?\(([^)]+)\)$/i.exec(color);
+    if (rgbMatch) {
+      const parts = rgbMatch[1].split(/[\s,/]+/).filter((p) => p !== "");
+      if (parts.length >= 3) {
+        return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${clamped})`;
+      }
+    }
+
+    // Unknown format: return the opaque color rather than an invalid value.
+    return color;
+  }
+
+  /**
    * Sets a color on the canvas context using a CSS variable.
    */
   public applyToCanvas(

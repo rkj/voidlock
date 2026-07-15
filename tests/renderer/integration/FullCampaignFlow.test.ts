@@ -86,6 +86,7 @@ vi.mock("@src/renderer/ui/AdvisorOverlay", () => ({
       if (onDismiss) onDismiss();
     }),
     showToast: vi.fn(),
+    destroy: vi.fn(),
   })),
 }));
 

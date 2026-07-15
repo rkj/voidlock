@@ -15,49 +15,51 @@ export class EngineeringScreen extends BaseScreen {
   private metaManager: MetaManager;
   private onUpdate: () => void;
 
-  private unlockables = {
+  // Store i18n keys, not translated strings: translation happens in render()
+  // so a locale switch is picked up on the next render.
+  private readonly unlockables = {
     archetypes: [
       {
         id: "heavy",
         cost: 50,
-        description: t(I18nKeys.units.archetype.desc.heavy),
+        descriptionKey: I18nKeys.units.archetype.desc.heavy,
       },
       {
         id: "sniper",
         cost: 100,
-        description: t(I18nKeys.units.archetype.desc.sniper),
+        descriptionKey: I18nKeys.units.archetype.desc.sniper,
       },
       {
         id: "demolitionist",
         cost: 75,
-        description: t(I18nKeys.units.archetype.desc.demolitionist),
+        descriptionKey: I18nKeys.units.archetype.desc.demolitionist,
       },
     ],
     items: [
       {
         id: "autocannon",
         cost: 50,
-        description: t(I18nKeys.units.item.desc.autocannon),
+        descriptionKey: I18nKeys.units.item.desc.autocannon,
       },
       {
         id: "stimpack",
         cost: 25,
-        description: t(I18nKeys.units.item.desc.stimpack),
+        descriptionKey: I18nKeys.units.item.desc.stimpack,
       },
       {
         id: "scanner",
         cost: 40,
-        description: t(I18nKeys.units.item.desc.scanner),
+        descriptionKey: I18nKeys.units.item.desc.scanner,
       },
       {
         id: "heavy_plate",
         cost: 60,
-        description: t(I18nKeys.units.item.desc.heavy_plate),
+        descriptionKey: I18nKeys.units.item.desc.heavy_plate,
       },
       {
         id: "flamer",
         cost: 50,
-        description: t(I18nKeys.units.item.desc.flamer),
+        descriptionKey: I18nKeys.units.item.desc.flamer,
       },
     ],
   };
@@ -150,7 +152,7 @@ export class EngineeringScreen extends BaseScreen {
       archList.appendChild(
         this.createUnlockCard(
           t("units.archetype." + arch.id),
-          arch.description,
+          t(arch.descriptionKey),
           { cost: arch.cost, isUnlocked, canAfford: intel >= arch.cost, onUnlock: () => this.handleUnlockArchetype(arch.id, arch.cost) },
         ),
       );
@@ -175,7 +177,7 @@ export class EngineeringScreen extends BaseScreen {
       itemList.appendChild(
         this.createUnlockCard(
           name,
-          item.description,
+          t(item.descriptionKey),
           { cost: item.cost, isUnlocked, canAfford: intel >= item.cost, onUnlock: () => this.handleUnlockItem(item.id, item.cost) },
         ),
       );

@@ -90,6 +90,8 @@ export class AppServiceRegistry {
   public uiOrchestrator!: UIOrchestrator;
 
   public destroy() {
+    if (this.campaignShell) this.campaignShell.destroy();
+    if (this.advisorOverlay) this.advisorOverlay.destroy();
     if (this.inputDispatcher) this.inputDispatcher.destroy();
     if (this.tooltipManager) this.tooltipManager.destroy();
     if (this.missionRunner) this.missionRunner.stop();

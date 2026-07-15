@@ -38,7 +38,7 @@ export class OverlayLayer implements RenderLayer {
 
     const spawns = map.squadSpawns ?? (map.squadSpawn ? [map.squadSpawn] : []);
 
-    ctx.fillStyle = `${this.theme.getColor("--color-success")  }44`;
+    ctx.fillStyle = this.theme.getColorWithAlpha("--color-success", 0.27);
     spawns.forEach((s) => {
       ctx.fillRect(s.x * cellSize, s.y * cellSize, cellSize, cellSize);
       ctx.strokeStyle = this.theme.getColor("--color-success");

@@ -24,6 +24,7 @@ export class GlobalShortcuts implements InputContext {
 
   public destroy() {
     this.inputDispatcher.popContext(this.id);
+    this.helpOverlay.destroy();
   }
 
   public handleKeyDown(e: KeyboardEvent): boolean {

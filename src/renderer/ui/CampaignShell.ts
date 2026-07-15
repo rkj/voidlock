@@ -90,6 +90,11 @@ export class CampaignShell {
     this.inputDispatcher.popContext("campaign-shell");
   }
 
+  public destroy() {
+    this.hide();
+    this.manager.removeChangeListener(this.changeListener);
+  }
+
   private pushInputContext() {
     this.inputDispatcher.pushContext({
       id: "campaign-shell",

@@ -38,6 +38,12 @@ export class AdvisorOverlay {
     return container;
   }
 
+  public destroy() {
+    this.messageQueue = [];
+    this.isShowingBlockingMessage = false;
+    this.container.remove();
+  }
+
   private injectStyles() {
     if (!document.getElementById("advisor-styles")) {
       const link = document.createElement("link");

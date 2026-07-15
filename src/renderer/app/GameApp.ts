@@ -526,13 +526,24 @@ export class GameApp {
       const content = e.target?.result as string;
       this.handleReplayImport(content);
     };
+    reader.onerror = () => {
+      console.error("Failed to read replay file:", reader.error);
+      void this.modalService.alert(t(I18nKeys.error.replay_parse_failed));
+    };
     reader.readAsText(file);
   }
 
   /** @internal - For tests and internal use */
   public handleReplayImport(content: string) {
+    let data;
     try {
-      const data = JSON.parse(content);
+      data = JSON.parse(content);
+    } catch (err) {
+      console.error("Failed to parse replay file:", err);
+      void this.modalService.alert(t(I18nKeys.error.replay_parse_failed));
+      return;
+    }
+    try {
       const replayData = data.replayData || data;
       const currentState = data.currentState;
 
@@ -557,8 +568,9 @@ export class GameApp {
         force: false,
         showArgs: [report, replayData.unitStyle || this.registry.missionSetupManager.unitStyle],
       });
-    } catch (_err) {
-      void this.modalService.alert(t(I18nKeys.error.replay_parse_failed));
+    } catch (err) {
+      console.error("Failed to load replay:", err);
+      void this.modalService.alert(t(I18nKeys.error.replay_invalid));
     }
   }
 

@@ -104,14 +104,15 @@ describe("Q and ESC Key Navigation", () => {
     expect(onUnitDeselect).toHaveBeenCalled();
   });
 
-  it("should NOT call abortMission() when 'q' is pressed in mission ACTION_SELECT with NO unit selected", () => {
+  it("should call abortMission() when 'q' is pressed in mission ACTION_SELECT with NO unit selected", () => {
+    // voidlock-drdnu: Q used to fall through to GlobalShortcuts.goBack, which
+    // yanked the player out of a live mission with no confirmation.
     mockMenuController.menuState = "ACTION_SELECT";
     getSelectedUnitId.mockReturnValue(null);
     const event = new KeyboardEvent("keydown", { key: "q", bubbles: true });
     window.dispatchEvent(event);
-    expect(abortMission).not.toHaveBeenCalled();
-    // But it SHOULD fall back to global shortcuts which calls goBack
-    expect(mockScreenManager.goBack).toHaveBeenCalled();
+    expect(abortMission).toHaveBeenCalled();
+    expect(mockScreenManager.goBack).not.toHaveBeenCalled();
   });
 
   it("should call abortMission() when 'Escape' is pressed in mission ACTION_SELECT with NO unit selected", () => {

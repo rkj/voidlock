@@ -189,7 +189,9 @@ export class InputManager implements InputContext {
     } else if (this.config.getSelectedUnitId()) {
       this.config.onUnitDeselect();
     } else {
-      return false;
+      // Abort (with confirm) instead of falling through to GlobalShortcuts.goBack,
+      // which would leave the mission without confirmation while the engine ticks.
+      this.config.abortMission();
     }
     return true;
   }

@@ -32,10 +32,18 @@ export class CampaignScreen extends BaseScreen {
   private onShowSummary?: () => void;
   private wizard: NewCampaignWizard | null = null;
 
+  private resizeTimer: ReturnType<typeof setTimeout> | null = null;
+
   private onResize = () => {
-    if (this.container.style.display !== "none") {
-      this.render();
-    }
+    if (this.container.style.display === "none") return;
+    // Debounce: a full re-render per raw resize event is expensive.
+    if (this.resizeTimer !== null) clearTimeout(this.resizeTimer);
+    this.resizeTimer = setTimeout(() => {
+      this.resizeTimer = null;
+      if (this.container.style.display !== "none") {
+        this.render();
+      }
+    }, 150);
   };
 
   constructor(config: CampaignScreenConfig) {

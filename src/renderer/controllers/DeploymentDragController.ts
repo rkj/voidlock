@@ -10,10 +10,12 @@ export class DeploymentDragController {
 
   private boundDragOver: (e: DragEvent) => void;
   private boundDrop: (e: DragEvent) => void;
+  private boundContextMenu: (e: MouseEvent) => void;
 
   constructor(private config: InputManagerConfig) {
     this.boundDragOver = this.handleDragOver.bind(this);
     this.boundDrop = this.handleDrop.bind(this);
+    this.boundContextMenu = (e: MouseEvent) => e.preventDefault();
   }
 
   public get draggingId(): string | null {
@@ -33,7 +35,7 @@ export class DeploymentDragController {
     if (canvas) {
       canvas.addEventListener("dragover", this.boundDragOver);
       canvas.addEventListener("drop", this.boundDrop);
-      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+      canvas.addEventListener("contextmenu", this.boundContextMenu);
     }
   }
 
@@ -42,6 +44,7 @@ export class DeploymentDragController {
     if (canvas) {
       canvas.removeEventListener("dragover", this.boundDragOver);
       canvas.removeEventListener("drop", this.boundDrop);
+      canvas.removeEventListener("contextmenu", this.boundContextMenu);
     }
     this.removeDragGhost();
   }

@@ -53,6 +53,11 @@ export class KeyboardHelpOverlay implements InputContext {
     this.inputDispatcher.popContext(this.id);
   }
 
+  public destroy() {
+    this.hide();
+    this.backdrop.remove();
+  }
+
   private render() {
     this.container.innerHTML = "";
 

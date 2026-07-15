@@ -7,6 +7,7 @@ export class AssetManager {
   public iconImages: Record<string, HTMLImageElement> = {};
   public unitSprites: Record<string, HTMLImageElement> = {};
   public enemySprites: Record<string, HTMLImageElement> = {};
+  public miscSprites: Record<string, HTMLImageElement> = {};
 
   public constructor(private theme: ThemeManager) {
     this.loadIcons();
@@ -73,14 +74,15 @@ export class AssetManager {
       }
     });
 
-    // Load Misc Sprites
+    // Load Misc Sprites (own namespace: sharing unitSprites risks silent
+    // collisions between unit and misc logical names)
     Object.values(this.MISC_SPRITE_MAP).forEach((logicalName) => {
-      if (this.unitSprites[logicalName]) return;
+      if (this.miscSprites[logicalName]) return;
       const url = this.theme.getAssetUrl(logicalName);
       if (url) {
         const img = new Image();
         img.src = url;
-        this.unitSprites[logicalName] = img;
+        this.miscSprites[logicalName] = img;
       }
     });
   }
@@ -97,7 +99,7 @@ export class AssetManager {
 
   public getMiscSprite(key: string): HTMLImageElement | null {
     const logicalName = this.MISC_SPRITE_MAP[key];
-    return logicalName ? this.unitSprites[logicalName] : null;
+    return logicalName ? this.miscSprites[logicalName] : null;
   }
 
   public getIcon(key: string): HTMLImageElement | null {

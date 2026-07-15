@@ -298,7 +298,7 @@ export class MissionCoordinator {
     }
   }
 
-  public abortMission(params: AbortMissionParams) {
+  public abortMission(params: AbortMissionParams): void {
     const {
       currentGameState,
       currentCampaignNode,
@@ -320,33 +320,21 @@ export class MissionCoordinator {
       this.renderer = null;
     }
 
-    if (currentCampaignNode) {
-      const state = this.campaignManager.getState();
-      if (state && (state.status === "Victory" || state.status === "Defeat")) {
-        this.gameClient.stop();
-        this.gameClient.onStateUpdate(null);
-        return true; // Indicates victory/defeat handled
-      }
-
-      this.gameClient.stop();
-      this.gameClient.onStateUpdate(null);
-      return true; // Campaign mission abort handled by onAbortResolved
-    }
-
     this.gameClient.stop();
     this.gameClient.onStateUpdate(null);
 
-    const tsSlider = document.getElementById(
-      "time-scale-slider",
-    ) as HTMLInputElement;
-    const tsValue = document.getElementById("time-scale-value");
-    if (tsSlider) {
-      tsSlider.value = "50";
-      if (tsValue) tsValue.textContent = "1.0";
+    // Custom missions reset the speed slider; campaign flow keeps it
+    // (debrief navigation is handled by onAbortResolved in both cases).
+    if (!currentCampaignNode) {
+      const tsSlider = document.getElementById(
+        "time-scale-slider",
+      ) as HTMLInputElement;
+      const tsValue = document.getElementById("time-scale-value");
+      if (tsSlider) {
+        tsSlider.value = "50";
+        if (tsValue) tsValue.textContent = "1.0";
+      }
     }
-    // For custom missions, we now also call onAbortResolved which should show debrief
-    // so we don't call showMainMenu() here anymore.
-    return true;
   }
 
   public generateMissionReport(

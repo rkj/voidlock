@@ -49,7 +49,12 @@ export class InputOrchestrator {
     if (this.isTutorialPassive()) return;
     const state = this.missionRunner.getCurrentGameState();
     if (!state) return;
-    const units = state.units;
+    const units = state.units.filter(
+      (u) =>
+        u.state !== UnitState.Dead &&
+        u.state !== UnitState.Extracted &&
+        u.isDeployed !== false,
+    );
     if (units.length === 0) return;
 
     let index = units.findIndex((u) => u.id === this.missionRunner.getSelectedUnitId());
