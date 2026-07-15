@@ -103,7 +103,6 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     // Mark cells as discovered/visible
     const internalState = engine.getRawState();
     for (let x = 0; x < 10; x++) {
-      internalState.discoveredCells.push(`${x},0`);
       internalState.gridState[x] |= 3; // discovered + visible
     }
 
@@ -180,14 +179,12 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     });
 
     const internalState = engine.getRawState();
-    internalState.discoveredCells = [];
     for (let i = 0; i < internalState.gridState.length; i++) internalState.gridState[i] = 0;
 
     // Discover everything except (9,9)
     lMap.cells.forEach(c => {
       if (c.x === 9 && c.y === 9) return;
-      internalState.discoveredCells.push(`${c.x},${c.y}`);
-      internalState.gridState[c.y * 10 + c.x] |= 2; 
+      internalState.gridState[c.y * 10 + c.x] |= 2;
     });
 
     engine.update(16);
@@ -318,13 +315,11 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     });
 
     const internalState = engine.getRawState();
-    internalState.discoveredCells = [];
     for (let i = 0; i < internalState.gridState.length; i++) internalState.gridState[i] = 0;
 
     lMap.cells.forEach(c => {
       if (c.x === 9 && c.y === 9) return;
-      internalState.discoveredCells.push(`${c.x},${c.y}`);
-      internalState.gridState[c.y * 10 + c.x] |= 2; 
+      internalState.gridState[c.y * 10 + c.x] |= 2;
     });
 
     engine.update(16);
@@ -409,10 +404,6 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     // Discover all 8 neighbors plus current cell (5,5) and a 5x5 area to have multiple candidates
     for (let x = 3; x <= 7; x++) {
       for (let y = 3; y <= 7; y++) {
-        const key = `${x},${y}`;
-        if (!(internalState.discoveredCellsSet?.has(key) ?? internalState.discoveredCells.includes(key))) {
-          internalState.discoveredCells.push(key);
-        }
         internalState.gridState[y * 10 + x] |= 3; // discovered + visible
       }
     }
@@ -529,7 +520,6 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     // Mark cells discovered
     const internalState = engine.getRawState();
     for (let x = 0; x < 3; x++) {
-      internalState.discoveredCells.push(`${x},0`);
       internalState.gridState[x] |= 3;
     }
 
@@ -592,7 +582,6 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
     const internalState = engine.getRawState();
     // Mark only (0,0) as discovered
-    internalState.discoveredCells = ["0,0"];
     for (let i = 0; i < internalState.gridState.length; i++) internalState.gridState[i] = 0;
     internalState.gridState[0] = 3; // (0,0) discovered + visible
 
@@ -823,12 +812,10 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     const internalState = engine.getRawState();
     for (let x = 0; x < 5; x++) {
       for (let y = 0; y < 10; y++) {
-        internalState.discoveredCells.push(`${x},${y}`);
         internalState.gridState[y * 10 + x] |= 3; // visible + discovered
       }
     }
     // Also discover unit's current cell
-    internalState.discoveredCells.push("5,5");
     internalState.gridState[5 * 10 + 5] |= 3;
 
     // Add a Recover objective to ensure re-evaluation to Objective behavior
@@ -839,10 +826,10 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
         visible: true,
         targetCell: { x: 9, y: 9 }
     }];
-    // Populate visibleCells to ensure ItemDistributionService/ObjectiveBehavior find it
+    // Mark all cells visible to ensure ItemDistributionService/ObjectiveBehavior find it
     for (let x = 0; x < 10; x++) {
       for (let y = 0; y < 10; y++) {
-        internalState.visibleCells.push(`${x},${y}`);
+        internalState.gridState[y * 10 + x] |= 1; // visible only
       }
     }
     (engine as any).unitManager.totalFloorCells = 100;
@@ -918,9 +905,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     const internalState = engine.getRawState();
     for (let x = 0; x < 10; x++) {
       for (let y = 0; y < 10; y++) {
-        internalState.discoveredCells.push(`${x},${y}`);
         internalState.gridState[y * 10 + x] |= 3;
-        internalState.visibleCells.push(`${x},${y}`);
       }
     }
 

@@ -10,6 +10,7 @@ import {
   EnemyType,
   AIProfile,
 } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("VIP AI Behavior", () => {
   const mockMap: MapDefinition = {
@@ -173,7 +174,7 @@ describe("VIP AI Behavior", () => {
 
     // Make sure VIP can see enemy
     const state = engine.getState();
-    state.visibleCells.push("2,1");
+    markCellVisible(state, 2, 1);
     // Hack to inject visible cells since engine recalculates them
     // Actually, CoreEngine recalculates visibility every update.
     // In our mock map, everything should be visible if we disable FOW?

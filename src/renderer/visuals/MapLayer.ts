@@ -3,6 +3,7 @@ import type { SharedRendererState } from "./SharedRendererState";
 import type { GameState, Door } from "@src/shared/types";
 import { CellType, BoundaryType } from "@src/shared/types";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { isCellDiscovered, countDiscoveredCells } from "@src/shared/VisibilityUtils";
 
 export class MapLayer implements RenderLayer {
   private get theme() {
@@ -28,32 +29,14 @@ export class MapLayer implements RenderLayer {
 
   private isCellDiscovered(state: GameState, x: number, y: number): boolean {
     if (state.settings.debugOverlayEnabled) return true;
-    if (state.gridState) {
-      if (
-        x < 0 ||
-        y < 0 ||
-        x >= state.map.width ||
-        y >= state.map.height
-      )
-        return false;
-      return (state.gridState[y * state.map.width + x] & 2) !== 0;
-    }
-    const key = `${x},${y}`;
-    return state.discoveredCellsSet?.has(key) ?? state.discoveredCells.includes(key);
+    return isCellDiscovered(state, x, y);
   }
 
   private renderMap(ctx: CanvasRenderingContext2D, state: GameState) {
     const map = state.map;
     const cellSize = this.sharedState.cellSize;
 
-    let discoveredCount = 0;
-    if (state.gridState) {
-      for (let i = 0; i < state.gridState.length; i++) {
-        if (state.gridState[i] & 2) discoveredCount++;
-      }
-    } else {
-      discoveredCount = state.discoveredCells.length;
-    }
+    const discoveredCount = countDiscoveredCells(state);
 
     const cacheKey = `${state.seed}_${cellSize}_${discoveredCount}_${state.settings.debugOverlayEnabled}`;
 
@@ -283,43 +266,22 @@ export class MapLayer implements RenderLayer {
     const map = state.map;
     const cellSize = this.sharedState.cellSize;
 
-    if (state.gridState) {
-      const width = map.width;
-      const height = map.height;
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          const val = state.gridState[y * width + x];
-          const isVisible = val & 1;
-          const isDiscovered = val & 2;
+    const width = map.width;
+    const height = map.height;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const val = state.gridState[y * width + x];
+        const isVisible = val & 1;
+        const isDiscovered = val & 2;
 
-          if (isVisible) continue;
+        if (isVisible) continue;
 
-          if (isDiscovered) {
-            ctx.fillStyle = this.theme.getColor("--color-fog-discovered");
-            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
-          } else {
-            ctx.fillStyle = this.theme.getColor("--color-fog-unexplored");
-            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
-          }
-        }
-      }
-    } else {
-      // Fallback for old states
-      for (let y = 0; y < map.height; y++) {
-        for (let x = 0; x < map.width; x++) {
-          const key = `${x},${y}`;
-          const isVisible = state.visibleCellsSet?.has(key) ?? state.visibleCells.includes(key);
-          const isDiscovered = state.discoveredCellsSet?.has(key) ?? state.discoveredCells.includes(key);
-
-          if (isVisible) continue;
-
-          if (isDiscovered) {
-            ctx.fillStyle = this.theme.getColor("--color-fog-discovered");
-            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
-          } else {
-            ctx.fillStyle = this.theme.getColor("--color-fog-unexplored");
-            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
-          }
+        if (isDiscovered) {
+          ctx.fillStyle = this.theme.getColor("--color-fog-discovered");
+          ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+        } else {
+          ctx.fillStyle = this.theme.getColor("--color-fog-unexplored");
+          ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
         }
       }
     }

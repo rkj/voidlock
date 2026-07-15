@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, MissionType } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 import { useStandardLocale } from "../i18n/test_helpers";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
@@ -28,8 +29,7 @@ describe("Regression i864: Redundant Prefixes in Command Menu", () => {
       } as any,
     ],
     enemies: [],
-    visibleCells: ["0,0", "1,0"],
-    discoveredCells: ["0,0", "1,0"],
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
     loot: [],
     mines: [],
@@ -55,6 +55,8 @@ describe("Regression i864: Redundant Prefixes in Command Menu", () => {
     },
     squadInventory: {},
   };
+  markCellVisible(mockState, 0, 0);
+  markCellVisible(mockState, 1, 0);
 
   beforeEach(() => {
     useStandardLocale();

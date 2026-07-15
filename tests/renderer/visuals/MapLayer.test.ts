@@ -2,6 +2,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MapLayer } from "@src/renderer/visuals/MapLayer";
 import { GameState, CellType } from "@src/shared/types";
+import {
+  markCellDiscovered,
+  markCellVisible,
+} from "@src/shared/VisibilityUtils";
 
 describe("MapLayer Offscreen Caching (voidlock-kaotq)", () => {
   let mockSharedState: any;
@@ -34,8 +38,9 @@ describe("MapLayer Offscreen Caching (voidlock-kaotq)", () => {
     layer = new MapLayer(mockSharedState);
   });
 
-  const createBaseState = (): GameState => ({
-    t: 100,
+  const createBaseState = (): GameState => {
+    const state: GameState = {
+      t: 100,
     seed: 456,
     // @ts-ignore
     missionType: 0,
@@ -51,8 +56,7 @@ describe("MapLayer Offscreen Caching (voidlock-kaotq)", () => {
     } as any,
     units: [],
     enemies: [],
-    visibleCells: ["0,0"],
-    discoveredCells: ["0,0", "0,1"],
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
     stats: {} as any,
     settings: {
@@ -62,7 +66,11 @@ describe("MapLayer Offscreen Caching (voidlock-kaotq)", () => {
     loot: [],
     mines: [],
     turrets: [],
-  });
+    };
+    markCellVisible(state, 0, 0);
+    markCellDiscovered(state, 0, 1);
+    return state;
+  };
 
   it("should draw floor on offscreen canvas first time, and draw cached offscreen canvas second time", () => {
     const mainCtx = {

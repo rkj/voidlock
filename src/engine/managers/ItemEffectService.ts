@@ -9,7 +9,7 @@ import {
 import type { ItemEffectHandler } from "@src/engine/interfaces/IDirector";
 import { ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
-import { VisibilityUtils } from "@src/shared/utils/VisibilityUtils";
+import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 export class ItemEffectService implements ItemEffectHandler {
   public handleUseItem(state: GameState, cmd: UseItemCommand): void {
@@ -115,7 +115,7 @@ export class ItemEffectService implements ItemEffectHandler {
     const ty = Math.floor(targetPos.y + dy);
     if (tx < 0 || tx >= state.map.width || ty < 0 || ty >= state.map.height) return;
 
-    VisibilityUtils.markCellDiscovered(state, tx, ty);
+    markCellDiscovered(state, tx, ty);
   }
 
   private handleMine(state: GameState, cmd: UseItemCommand): void {

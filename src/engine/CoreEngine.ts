@@ -36,7 +36,7 @@ import { TurretManager } from "./managers/TurretManager";
 import { CommandHandler } from "./managers/CommandHandler";
 import { LootManager } from "./managers/LootManager";
 import { UnitSpawner } from "./managers/UnitSpawner";
-import { VisibilityUtils } from "@src/shared/utils/VisibilityUtils";
+import { markCellDiscovered, rehydrateGridState } from "@src/shared/VisibilityUtils";
 import { MovementManager } from "./managers/MovementManager";
 
 export class CoreEngine {
@@ -187,8 +187,6 @@ export class CoreEngine {
       loot: [],
       mines: [],
       turrets: [],
-      visibleCells: [],
-      discoveredCells: [],
       gridState: new Uint8Array(p.map.width * p.map.height),
       objectives: [],
       stats: {
@@ -330,13 +328,11 @@ export class CoreEngine {
       mines: snapshot.mines.map((m) => ({ ...m })),
       turrets: snapshot.turrets.map((t) => ({ ...t })),
       objectives: snapshot.objectives.map((o) => ({ ...o })),
-      visibleCells: [...snapshot.visibleCells],
-      visibleCellsSet: snapshot.visibleCellsSet ? new Set(snapshot.visibleCellsSet) : undefined,
-      discoveredCells: [...snapshot.discoveredCells],
-      discoveredCellsSet: snapshot.discoveredCellsSet ? new Set(snapshot.discoveredCellsSet) : undefined,
-      gridState: snapshot.gridState
-        ? new Uint8Array(snapshot.gridState)
-        : undefined,
+      gridState: rehydrateGridState(
+        snapshot,
+        snapshot.map.width,
+        snapshot.map.height,
+      ),
       map: {
         ...snapshot.map,
         // Restore authoritative static data if snapshot omitted it (ADR 0032)
@@ -421,11 +417,7 @@ export class CoreEngine {
       turrets: this.pruneByVisibility(state.turrets, state, shouldPrune, 1),
       attackEvents: state.attackEvents ? [...state.attackEvents] : [],
       objectives: [...state.objectives],
-      visibleCells: [...state.visibleCells],
-      visibleCellsSet: state.visibleCellsSet ? new Set(state.visibleCellsSet) : undefined,
-      discoveredCells: [...state.discoveredCells],
-      discoveredCellsSet: state.discoveredCellsSet ? new Set(state.discoveredCellsSet) : undefined,
-      gridState: state.gridState ? new Uint8Array(state.gridState) : undefined,
+      gridState: new Uint8Array(state.gridState),
 
       rngState: this.prng.getSeed(),
       directorState: this.director.getState(),
@@ -703,11 +695,7 @@ export class CoreEngine {
       })),
       attackEvents: state.attackEvents ? state.attackEvents.map((ae) => ({ ...ae })) : [],
       objectives: state.objectives.map((o) => ({ ...o })),
-      visibleCells: [...state.visibleCells],
-      visibleCellsSet: state.visibleCellsSet ? new Set(state.visibleCellsSet) : undefined,
-      discoveredCells: [...state.discoveredCells],
-      discoveredCellsSet: state.discoveredCellsSet ? new Set(state.discoveredCellsSet) : undefined,
-      gridState: state.gridState ? new Uint8Array(state.gridState) : undefined,
+      gridState: new Uint8Array(state.gridState),
       stats: { ...state.stats },
       settings: { ...state.settings },
       squadInventory: { ...state.squadInventory },
@@ -734,7 +722,7 @@ export class CoreEngine {
       const x = parseInt(xStr, 10);
       const y = parseInt(yStr, 10);
       if (!isNaN(x) && !isNaN(y)) {
-        VisibilityUtils.markCellDiscovered(this.state, x, y);
+        markCellDiscovered(this.state, x, y);
       }
     }
   }

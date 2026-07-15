@@ -4,7 +4,7 @@ import type { LineOfSight } from "@src/engine/LineOfSight";
 import { DoorManager } from "./DoorManager";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
-import { VisibilityUtils } from "@src/shared/utils/VisibilityUtils";
+import { ensureGridState, markCellDiscovered, VISIBLE_BIT } from "@src/shared/VisibilityUtils";
 
 interface UnitVisibilityCache {
   lastX: number;
@@ -27,35 +27,11 @@ export class VisibilityManager {
     const height = state.map.height;
     const size = width * height;
 
-    if (state.gridState?.length !== size) {
-      state.gridState = new Uint8Array(size);
-    }
-    const gridState = state.gridState;
-
-    // Sync back from discoveredCells if it was manually mutated (for tests)
-    // We check length to see if something was added manually
-    let bitsetDiscoveredCount = 0;
-    for (let i = 0; i < size; i++) {
-      if (gridState[i] & 2) bitsetDiscoveredCount++;
-    }
-
-    if (
-      state.discoveredCells &&
-      state.discoveredCells.length > bitsetDiscoveredCount
-    ) {
-      state.discoveredCells.forEach((key) => {
-        const parts = key.split(",");
-        const x = parseInt(parts[0]);
-        const y = parseInt(parts[1]);
-        if (x >= 0 && x < width && y >= 0 && y < height) {
-          gridState[y * width + x] |= 2; // bit 1: discovered
-        }
-      });
-    }
+    const gridState = ensureGridState(state);
 
     // Reset current visibility (bit 0)
     for (let i = 0; i < size; i++) {
-      gridState[i] &= ~1;
+      gridState[i] &= ~VISIBLE_BIT;
     }
 
     const currentDoorsVersion = doorManager ? doorManager.doorsVersion : -1;
@@ -100,21 +76,6 @@ export class VisibilityManager {
       }
     });
 
-    // Still populate string arrays for now to avoid breaking renderer/tests
-    // We can optimize this by only doing it if a flag is set, or just migrating the renderer.
-    const visibleArr: string[] = [];
-    const discoveredArr: string[] = [];
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const val = state.gridState[y * width + x];
-        if (val & 1) visibleArr.push(`${x},${y}`);
-        if (val & 2) discoveredArr.push(`${x},${y}`);
-      }
-    }
-    state.visibleCells = visibleArr;
-    state.discoveredCells = discoveredArr;
-    state.visibleCellsSet = new Set(visibleArr);
-    state.discoveredCellsSet = new Set(discoveredArr);
   }
 
   public revealSpawnArea(state: GameState): void {
@@ -130,14 +91,14 @@ export class VisibilityManager {
     if (spawnRoomIds.size > 0) {
       map.cells.forEach((cell) => {
         if (cell.roomId && spawnRoomIds.has(cell.roomId)) {
-          VisibilityUtils.markCellDiscovered(state, cell.x, cell.y);
+          markCellDiscovered(state, cell.x, cell.y);
         }
       });
     } else {
       // Fallback: just reveal the specific spawn points if no rooms
       MapUtils.getSquadSpawns(map).forEach((sp) => {
         const cell = MathUtils.toCellCoord(sp);
-        VisibilityUtils.markCellDiscovered(state, cell.x, cell.y);
+        markCellDiscovered(state, cell.x, cell.y);
       });
     }
   }
@@ -146,7 +107,7 @@ export class VisibilityManager {
     state.units.forEach((u) => {
       if (u.archetypeId === "vip") {
         const cell = MathUtils.toCellCoord(u.pos);
-        VisibilityUtils.markCellDiscovered(state, cell.x, cell.y);
+        markCellDiscovered(state, cell.x, cell.y);
       }
     });
   }

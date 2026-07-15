@@ -6,6 +6,7 @@ import {
   MapDefinition,
   UseItemCommand,
 } from "@src/shared/types";
+import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("Scanner Item Regression", () => {
   const mockMap: MapDefinition = {
@@ -45,16 +46,15 @@ describe("Scanner Item Regression", () => {
       target,
     };
 
-    const targetKey = `${target.x},${target.y}`;
-    expect(engine.getState().discoveredCells).not.toContain(targetKey);
+    expect(isCellDiscovered(engine.getState(), target.x, target.y)).toBe(false);
 
     engine.applyCommand(cmd);
 
     const state = engine.getState();
     expect(state.squadInventory["scanner"]).toBe(0);
-    expect(state.discoveredCells).toContain(targetKey);
+    expect(isCellDiscovered(state, target.x, target.y)).toBe(true);
     // Check some points in radius
-    expect(state.discoveredCells).toContain(`${target.x + 3},${target.y}`);
-    expect(state.discoveredCells).not.toContain(`${target.x + 6},${target.y}`);
+    expect(isCellDiscovered(state, target.x + 3, target.y)).toBe(true);
+    expect(isCellDiscovered(state, target.x + 6, target.y)).toBe(false);
   });
 });

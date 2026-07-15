@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
 import { GameState, CellType, EngineMode, MissionType } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("Renderer Replay Missing Map Repro (voidlock-0u4r)", () => {
   let canvas: HTMLCanvasElement;
@@ -81,8 +82,7 @@ describe("Renderer Replay Missing Map Repro (voidlock-0u4r)", () => {
       seed: 123,
       units: [],
       enemies: [],
-      visibleCells: [],
-      discoveredCells: [],
+      gridState: new Uint8Array(5 * 5),
       map: {
         width: 5,
         height: 5,
@@ -115,8 +115,10 @@ describe("Renderer Replay Missing Map Repro (voidlock-0u4r)", () => {
         // @ts-ignore
         walls: [{ id: "w1", p1: { x: 0, y: 0 }, p2: { x: 1, y: 0 }, type: "Wall" as any }],
       },
-      discoveredCells: ["0,0", "1,0"],
+      gridState: new Uint8Array(2 * 2),
     });
+    markCellDiscovered(state, 0, 0);
+    markCellDiscovered(state, 1, 0);
 
     renderer.render(state);
     

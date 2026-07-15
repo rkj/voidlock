@@ -15,6 +15,7 @@ import type { IDirector } from "@src/engine/interfaces/IDirector";
 import {
   isCellVisible,
   isCellDiscovered,
+  getVisibleCellKeys,
 } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
@@ -92,7 +93,7 @@ function refreshPlan(unit: Unit, state: GameState): void {
 function getVisibleItemsFromGrid(ctx: ActionContext): VisibleItem[] {
   const { unit: _unit, state, context } = ctx;
   if (context.itemGrid) {
-    return context.itemGrid.queryByKeys(state.visibleCells || []);
+    return context.itemGrid.queryByKeys(getVisibleCellKeys(state));
   }
 
   const lootItems: VisibleItem[] = (state.loot || []).map((l) => ({

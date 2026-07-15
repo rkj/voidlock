@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { CommandType, GameState, UnitState, CellType } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("MenuConfig New Commands", () => {
   let controller: MenuController;
@@ -40,13 +41,13 @@ describe("MenuConfig New Commands", () => {
         } as any,
       ],
       enemies: [],
-      visibleCells: ["0,0", "5,5"],
-      discoveredCells: ["0,0", "5,5"],
       objectives: [],
       loot: [],
       squadInventory: {},
       status: "Playing",
     });
+    markCellVisible(mockState, 0, 0);
+    markCellVisible(mockState, 5, 5);
   });
 
   it("should have PICKUP in ACTION_SELECT", () => {

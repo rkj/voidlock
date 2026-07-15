@@ -7,6 +7,7 @@ import {
   UnitStyle,
 } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 import { Icons } from "@src/renderer/Icons";
 
 // Mock HTMLCanvasElement
@@ -71,8 +72,7 @@ describe("Renderer Regression: LTH3 Redundant Objective Marker", () => {
     map: mockMap,
     units: [],
     enemies: [],
-    visibleCells: ["1,1"],
-    discoveredCells: ["1,1"],
+    gridState: new Uint8Array(2 * 2),
     objectives: [
       {
         id: "obj1",
@@ -98,6 +98,8 @@ describe("Renderer Regression: LTH3 Redundant Objective Marker", () => {
     },
     status: "Playing",
   });
+
+  markCellVisible(mockGameState, 1, 1);
 
   beforeEach(() => {
     vi.clearAllMocks();

@@ -10,6 +10,7 @@ import {
   EngineMode,
   MissionType,
 } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Renderer Stale Graph Regression (voidlock-weyd)", () => {
   let canvas: HTMLCanvasElement;
@@ -83,8 +84,7 @@ describe("Renderer Stale Graph Regression (voidlock-weyd)", () => {
       },
       units: [],
       enemies: [],
-      visibleCells: ["1,0", "2,0"],
-      discoveredCells: ["1,0", "2,0"],
+      gridState: new Uint8Array(3 * 1),
       objectives: [],
       stats: {
         threatLevel: 0,
@@ -110,6 +110,8 @@ describe("Renderer Stale Graph Regression (voidlock-weyd)", () => {
       mines: [],
       turrets: [],
     };
+    markCellVisible(state1, 1, 0);
+    markCellVisible(state1, 2, 0);
 
     renderer.render(state1);
 

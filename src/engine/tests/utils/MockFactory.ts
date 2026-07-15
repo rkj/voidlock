@@ -53,8 +53,7 @@ export function createMockGameState(
     },
     units: [],
     enemies: [],
-    visibleCells: [],
-    discoveredCells: [],
+    gridState: new Uint8Array(100),
     objectives: [],
     stats: {
       threatLevel: 0,

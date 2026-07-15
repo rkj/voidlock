@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, CellType } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Regression voidlock-053u: Escort Target Validity", () => {
   let controller: MenuController;
@@ -49,13 +50,14 @@ describe("Regression voidlock-053u: Escort Target Validity", () => {
         } as any,
       ],
       enemies: [],
-      visibleCells: ["0,0", "1,1", "2,2"],
-      discoveredCells: ["0,0", "1,1", "2,2"],
       objectives: [],
       loot: [],
       squadInventory: {},
       status: "Playing",
     });
+    markCellVisible(mockState, 0, 0);
+    markCellVisible(mockState, 1, 1);
+    markCellVisible(mockState, 2, 2);
   });
 
   it("should only show VIPs and Artifact Carriers in TARGET_SELECT for ESCORT", () => {

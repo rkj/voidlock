@@ -8,6 +8,7 @@ import {
   SquadConfig,
   AIProfile,
 } from "@src/shared/types";
+import { ensureGridState, markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("Coordinated Exploration", () => {
   let engine: CoreEngine;
@@ -127,7 +128,10 @@ describe("Coordinated Exploration", () => {
     // Undiscovered: (0,0) and (4,0)
     // Both are at distance 2 from center.
     const internalEngine = engine as unknown as { state: GameState };
-    internalEngine.state.discoveredCells = ["1,0", "2,0", "3,0"];
+    ensureGridState(internalEngine.state).fill(0);
+    markCellDiscovered(internalEngine.state, 1, 0);
+    markCellDiscovered(internalEngine.state, 2, 0);
+    markCellDiscovered(internalEngine.state, 3, 0);
 
     // Run update.
     engine.update(100);

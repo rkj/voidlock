@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, MissionType, BoundaryType } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Regression - Overwatch Intersections with Doors", () => {
   let controller: MenuController;
@@ -38,8 +39,7 @@ describe("Regression - Overwatch Intersections with Doors", () => {
       },
       units: [],
       enemies: [],
-      visibleCells: ["1,1", "0,1", "2,1", "1,0"],
-      discoveredCells: ["1,1", "0,1", "2,1", "1,0"],
+      gridState: new Uint8Array(10 * 10),
       objectives: [],
       loot: [],
       mines: [],
@@ -55,6 +55,9 @@ describe("Regression - Overwatch Intersections with Doors", () => {
       settings: {} as any,
       squadInventory: {},
     };
+    for (const [x, y] of [[1, 1], [0, 1], [2, 1], [1, 0]]) {
+      markCellVisible(fullState, x, y);
+    }
 
     controller.update(fullState);
 
@@ -94,8 +97,7 @@ describe("Regression - Overwatch Intersections with Doors", () => {
       },
       units: [],
       enemies: [],
-      visibleCells: ["1,1", "0,1"],
-      discoveredCells: ["1,1", "0,1"],
+      gridState: new Uint8Array(10 * 10),
       objectives: [],
       loot: [],
       mines: [],
@@ -111,6 +113,8 @@ describe("Regression - Overwatch Intersections with Doors", () => {
       settings: {} as any,
       squadInventory: {},
     };
+    markCellVisible(fullState, 1, 1);
+    markCellVisible(fullState, 0, 1);
 
     controller.update(fullState);
 

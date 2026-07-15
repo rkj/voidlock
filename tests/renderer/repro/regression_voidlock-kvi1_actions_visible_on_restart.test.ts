@@ -45,8 +45,7 @@ describe("HUDManager Regression kvi1", () => {
       }),
     ],
     enemies: [],
-    visibleCells: [],
-    discoveredCells: [],
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
   });
 

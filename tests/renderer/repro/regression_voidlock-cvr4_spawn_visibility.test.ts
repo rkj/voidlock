@@ -56,8 +56,7 @@ describe("Regression voidlock-cvr4: Spawn Point Visibility", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         spawnPoints: [{ id: "sp1", pos: { x: 5, y: 5 }, radius: 1 }],
       },
-      visibleCells: [],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);

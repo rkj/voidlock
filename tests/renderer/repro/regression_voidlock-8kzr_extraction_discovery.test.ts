@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, MissionType } from "@src/shared/types";
+import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("MenuController - Extraction Discovery Regression", () => {
   let controller: MenuController;
@@ -19,8 +20,7 @@ describe("MenuController - Extraction Discovery Regression", () => {
       { id: "u1", pos: { x: 0.5, y: 0.5 }, state: UnitState.Idle } as any,
     ],
     enemies: [],
-    visibleCells: [],
-    discoveredCells: [],
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
     loot: [],
     mines: [],
@@ -55,7 +55,7 @@ describe("MenuController - Extraction Discovery Regression", () => {
   });
 
   it("should disable Extract option when extraction point is not discovered", () => {
-    // Extraction point is at (5, 5), and discoveredCells is empty
+    // Extraction point is at (5, 5), and nothing is discovered in gridState
     const state = controller.getRenderableState(mockState);
     const extractOption = state.options.find((o) =>
       o.label.includes("Extract"),
@@ -69,8 +69,9 @@ describe("MenuController - Extraction Discovery Regression", () => {
   it("should enable Extract option when extraction point is discovered", () => {
     const discoveredState = {
       ...mockState,
-      discoveredCells: ["5,5"],
+      gridState: new Uint8Array(10 * 10),
     };
+    markCellDiscovered(discoveredState, 5, 5);
     const state = controller.getRenderableState(discoveredState);
     const extractOption = state.options.find((o) =>
       o.label.includes("Extract"),

@@ -23,7 +23,7 @@ import { ItemDistributionService } from "./ItemDistributionService";
 import { UnitStateManager } from "./UnitStateManager";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 import type { AIContext } from "@src/engine/interfaces/AIContext";
-import { isCellVisible } from "@src/shared/VisibilityUtils";
+import { isCellVisible, countDiscoveredCells } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import { MOVEMENT } from "@src/engine/config/GameConstants";
@@ -180,8 +180,7 @@ export class UnitManager {
     const { state, dt, doors, prng, lootManager, director } = params;
 
     // 0. Update global tracking for invalidation triggers (ADR 0056)
-    const discoveredCells = state.discoveredCells || [];
-    const discoveredCount = discoveredCells.length;
+    const discoveredCount = countDiscoveredCells(state);
     const areaRevealed = this.lastDiscoveredCellsCount > 0 && discoveredCount > this.lastDiscoveredCellsCount;
     this.lastDiscoveredCellsCount = discoveredCount;
 

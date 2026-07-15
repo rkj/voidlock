@@ -5,6 +5,7 @@ import {
   createMockUnit,
   createMockGameState,
 } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 // Mock Image
 class MockImage {
@@ -97,9 +98,9 @@ describe("Layer Rendering Order", () => {
         }),
       ],
       loot: [{ id: "l1", itemId: "medkit", pos: { x: 0, y: 0 } }],
-      visibleCells: ["0,0"],
-      discoveredCells: ["0,0"],
+      gridState: new Uint8Array(2 * 2),
     });
+    markCellVisible(gameState, 0, 0);
 
     renderer.render(gameState);
 

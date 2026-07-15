@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import { MapDefinition, SquadConfig, EngineMode } from "@src/shared/types";
+import { rehydrateGridState } from "@src/shared/VisibilityUtils";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -41,8 +42,7 @@ describe("Invincible Combat Repro (voidlock-zkhz)", () => {
     state.t = currentState.t;
     state.units = JSON.parse(JSON.stringify(currentState.units));
     state.enemies = JSON.parse(JSON.stringify(currentState.enemies));
-    state.visibleCells = currentState.visibleCells;
-    state.discoveredCells = currentState.discoveredCells;
+    state.gridState = rehydrateGridState(currentState, map.width, map.height);
     state.objectives = JSON.parse(JSON.stringify(currentState.objectives));
     state.stats = JSON.parse(JSON.stringify(currentState.stats));
 

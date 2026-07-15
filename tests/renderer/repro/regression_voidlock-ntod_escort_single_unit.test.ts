@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, CellType } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Regression NTOD: Escort option for single unit", () => {
   let controller: MenuController;
@@ -32,13 +33,12 @@ describe("Regression NTOD: Escort option for single unit", () => {
         } as any,
       ],
       enemies: [],
-      visibleCells: ["0,0"],
-      discoveredCells: ["0,0"],
       objectives: [],
       loot: [],
       squadInventory: {},
       status: "Playing",
     });
+    markCellVisible(mockState, 0, 0);
   });
 
   it("should disable Escort option in ORDERS_SELECT if only one unit is present", () => {

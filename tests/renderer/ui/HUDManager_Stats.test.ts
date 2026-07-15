@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { HUDManager } from "@src/renderer/ui/HUDManager";
 import { GameState, UnitState, MissionType, AIProfile, EnemyType } from "@src/shared/types";
 import { setLocale } from "@src/renderer/i18n";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("HUDManager Stats & Hostile Contact Intel", () => {
   let hud: HUDManager;
@@ -48,7 +49,7 @@ describe("HUDManager Stats & Hostile Contact Intel", () => {
       },
     ],
     enemies: [],
-    visibleCells: ["1,1"],
+    gridState: new Uint8Array(10 * 10),
     map: {
       width: 10,
       height: 10,
@@ -77,6 +78,8 @@ describe("HUDManager Stats & Hostile Contact Intel", () => {
     },
     commandLog: [],
   };
+
+  markCellVisible(mockState, 1, 1);
 
   beforeEach(() => {
     setLocale("en-standard");
@@ -131,7 +134,7 @@ describe("HUDManager Stats & Hostile Contact Intel", () => {
   it("should display hostile contact intel for visible enemies", () => {
     const stateWithEnemies: GameState = {
       ...mockState,
-      visibleCells: ["1,1", "5,5"],
+      gridState: new Uint8Array(mockState.gridState!),
       enemies: [
         {
           id: "e1",
@@ -148,6 +151,7 @@ describe("HUDManager Stats & Hostile Contact Intel", () => {
         } as any
       ]
     };
+    markCellVisible(stateWithEnemies, 5, 5);
 
     hud.update(stateWithEnemies, null);
 

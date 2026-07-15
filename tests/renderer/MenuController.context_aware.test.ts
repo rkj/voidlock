@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("MenuController Context Awareness", () => {
   let controller: MenuController;
@@ -18,8 +19,6 @@ describe("MenuController Context Awareness", () => {
       map: { width: 10, height: 10, cells: [] },
       units: [{ id: "u1", state: UnitState.Idle } as any],
       enemies: [],
-      visibleCells: [],
-      discoveredCells: [],
       objectives: [],
       stats: {
         threatLevel: 0,
@@ -52,7 +51,7 @@ describe("MenuController Context Awareness", () => {
 
   it("should show extraction point in target select when discovered", () => {
     mockState.map.extraction = { x: 5, y: 5 };
-    mockState.discoveredCells = ["5,5"];
+    markCellDiscovered(mockState, 5, 5);
 
     // Navigate to MOVE TO ROOM
     controller.handleMenuInput("1", mockState); // ORDERS
@@ -68,7 +67,7 @@ describe("MenuController Context Awareness", () => {
 
   it("should NOT show extraction point in target select when NOT discovered", () => {
     mockState.map.extraction = { x: 5, y: 5 };
-    mockState.discoveredCells = ["0,0"];
+    markCellDiscovered(mockState, 0, 0);
 
     // Navigate to MOVE TO ROOM
     controller.handleMenuInput("1", mockState); // ORDERS

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { ObjectiveBehavior } from "@src/engine/ai/behaviors/ObjectiveBehavior";
 import { PRNG } from "@src/shared/PRNG";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 import { Unit, GameState, UnitState, CommandType } from "@src/shared/types";
 
 describe("ObjectiveBehavior", () => {
@@ -53,8 +54,6 @@ describe("ObjectiveBehavior", () => {
       loot: [],
       mines: [],
       turrets: [],
-      visibleCells: ["0,0"],
-      discoveredCells: ["0,0"],
       gridState: new Uint8Array(6),
       objectives: [
         {
@@ -86,6 +85,8 @@ describe("ObjectiveBehavior", () => {
       },
       squadInventory: {},
     } as any;
+
+    markCellVisible(state, 0, 0);
 
     const context: any = {
       agentControlEnabled: true,

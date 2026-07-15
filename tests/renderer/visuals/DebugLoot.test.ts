@@ -3,6 +3,7 @@ import { MapEntityLayer } from "@src/renderer/visuals/MapEntityLayer";
 import { SharedRendererState } from "@src/renderer/visuals/SharedRendererState";
 import { GameState, CellType, UnitStyle } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 // Mock Image
 class MockImage {
@@ -70,8 +71,7 @@ describe("DebugLoot Rendering", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
       },
       loot: [{ id: "loot-1", pos: { x: 5, y: 5 }, itemId: "scrap_crate" }],
-      visibleCells: [],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
       settings: {
         debugOverlayEnabled: false,
         debugSnapshots: false,
@@ -92,8 +92,7 @@ describe("DebugLoot Rendering", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
       },
       loot: [{ id: "loot-1", pos: { x: 5, y: 5 }, itemId: "scrap_crate" }],
-      visibleCells: [],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
       settings: {
         debugOverlayEnabled: true,
         debugSnapshots: false,
@@ -122,13 +121,13 @@ describe("DebugLoot Rendering", () => {
           visible: false,
         },
       ],
-      visibleCells: [],
-      discoveredCells: ["5,5"],
+      gridState: new Uint8Array(10 * 10),
       settings: {
         debugOverlayEnabled: true,
         debugSnapshots: false,
       } as any,
     });
+    markCellDiscovered(gameState, 5, 5);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 

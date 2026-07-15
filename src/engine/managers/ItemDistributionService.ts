@@ -6,6 +6,7 @@ import {
   UnitState,
 } from "@src/shared/types";
 import { SpatialGrid } from "@src/shared/utils/SpatialGrid";
+import { getVisibleCellKeys } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import type { VisibleItem } from "@src/engine/interfaces/AIContext";
@@ -120,7 +121,7 @@ export class ItemDistributionService {
   private getVisibleItems(state: GameState): VisibleItem[] {
     // Query items in visible cells
     const visibleItemsFromGrid = this.itemGrid.queryByKeys(
-      state.visibleCells || [],
+      getVisibleCellKeys(state),
     );
 
     // Include objectives that are marked as visible even if not in a currently visible cell

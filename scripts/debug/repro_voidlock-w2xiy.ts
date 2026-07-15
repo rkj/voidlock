@@ -26,8 +26,7 @@ const state: Partial<GameState> = {
     map: mockMap as any,
     units: [],
     enemies: [],
-    visibleCells: [],
-    discoveredCells: [],
+    gridState: new Uint8Array(100),
     objectives: [],
     stats: {
         aliensKilled: 0,

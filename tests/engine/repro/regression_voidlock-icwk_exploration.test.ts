@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { UnitState, SquadConfig, AIProfile } from "@src/shared/types";
+import { countDiscoveredCells } from "@src/shared/VisibilityUtils";
 
 describe("Exploration Efficiency Regression (ICWK)", () => {
   const seed = 123;
@@ -70,12 +71,12 @@ describe("Exploration Efficiency Regression (ICWK)", () => {
     for (let t = 0; t < maxTicks; t++) {
       engine.update(dt);
       const state = engine.getState();
-      if (state.discoveredCells.length >= totalFloorCount) {
+      if (countDiscoveredCells(state) >= totalFloorCount) {
         break;
       }
     }
 
-    const discoveredCount = engine.getState().discoveredCells.length;
+    const discoveredCount = countDiscoveredCells(engine.getState());
     expect(discoveredCount).toBe(totalFloorCount);
   });
 });

@@ -1,5 +1,6 @@
 import type { GameState, Vector2 } from "@src/shared/types";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { getDiscoveredCellKeys } from "@src/shared/VisibilityUtils";
 
 /**
  * Encapsulates the logic for tracking discovered rooms and maintaining a stable discovery order.
@@ -63,17 +64,15 @@ export class RoomDiscoveryManager {
       });
     }
 
-    if (gameState.discoveredCells) {
-      gameState.discoveredCells.forEach((cellKey) => {
-        const roomId = this.cellToRoomId.get(cellKey);
-        if (
-          roomId &&
-          roomId.startsWith("room") &&
-          !this.discoveredRoomOrder.includes(roomId)
-        ) {
-          this.discoveredRoomOrder.push(roomId);
-        }
-      });
-    }
+    getDiscoveredCellKeys(gameState).forEach((cellKey) => {
+      const roomId = this.cellToRoomId.get(cellKey);
+      if (
+        roomId &&
+        roomId.startsWith("room") &&
+        !this.discoveredRoomOrder.includes(roomId)
+      ) {
+        this.discoveredRoomOrder.push(roomId);
+      }
+    });
   }
 }

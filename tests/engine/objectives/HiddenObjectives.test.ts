@@ -8,6 +8,7 @@ import {
   Cell,
   GameState,
 } from "@src/shared/types";
+import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("Hidden Objectives", () => {
   let engine: CoreEngine;
@@ -79,7 +80,7 @@ describe("Hidden Objectives", () => {
     const obj = state.objectives[0];
 
     // (9,9) is not discovered.
-    expect(state.discoveredCells).not.toContain("9,9");
+    expect(isCellDiscovered(state, 9, 9)).toBe(false);
     expect(obj.visible).toBeFalsy();
 
     // Teleport unit close to objective (8,8)
@@ -94,7 +95,7 @@ describe("Hidden Objectives", () => {
     const objRevealed = state.objectives[0];
 
     // (9,9) should be discovered
-    expect(state.discoveredCells).toContain("9,9");
+    expect(isCellDiscovered(state, 9, 9)).toBe(true);
     expect(objRevealed.visible).toBe(true);
   });
 });

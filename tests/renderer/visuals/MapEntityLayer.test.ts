@@ -4,6 +4,7 @@ import { SharedRendererState } from "@src/renderer/visuals/SharedRendererState";
 import { AssetManager } from "@src/renderer/visuals/AssetManager";
 import { GameState, CellType, UnitStyle } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible, markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 // Mock Image
 class MockImage {
@@ -69,8 +70,7 @@ describe("MapEntityLayer", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         extraction: { x: 5, y: 5 },
       },
-      visibleCells: [],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
@@ -91,9 +91,9 @@ describe("MapEntityLayer", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         extraction: { x: 5, y: 5 },
       },
-      visibleCells: [],
-      discoveredCells: ["5,5"],
+      gridState: new Uint8Array(10 * 10),
     });
+    markCellDiscovered(gameState, 5, 5);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -113,9 +113,9 @@ describe("MapEntityLayer", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         extraction: { x: 5, y: 5 },
       },
-      visibleCells: ["5,5"],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -135,8 +135,7 @@ describe("MapEntityLayer", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         extraction: { x: 5, y: 5 },
       },
-      visibleCells: [],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
       settings: {
         debugOverlayEnabled: true,
         debugSnapshots: false,
@@ -163,9 +162,9 @@ describe("MapEntityLayer", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
       },
       loot: [{ id: "loot-1", pos: { x: 5, y: 5 }, itemId: "scrap_crate" }],
-      visibleCells: ["5,5"],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -193,9 +192,10 @@ describe("MapEntityLayer", () => {
         { id: "l1", pos: { x: 5, y: 5 }, itemId: "scrap_crate" },
         { id: "l2", pos: { x: 6, y: 6 }, itemId: "medkit" },
       ],
-      visibleCells: ["5,5", "6,6"],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
+    markCellVisible(gameState, 5, 5);
+    markCellVisible(gameState, 6, 6);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -230,9 +230,9 @@ describe("MapEntityLayer", () => {
           visible: true,
         },
       ],
-      visibleCells: ["5,5"],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -263,9 +263,9 @@ describe("MapEntityLayer", () => {
           visible: true,
         },
       ],
-      visibleCells: ["5,5"],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -290,9 +290,9 @@ describe("MapEntityLayer", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         extraction: { x: 5, y: 5 },
       },
-      visibleCells: ["5,5"],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -314,9 +314,9 @@ describe("MapEntityLayer", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         extraction: { x: 5, y: 5 },
       },
-      visibleCells: ["5,5"],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -339,9 +339,9 @@ describe("MapEntityLayer", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         spawnPoints: [{ id: "sp1", pos: { x: 5, y: 5 }, radius: 1 }],
       },
-      visibleCells: ["5,5"],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -363,9 +363,9 @@ describe("MapEntityLayer", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         spawnPoints: [{ id: "sp1", pos: { x: 5, y: 5 }, radius: 1 }],
       },
-      visibleCells: ["5,5"],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, MissionType } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Regression voidlock-gzlu - Stuck Overlay on Back", () => {
   let controller: MenuController;
@@ -27,8 +28,7 @@ describe("Regression voidlock-gzlu - Stuck Overlay on Back", () => {
         } as any,
       ],
       enemies: [],
-      visibleCells: ["5,5"],
-      discoveredCells: ["5,5"],
+      gridState: new Uint8Array(10 * 10),
       objectives: [],
       loot: [],
       mines: [],
@@ -56,6 +56,7 @@ describe("Regression voidlock-gzlu - Stuck Overlay on Back", () => {
         mine: 1,
       },
     };
+    markCellVisible(mockState, 5, 5);
     mockClient = {
       applyCommand: vi.fn(),
     };

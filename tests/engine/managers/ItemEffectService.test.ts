@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { ItemEffectService } from "@src/engine/managers/ItemEffectService";
 import { GameState, MissionType, EnemyType, UseItemCommand, UnitState } from "@src/shared/types";
 import { ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
-import { MathUtils } from "@src/shared/utils/MathUtils";
+import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("ItemEffectService", () => {
   let service: ItemEffectService;
@@ -25,13 +25,11 @@ describe("ItemEffectService", () => {
       ],
       mines: [],
       turrets: [],
-      discoveredCells: [],
       gridState: new Uint8Array(100),
       stats: { threatLevel: 0, aliensKilled: 0, elitesKilled: 0, scrapGained: 0, casualties: 0 },
       settings: { isPaused: false, timeScale: 1 } as any,
       squadInventory: {},
       loot: [],
-      visibleCells: [],
       objectives: [],
     };
   });
@@ -180,9 +178,8 @@ describe("ItemEffectService", () => {
       };
       service.handleUseItem(state, cmd);
       
-      const key = MathUtils.cellKey({ x: 5, y: 5 });
-      expect(state.discoveredCells).toContain(key);
-      expect(state.gridState![5 * state.map.width + 5] & 2).toBe(2);
+      expect(isCellDiscovered(state, 5, 5)).toBe(true);
+      expect(state.gridState[5 * state.map.width + 5] & 2).toBe(2);
     });
   });
 

@@ -4,6 +4,7 @@ import { SharedRendererState } from "@src/renderer/visuals/SharedRendererState";
 import { AssetManager } from "@src/renderer/visuals/AssetManager";
 import { UnitStyle } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 // Mock Image
 class MockImage {
@@ -86,8 +87,8 @@ describe("MapEntityLayer Visual Styles", () => {
       const gameState = createMockGameState({
         map: { width: 10, height: 10, cells: [] },
         loot: [{ id: "l1", pos: { x: 5, y: 5 }, itemId: "scrap_crate" }],
-        visibleCells: ["5,5"],
       });
+      markCellVisible(gameState, 5, 5);
 
       layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -103,8 +104,8 @@ describe("MapEntityLayer Visual Styles", () => {
       const gameState = createMockGameState({
         map: { width: 10, height: 10, cells: [] },
         loot: [{ id: "l2", pos: { x: 6, y: 6 }, itemId: "medkit" }],
-        visibleCells: ["6,6"],
       });
+      markCellVisible(gameState, 6, 6);
 
       layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -128,8 +129,8 @@ describe("MapEntityLayer Visual Styles", () => {
             kind: "Recover",
           },
         ],
-        visibleCells: ["7,7"],
       });
+      markCellVisible(gameState, 7, 7);
 
       layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -158,8 +159,9 @@ describe("MapEntityLayer Visual Styles", () => {
           { id: "l1", pos: { x: 5, y: 5 }, itemId: "scrap_crate" },
           { id: "l2", pos: { x: 6, y: 6 }, itemId: "medkit" },
         ],
-        visibleCells: ["5,5", "6,6"],
       });
+      markCellVisible(gameState, 5, 5);
+      markCellVisible(gameState, 6, 6);
 
       layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 
@@ -190,8 +192,8 @@ describe("MapEntityLayer Visual Styles", () => {
             kind: "Recover",
           },
         ],
-        visibleCells: ["7,7"],
       });
+      markCellVisible(gameState, 7, 7);
 
       layer.draw(mockContext as unknown as CanvasRenderingContext2D, gameState);
 

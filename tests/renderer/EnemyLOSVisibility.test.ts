@@ -7,6 +7,7 @@ import {
   GameState,
   EngineMode,
 } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Enemy LOS Visibility", () => {
   let renderer: Renderer;
@@ -54,10 +55,7 @@ describe("Enemy LOS Visibility", () => {
       },
     ],
     objectives: [],
-    visibleCells: [
-        "1,1", "1,2", "2,1"
-    ],
-    discoveredCells: [],
+    gridState: new Uint8Array(10 * 10),
     loot: [],
     mines: [],
     turrets: [],
@@ -75,6 +73,10 @@ describe("Enemy LOS Visibility", () => {
       debugSnapshots: false,
     },
   } as any;
+
+  markCellVisible(mockGameState, 1, 1);
+  markCellVisible(mockGameState, 1, 2);
+  markCellVisible(mockGameState, 2, 1);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -120,14 +122,15 @@ describe("Enemy LOS Visibility", () => {
     renderer.render(mockGameState);
 
     const renderedTexts = fillTextSpy.mock.calls.map((call) => call[0]);
-    // Enemy at 5,5 is NOT in visibleCells, so it shouldn't render indicator
+    // Enemy at 5,5 is NOT visible, so it shouldn't render indicator
     expect(renderedTexts).not.toContain("A");
 
     // Reveal it
     const visibleState = {
         ...mockGameState,
-        visibleCells: [...mockGameState.visibleCells, "5,5"]
+        gridState: new Uint8Array(mockGameState.gridState!)
     } as any;
+    markCellVisible(visibleState, 5, 5);
 
     renderer.render(visibleState);
     const renderedTextsVisible = fillTextSpy.mock.calls.map((call) => call[0]);

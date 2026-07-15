@@ -7,6 +7,7 @@ import {
   CommandType,
   SquadConfig,
 } from "@src/shared/types";
+import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("Deployment Phase", () => {
   const mockMap: MapDefinition = {
@@ -300,8 +301,8 @@ describe("Deployment Phase", () => {
     const state = engine.getState();
 
     // squadSpawns: (1,1), (2,1), (3,1)
-    expect(state.discoveredCells).toContain("1,1");
-    expect(state.discoveredCells).toContain("2,1");
-    expect(state.discoveredCells).toContain("3,1");
+    expect(isCellDiscovered(state, 1, 1)).toBe(true);
+    expect(isCellDiscovered(state, 2, 1)).toBe(true);
+    expect(isCellDiscovered(state, 3, 1)).toBe(true);
   });
 });

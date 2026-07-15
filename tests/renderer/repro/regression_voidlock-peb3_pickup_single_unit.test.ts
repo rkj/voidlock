@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, CellType } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Regression voidlock-peb3: Restrict PICKUP to single unit", () => {
   let controller: MenuController;
@@ -39,13 +40,13 @@ describe("Regression voidlock-peb3: Restrict PICKUP to single unit", () => {
         } as any,
       ],
       enemies: [],
-      visibleCells: ["0,0", "5,5"],
-      discoveredCells: ["0,0", "5,5"],
       objectives: [],
       loot: [{ id: "loot-1", itemId: "medkit", pos: { x: 5, y: 5 } }],
       squadInventory: {},
       status: "Playing",
     });
+    markCellVisible(mockState, 0, 0);
+    markCellVisible(mockState, 5, 5);
   });
 
   it("should NOT show 'All Units' option when in UNIT_SELECT for PICKUP", () => {

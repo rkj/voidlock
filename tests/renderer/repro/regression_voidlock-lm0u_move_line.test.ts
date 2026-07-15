@@ -5,6 +5,7 @@ import {
   createMockUnit,
   createMockGameState,
 } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 // Mock Image
 class MockImage {
@@ -115,8 +116,7 @@ describe("Renderer Move Line", () => {
         }),
       ],
       enemies: [],
-      visibleCells: ["0,0", "1,0", "2,0", "2,1"],
-      discoveredCells: ["0,0", "1,0", "2,0", "2,1"],
+      gridState: new Uint8Array(10 * 10),
       objectives: [],
       stats: {
         threatLevel: 0,
@@ -127,6 +127,9 @@ describe("Renderer Move Line", () => {
       },
       status: "Playing",
     });
+    for (const [x, y] of [[0, 0], [1, 0], [2, 0], [2, 1]]) {
+      markCellVisible(gameState, x, y);
+    }
 
     renderer.render(gameState);
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, CellType, MissionType } from "@src/shared/types";
+import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("MenuController Room Mapping Regression (09cn)", () => {
   let controller: MenuController;
@@ -19,8 +20,7 @@ describe("MenuController Room Mapping Regression (09cn)", () => {
     },
     units: [{ id: "u1", state: UnitState.Idle } as any],
     enemies: [],
-    visibleCells: [],
-    discoveredCells: [],
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
     loot: [],
     mines: [],
@@ -59,8 +59,9 @@ describe("MenuController Room Mapping Regression (09cn)", () => {
   it("should map rooms to 1, 2, etc. based on discovery order", () => {
     const state1 = {
       ...mockState,
-      discoveredCells: ["5,5"], // Room B discovered first
+      gridState: new Uint8Array(10 * 10),
     };
+    markCellDiscovered(state1, 5, 5); // Room B discovered first
 
     controller.handleMenuInput("1", state1); // Select ORDERS
     controller.handleMenuInput("1", state1); // Select MOVE TO ROOM
@@ -75,8 +76,9 @@ describe("MenuController Room Mapping Regression (09cn)", () => {
 
     const state2 = {
       ...state1,
-      discoveredCells: ["5,5", "1,1"], // Room A discovered second
+      gridState: new Uint8Array(state1.gridState),
     };
+    markCellDiscovered(state2, 1, 1); // Room A discovered second
 
     // Live update check
     renderState = controller.getRenderableState(state2);
@@ -94,9 +96,10 @@ describe("MenuController Room Mapping Regression (09cn)", () => {
       ...mockState,
       map: {
         ...mockState.map,
+        width: 15,
         cells: [],
       },
-      discoveredCells: [],
+      gridState: new Uint8Array(15 * 10),
     };
 
     for (let i = 0; i < 15; i++) {
@@ -107,7 +110,7 @@ describe("MenuController Room Mapping Regression (09cn)", () => {
         type: CellType.Floor,
         roomId,
       });
-      manyRoomsState.discoveredCells.push(`${i},0`);
+      markCellDiscovered(manyRoomsState, i, 0);
     }
 
     controller.handleMenuInput("1", manyRoomsState); // Select ORDERS

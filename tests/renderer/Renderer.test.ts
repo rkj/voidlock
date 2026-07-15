@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
 import { GameState, EnemyType, UnitStyle, CellType, MissionType } from "@src/shared/types";
 import { createMockUnit, createMockEnemy, createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Renderer", () => {
   let canvas: HTMLCanvasElement;
@@ -76,8 +77,7 @@ describe("Renderer", () => {
         },
       }), // Hidden by fog
     ],
-    visibleCells: ["0,0", "1,1", "1,0", "0,1"],
-    discoveredCells: ["0,0", "1,1"],
+    gridState: new Uint8Array(10 * 10),
     // @ts-ignore
     missionStats: {
       aliensKilled: 0,
@@ -87,6 +87,10 @@ describe("Renderer", () => {
     },
     status: "Playing",
   });
+
+  for (const [x, y] of [[0, 0], [1, 1], [1, 0], [0, 1]]) {
+    markCellVisible(mockGameState, x, y);
+  }
 
   let mockThemeManager: any;
   let mockAssetManager: any;

@@ -7,6 +7,7 @@ import {
   MissionType,
   BoundaryType,
 } from "@src/shared/types";
+import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("MenuController Intersection Discovery", () => {
   let controller: MenuController;
@@ -34,8 +35,7 @@ describe("MenuController Intersection Discovery", () => {
     },
     units: [{ id: "u1", state: UnitState.Idle } as any],
     enemies: [],
-    visibleCells: [],
-    discoveredCells: ["1,1"],
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
     loot: [],
     mines: [],
@@ -61,6 +61,7 @@ describe("MenuController Intersection Discovery", () => {
     },
     squadInventory: {},
   };
+  markCellDiscovered(mockState, 1, 1);
 
   beforeEach(() => {
     mockClient = { applyCommand: vi.fn() };

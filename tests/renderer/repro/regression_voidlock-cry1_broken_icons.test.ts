@@ -5,6 +5,7 @@ import { SharedRendererState } from "@src/renderer/visuals/SharedRendererState";
 import { AssetManager } from "@src/renderer/visuals/AssetManager";
 import { GameState, CellType, UnitStyle } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 // NOTE: This test reproduces a bug where icons are missing in TacticalIcons mode.
 // It conflicts with an existing test in `tests/renderer/visuals/MapEntityLayer.test.ts`
@@ -69,9 +70,8 @@ describe("MapEntityLayer Regression (voidlock-cry1)", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         extraction: { x: 5, y: 5 },
       },
-      visibleCells: ["5,5"],
-      discoveredCells: [],
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext, gameState);
 
@@ -89,9 +89,8 @@ describe("MapEntityLayer Regression (voidlock-cry1)", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
       },
       loot: [{ id: "loot-1", pos: { x: 5, y: 5 }, itemId: "scrap_crate" }],
-      visibleCells: ["5,5"],
-      discoveredCells: [],
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext, gameState);
 
@@ -109,9 +108,8 @@ describe("MapEntityLayer Regression (voidlock-cry1)", () => {
         cells: [{ x: 5, y: 5, type: CellType.Floor }],
         spawnPoints: [{ id: "sp-1", pos: { x: 5, y: 5 }, radius: 1 }],
       },
-      visibleCells: ["5,5"],
-      discoveredCells: [],
     });
+    markCellVisible(gameState, 5, 5);
 
     layer.draw(mockContext, gameState);
 

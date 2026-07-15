@@ -3,6 +3,7 @@ import { CombatManager } from "../../../src/engine/managers/CombatManager";
 import { StatsManager } from "../../../src/engine/managers/StatsManager";
 import { LineOfSight } from "../../../src/engine/LineOfSight";
 import { PRNG } from "../../../src/shared/PRNG";
+import { markCellVisible } from "../../../src/shared/VisibilityUtils";
 import { Unit, GameState, UnitState, Enemy } from "../../../src/shared/types";
 
 describe("CombatManager", () => {
@@ -53,9 +54,10 @@ describe("CombatManager", () => {
       t: 1000,
       units: [unit],
       enemies: [enemy],
-      visibleCells: ["1,1", "2,1"],
       map: { width: 10, height: 10, cells: [] },
     } as unknown as GameState;
+    markCellVisible(state, 1, 1);
+    markCellVisible(state, 2, 1);
 
     vi.mocked(mockLos.hasLineOfFire).mockReturnValue(true);
 
@@ -75,9 +77,10 @@ describe("CombatManager", () => {
       t: 1000,
       units: [unit],
       enemies: [enemy],
-      visibleCells: ["1,1", "2,1"],
       map: { width: 10, height: 10, cells: [] },
     } as unknown as GameState;
+    markCellVisible(state, 1, 1);
+    markCellVisible(state, 2, 1);
 
     vi.mocked(mockLos.hasLineOfFire).mockReturnValue(false);
 
@@ -97,9 +100,10 @@ describe("CombatManager", () => {
       t: 1000,
       units: [unit],
       enemies: [enemy],
-      visibleCells: ["1,1", "2,1"],
       map: { width: 10, height: 10, cells: [] },
     } as unknown as GameState;
+    markCellVisible(state, 1, 1);
+    markCellVisible(state, 2, 1);
 
     vi.mocked(mockLos.hasLineOfFire).mockReturnValue(true);
 

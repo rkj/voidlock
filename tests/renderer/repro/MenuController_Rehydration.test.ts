@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, MissionType } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("MenuController Rehydration", () => {
   let controller: MenuController;
@@ -29,8 +30,7 @@ describe("MenuController Rehydration", () => {
       },
       units: [],
       enemies: [],
-      visibleCells: ["0,0"],
-      discoveredCells: ["0,0"],
+      gridState: new Uint8Array(10 * 10),
       objectives: [],
       loot: [],
       mines: [],
@@ -46,6 +46,7 @@ describe("MenuController Rehydration", () => {
       settings: {} as any,
       squadInventory: {},
     };
+    markCellVisible(fullState, 0, 0);
 
     // Update controller with full state to cache it
     controller.update(fullState);

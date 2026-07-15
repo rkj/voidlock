@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
 import { GameState, MapDefinition, CellType, Door } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 // Mock HTMLCanvasElement
 const mockCanvas = {
@@ -94,8 +95,7 @@ describe("Renderer Door Drawing", () => {
       map,
       units: [],
       enemies: [],
-      visibleCells: ["0,0", "1,0"],
-      discoveredCells: ["0,0", "1,0"],
+      gridState: new Uint8Array(2 * 1),
       objectives: [],
       stats: {
         threatLevel: 0,
@@ -106,6 +106,8 @@ describe("Renderer Door Drawing", () => {
       },
       status: "Playing",
     });
+    markCellVisible(state, 0, 0);
+    markCellVisible(state, 1, 0);
 
     renderer.render(state);
 

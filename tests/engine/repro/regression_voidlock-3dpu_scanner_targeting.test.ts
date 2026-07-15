@@ -7,6 +7,7 @@ import {
   UseItemCommand,
   BoundaryType,
 } from "@src/shared/types";
+import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("Scanner Targeting Regression (voidlock-3dpu)", () => {
   it("should reveal FOW centered on target unit when targetUnitId is provided", () => {
@@ -41,9 +42,9 @@ describe("Scanner Targeting Regression (voidlock-3dpu)", () => {
     expect(soldier).toBeDefined();
 
     // Initially, soldier at 0,0 should see 0,0 but not 1,0 because of the wall
-    // Wait, if discoveredCells is STILL empty, then something is wrong with LOS or VisibilityManager
-    expect(state.discoveredCells).toContain("0,0");
-    expect(state.discoveredCells).not.toContain("1,0");
+    // Wait, if nothing is discovered, then something is wrong with LOS or VisibilityManager
+    expect(isCellDiscovered(state, 0, 0)).toBe(true);
+    expect(isCellDiscovered(state, 1, 0)).toBe(false);
 
     const cmd: UseItemCommand = {
       type: CommandType.USE_ITEM,
@@ -56,6 +57,6 @@ describe("Scanner Targeting Regression (voidlock-3dpu)", () => {
 
     const newState = engine.getState();
     expect(newState.squadInventory["scanner"]).toBe(0);
-    expect(newState.discoveredCells).toContain("1,0");
+    expect(isCellDiscovered(newState, 1, 0)).toBe(true);
   });
 });

@@ -8,6 +8,7 @@ import {
   CommandType,
   SquadConfig,
 } from "../../../src/shared/types";
+import { markCellVisible } from "../../../src/shared/VisibilityUtils";
 
 describe("Tactical AI Reproduction Tests", () => {
   let engine: CoreEngine;
@@ -32,17 +33,7 @@ describe("Tactical AI Reproduction Tests", () => {
 
   const discoverCell = (eng: CoreEngine, x: number, y: number) => {
     const state = (eng as any).state;
-    if (state.gridState) {
-        state.gridState[y * state.map.width + x] |= 3; // bit 1: discovered, bit 0: visible
-    }
-    const key = `${x},${y}`;
-    if (!(state.discoveredCellsSet?.has(key) ?? state.discoveredCells.includes(key))) {
-      state.discoveredCells.push(key);
-    }
-    if (!(state.visibleCellsSet?.has(key) ?? state.visibleCells.includes(key))) {
-      state.visibleCells.push(key);
-    }
-
+    markCellVisible(state, x, y);
   };
 
   beforeEach(() => {

@@ -94,11 +94,12 @@ export type GameState = {
   map: MapDefinition;
   units: Unit[];
   enemies: Enemy[];
-  visibleCells: string[];
-  visibleCellsSet?: Set<string>;
-  discoveredCells: string[];
-  discoveredCellsSet?: Set<string>;
-  gridState?: Uint8Array; // Optimized bitset: bit 0 = visible, bit 1 = discovered
+  /**
+   * Authoritative visibility bitset, one byte per cell (y * map.width + x):
+   * bit 0 = currently visible, bit 1 = discovered. Read/write via
+   * shared/VisibilityUtils; string-key views are derived, never stored.
+   */
+  gridState: Uint8Array;
   rngState?: number;
   directorState?: {
     turn: number;

@@ -7,6 +7,10 @@ import {
   SquadConfig,
   AIProfile,
 } from "@src/shared/types";
+import {
+  countDiscoveredCells,
+  markCellDiscovered,
+} from "@src/shared/VisibilityUtils";
 
 describe("Soldier Exploration AI", () => {
   let engine: CoreEngine;
@@ -89,27 +93,23 @@ describe("Soldier Exploration AI", () => {
 
     expect(unit.state).toBe(UnitState.Moving);
 
-    // Continue until discoveredCells grows
+    // Continue until discovered cell count grows
     for (let i = 0; i < 20; i++) {
       engine.update(100);
     }
     const finalState = engine.getState();
     // Unit should have moved, and discovered cells should be more than 1
-    expect(finalState.discoveredCells.length).toBeGreaterThan(1);
+    expect(countDiscoveredCells(finalState)).toBeGreaterThan(1);
   });
 
   it("should move towards extraction once the entire map is discovered", () => {
     // Force map to be fully discovered
-    // Manually add all floor cells to discoveredCells
+    // Manually mark all floor cells as discovered
     const internalState = engine.getRawState();
     internalState.objectives = []; // Objectives complete
     mockMap.cells.forEach((c) => {
-      internalState.discoveredCells.push(`${c.x},${c.y}`);
+      markCellDiscovered(internalState, c.x, c.y);
     });
-    // Remove duplicates and ensure unique
-    internalState.discoveredCells = Array.from(
-      new Set(internalState.discoveredCells),
-    );
 
     // Unit is at (0.5,0.5). Extraction is at (0,2).
     // Simulate updates until unit reaches extraction
@@ -120,7 +120,7 @@ describe("Soldier Exploration AI", () => {
     const state = engine.getState();
     const unit = state.units[0];
 
-    expect(state.discoveredCells.length).toBeGreaterThanOrEqual(
+    expect(countDiscoveredCells(state)).toBeGreaterThanOrEqual(
       mockMap.cells.filter((c) => c.type === CellType.Floor).length,
     );
     expect(unit.state).toBe(UnitState.Extracted); // Should be extracted if it reached

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import { MapDefinition, CellType, CommandType } from "@src/shared/types";
+import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("Regression 8b9a: Auto Extraction Discovery", () => {
   it("should NOT automatically order units to extract if the extraction point is undiscovered", () => {
@@ -55,7 +56,7 @@ describe("Regression 8b9a: Auto Extraction Discovery", () => {
     const unit = state.units[0];
 
     // Verify extraction point is NOT discovered
-    expect(state.discoveredCells).not.toContain("199,0");
+    expect(isCellDiscovered(state, 199, 0)).toBe(false);
 
     // Unit should NOT be extracting
     expect(unit.activeCommand?.label).not.toBe("Extracting");

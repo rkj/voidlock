@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { CommandType, GameState, UnitState, MissionType } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Regression awkp: Item Targeting Logic", () => {
   let controller: MenuController;
@@ -21,8 +22,7 @@ describe("Regression awkp: Item Targeting Logic", () => {
         { id: "u1", pos: { x: 0.5, y: 0.5 }, state: UnitState.Idle } as any,
       ],
       enemies: [],
-      visibleCells: ["0,0", "5,5"], // u1 at 0,0 sees 0,0
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
       objectives: [],
       loot: [],
       mines: [],
@@ -35,6 +35,8 @@ describe("Regression awkp: Item Targeting Logic", () => {
         medkit: 1,
       },
     };
+    markCellVisible(mockState, 0, 0); // u1 at 0,0 sees 0,0
+    markCellVisible(mockState, 5, 5);
   });
 
   it("Grenade: should be disabled in ITEM_SELECT if no enemies are visible", () => {

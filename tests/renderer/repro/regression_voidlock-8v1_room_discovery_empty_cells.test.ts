@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, CellType, MissionType } from "@src/shared/types";
+import { markCellVisible, markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("MenuController Room Discovery Repro", () => {
   let controller: MenuController;
@@ -22,8 +23,7 @@ describe("MenuController Room Discovery Repro", () => {
     },
     units: [{ id: "u1", state: UnitState.Idle, pos: { x: 1, y: 1 } } as any],
     enemies: [],
-    visibleCells: ["1,1"],
-    discoveredCells: ["1,1"],
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
     loot: [],
     mines: [],
@@ -49,16 +49,18 @@ describe("MenuController Room Discovery Repro", () => {
     },
     squadInventory: {},
   };
+  markCellVisible(fullMapState, 1, 1);
 
   const optimizedState: GameState = {
     ...fullMapState,
     t: 1000,
-    discoveredCells: ["1,1", "5,5"],
+    gridState: new Uint8Array(fullMapState.gridState!),
     map: {
       ...fullMapState.map,
       cells: [], // Optimized: cells are omitted after first send
     },
   };
+  markCellDiscovered(optimizedState, 5, 5);
 
   beforeEach(() => {
     mockClient = {

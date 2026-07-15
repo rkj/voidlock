@@ -28,8 +28,7 @@ describe("Regression: Optional Scrap Crates appearing in Objectives", () => {
             map: mockMap as any,
             units: [],
             enemies: [],
-            visibleCells: [],
-            discoveredCells: [],
+            gridState: new Uint8Array(10 * 10),
             objectives: [],
             stats: {
                 aliensKilled: 0,
@@ -88,8 +87,7 @@ describe("Regression: Optional Scrap Crates appearing in Objectives", () => {
             map: mockMap as any,
             units: [],
             enemies: [],
-            visibleCells: [],
-            discoveredCells: [],
+            gridState: new Uint8Array(10 * 10),
             objectives: [],
             stats: {
                 aliensKilled: 0,

@@ -6,6 +6,11 @@ import {
   MissionType,
   CommandType,
 } from "@src/shared/types";
+import {
+  countDiscoveredCells,
+  getDiscoveredCellKeys,
+  isCellDiscovered,
+} from "@src/shared/VisibilityUtils";
 
 describe("Exploration Logic", () => {
   it("should not explore deep into a dead end if it is already visible", () => {
@@ -76,7 +81,7 @@ describe("Exploration Logic", () => {
 
     // If he sees everything immediately, he should stay at 0,0 (Extraction).
 
-    expect(state.discoveredCells.length).toBe(10); // Should see all
+    expect(countDiscoveredCells(state)).toBe(10); // Should see all
     expect(soldier.pos.x).toBeLessThan(2); // Should not have walked far
   });
 
@@ -158,20 +163,20 @@ describe("Exploration Logic", () => {
       const u = s.units[0];
       if (i % 10 === 0) {
         console.log(
-          `Tick ${i}: Pos (${u.pos.x.toFixed(2)}, ${u.pos.y.toFixed(2)}), State: ${u.state}, Target: ${u.explorationTarget ? `${u.explorationTarget.x},${u.explorationTarget.y}` : "none"}, Discovered: ${s.discoveredCells.length}`,
+          `Tick ${i}: Pos (${u.pos.x.toFixed(2)}, ${u.pos.y.toFixed(2)}), State: ${u.state}, Target: ${u.explorationTarget ? `${u.explorationTarget.x},${u.explorationTarget.y}` : "none"}, Discovered: ${countDiscoveredCells(s)}`,
         );
       }
     }
 
     const state = engine.getState();
     const soldier = state.units[0];
-    console.log("Final Discovered Cells:", state.discoveredCells);
+    console.log("Final Discovered Cells:", getDiscoveredCellKeys(state));
 
     // He should reach (4,0), look down to (4,4), see it, and turn back.
     // He should NOT walk to (4,4).
 
     // Check that he saw the end
-    expect(state.discoveredCells).toContain("4,4");
+    expect(isCellDiscovered(state, 4, 4)).toBe(true);
 
     // Soldier should be near 4,0 or back at 0,0
     // Definitely not at 4,4

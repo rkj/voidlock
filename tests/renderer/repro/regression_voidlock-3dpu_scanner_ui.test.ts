@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { CommandType, GameState, UnitState } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Regression voidlock-3dpu: Scanner UI Targeting", () => {
   let controller: MenuController;
@@ -21,12 +22,12 @@ describe("Regression voidlock-3dpu: Scanner UI Targeting", () => {
         { id: "u2", state: UnitState.Idle, pos: { x: 2, y: 2 } } as any,
       ],
       enemies: [],
-      visibleCells: ["1,1", "2,2"],
-      discoveredCells: ["1,1", "2,2"],
       objectives: [],
       squadInventory: { scanner: 1 },
       status: "Playing",
     });
+    markCellVisible(mockState, 1, 1);
+    markCellVisible(mockState, 2, 2);
   });
 
   it("Scanner: should target FRIENDLY_UNIT when selected", () => {

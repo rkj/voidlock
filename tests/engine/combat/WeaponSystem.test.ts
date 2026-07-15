@@ -14,6 +14,7 @@ import { LineOfSight } from "@src/engine/LineOfSight";
 import { UnitManager } from "@src/engine/managers/UnitManager";
 import { MovementManager } from "@src/engine/managers/MovementManager";
 import { PRNG } from "@src/shared/PRNG";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 import { LootManager } from "@src/engine/managers/LootManager";
 
 describe("Weapon System", () => {
@@ -130,10 +131,9 @@ describe("Weapon System", () => {
       t: 0,
       units: [unit],
       enemies: [enemy],
-      visibleCells: ["1,1"],
-      discoveredCells: ["1,1"],
       map: map,
     } as unknown as GameState;
+    markCellVisible(state, 1, 1);
 
     unitManager.update({ state, dt: 100, doors: new Map(), prng, lootManager });
 
@@ -190,10 +190,10 @@ describe("Weapon System", () => {
       t: 0,
       units: [unit],
       enemies: [enemy],
-      visibleCells: ["1,1", "4,1"],
-      discoveredCells: ["1,1", "4,1"],
       map: map,
     } as unknown as GameState;
+    markCellVisible(state, 1, 1);
+    markCellVisible(state, 4, 1);
 
     unitManager.update({ state, dt: 100, doors: new Map(), prng, lootManager });
 

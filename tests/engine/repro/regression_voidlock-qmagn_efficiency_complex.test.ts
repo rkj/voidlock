@@ -9,6 +9,7 @@ import {
 } from "@src/shared/types";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { Logger, LogLevel } from "@src/shared/Logger";
+import { countDiscoveredCells } from "@src/shared/VisibilityUtils";
 
 describe("AI Efficiency (Complex Map)", () => {
   // 10x10 Map with rooms and corridors
@@ -91,11 +92,11 @@ describe("AI Efficiency (Complex Map)", () => {
         totalSteps += dist;
         prevPos = { ...u1.pos };
         
-        if (state.discoveredCells.length >= totalFloorCells) break;
+        if (countDiscoveredCells(state) >= totalFloorCells) break;
     }
 
     const state = engine.getState();
-    const discoveredCount = state.discoveredCells.length;
+    const discoveredCount = countDiscoveredCells(state);
     const ratio = totalSteps > 0 ? discoveredCount / totalSteps : 0;
     
     console.log(`Complex Map - Discovered: ${discoveredCount}/${totalFloorCells}, Steps: ${totalSteps.toFixed(2)}, Ratio: ${ratio.toFixed(2)}`);

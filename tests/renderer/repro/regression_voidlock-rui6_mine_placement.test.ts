@@ -8,6 +8,7 @@ import {
   UnitState,
   MissionType,
 } from "@src/shared/types";
+import { markCellVisible, markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("Regression voidlock-rui6: Landmine Placement Rules", () => {
   const mockState: GameState = {
@@ -43,8 +44,7 @@ describe("Regression voidlock-rui6: Landmine Placement Rules", () => {
       } as any,
     ],
     enemies: [],
-    visibleCells: ["0,0", "1,0", "2,0", "1,1", "5,5"],
-    discoveredCells: ["0,0", "1,0", "2,0", "1,1", "5,5"],
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
     stats: {} as any,
     status: "Playing",
@@ -54,6 +54,10 @@ describe("Regression voidlock-rui6: Landmine Placement Rules", () => {
     mines: [],
     turrets: [],
   };
+
+  for (const [x, y] of [[0, 0], [1, 0], [2, 0], [1, 1], [5, 5]]) {
+    markCellVisible(mockState, x, y);
+  }
 
   const discovery = new RoomDiscoveryManager();
 
@@ -87,7 +91,9 @@ describe("Regression voidlock-rui6: Landmine Placement Rules", () => {
       type: CellType.Floor,
       roomId: "room-1",
     });
-    stateWithRoomFloor.discoveredCells.push("6,5");
+    // JSON round-trip turns Uint8Array into a plain object; restore it.
+    stateWithRoomFloor.gridState = new Uint8Array(mockState.gridState!);
+    markCellDiscovered(stateWithRoomFloor, 6, 5);
 
     const options = TargetOverlayGenerator.generate(
       "PLACEMENT_POINT",

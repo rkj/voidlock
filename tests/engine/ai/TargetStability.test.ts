@@ -13,6 +13,7 @@ import {
 } from "@src/shared/types";
 import { PRNG } from "@src/shared/PRNG";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("AI Target Stability", () => {
   let engine: CoreEngine;
@@ -130,8 +131,10 @@ describe("AI Target Stability", () => {
       speed: 10,
     });
 
-    const state = engine.getState();
-    state.discoveredCells = state.map.cells.flat().map((c) => `${c.x},${c.y}`);
+    const state = engine.getRawState();
+    for (const c of state.map.cells.flat()) {
+      markCellDiscovered(state, c.x, c.y);
+    }
 
     // Run a few ticks
     for (let i = 0; i < 10; i++) {
@@ -251,8 +254,10 @@ describe("AI Target Stability", () => {
       speed: 10,
     });
 
-    const state = engine.getState();
-    state.discoveredCells = state.map.cells.flat().map((c) => `${c.x},${c.y}`);
+    const state = engine.getRawState();
+    for (const c of state.map.cells.flat()) {
+      markCellDiscovered(state, c.x, c.y);
+    }
 
     // Run a few ticks
     engine.update(100);
@@ -368,8 +373,10 @@ describe("AI Target Stability", () => {
       speed: 10,
     });
 
-    const state = engine.getState();
-    state.discoveredCells = state.map.cells.flat().map((c) => `${c.x},${c.y}`);
+    const state = engine.getRawState();
+    for (const c of state.map.cells.flat()) {
+      markCellDiscovered(state, c.x, c.y);
+    }
 
     for (let i = 0; i < 5; i++) {
       engine.update(100);

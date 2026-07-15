@@ -7,6 +7,7 @@ import { StatDisplay } from "@src/renderer/ui/StatDisplay";
 import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
+import { isCellVisible } from "@src/shared/VisibilityUtils";
 import type { UIBinder } from "@src/renderer/ui/UIBinder";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
@@ -361,8 +362,8 @@ export class EnemyIntelPanel {
       container.appendChild(intelDiv);
     }
     const visibleEnemies = state.enemies.filter((e) => {
-      const key = MathUtils.cellKey(e.pos);
-      return state.visibleCellsSet?.has(key) ?? state.visibleCells.includes(key);
+      const cell = MathUtils.toCellCoord(e.pos);
+      return isCellVisible(state, cell.x, cell.y);
     });
     const hash = visibleEnemies.length === 0 ? "empty" : visibleEnemies.map(e => `${e.type}:${e.hp}`).sort().join("|");
     

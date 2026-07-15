@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
 import { GameState, EnemyType, UnitStyle, CellType, MissionType } from "@src/shared/types";
 import { createMockUnit, createMockEnemy, createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Renderer - unitStyle", () => {
   let canvas: HTMLCanvasElement;
@@ -83,9 +84,10 @@ describe("Renderer - unitStyle", () => {
         archetypeId: "assault",
       }),
     ],
-    visibleCells: ["5,5"],
-    discoveredCells: ["5,5"],
+    gridState: new Uint8Array(10 * 10),
   });
+
+  markCellVisible(mockState, 5, 5);
 
   it("should draw circles for units in TacticalIcons style", () => {
     renderer.setUnitStyle(UnitStyle.TacticalIcons);

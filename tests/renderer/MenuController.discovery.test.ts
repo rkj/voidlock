@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, CellType, MissionType } from "@src/shared/types";
+import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 import { useStandardLocale } from "./i18n/test_helpers";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
@@ -25,8 +26,7 @@ describe("MenuController Room Discovery", () => {
     },
     units: [{ id: "u1", state: UnitState.Idle } as any],
     enemies: [],
-    visibleCells: [],
-    discoveredCells: ["1,1"], // Only room-1 is partially discovered
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
     loot: [],
     mines: [],
@@ -52,6 +52,7 @@ describe("MenuController Room Discovery", () => {
     },
     squadInventory: {},
   };
+  markCellDiscovered(mockState, 1, 1); // Only room-1 is partially discovered
 
   beforeEach(() => {
     useStandardLocale();
@@ -81,8 +82,9 @@ describe("MenuController Room Discovery", () => {
   it("should show discovered room as '1. Room' even if it wasn't the first room in map data", () => {
     const stateOnlyRoom2Discovered = {
       ...mockState,
-      discoveredCells: ["5,5"], // Only room-2 is partially discovered
+      gridState: new Uint8Array(10 * 10),
     };
+    markCellDiscovered(stateOnlyRoom2Discovered, 5, 5); // Only room-2 is partially discovered
 
     controller.handleMenuInput("1", stateOnlyRoom2Discovered);
     controller.handleMenuInput("1", stateOnlyRoom2Discovered);
@@ -107,8 +109,11 @@ describe("MenuController Room Discovery", () => {
         ],
         boundaries: [],
       },
-      discoveredCells: ["1,1", "5,5", "9,9"],
+      gridState: new Uint8Array(10 * 10),
     };
+    markCellDiscovered(stateWithCorridor, 1, 1);
+    markCellDiscovered(stateWithCorridor, 5, 5);
+    markCellDiscovered(stateWithCorridor, 9, 9);
 
     controller.handleMenuInput("1", stateWithCorridor);
     controller.handleMenuInput("1", stateWithCorridor);
@@ -125,8 +130,11 @@ describe("MenuController Room Discovery", () => {
   it("should show both rooms if both are discovered, in discovery order", () => {
     const stateWithBothDiscovered = {
       ...mockState,
-      discoveredCells: ["5,5", "1,1"], // 5,5 (room-2) first, 1,1 (room-1) second
+      gridState: new Uint8Array(10 * 10),
     };
+    // Both rooms discovered (room-2 via 5,5 and room-1 via 1,1)
+    markCellDiscovered(stateWithBothDiscovered, 5, 5);
+    markCellDiscovered(stateWithBothDiscovered, 1, 1);
 
     controller.handleMenuInput("1", stateWithBothDiscovered);
     controller.handleMenuInput("1", stateWithBothDiscovered);

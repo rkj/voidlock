@@ -11,7 +11,7 @@ import {
 import type { BehaviorContext, AIContext } from "@src/engine/interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
-import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
+import { isCellVisible, isCellDiscovered, DISCOVERED_BIT } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import type { LineOfSight } from "@src/engine/LineOfSight";
 import type { GameGrid } from "@src/engine/GameGrid";
@@ -87,18 +87,10 @@ function collectSafeCells(_unit: Unit, state: GameState, threats: ThreatEntry[])
   const isThreatened = (cx: number, cy: number) =>
     threats.some((t) => MathUtils.sameCellPosition(t.enemy.pos, { x: cx, y: cy }));
 
-  if (state.gridState) {
-    for (let i = 0; i < state.gridState.length; i++) {
-      if (!(state.gridState[i] & 2)) continue;
-      const cx = i % width;
-      const cy = Math.floor(i / width);
-      if (!isThreatened(cx, cy)) safeCells.push({ x: cx, y: cy });
-    }
-    return safeCells;
-  }
-
-  for (const cellKey of state.discoveredCells) {
-    const [cx, cy] = cellKey.split(",").map(Number);
+  for (let i = 0; i < state.gridState.length; i++) {
+    if (!(state.gridState[i] & DISCOVERED_BIT)) continue;
+    const cx = i % width;
+    const cy = Math.floor(i / width);
     if (!isThreatened(cx, cy)) safeCells.push({ x: cx, y: cy });
   }
   return safeCells;
@@ -167,17 +159,9 @@ function collectAvoidWaypoints({
     waypoints.push({ x: cx, y: cy, distToUnit: MathUtils.getDistance(unit.pos, cellPos), hasLOS: los.hasLineOfSight(cellPos, primaryThreat.pos) });
   };
 
-  if (state.gridState) {
-    for (let i = 0; i < state.gridState.length; i++) {
-      if (!(state.gridState[i] & 2)) continue;
-      addWaypoint(i % width, Math.floor(i / width));
-    }
-    return waypoints;
-  }
-
-  for (const key of state.discoveredCells) {
-    const [cx, cy] = key.split(",").map(Number);
-    addWaypoint(cx, cy);
+  for (let i = 0; i < state.gridState.length; i++) {
+    if (!(state.gridState[i] & DISCOVERED_BIT)) continue;
+    addWaypoint(i % width, Math.floor(i / width));
   }
   return waypoints;
 }

@@ -6,6 +6,7 @@ import {
   UnitState,
   MissionType,
 } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Regression 7zx6 - Healing Flow", () => {
   let controller: MenuController;
@@ -35,8 +36,7 @@ describe("Regression 7zx6 - Healing Flow", () => {
         } as any,
       ],
       enemies: [],
-      visibleCells: [],
-      discoveredCells: [],
+      gridState: new Uint8Array(10 * 10),
       objectives: [],
       loot: [],
       mines: [],
@@ -105,8 +105,7 @@ describe("Regression 7zx6 - Healing Flow", () => {
         type: "warrior-drone",
       } as any,
     ];
-    mockState.visibleCells = ["5,5"];
-    mockState.discoveredCells = ["5,5"];
+    markCellVisible(mockState, 5, 5);
     mockState.map.cells.push({
       x: 5,
       y: 5,

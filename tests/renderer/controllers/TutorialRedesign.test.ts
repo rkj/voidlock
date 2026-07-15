@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { TutorialManager } from "../../../src/renderer/controllers/TutorialManager";
 import { setLocale } from "../../../src/renderer/i18n";
 import { GameState, MissionType, CommandType, UnitState, EnemyType } from "../../../src/shared/types";
+import { markCellVisible } from "../../../src/shared/VisibilityUtils";
 
 import { Director } from "../../../src/engine/Director";
 import { PRNG } from "../../../src/shared/PRNG";
@@ -74,7 +75,8 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
     `;
   });
 
-  const createBaseState = (): GameState => ({
+  const createBaseState = (): GameState => {
+    const state: GameState = {
     t: 0,
     seed: 123,
     missionType: MissionType.Prologue,
@@ -82,8 +84,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
     map: { width: 10, height: 10, cells: [] } as any,
     units: [{ id: "u1", pos: { x: 1, y: 1 }, hp: 100, maxHp: 100, engagementPolicy: "ENGAGE" } as any],
     enemies: [],
-    visibleCells: ["1,1"],
-    discoveredCells: ["1,1"],
+    gridState: new Uint8Array(10 * 10),
     objectives: [
       { id: "obj-main", kind: "Recover", state: "Pending", visible: false } as any
     ],
@@ -93,7 +94,10 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
     loot: [],
     mines: [],
     turrets: [],
-  });
+    };
+    markCellVisible(state, 1, 1);
+    return state;
+  };
 
   describe("1) HUD Visibility", () => {
     it("should ensure HUD elements are visible at prologue start", () => {
@@ -164,7 +168,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       
       // Complete Step 5: combat (enemy takes damage)
       state.enemies = [{ id: "e1", pos: { x: 5, y: 5 }, hp: 5, maxHp: 10, type: EnemyType.Tutorial } as any];
-      state.visibleCells.push("5,5");
+      markCellVisible(state, 5, 5);
       listener(state);
       
       // Step 6: engagement_ignore

@@ -6,6 +6,10 @@ import {
   UnitState,
   SquadConfig,
 } from "@src/shared/types";
+import {
+  ensureGridState,
+  markCellDiscovered,
+} from "@src/shared/VisibilityUtils";
 
 describe("Regression MPLV: Objective Ignored During Exploration", () => {
   let engine: CoreEngine;
@@ -71,13 +75,12 @@ describe("Regression MPLV: Objective Ignored During Exploration", () => {
       debugOverlayEnabled: false
     });
     const state = engine.getRawState();
-    state.discoveredCells = [];
+    ensureGridState(state).fill(0);
 
     // Discover some cells far away to trigger exploration
     for (let x = 0; x < 3; x++) {
       for (let y = 0; y < 3; y++) {
-        const key = `${x},${y}`;
-        state.discoveredCells.push(key);
+        markCellDiscovered(state, x, y);
       }
     }
 

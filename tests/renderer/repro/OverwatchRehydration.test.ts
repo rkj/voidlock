@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, MissionType } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("MenuController Rehydration - Overwatch", () => {
   let controller: MenuController;
@@ -43,8 +44,7 @@ describe("MenuController Rehydration - Overwatch", () => {
       units: [],
       enemies: [],
       // Need visible cells to detect intersection? Usually TargetOverlayGenerator checks visibility.
-      visibleCells: ["1,1", "0,1", "2,1", "1,0", "1,2"],
-      discoveredCells: ["1,1", "0,1", "2,1", "1,0", "1,2"],
+      gridState: new Uint8Array(10 * 10),
       objectives: [],
       loot: [],
       mines: [],
@@ -60,6 +60,9 @@ describe("MenuController Rehydration - Overwatch", () => {
       settings: {} as any,
       squadInventory: {},
     };
+    for (const [x, y] of [[1, 1], [0, 1], [2, 1], [1, 0], [1, 2]]) {
+      markCellVisible(fullState, x, y);
+    }
 
     // Update controller to cache map
     controller.update(fullState);

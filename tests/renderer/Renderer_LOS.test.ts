@@ -12,6 +12,7 @@ import {
   createMockEnemy,
   createMockGameState,
 } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 // Mock HTMLCanvasElement and Context
 const mockContext = {
@@ -131,8 +132,6 @@ describe("Renderer LOS", () => {
           difficulty: 1,
         }),
       ],
-      visibleCells: ["6,6"],
-      discoveredCells: [],
       objectives: [],
       // @ts-ignore
       settings: {
@@ -154,6 +153,7 @@ describe("Renderer LOS", () => {
         scrapGained: 0,
       },
     });
+    markCellVisible(state, 6, 6);
   });
 
   it("should create radial gradient for units when losOverlayEnabled is true", () => {

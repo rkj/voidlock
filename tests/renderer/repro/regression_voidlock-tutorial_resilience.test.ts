@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { TutorialManager } from "@src/renderer/controllers/TutorialManager";
 import { setLocale } from "@src/renderer/i18n";
 import { GameState, MissionType } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Tutorial Resilience Regression (TutorialManager)", () => {
   let gameClient: any;
@@ -44,7 +45,8 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     `;
   });
 
-  const createBaseState = (): GameState => ({
+  const createBaseState = (): GameState => {
+    const state: GameState = {
     t: 0,
     seed: 123,
     missionType: MissionType.Prologue,
@@ -52,8 +54,7 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     map: { width: 10, height: 10, cells: [] } as any,
     units: [{ id: "u1", pos: { x: 1, y: 1 }, hp: 100, maxHp: 100, engagementPolicy: "ENGAGE" } as any],
     enemies: [],
-    visibleCells: ["1,1"],
-    discoveredCells: ["1,1"],
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
     stats: { threatLevel: 0, aliensKilled: 0, elitesKilled: 0, scrapGained: 0, casualties: 0, prologueRescues: 0 },
     settings: { isPaused: false, timeScale: 1.0 } as any,
@@ -61,7 +62,10 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     loot: [],
     mines: [],
     turrets: [],
-  });
+    };
+    markCellVisible(state, 1, 1);
+    return state;
+  };
 
   it("should skip steps whose conditions are already met on enter (Recursive Skip)", () => {
     manager.enable();

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { CommandType, GameState, UnitState, CellType } from "@src/shared/types";
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { markCellVisible, markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("Reproduction voidlock-7icmn: Pickup menu visibility", () => {
   let controller: MenuController;
@@ -33,15 +34,15 @@ describe("Reproduction voidlock-7icmn: Pickup menu visibility", () => {
         } as any,
       ],
       enemies: [],
-      // Only 0,0 is visible
-      visibleCells: ["0,0"],
-      // 0,0 and 5,5 are discovered
-      discoveredCells: ["0,0", "5,5"],
       objectives: [],
       loot: [],
       squadInventory: {},
       status: "Playing",
     });
+    // Only 0,0 is visible
+    markCellVisible(mockState, 0, 0);
+    // 0,0 and 5,5 are discovered
+    markCellDiscovered(mockState, 5, 5);
   });
 
   it("should NOT show loot in discovered but NOT visible cell currently (FAILING TEST)", () => {

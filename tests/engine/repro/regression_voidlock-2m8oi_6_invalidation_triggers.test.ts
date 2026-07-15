@@ -9,6 +9,7 @@ import {
   EnemyType,
   BoundaryType,
 } from "@src/shared/types";
+import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("AI Invalidation Triggers (ADR 0056)", () => {
   let engine: CoreEngine;
@@ -238,10 +239,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
     // 2. Reveal a new area manually in engine state
     const internalState = engine.getRawState();
     // Cell (15, 15) is behind two walls, so it's undiscovered.
-    internalState.discoveredCells.push("15,15");
-    if (internalState.gridState) {
-        internalState.gridState[15 * internalState.map.width + 15] |= 2; // bit 1: discovered
-    }
+    markCellDiscovered(internalState, 15, 15);
 
     // 3. Update and check if plan is invalidated and refreshed
     engine.update(16);

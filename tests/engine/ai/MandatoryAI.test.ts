@@ -10,6 +10,7 @@ import {
 } from "@src/shared/types";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { Logger, LogLevel } from "@src/shared/Logger";
+import { countDiscoveredCells } from "@src/shared/VisibilityUtils";
 
 describe("Mandatory AI Scenarios (ADR 0041)", () => {
   // @ts-ignore
@@ -276,11 +277,11 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
       totalSteps += MathUtils.getDistance(u1.pos, lastPos);
       lastPos = { ...u1.pos };
       
-      if (state.discoveredCells.length >= 25) break;
+      if (countDiscoveredCells(state) >= 25) break;
     }
 
     const state = engine.getState();
-    const discoveredCount = state.discoveredCells.length;
+    const discoveredCount = countDiscoveredCells(state);
     const ratio = totalSteps > 0 ? discoveredCount / totalSteps : 0;
     
     expect(discoveredCount).toBe(25);

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, MissionType } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 import { useStandardLocale } from "../i18n/test_helpers";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
@@ -31,8 +32,7 @@ describe("Regression v7xe: Friendly Names in Command Menu", () => {
         pos: { x: 5.5, y: 5.5 },
       } as any,
     ],
-    visibleCells: ["0,0", "3,3", "5,5"],
-    discoveredCells: ["0,0", "3,3", "5,5"],
+    gridState: new Uint8Array(10 * 10),
     objectives: [
       {
         id: "obj_0",
@@ -72,6 +72,9 @@ describe("Regression v7xe: Friendly Names in Command Menu", () => {
     },
     squadInventory: { scrap_crate: 1 },
   };
+  markCellVisible(mockState, 0, 0);
+  markCellVisible(mockState, 3, 3);
+  markCellVisible(mockState, 5, 5);
 
   beforeEach(() => {
     useStandardLocale();

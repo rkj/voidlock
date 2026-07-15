@@ -4,6 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { TutorialManager } from "@src/renderer/controllers/TutorialManager";
 import { GameState, MissionType, EnemyType } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("TutorialManager", () => {
   let gameClient: any;
@@ -54,7 +55,8 @@ describe("TutorialManager", () => {
     localStorage.clear();
   });
 
-  const createBaseState = (): GameState => ({
+  const createBaseState = (): GameState => {
+    const state: GameState = {
     t: 0,
     seed: 123,
     missionType: MissionType.Prologue,
@@ -62,8 +64,7 @@ describe("TutorialManager", () => {
     map: { width: 10, height: 10, cells: [] } as any,
     units: [{ id: "u1", pos: { x: 1, y: 1 }, hp: 10, maxHp: 10, engagementPolicy: "ENGAGE" } as any],
     enemies: [],
-    visibleCells: ["1,1"],
-    discoveredCells: ["1,1"],
+    gridState: new Uint8Array(10 * 10),
     objectives: [
       { id: "obj-main", kind: "Recover", state: "Pending", visible: false, targetCell: { x: 5, y: 5 } } as any
     ],
@@ -73,7 +74,10 @@ describe("TutorialManager", () => {
     loot: [],
     mines: [],
     turrets: [],
-  });
+    };
+    markCellVisible(state, 1, 1);
+    return state;
+  };
 
   it("should NOT hide HUD at the start of the prologue", () => {
     manager.enable();

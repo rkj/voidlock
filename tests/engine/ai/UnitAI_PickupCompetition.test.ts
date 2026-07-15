@@ -9,6 +9,7 @@ import {
   AIProfile,
   PickupCommand,
 } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("UnitAI Pickup Competition", () => {
   let engine: CoreEngine;
@@ -180,7 +181,7 @@ describe("UnitAI Pickup Competition", () => {
     });
 
     // Ensure visibility info is updated so units can "see" it
-    actualState.visibleCells.push("0,0");
+    markCellVisible(actualState, 0, 0);
 
     // Run one update
     engine.update(100);

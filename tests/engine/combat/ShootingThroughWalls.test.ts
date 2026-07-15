@@ -7,6 +7,7 @@ import {
   EnemyType,
   AIProfile,
 } from "@src/shared/types";
+import { isCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Shooting Through Walls Repro", () => {
   let engine: CoreEngine;
@@ -86,7 +87,7 @@ describe("Shooting Through Walls Repro", () => {
     const e1 = state.enemies[0];
 
     // Check visibility
-    expect(state.visibleCells).not.toContain("1,0");
+    expect(isCellVisible(state, 1, 0)).toBe(false);
 
     // S1 should NOT be attacking because LOS is blocked
     expect(s1.state).not.toBe(UnitState.Attacking);
@@ -166,7 +167,7 @@ describe("Shooting Through Walls Repro", () => {
     const s1 = state2.units[0];
     const e1 = state2.enemies[0];
 
-    expect(state2.visibleCells).not.toContain("1,1");
+    expect(isCellVisible(state2, 1, 1)).toBe(false);
     expect(s1.state).not.toBe(UnitState.Attacking);
     expect(e1.hp).toBe(100);
   });
@@ -214,7 +215,7 @@ describe("Shooting Through Walls Repro", () => {
     const s1 = engine.getState().units[0];
     const e1 = engine.getState().enemies[0];
 
-    expect(engine.getState().visibleCells).not.toContain("1,0");
+    expect(isCellVisible(engine.getState(), 1, 0)).toBe(false);
     expect(s1.state).not.toBe(UnitState.Attacking);
     expect(e1.hp).toBe(100);
   });

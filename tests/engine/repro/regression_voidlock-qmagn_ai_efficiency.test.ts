@@ -7,6 +7,7 @@ import {
   AIProfile,
   CommandType,
 } from "@src/shared/types";
+import { countDiscoveredCells } from "@src/shared/VisibilityUtils";
 
 describe("AI Efficiency (Step Count)", () => {
   // 5x5 Open Room
@@ -63,11 +64,11 @@ describe("AI Efficiency (Step Count)", () => {
         totalSteps += dist;
         prevPos = { ...u1.pos };
         
-        if (state.discoveredCells.length >= 25) break;
+        if (countDiscoveredCells(state) >= 25) break;
     }
 
     const state = engine.getState();
-    const discoveredCount = state.discoveredCells.length;
+    const discoveredCount = countDiscoveredCells(state);
     const ratio = discoveredCount / totalSteps;
     console.log(`Actual Efficiency Ratio: ${ratio.toFixed(2)}`);
     

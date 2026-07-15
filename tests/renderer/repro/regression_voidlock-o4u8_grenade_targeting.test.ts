@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, MissionType } from "@src/shared/types";
+import {
+  markCellDiscovered,
+  markCellVisible,
+} from "@src/shared/VisibilityUtils";
 
 describe("MenuController Grenade Targeting Regression (voidlock-o4u8)", () => {
   let controller: MenuController;
@@ -25,8 +29,7 @@ describe("MenuController Grenade Targeting Regression (voidlock-o4u8)", () => {
       { id: "e1", pos: { x: 1.5, y: 1.5 }, type: "Drone", hp: 100 } as any,
       { id: "e2", pos: { x: 2.5, y: 2.5 }, type: "Guard", hp: 100 } as any,
     ],
-    visibleCells: ["0,0", "1,1", "2,2"], // Visible cells include enemy pos
-    discoveredCells: ["0,0", "1,1", "2,2", "9,9"], // Extraction discovered
+    gridState: new Uint8Array(10 * 10),
     objectives: [],
     loot: [],
     mines: [],
@@ -54,6 +57,12 @@ describe("MenuController Grenade Targeting Regression (voidlock-o4u8)", () => {
       frag_grenade: 1,
     },
   };
+  // Visible cells include enemy pos
+  markCellVisible(mockState, 0, 0);
+  markCellVisible(mockState, 1, 1);
+  markCellVisible(mockState, 2, 2);
+  // Extraction discovered
+  markCellDiscovered(mockState, 9, 9);
 
   beforeEach(() => {
     mockClient = {

@@ -87,26 +87,16 @@ export class OverlayLayer implements RenderLayer {
           u.state !== UnitState.Extracted &&
           u.state !== UnitState.Dead
         ) {
-          if (state.gridState) {
-            const width = state.map.width;
-            for (let i = 0; i < state.gridState.length; i++) {
-              if (state.gridState[i] & 1) {
-                const cx = i % width;
-                const cy = Math.floor(i / width);
-                ctx.beginPath();
-                ctx.moveTo(u.pos.x * cellSize, u.pos.y * cellSize);
-                ctx.lineTo((cx + 0.5) * cellSize, (cy + 0.5) * cellSize);
-                ctx.stroke();
-              }
-            }
-          } else {
-            state.visibleCells.forEach((cellKey) => {
-              const [cx, cy] = cellKey.split(",").map(Number);
+          const width = state.map.width;
+          for (let i = 0; i < state.gridState.length; i++) {
+            if (state.gridState[i] & 1) {
+              const cx = i % width;
+              const cy = Math.floor(i / width);
               ctx.beginPath();
               ctx.moveTo(u.pos.x * cellSize, u.pos.y * cellSize);
               ctx.lineTo((cx + 0.5) * cellSize, (cy + 0.5) * cellSize);
               ctx.stroke();
-            });
+            }
           }
         }
       });

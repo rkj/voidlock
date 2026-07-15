@@ -6,6 +6,7 @@ import {
   UnitState,
   MissionType,
 } from "@src/shared/types";
+import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Regression voidlock-ilv8 - Landmine Flow", () => {
   let controller: MenuController;
@@ -49,8 +50,7 @@ describe("Regression voidlock-ilv8 - Landmine Flow", () => {
         } as any,
       ],
       enemies: [],
-      visibleCells: ["5,5", "8,8", "9,8"],
-      discoveredCells: ["5,5", "8,8", "9,8"],
+      gridState: new Uint8Array(10 * 10),
       objectives: [],
       loot: [],
       mines: [],
@@ -78,6 +78,9 @@ describe("Regression voidlock-ilv8 - Landmine Flow", () => {
         mine: 1,
       },
     };
+    markCellVisible(mockState, 5, 5);
+    markCellVisible(mockState, 8, 8);
+    markCellVisible(mockState, 9, 8);
     mockClient = {
       applyCommand: vi.fn(),
     };
