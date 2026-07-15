@@ -4,6 +4,8 @@ import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 describe("voidlock-49x66: Deployment Bug Repro", () => {
   let page: Page;
 
@@ -145,7 +147,7 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
         return span ? span.textContent : "";
     });
     console.log("Unit 0 status after double-click:", statusText0);
-    expect(statusText0).toBe("Deployed");
+    expect(statusText0).toBe(enCorporate[I18nKeys.hud.deployed]);
 
     // --- TEST 2: Drag and drop to move ---
     console.log("Testing drag and drop to move");
@@ -209,7 +211,7 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
         return span ? span.textContent : "";
     });
     console.log("Unit 0 status after direct undeploy:", statusText0);
-    expect(statusText0).toBe("Pending");
+    expect(statusText0).toBe(enCorporate[I18nKeys.hud.pending]);
 
     // --- TEST 4: Auto-Fill button ---
     console.log("Testing Auto-Fill button");
