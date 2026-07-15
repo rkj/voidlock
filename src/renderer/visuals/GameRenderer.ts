@@ -3,6 +3,8 @@ import type {
   UnitStyle,
   OverlayOption,
   Vector2} from "@src/shared/types";
+import type { WorldPos, ScreenPos } from "@src/shared/types";
+import { asWorldPos, asScreenPos } from "@src/shared/types";
 import {
   BoundaryType
 } from "@src/shared/types";
@@ -152,17 +154,17 @@ export class GameRenderer {
     return { x, y };
   }
 
-  public getWorldCoordinates(pixelX: number, pixelY: number): Vector2 {
+  public getWorldCoordinates(pixelX: number, pixelY: number): WorldPos {
     const rect = this.canvas.getBoundingClientRect();
     const scaleX = this.canvas.width / rect.width;
     const scaleY = this.canvas.height / rect.height;
 
     const x = ((pixelX - rect.left) * scaleX) / this.sharedState.cellSize;
     const y = ((pixelY - rect.top) * scaleY) / this.sharedState.cellSize;
-    return { x, y };
+    return asWorldPos({ x, y });
   }
 
-  public getPixelCoordinates(x: number, y: number): Vector2 {
+  public getPixelCoordinates(x: number, y: number): ScreenPos {
     const rect = this.canvas.getBoundingClientRect();
     const scaleX = rect.width / this.canvas.width;
     const scaleY = rect.height / this.canvas.height;
@@ -170,6 +172,6 @@ export class GameRenderer {
     const pixelX = (x * this.sharedState.cellSize) * scaleX + rect.left;
     const pixelY = (y * this.sharedState.cellSize) * scaleY + rect.top;
 
-    return { x: pixelX, y: pixelY };
+    return asScreenPos({ x: pixelX, y: pixelY });
   }
 }

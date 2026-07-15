@@ -3,8 +3,8 @@ import type { MenuController } from "@src/renderer/MenuController";
 import type { HUDManager } from "@src/renderer/ui/HUDManager";
 import type { MissionRunner } from "./MissionRunner";
 import type { Renderer } from "@src/renderer/Renderer";
-import type { Unit, Vector2 } from "@src/shared/types";
-import { UnitState, CommandType } from "@src/shared/types";
+import type { Unit, WorldPos } from "@src/shared/types";
+import { UnitState, CommandType, cellCenter } from "@src/shared/types";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 
@@ -173,17 +173,19 @@ export class InputOrchestrator {
     }
   }
 
-  public handleCanvasClick(eventOrPos: MouseEvent | Vector2) {
+  // WorldPos (not bare Vector2) so a MouseEvent can never sneak through the
+  // position branch again (voidlock-0jcjp / regression of voidlock-yo70s).
+  public handleCanvasClick(eventOrPos: MouseEvent | WorldPos) {
     const renderer = this.getRenderer();
     if (!renderer) return;
     const state = this.missionRunner.getCurrentGameState();
     if (!state) return;
 
-    let worldPos: Vector2;
-    if (typeof eventOrPos === "object" && eventOrPos !== null && "clientX" in eventOrPos && "clientY" in eventOrPos) {
+    let worldPos: WorldPos;
+    if ("clientX" in eventOrPos) {
       worldPos = renderer.getWorldCoordinates(eventOrPos.clientX, eventOrPos.clientY);
     } else {
-      worldPos = eventOrPos as Vector2;
+      worldPos = eventOrPos;
     }
 
     const clickedCell = { x: Math.floor(worldPos.x), y: Math.floor(worldPos.y) };
@@ -198,7 +200,7 @@ export class InputOrchestrator {
             this.gameClient.applyCommand({
               type: CommandType.DEPLOY_UNIT,
               unitId: unit.id,
-              target: { x: clickedCell.x + 0.5, y: clickedCell.y + 0.5 },
+              target: cellCenter(clickedCell),
             });
             return;
           }

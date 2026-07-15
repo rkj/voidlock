@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { InputOrchestrator } from "@src/renderer/app/InputOrchestrator";
-import type { Vector2 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types";
 
 describe("InputOrchestrator Canvas Click Translation (voidlock-yo70s)", () => {
   it("should convert client MouseEvent coordinates using renderer and call corresponding logic", () => {
@@ -82,7 +82,7 @@ describe("InputOrchestrator Canvas Click Translation (voidlock-yo70s)", () => {
     });
 
     // 2. Test direct Vector2 target
-    const worldPos: Vector2 = { x: 4.5, y: 7.2 };
+    const worldPos = asWorldPos({ x: 4.5, y: 7.2 });
     orchestrator.handleCanvasClick(worldPos);
 
     expect(mockRenderer.getWorldCoordinates).not.toHaveBeenCalled();
