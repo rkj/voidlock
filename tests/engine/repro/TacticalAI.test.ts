@@ -10,6 +10,7 @@ import {
   SquadConfig,
 } from "../../../src/shared/types";
 import { markCellVisible } from "../../../src/shared/VisibilityUtils";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Tactical AI Reproduction Tests", () => {
   let engine: CoreEngine;
@@ -102,7 +103,7 @@ describe("Tactical AI Reproduction Tests", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 5, y: 0 },
+      target: asWorldPos({ x: 5, y: 0 }),
     });
 
     engine.update(100);

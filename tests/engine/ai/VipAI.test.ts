@@ -13,6 +13,7 @@ import {
 import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("VIP AI Behavior", () => {
   const mockMap: MapDefinition = {
     width: 5,
@@ -109,7 +110,7 @@ describe("VIP AI Behavior", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("s1")],
-      target: { x: 3, y: 0 },
+      target: asWorldPos({ x: 3, y: 0 }),
     });
 
     // Tick enough to reach and see
@@ -283,9 +284,9 @@ describe("VIP AI Behavior", () => {
 
     engine.update(100);
     const updatedVip = engine.getState().units.find((u) => u.id === "vip-1")!;
-    // VIP should be moving to extraction (4,4), NOT the objective (1,1)
+    // VIP should be moving to extraction cell (4,4) — target is its world-space center — NOT the objective (1,1)
     expect(updatedVip.state).toBe(UnitState.Moving);
     expect(updatedVip.activeCommand?.label).toBe("Extracting");
-    expect((updatedVip.activeCommand as any).target).toEqual({ x: 4, y: 4 });
+    expect((updatedVip.activeCommand as any).target).toEqual({ x: 4.5, y: 4.5 });
   });
 });

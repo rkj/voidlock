@@ -1,3 +1,4 @@
+import { cellCenter } from "@src/shared/types/geometry";
 import type { Unit } from "@src/shared/types";
 import {
   CommandType,
@@ -21,7 +22,7 @@ export class ExtractHandler implements IUnitCommandHandler {
           cmd: {
             type: CommandType.MOVE_TO,
             unitIds: [currentUnit.id],
-            target: state.map.extraction,
+            target: cellCenter(state.map.extraction),
             label: "Extracting",
           },
           state,

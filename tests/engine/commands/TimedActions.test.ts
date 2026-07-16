@@ -6,6 +6,7 @@ import {
   UnitState,
   CommandType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Timed Actions (Extraction/Collection)", () => {
   const mockMap: MapDefinition = {
@@ -40,7 +41,7 @@ describe("Timed Actions (Extraction/Collection)", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [realUnit.id],
-      target: { x: 4, y: 4 },
+      target: asWorldPos({ x: 4, y: 4 }),
     });
 
     // Move to extraction
@@ -96,7 +97,7 @@ describe("Timed Actions (Extraction/Collection)", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [realUnit.id],
-      target: { x: 2, y: 2 },
+      target: asWorldPos({ x: 2, y: 2 }),
     });
 
     // Arrive
@@ -182,7 +183,7 @@ describe("Timed Actions (Extraction/Collection)", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [realUnit.id],
-      target: { x: 0, y: 0 },
+      target: asWorldPos({ x: 0, y: 0 }),
     });
 
     const unitMoved = engine.getState().units[0];

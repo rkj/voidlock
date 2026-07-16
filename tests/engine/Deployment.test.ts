@@ -10,6 +10,7 @@ import {
 import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Deployment Phase", () => {
   const mockMap: MapDefinition = {
     width: 5,
@@ -117,7 +118,7 @@ describe("Deployment Phase", () => {
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("s1"),
-      target: { x: 2.5, y: 1.5 },
+      target: asWorldPos({ x: 2.5, y: 1.5 }),
     });
 
     const unit1After = engine.getState().units.find((u) => u.id === "s1")!;
@@ -154,18 +155,18 @@ describe("Deployment Phase", () => {
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("s1"),
-      target: { x: 1.5, y: 1.5 },
+      target: asWorldPos({ x: 1.5, y: 1.5 }),
     });
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("s2"),
-      target: { x: 2.5, y: 1.5 },
+      target: asWorldPos({ x: 2.5, y: 1.5 }),
     });
 
     // s1 (Tactical 1, jitter -0.2, -0.2) at (1,1) -> (1.3, 1.3)
     // s2 (Tactical 2, jitter 0.2, -0.2) at (2,1) -> (2.7, 1.3)
     const s1Pos = { x: 1.3, y: 1.3 };
-    const s2Pos = { x: 2.7, y: 1.3 };
+    const s2Pos = asWorldPos({ x: 2.7, y: 1.3 });
 
     expect(engine.getState().units.find((u) => u.id === "s1")!.pos).toEqual(s1Pos);
     expect(engine.getState().units.find((u) => u.id === "s2")!.pos).toEqual(s2Pos);
@@ -222,20 +223,20 @@ describe("Deployment Phase", () => {
     });
 
     // Deploy s1, s2, s3, s4 to spawns[0]
-    engine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s1"), target: { x: 1.5, y: 1.5 } });
-    engine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s2"), target: { x: 1.5, y: 1.5 } });
-    engine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s3"), target: { x: 1.5, y: 1.5 } });
-    engine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s4"), target: { x: 1.5, y: 1.5 } });
+    engine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s1"), target: asWorldPos({ x: 1.5, y: 1.5 }) });
+    engine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s2"), target: asWorldPos({ x: 1.5, y: 1.5 }) });
+    engine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s3"), target: asWorldPos({ x: 1.5, y: 1.5 }) });
+    engine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s4"), target: asWorldPos({ x: 1.5, y: 1.5 }) });
 
     // Deploy s5 to spawns[1]
-    engine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s5"), target: { x: 2.5, y: 1.5 } });
+    engine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s5"), target: asWorldPos({ x: 2.5, y: 1.5 }) });
     const s5PosBefore = { ...engine.getState().units.find(u => u.id === "s5")!.pos };
 
     // Deploy s5 onto spawns[0]. It should swap with s1.
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("s5"),
-      target: { x: 1.5, y: 1.5 },
+      target: asWorldPos({ x: 1.5, y: 1.5 }),
     });
 
     const s5After = engine.getState().units.find(u => u.id === "s5")!;

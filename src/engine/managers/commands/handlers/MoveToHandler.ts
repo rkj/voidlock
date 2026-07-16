@@ -34,9 +34,11 @@ export class MoveToHandler implements IUnitCommandHandler {
         currentUnit.state = UnitState.Idle;
       }
 
+      // moveCmd.target is a WorldPos (cell-center, fractional); the pathfinder
+      // indexes the grid directly, so it must receive integer cell coordinates.
       const path = this.pathfinder.findPath(
         MathUtils.toCellCoord(currentUnit.pos),
-        moveCmd.target,
+        MathUtils.toCellCoord(moveCmd.target),
         true,
       );
       if (path && path.length > 0) {

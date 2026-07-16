@@ -8,6 +8,7 @@ import {
   CommandType,
   MissionType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Regression MFMT1 - Extraction Loop", () => {
   const map: MapDefinition = {
@@ -126,7 +127,7 @@ describe("Regression MFMT1 - Extraction Loop", () => {
       activeCommand: {
         type: CommandType.MOVE_TO,
         unitIds: [asUnitId("u2")],
-        target: { x: 5, y: 0 },
+        target: asWorldPos({ x: 5, y: 0 }),
         label: "Exploring",
       },
       targetPos: { x: 1.5, y: 0.5 },

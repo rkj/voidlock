@@ -7,6 +7,7 @@ import {
   EngineMode,
   MissionType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Mission Replay Regression", () => {
   const mockMap: MapDefinition = {
@@ -37,7 +38,7 @@ describe("Mission Replay Regression", () => {
     const moveCmd = {
       type: CommandType.MOVE_TO as const,
       unitIds: [engineSim.getState().units[0].id],
-      target: { x: 4, y: 4 },
+      target: asWorldPos({ x: 4, y: 4 }),
     };
     engineSim.applyCommand(moveCmd);
     engineSim.update(1008); // ~1 second move

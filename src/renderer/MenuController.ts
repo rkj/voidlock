@@ -1,3 +1,4 @@
+import { cellCenter } from "@src/shared/types/geometry";
 import type {
   GameState,
   MapDefinition,
@@ -172,7 +173,9 @@ export class MenuController {
         this.selection.pendingAction === CommandType.USE_ITEM
       ) {
         // Direct cell selection for actions that support it (Move To, some items)
-          this.selection.pendingTargetLocation = cell;
+          // Direct cell click: store the world-space cell center (voidlock-l7qgh
+          // resolved the old cell/world mixing here).
+          this.selection.pendingTargetLocation = cellCenter(cell);
           this.selection.pendingTargetId = null;
           this.clearOverlayCache();
 
@@ -331,7 +334,8 @@ export class MenuController {
     const options = this.overlayOptions;
     const option = options.find((o) => o.key === key);
     if (option?.pos) {
-      this.selection.pendingTargetLocation = option.pos;
+      // OverlayOption.pos is an integer cell coordinate: mint its center.
+      this.selection.pendingTargetLocation = cellCenter(option.pos);
       this.selection.pendingTargetId = option.id || null;
       this.clearOverlayCache();
 

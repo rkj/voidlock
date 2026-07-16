@@ -109,7 +109,7 @@ describe("Regression voidlock-ilv8 - Landmine Flow", () => {
         type: CommandType.USE_ITEM,
         itemId: "mine",
         unitIds: ["u1"],
-        target: { x: 5, y: 5 },
+        target: { x: 5.5, y: 5.5 },
       }),
     );
     expect(controller.menuState).toBe("ACTION_SELECT");
@@ -134,7 +134,7 @@ describe("Regression voidlock-ilv8 - Landmine Flow", () => {
         type: CommandType.USE_ITEM,
         itemId: "mine",
         unitIds: ["u1", "u2"],
-        target: { x: 5, y: 5 },
+        target: { x: 5.5, y: 5.5 },
       }),
     );
   });
@@ -157,7 +157,7 @@ describe("Regression voidlock-ilv8 - Landmine Flow", () => {
         type: CommandType.USE_ITEM,
         itemId: "mine",
         unitIds: ["u1"],
-        target: { x: 5, y: 5 },
+        target: { x: 5.5, y: 5.5 },
       }),
     );
   });

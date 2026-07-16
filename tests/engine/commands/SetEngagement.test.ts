@@ -11,6 +11,7 @@ import {
 } from "@src/shared/types";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Command: SET_ENGAGEMENT", () => {
   let engine: CoreEngine;
   const map: MapDefinition = {
@@ -84,7 +85,7 @@ describe("Command: SET_ENGAGEMENT", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 9, y: 0 },
+      target: asWorldPos({ x: 9, y: 0 }),
     });
 
     // Run updates until in range
@@ -115,7 +116,7 @@ describe("Command: SET_ENGAGEMENT", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 9, y: 0 },
+      target: asWorldPos({ x: 9, y: 0 }),
     });
 
     engine.update(100);

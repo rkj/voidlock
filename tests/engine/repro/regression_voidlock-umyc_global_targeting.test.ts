@@ -10,6 +10,7 @@ import {
 import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
 import { Director } from "@src/engine/Director";
 import { UnitManager } from "@src/engine/managers/UnitManager";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Regression umyc: Global Item Targeting", () => {
   let handler: CommandHandler;
@@ -58,7 +59,7 @@ describe("Regression umyc: Global Item Targeting", () => {
       type: CommandType.USE_ITEM,
       unitIds: [],
       itemId: asItemId("frag_grenade"),
-      target: { x: 5, y: 5 },
+      target: asWorldPos({ x: 5, y: 5 }),
     };
 
     handler.applyCommand(state, cmd);
@@ -73,7 +74,7 @@ describe("Regression umyc: Global Item Targeting", () => {
       type: CommandType.USE_ITEM,
       unitIds: [],
       itemId: asItemId("scanner"),
-      target: { x: 5, y: 5 },
+      target: asWorldPos({ x: 5, y: 5 }),
     };
 
     handler.applyCommand(state, cmd);
@@ -89,7 +90,7 @@ describe("Regression umyc: Global Item Targeting", () => {
       type: CommandType.USE_ITEM,
       unitIds: [],
       itemId: asItemId("mine"),
-      target: { x: 5, y: 5 },
+      target: asWorldPos({ x: 5, y: 5 }),
     };
 
     handler.applyCommand(state, cmd);

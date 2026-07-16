@@ -10,6 +10,7 @@ import {
 } from "@src/shared/types";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Movement through Doors", () => {
   let engine: CoreEngine;
 
@@ -83,7 +84,7 @@ describe("Movement through Doors", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 2, y: 0 },
+      target: asWorldPos({ x: 2, y: 0 }),
     });
 
     // 2. Unit should start moving

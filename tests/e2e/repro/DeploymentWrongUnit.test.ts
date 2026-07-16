@@ -73,6 +73,7 @@ describe("Deployment Wrong Unit Selection", () => {
                     // @ts-ignore
                     type: "DEPLOY_UNIT",
                     unitId: u.id,
+                    // @ts-ignore browser context: brands are compile-time only
                     target: { x: sp.x + 0.5, y: sp.y + 0.5 }
                 });
             }

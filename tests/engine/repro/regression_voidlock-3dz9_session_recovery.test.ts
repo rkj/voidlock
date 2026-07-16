@@ -7,6 +7,7 @@ import {
   CommandType,
   MissionType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Regression 3dz9: Session Recovery / Catch-up", () => {
   it("should catch up to the state defined by initialCommandLog", () => {
@@ -51,7 +52,7 @@ describe("Regression 3dz9: Session Recovery / Catch-up", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unitId],
-      target: { x: 3, y: 3 },
+      target: asWorldPos({ x: 3, y: 3 }),
     });
 
     // Run for a bit (e.g. 1 second of simulation)

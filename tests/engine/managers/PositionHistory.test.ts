@@ -7,6 +7,7 @@ import {
 } from "@src/shared/types";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Unit Position History", () => {
   const mockMap: MapDefinition = {
     width: 10,
@@ -67,7 +68,7 @@ describe("Unit Position History", () => {
     engine.applyCommand({
       type: "MOVE_TO" as any,
       unitIds: [asUnitId("u1")],
-      target: { x: 8, y: 0 }
+      target: asWorldPos({ x: 8, y: 0 })
     });
 
     // Update until it reaches (1,0)

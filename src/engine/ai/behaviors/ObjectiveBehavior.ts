@@ -1,3 +1,4 @@
+import { cellCenter } from "@src/shared/types/geometry";
 import type {
   Vector2,
   Objective,
@@ -67,7 +68,7 @@ function issueMoveTo(
     cmd: {
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target,
+      target: cellCenter(target),
       label,
     },
     state,

@@ -10,6 +10,7 @@ import {
 } from "@src/shared/types";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Unit WaitingForDoor State", () => {
   let engine: CoreEngine;
   let map: MapDefinition;
@@ -81,7 +82,7 @@ describe("Unit WaitingForDoor State", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 1, y: 0 },
+      target: asWorldPos({ x: 1, y: 0 }),
     });
 
     // Run update

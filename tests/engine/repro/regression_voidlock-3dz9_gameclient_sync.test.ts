@@ -13,6 +13,7 @@ import {
 } from "@src/shared/types";
 import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 // Mock Worker
 const postMessageMock = vi.fn();
@@ -110,7 +111,7 @@ describe("Regression 3dz9: GameClient startTime Synchronization", () => {
     const cmd: MoveCommand = {
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 1, y: 1 },
+      target: asWorldPos({ x: 1, y: 1 }),
     };
     client.applyCommand(cmd);
 

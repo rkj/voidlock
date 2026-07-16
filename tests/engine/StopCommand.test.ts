@@ -7,6 +7,7 @@ import {
   MissionType,
   CellType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Stop Command and AI Logic", () => {
   let engine: CoreEngine;
@@ -47,7 +48,7 @@ describe("Stop Command and AI Logic", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 5, y: 5 },
+      target: asWorldPos({ x: 5, y: 5 }),
     });
 
     engine.update(100);
@@ -89,7 +90,7 @@ describe("Stop Command and AI Logic", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 3, y: 3 },
+      target: asWorldPos({ x: 3, y: 3 }),
     });
 
     expect(engine.getState().units[0].aiEnabled).toBe(false);

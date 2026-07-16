@@ -10,6 +10,7 @@ import {
   AIProfile,
   EnemyType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Stop and Shoot Behavior", () => {
   let engine: CoreEngine;
@@ -70,7 +71,7 @@ describe("Stop and Shoot Behavior", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 9, y: 0 },
+      target: asWorldPos({ x: 9, y: 0 }),
     });
 
     // 2. Add enemy in path (at x=2)
@@ -141,7 +142,7 @@ describe("Stop and Shoot Behavior", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 9, y: 0 },
+      target: asWorldPos({ x: 9, y: 0 }),
     });
 
     // 2. Add enemy in path

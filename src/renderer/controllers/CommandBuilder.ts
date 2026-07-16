@@ -1,7 +1,7 @@
 import type {
   Command,
   EngagementPolicy,
-  Vector2} from "@src/shared/types";
+  WorldPos} from "@src/shared/types";
 import {
   CommandType
 } from "@src/shared/types";
@@ -13,7 +13,7 @@ export interface CommandContext {
   targetId: string | null;
   mode: EngagementPolicy | null;
   label: string | null;
-  targetLocation: Vector2 | null;
+  targetLocation: WorldPos | null;
   isShiftHeld: boolean;
 }
 

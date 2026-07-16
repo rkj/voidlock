@@ -10,6 +10,7 @@ import {
   AIProfile,
   EnemyType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("UnitManager Movement and Attacking Regression", () => {
   let engine: CoreEngine;
@@ -92,7 +93,7 @@ describe("UnitManager Movement and Attacking Regression", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 9, y: 0 },
+      target: asWorldPos({ x: 9, y: 0 }),
     });
 
     // Initial state: unit is moving
@@ -123,7 +124,7 @@ describe("UnitManager Movement and Attacking Regression", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 9, y: 0 },
+      target: asWorldPos({ x: 9, y: 0 }),
     });
 
     engine.update(100);

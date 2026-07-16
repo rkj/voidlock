@@ -1,3 +1,4 @@
+import { cellCenter } from "@src/shared/types/geometry";
 import type {
   Unit,
   UseItemCommand,
@@ -70,7 +71,7 @@ export class UseItemHandler implements IUnitCommandHandler {
           cmd: {
             type: CommandType.MOVE_TO,
             unitIds: [currentUnit.id],
-            target: targetLocation,
+            target: cellCenter(targetLocation),
             label: "Moving To Use Item",
           },
           state,

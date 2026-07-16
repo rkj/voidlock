@@ -2,8 +2,10 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect } from "vitest";
-import type { WorldPos, ScreenPos, Vector2 } from "@src/shared/types";
+import type { WorldPos, ScreenPos, Vector2, MoveCommand } from "@src/shared/types";
+import { CommandType } from "@src/shared/types";
 import { asWorldPos, asScreenPos, cellCenter } from "@src/shared/types";
+import { asUnitId } from "@src/shared/types/ids";
 
 describe("regression voidlock-0jcjp: branded coordinate spaces", () => {
   it("converters mint values and are identity on x/y", () => {
@@ -37,5 +39,22 @@ describe("regression voidlock-0jcjp: branded coordinate spaces", () => {
 
     // Minted values pass, and brands still read as plain Vector2.
     expect(takesWorld(asWorldPos(bare))).toEqual({ x: 1, y: 2 });
+  });
+
+  it("Command targets require minted world positions (voidlock-l7qgh)", () => {
+    const ok: MoveCommand = {
+      type: CommandType.MOVE_TO,
+      unitIds: [asUnitId("s1")],
+      target: cellCenter({ x: 4, y: 7 }),
+    };
+    expect(ok.target).toEqual({ x: 4.5, y: 7.5 });
+
+    const bad: MoveCommand = {
+      type: CommandType.MOVE_TO,
+      unitIds: [asUnitId("s1")],
+      // @ts-expect-error bare coordinates must be minted (asWorldPos/cellCenter)
+      target: { x: 4, y: 7 },
+    };
+    expect(bad).toBeDefined();
   });
 });

@@ -1,3 +1,4 @@
+import { cellCenter } from "@src/shared/types/geometry";
 import {
   UnitState,
   CommandType
@@ -41,7 +42,7 @@ function moveTowardsTargetCell(
       cmd: {
         type: CommandType.MOVE_TO,
         unitIds: [unit.id],
-        target: targetCell,
+        target: cellCenter(targetCell),
         label,
       },
       state,

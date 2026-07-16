@@ -10,6 +10,7 @@ import {
   AIProfile,
   EnemyType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Stutter Step Repro", () => {
   let engine: CoreEngine;
@@ -86,7 +87,7 @@ describe("Stutter Step Repro", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 15, y: 0 },
+      target: asWorldPos({ x: 15, y: 0 }),
     });
 
     // Update 1: Unit fires (Tick 0)

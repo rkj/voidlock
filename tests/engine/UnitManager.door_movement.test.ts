@@ -8,6 +8,7 @@ import {
   UnitState,
   AIProfile,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("UnitManager Door Movement", () => {
   const mockMap: MapDefinition = {
@@ -69,7 +70,7 @@ describe("UnitManager Door Movement", () => {
         {
           type: "MOVE_TO" as any,
           unitIds: [asUnitId("u1")],
-          target: { x: 1, y: 0 },
+          target: asWorldPos({ x: 1, y: 0 }),
         },
       ],
       archetypeId: "assault",

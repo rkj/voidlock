@@ -9,6 +9,7 @@ import {
   asEnemyId,
 } from "@src/shared/types/ids";
 import { CommandBuilder } from "@src/renderer/controllers/CommandBuilder";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("regression voidlock-i90fj: branded entity ids", () => {
   it("mint helpers are identity at runtime", () => {
@@ -43,7 +44,7 @@ describe("regression voidlock-i90fj: branded entity ids", () => {
       type: CommandType.MOVE_TO,
       // @ts-expect-error a door id must not be accepted as a unit id
       unitIds: [doorId],
-      target: { x: 0, y: 0 },
+      target: asWorldPos({ x: 0, y: 0 }),
     };
     expect(swappedUnits).toBeDefined();
 
@@ -60,7 +61,7 @@ describe("regression voidlock-i90fj: branded entity ids", () => {
       type: CommandType.MOVE_TO,
       // @ts-expect-error bare strings must be minted via asUnitId
       unitIds: ["s1"],
-      target: { x: 0, y: 0 },
+      target: asWorldPos({ x: 0, y: 0 }),
     };
     expect(rawString).toBeDefined();
 

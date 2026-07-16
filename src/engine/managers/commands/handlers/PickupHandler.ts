@@ -1,3 +1,4 @@
+import { cellCenter } from "@src/shared/types/geometry";
 import type {
   Unit} from "@src/shared/types";
 import {
@@ -5,7 +6,6 @@ import {
   UnitState
 } from "@src/shared/types";
 import type { IUnitCommandHandler, CommandExecParams } from "@src/engine/managers/commands/IUnitCommandHandler";
-import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export class PickupHandler implements IUnitCommandHandler {
   public type = CommandType.PICKUP;
@@ -29,7 +29,7 @@ export class PickupHandler implements IUnitCommandHandler {
           cmd: {
             type: CommandType.MOVE_TO,
             unitIds: [currentUnit.id],
-            target: MathUtils.toCellCoord(loot.pos),
+            target: cellCenter(loot.pos),
             label: pickupCmd.label || "Picking up",
           },
           state,
@@ -43,7 +43,7 @@ export class PickupHandler implements IUnitCommandHandler {
           cmd: {
             type: CommandType.MOVE_TO,
             unitIds: [currentUnit.id],
-            target: objective.targetCell,
+            target: cellCenter(objective.targetCell),
             label: pickupCmd.label || "Recovering",
           },
           state,

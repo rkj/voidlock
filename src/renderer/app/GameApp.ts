@@ -19,6 +19,7 @@ import {
 } from "@src/shared/campaign_types";
 import { APP_VERSION } from "@src/shared/version";
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 import { ConfigManager } from "@src/renderer/ConfigManager";
 import { CampaignFlowCoordinator } from "./CampaignFlowCoordinator";
 import { CampaignScreen } from "@src/renderer/screens/CampaignScreen";
@@ -106,7 +107,7 @@ export class GameApp {
         this.gameClient.applyCommand({
           type: CommandType.DEPLOY_UNIT,
           unitId: asUnitId(unitId),
-          target: { x, y },
+          target: asWorldPos({ x, y }),
         }),
       onUndeployUnit: (unitId) =>
         this.gameClient.applyCommand({

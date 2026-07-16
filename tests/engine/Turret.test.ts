@@ -8,6 +8,7 @@ import {
   CellType,
   EnemyType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Turret (Auto Cannon)", () => {
   const mockMap: MapDefinition = {
@@ -69,7 +70,7 @@ describe("Turret (Auto Cannon)", () => {
       type: CommandType.USE_ITEM,
       unitIds: [unit.id],
       itemId: asItemId("sentry_mk1"),
-      target: { x: 2, y: 2 },
+      target: asWorldPos({ x: 2, y: 2 }),
     });
 
     // Run engine until unit moves to (2, 2) and finishes channeling

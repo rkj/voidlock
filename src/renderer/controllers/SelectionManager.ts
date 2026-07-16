@@ -2,7 +2,7 @@ import type {
   CommandType,
   EngagementPolicy,
   OverlayOption,
-  Vector2,
+  WorldPos,
 } from "@src/shared/types";
 
 /**
@@ -14,7 +14,7 @@ export class SelectionManager {
   public pendingTargetId: string | null = null;
   public pendingMode: EngagementPolicy | null = null;
   public pendingLabel: string | null = null;
-  public pendingTargetLocation: Vector2 | null = null;
+  public pendingTargetLocation: WorldPos | null = null;
   public pendingUnitIds: string[] | null = null;
   public overlayOptions: OverlayOption[] = [];
   public isShiftHeld: boolean = false;

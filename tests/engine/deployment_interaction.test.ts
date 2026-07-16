@@ -11,6 +11,7 @@ import {
 } from "@src/shared/types";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Deployment Validation and Interaction", () => {
   const mockMap: MapDefinition = {
     width: 5,
@@ -68,7 +69,7 @@ describe("Deployment Validation and Interaction", () => {
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("s1"),
-      target: { x: 3.5, y: 1.5 }, // squadSpawns[2] is {x: 3, y: 1}
+      target: asWorldPos({ x: 3.5, y: 1.5 }), // squadSpawns[2] is {x: 3, y: 1}
     });
 
     const unit = engine.getState().units.find((u) => u.id === "s1")!;
@@ -84,7 +85,7 @@ describe("Deployment Validation and Interaction", () => {
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("s1"),
-      target: { x: 0.5, y: 0.5 }, // Floor but not a spawn point
+      target: asWorldPos({ x: 0.5, y: 0.5 }), // Floor but not a spawn point
     });
 
     const unitAfter = engine.getState().units.find((u) => u.id === "s1")!;
@@ -101,7 +102,7 @@ describe("Deployment Validation and Interaction", () => {
     const s2 = engine.getState().units.find((u) => u.id === "s2")!;
 
     const s1PosBefore = { ...s1.pos };
-    const s2PosBefore = { ...s2.pos };
+    const s2PosBefore = asWorldPos({ ...s2.pos });
 
     expect(s1PosBefore).toEqual({ x: 1.3, y: 1.3 });
     expect(s2PosBefore).toEqual({ x: 2.7, y: 1.3 });
@@ -158,20 +159,20 @@ describe("Deployment Validation and Interaction", () => {
     });
 
     // Deploy s1, s4, s5, s2 to spawns[0] to fill it up (4 units)
-    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s1"), target: { x: 1.5, y: 1.5 } });
-    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s4"), target: { x: 1.5, y: 1.5 } });
-    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s5"), target: { x: 1.5, y: 1.5 } });
-    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s2"), target: { x: 1.5, y: 1.5 } });
+    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s1"), target: asWorldPos({ x: 1.5, y: 1.5 }) });
+    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s4"), target: asWorldPos({ x: 1.5, y: 1.5 }) });
+    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s5"), target: asWorldPos({ x: 1.5, y: 1.5 }) });
+    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s2"), target: asWorldPos({ x: 1.5, y: 1.5 }) });
 
     // Deploy s3 to spawns[2] first
-    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s3"), target: { x: 3.5, y: 1.5 } });
+    fullEngine.applyCommand({ type: CommandType.DEPLOY_UNIT, unitId: asUnitId("s3"), target: asWorldPos({ x: 3.5, y: 1.5 }) });
     const s3PosBefore = { ...fullEngine.getState().units.find(u => u.id === "s3")!.pos };
 
     // Now deploy s3 onto spawns[0]. It should swap with the first occupant (s1).
     fullEngine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("s3"),
-      target: { x: 1.5, y: 1.5 },
+      target: asWorldPos({ x: 1.5, y: 1.5 }),
     });
 
     const s3After = fullEngine.getState().units.find(u => u.id === "s3")!;
@@ -215,7 +216,7 @@ describe("Deployment Validation and Interaction", () => {
     escortEngine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: vip.id,
-      target: { x: 1.5, y: 1.5 },
+      target: asWorldPos({ x: 1.5, y: 1.5 }),
     });
 
     const vipAfter = escortEngine
@@ -264,7 +265,7 @@ describe("Deployment Validation and Interaction", () => {
     singularEngine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("s1"),
-      target: { x: 4.5, y: 4.5 },
+      target: asWorldPos({ x: 4.5, y: 4.5 }),
     });
 
     const unit = singularEngine.getState().units.find((u) => u.id === "s1")!;
@@ -295,7 +296,7 @@ describe("Deployment Validation and Interaction", () => {
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("non-existent"),
-      target: { x: 1.5, y: 1.5 },
+      target: asWorldPos({ x: 1.5, y: 1.5 }),
     });
 
     expect(JSON.stringify(engine.getState().units)).toBe(stateBefore);

@@ -12,6 +12,7 @@ import {
 } from "@src/shared/types";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("CoreEngine with Objectives and Game Loop", () => {
   let engine: CoreEngine;
   const mockObjective: Objective = {
@@ -84,7 +85,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 2, y: 0 },
+      target: asWorldPos({ x: 2, y: 0 }),
     });
 
     for (let i = 0; i < 45; i++) engine.update(100);
@@ -99,7 +100,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 0, y: 2 },
+      target: asWorldPos({ x: 0, y: 2 }),
     });
 
     for (let i = 0; i < 60; i++) engine.update(100);
@@ -113,7 +114,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 2, y: 0 },
+      target: asWorldPos({ x: 2, y: 0 }),
     });
     for (let i = 0; i < 45; i++) engine.update(100);
     // Wait for objective channel
@@ -124,7 +125,7 @@ describe("CoreEngine with Objectives and Game Loop", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 0, y: 2 },
+      target: asWorldPos({ x: 0, y: 2 }),
     });
     for (let i = 0; i < 75; i++) engine.update(100);
     // Wait for extract channel

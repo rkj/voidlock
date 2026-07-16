@@ -10,6 +10,7 @@ import {
   Enemy,
   EnemyType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Regression voidlock-rui6: Landmine Placement & Scaling", () => {
   const mockMap: MapDefinition = {
@@ -46,7 +47,7 @@ describe("Regression voidlock-rui6: Landmine Placement & Scaling", () => {
       type: CommandType.USE_ITEM,
       unitIds: [unit30.id],
       itemId: asItemId("mine"),
-      target: { x: 2, y: 2 },
+      target: asWorldPos({ x: 2, y: 2 }),
     });
 
     // It should be channeling now
@@ -72,7 +73,7 @@ describe("Regression voidlock-rui6: Landmine Placement & Scaling", () => {
       type: CommandType.USE_ITEM,
       unitIds: [unit15.id],
       itemId: asItemId("mine"),
-      target: { x: 2, y: 2 },
+      target: asWorldPos({ x: 2, y: 2 }),
     });
 
     engine15.update(112);
@@ -97,7 +98,7 @@ describe("Regression voidlock-rui6: Landmine Placement & Scaling", () => {
       type: CommandType.USE_ITEM,
       unitIds: [unit60.id],
       itemId: asItemId("mine"),
-      target: { x: 2, y: 2 },
+      target: asWorldPos({ x: 2, y: 2 }),
     });
 
     engine60.update(112);
@@ -124,7 +125,7 @@ describe("Regression voidlock-rui6: Landmine Placement & Scaling", () => {
       type: CommandType.USE_ITEM,
       unitIds: [unit.id],
       itemId: asItemId("mine"),
-      target: { x: 2, y: 2 },
+      target: asWorldPos({ x: 2, y: 2 }),
     });
 
     // Should be moving first

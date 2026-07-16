@@ -1,5 +1,6 @@
 import type { Vector2 } from "./geometry";
 import type { UnitId, EnemyId, DoorId, ItemId, LootId } from "./ids";
+import type { WorldPos } from "./geometry";
 import type { EquipmentState } from "./items";
 
 export enum UnitState {
@@ -198,7 +199,7 @@ export enum CommandType {
 export type MoveCommand = {
   type: CommandType.MOVE_TO;
   unitIds: UnitId[];
-  target: Vector2;
+  target: WorldPos;
   queue?: boolean;
   label?: string;
 };
@@ -221,7 +222,7 @@ export type EscortUnitCommand = {
 export type OverwatchPointCommand = {
   type: CommandType.OVERWATCH_POINT;
   unitIds: UnitId[];
-  target: Vector2;
+  target: WorldPos;
   queue?: boolean;
   label?: string;
 };
@@ -270,7 +271,7 @@ export type UseItemCommand = {
   type: CommandType.USE_ITEM;
   unitIds: UnitId[];
   itemId: ItemId;
-  target?: Vector2;
+  target?: WorldPos;
   targetUnitId?: UnitId | EnemyId; // heal targets a unit; grenade may target an enemy
   queue?: boolean;
   label?: string;
@@ -309,7 +310,7 @@ export type DebugForceLoseCommand = {
 export type DeployUnitCommand = {
   type: CommandType.DEPLOY_UNIT;
   unitId: UnitId;
-  target: Vector2;
+  target: WorldPos;
   label?: string;
 };
 

@@ -9,6 +9,7 @@ import {
 } from "@src/shared/types";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Manual Deployment Phase", () => {
   const mockMap: MapDefinition = {
     width: 5,
@@ -79,7 +80,7 @@ describe("Manual Deployment Phase", () => {
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("unit-1"),
-      target: { x: 2.5, y: 0.5 },
+      target: asWorldPos({ x: 2.5, y: 0.5 }),
     });
 
     const state = engine.getState();
@@ -96,7 +97,7 @@ describe("Manual Deployment Phase", () => {
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("unit-1"),
-      target: { x: 1.5, y: 1.5 }, // Not a spawn tile
+      target: asWorldPos({ x: 1.5, y: 1.5 }), // Not a spawn tile
     });
 
     const stateAfter = engine.getState();
@@ -110,14 +111,14 @@ describe("Manual Deployment Phase", () => {
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("unit-1"),
-      target: { x: 0.5, y: 0.5 },
+      target: asWorldPos({ x: 0.5, y: 0.5 }),
     });
     
     // Deploying unit-2 to the same tile should NOT swap unit-1
     engine.applyCommand({
       type: CommandType.DEPLOY_UNIT,
       unitId: asUnitId("unit-2"),
-      target: { x: 0.5, y: 0.5 },
+      target: asWorldPos({ x: 0.5, y: 0.5 }),
     });
 
     const state = engine.getState();

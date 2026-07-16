@@ -8,6 +8,7 @@ import {
   CellType,
   MoveCommand,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Regression 1jmd: Command Queuing", () => {
   let engine: CoreEngine;
@@ -46,7 +47,7 @@ describe("Regression 1jmd: Command Queuing", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 5, y: 5 },
+      target: asWorldPos({ x: 5, y: 5 }),
       queue: false,
     });
 
@@ -54,7 +55,7 @@ describe("Regression 1jmd: Command Queuing", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 1, y: 1 },
+      target: asWorldPos({ x: 1, y: 1 }),
       queue: true,
     });
 
@@ -73,13 +74,13 @@ describe("Regression 1jmd: Command Queuing", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 5, y: 5 },
+      target: asWorldPos({ x: 5, y: 5 }),
       queue: false,
     });
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 8, y: 8 },
+      target: asWorldPos({ x: 8, y: 8 }),
       queue: true,
     });
 
@@ -89,7 +90,7 @@ describe("Regression 1jmd: Command Queuing", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 1, y: 1 },
+      target: asWorldPos({ x: 1, y: 1 }),
       queue: false,
     });
 
@@ -109,7 +110,7 @@ describe("Regression 1jmd: Command Queuing", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 2, y: 1 },
+      target: asWorldPos({ x: 2, y: 1 }),
       queue: false,
     });
 
@@ -117,7 +118,7 @@ describe("Regression 1jmd: Command Queuing", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 3, y: 1 },
+      target: asWorldPos({ x: 3, y: 1 }),
       queue: true,
     });
 

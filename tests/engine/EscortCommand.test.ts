@@ -9,6 +9,7 @@ import {
 } from "@src/shared/types";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Escort Command", () => {
   let engine: CoreEngine;
   const mockMap = {
@@ -107,7 +108,7 @@ describe("Escort Command", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("target")],
-      target: { x: 15, y: 5 },
+      target: asWorldPos({ x: 15, y: 5 }),
     });
 
     // Target speed is 15 (0.5 tiles/s).

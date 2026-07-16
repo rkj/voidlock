@@ -5,6 +5,7 @@ import { ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
 import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 
 import { asItemId, asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("ItemEffectService", () => {
   let service: ItemEffectService;
   let state: GameState;
@@ -92,7 +93,7 @@ describe("ItemEffectService", () => {
         type: "USE_ITEM",
         unitIds: [asUnitId("u1")],
         itemId: asItemId("frag_grenade"),
-        target: { x: 5, y: 5 },
+        target: asWorldPos({ x: 5, y: 5 }),
       };
       service.handleUseItem(state, cmd);
       expect(state.enemies[0].hp).toBe(100 - ITEMS.GRENADE_DAMAGE);
@@ -104,7 +105,7 @@ describe("ItemEffectService", () => {
         type: "USE_ITEM",
         unitIds: [asUnitId("u1")],
         itemId: asItemId("frag_grenade"),
-        target: { x: 2, y: 2 },
+        target: asWorldPos({ x: 2, y: 2 }),
       };
       service.handleUseItem(state, cmd);
       expect(state.units[0].hp).toBe(50 - ITEMS.GRENADE_DAMAGE);
@@ -118,7 +119,7 @@ describe("ItemEffectService", () => {
         type: "USE_ITEM",
         unitIds: [asUnitId("u1")],
         itemId: asItemId("frag_grenade"),
-        target: { x: 2, y: 2 },
+        target: asWorldPos({ x: 2, y: 2 }),
       };
       service.handleUseItem(state, cmd);
       // ITEMS.GRENADE_DAMAGE is 100, so 10 - 100 = -90
@@ -133,7 +134,7 @@ describe("ItemEffectService", () => {
         type: "USE_ITEM",
         unitIds: [asUnitId("u1")],
         itemId: asItemId("frag_grenade"),
-        target: { x: 5, y: 5 },
+        target: asWorldPos({ x: 5, y: 5 }),
       };
       service.handleUseItem(state, cmd);
       expect(state.enemies[0].hp).toBe(0);
@@ -147,7 +148,7 @@ describe("ItemEffectService", () => {
         type: "USE_ITEM",
         unitIds: [asUnitId("u1")],
         itemId: asItemId("frag_grenade"),
-        target: { x: 2, y: 2 },
+        target: asWorldPos({ x: 2, y: 2 }),
       };
       service.handleUseItem(state, cmd);
       expect(state.units[0].hp).toBe(0);
@@ -161,7 +162,7 @@ describe("ItemEffectService", () => {
         type: "USE_ITEM",
         unitIds: [asUnitId("u1")],
         itemId: asItemId("frag_grenade"),
-        target: { x: 2, y: 2 },
+        target: asWorldPos({ x: 2, y: 2 }),
       };
       service.handleUseItem(state, cmd);
       expect(state.units[0].hp).toBe(100);
@@ -175,7 +176,7 @@ describe("ItemEffectService", () => {
         type: "USE_ITEM",
         unitIds: [asUnitId("u1")],
         itemId: asItemId("scanner"),
-        target: { x: 5, y: 5 },
+        target: asWorldPos({ x: 5, y: 5 }),
       };
       service.handleUseItem(state, cmd);
       
@@ -191,7 +192,7 @@ describe("ItemEffectService", () => {
         type: "USE_ITEM",
         unitIds: [asUnitId("u1")],
         itemId: asItemId("mine"),
-        target: { x: 3, y: 3 },
+        target: asWorldPos({ x: 3, y: 3 }),
       };
       service.handleUseItem(state, cmd);
       expect(state.mines).toHaveLength(1);
@@ -207,7 +208,7 @@ describe("ItemEffectService", () => {
         type: "USE_ITEM",
         unitIds: [asUnitId("u1")],
         itemId: asItemId("autocannon"),
-        target: { x: 4, y: 4 },
+        target: asWorldPos({ x: 4, y: 4 }),
       };
       service.handleUseItem(state, cmd);
       expect(state.turrets).toHaveLength(1);

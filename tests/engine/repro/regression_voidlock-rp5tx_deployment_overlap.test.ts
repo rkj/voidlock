@@ -9,6 +9,7 @@ import {
   CellType,
 } from "@src/shared/types";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Deployment Overlap Limit Regression", () => {
   const mockMap: MapDefinition = {
@@ -67,7 +68,7 @@ describe("Deployment Overlap Limit Regression", () => {
   });
 
   it("should allow up to 4 soldiers to be deployed on the same spawn point", () => {
-    const target = { x: 0.5, y: 0.5 }; // Target is the first spawn point (0, 0)
+    const target = asWorldPos({ x: 0.5, y: 0.5 }); // Target is the first spawn point (0, 0)
 
     // Move all units to the target spawn point
     engine.applyCommand({

@@ -9,6 +9,7 @@ import {
 } from "@src/shared/types";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Unit Command State UI Tracking", () => {
   let engine: CoreEngine;
   const map: MapDefinition = {
@@ -40,7 +41,7 @@ describe("Unit Command State UI Tracking", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 1, y: 0 },
+      target: asWorldPos({ x: 1, y: 0 }),
       label: "Manual Move",
     });
 
@@ -56,7 +57,7 @@ describe("Unit Command State UI Tracking", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: Math.floor(unit.pos.x), y: Math.floor(unit.pos.y) },
+      target: asWorldPos({ x: Math.floor(unit.pos.x), y: Math.floor(unit.pos.y) }),
     });
 
     const updatedUnit = engine.getState().units[0];
@@ -138,7 +139,7 @@ describe("Unit Command State UI Tracking", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 1, y: 0 },
+      target: asWorldPos({ x: 1, y: 0 }),
     });
 
     expect(engine.getState().units[0].activeCommand).toBeDefined();

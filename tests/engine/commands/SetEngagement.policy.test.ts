@@ -11,6 +11,7 @@ import {
 } from "@src/shared/types";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
   let engine: CoreEngine;
   const map: MapDefinition = {
@@ -99,7 +100,7 @@ describe("Command: SET_ENGAGEMENT (Policy Logic)", () => {
     if (u1Obj) {
       u1Obj.activeCommand = {
         type: CommandType.OVERWATCH_POINT,
-        target: { x: 5, y: 5 },
+        target: asWorldPos({ x: 5, y: 5 }),
         unitIds: [u1Obj.id],
       };
     }

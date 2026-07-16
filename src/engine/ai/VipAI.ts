@@ -1,3 +1,4 @@
+import { asWorldPos, cellCenter } from "@src/shared/types/geometry";
 import type {
   GameState,
   Unit,
@@ -45,7 +46,7 @@ export class VipAI {
           return {
             type: CommandType.MOVE_TO,
             unitIds: [vip.id],
-            target: fleeTarget,
+            target: asWorldPos(fleeTarget),
             label: "Fleeing",
           };
         }
@@ -60,7 +61,7 @@ export class VipAI {
           return {
             type: CommandType.MOVE_TO,
             unitIds: [vip.id],
-            target: ext,
+            target: cellCenter(ext),
             label: "Extracting",
           };
         }
@@ -90,7 +91,7 @@ export class VipAI {
         return {
           type: CommandType.MOVE_TO,
           unitIds: [vip.id],
-          target: MathUtils.toCellCoord(closestAlly.pos),
+          target: cellCenter(closestAlly.pos),
           label: "Following",
         };
       }

@@ -8,6 +8,7 @@ import {
   UseItemCommand,
 } from "@src/shared/types";
 import { isCellDiscovered } from "@src/shared/VisibilityUtils";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Scanner Item Regression", () => {
   const mockMap: MapDefinition = {
@@ -38,7 +39,7 @@ describe("Scanner Item Regression", () => {
       debugOverlayEnabled: false
     });
 
-    const target = { x: 10, y: 10 };
+    const target = asWorldPos({ x: 10, y: 10 });
     const units = engine.getState().units;
     const cmd: UseItemCommand = {
       type: CommandType.USE_ITEM,

@@ -8,6 +8,7 @@ import {
   MissionType,
   UnitState,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Regression lv7j: Unit Movement on Refresh", () => {
   it("should preserve movement state even if no command was issued exactly at refresh time", () => {
@@ -49,7 +50,7 @@ describe("Regression lv7j: Unit Movement on Refresh", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unitId],
-      target: { x: 8, y: 8 },
+      target: asWorldPos({ x: 8, y: 8 }),
     });
 
     // 2. Run for 1000ms

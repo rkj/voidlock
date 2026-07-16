@@ -6,6 +6,7 @@ import {
   UnitState,
   CommandType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("ExtractHandler Auto-Targeting Repro", () => {
   const mockMap: MapDefinition = {
@@ -108,7 +109,7 @@ describe("ExtractHandler Auto-Targeting Repro", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [u1.id],
-      target: { x: 5, y: 5 },
+      target: asWorldPos({ x: 5, y: 5 }),
     });
     engine.update(100);
     

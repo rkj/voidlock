@@ -10,6 +10,7 @@ import {
 import { MapDefinition } from "@src/shared/types";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Immutable Update Integrity", () => {
   it("should not mutate previous state objects during update", () => {
     const mockMap: MapDefinition = {
@@ -68,7 +69,7 @@ describe("Immutable Update Integrity", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 2, y: 0 },
+      target: asWorldPos({ x: 2, y: 0 }),
     });
 
     // Run update

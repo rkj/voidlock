@@ -117,7 +117,8 @@ describe("MenuController Repro voidlock-dibl", () => {
     menuController.handleCanvasClick({ x: 5, y: 5 }, gameState); // Pick target, transitions to UNIT_SELECT
 
     expect(menuController.menuState).toBe("UNIT_SELECT");
-    expect(menuController.selection.pendingTargetLocation).toEqual({ x: 5, y: 5 });
+    // Cell clicks now store the world-space cell center (voidlock-l7qgh).
+    expect(menuController.selection.pendingTargetLocation).toEqual({ x: 5.5, y: 5.5 });
 
     // 2. Go back to ACTION_SELECT manually (simulate changing mind)
     menuController.goBack(); // Back to TARGET_SELECT

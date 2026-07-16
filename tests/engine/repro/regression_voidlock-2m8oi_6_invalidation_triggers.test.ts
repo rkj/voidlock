@@ -11,6 +11,7 @@ import {
   BoundaryType,
 } from "@src/shared/types";
 import { markCellDiscovered } from "@src/shared/VisibilityUtils";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("AI Invalidation Triggers (ADR 0056)", () => {
   let engine: CoreEngine;
@@ -326,7 +327,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
     engine.applyCommand({
         type: CommandType.MOVE_TO,
         unitIds: [unit.id],
-        target: { x: 1, y: 1 }
+        target: asWorldPos({ x: 1, y: 1 })
     });
 
     // 3. Check if activePlan was cleared immediately

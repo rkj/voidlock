@@ -10,6 +10,7 @@ import {
   AIProfile,
   EnemyType,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("UnitManager Immutable Integration Regression", () => {
   let engine: CoreEngine;
@@ -69,7 +70,7 @@ describe("UnitManager Immutable Integration Regression", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("u1")],
-      target: { x: 5, y: 5 },
+      target: asWorldPos({ x: 5, y: 5 }),
     });
 
     const initialState = engine.getState();
@@ -178,7 +179,7 @@ describe("UnitManager Immutable Integration Regression", () => {
 
       unitIds: [asUnitId("vip")],
 
-      target: { x: 5, y: 5 },
+      target: asWorldPos({ x: 5, y: 5 }),
     });
 
     // Update for a few ticks

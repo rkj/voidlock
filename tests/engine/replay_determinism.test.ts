@@ -10,6 +10,7 @@ import {
 } from "@src/shared/types";
 
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 describe("Replay Determinism", () => {
   const mockMap: MapDefinition = {
     width: 5,
@@ -78,7 +79,7 @@ describe("Replay Determinism", () => {
     engine1.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [asUnitId("s1")],
-      target: { x: 3, y: 3 },
+      target: asWorldPos({ x: 3, y: 3 }),
     });
 
     // Run for another 100 ticks

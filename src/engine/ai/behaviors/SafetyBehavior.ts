@@ -1,3 +1,4 @@
+import { cellCenter } from "@src/shared/types/geometry";
 import type {
   Vector2,
   Unit,
@@ -47,7 +48,7 @@ interface IssueMoveCommandParams {
 function issueMoveCommand({ unit, target, label, state, context, director }: IssueMoveCommandParams): Unit {
   return context.executeCommand({
     unit,
-    cmd: { type: CommandType.MOVE_TO, unitIds: [unit.id], target, label },
+    cmd: { type: CommandType.MOVE_TO, unitIds: [unit.id], target: cellCenter(target), label },
     state,
     isManual: false,
     director,

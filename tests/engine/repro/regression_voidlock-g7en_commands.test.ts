@@ -8,6 +8,7 @@ import {
   CellType,
   AIProfile,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("New Command Logic: EXPLORE, OVERWATCH, and Agent Control", () => {
   let engine: CoreEngine;
@@ -66,7 +67,7 @@ describe("New Command Logic: EXPLORE, OVERWATCH, and Agent Control", () => {
     engine.applyCommand({
       type: CommandType.OVERWATCH_POINT,
       unitIds: [unit.id],
-      target: { x: 5, y: 5 },
+      target: asWorldPos({ x: 5, y: 5 }),
     });
 
     const updatedUnit = engine.getState().units[0];
@@ -86,7 +87,7 @@ describe("New Command Logic: EXPLORE, OVERWATCH, and Agent Control", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [unit.id],
-      target: { x: 3, y: 3 },
+      target: asWorldPos({ x: 3, y: 3 }),
     });
 
     expect(engine.getState().units[0].aiEnabled).toBe(false);

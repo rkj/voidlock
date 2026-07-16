@@ -8,6 +8,7 @@ import {
   GameState,
   Command,
 } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("Global Squad Inventory", () => {
   const mockMap: MapDefinition = {
@@ -46,7 +47,7 @@ describe("Global Squad Inventory", () => {
       type: CommandType.USE_ITEM,
       unitIds: [units[0].id],
       itemId: asItemId("medkit"),
-      target: { x: 1, y: 1 },
+      target: asWorldPos({ x: 1, y: 1 }),
     };
 
     engine.applyCommand(cmd);

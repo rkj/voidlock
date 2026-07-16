@@ -1,4 +1,5 @@
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
@@ -37,7 +38,7 @@ describe("Regression A02K: Replay Determinism", () => {
 
   it("should produce the same final state regardless of update step size", () => {
     const seed = 12345;
-    const targetPos = { x: 5, y: 0 };
+    const targetPos = asWorldPos({ x: 5, y: 0 });
 
     // Run 1: Fixed 16ms steps
     const engine1 = new CoreEngine({

@@ -11,6 +11,7 @@ import {
 } from "@src/shared/types";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 const mockMap: MapDefinition = {
   width: 3,
   height: 1,
@@ -95,7 +96,7 @@ describe("Melee Lock & Ignore Policy", () => {
     engine.applyCommand({
       type: CommandType.MOVE_TO,
       unitIds: [soldier.id],
-      target: { x: 2, y: 0 },
+      target: asWorldPos({ x: 2, y: 0 }),
     });
 
     // Tick the engine
