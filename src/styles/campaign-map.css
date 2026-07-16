@@ -127,12 +127,12 @@
 
 .campaign-node:hover {
   transform: scale(1.2);
-  z-index: 10 !important;
+  z-index: 10;
 }
 
 .campaign-node.accessible:hover {
-  background-color: var(--color-border-strong) !important;
-  border-color: var(--color-primary) !important;
+  background-color: var(--color-border-strong);
+  border-color: var(--color-primary);
 }
 
 /* --- Node contents --- */
@@ -149,12 +149,12 @@
 }
 
 .node-icon svg {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  min-height: 28px !important;
-  display: block !important;
-  flex-shrink: 0 !important;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  display: block;
+  flex-shrink: 0;
 }
 
 @keyframes pulse-animation {

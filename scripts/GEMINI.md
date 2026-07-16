@@ -18,6 +18,7 @@ All major utility scripts now support `--help` and `-h` flags for usage informat
 - `scripts/timeline/run.sh`: Runs the timeline generation pipeline.
 - `scripts/update_all_goldens.ts` / `update_golden.ts` / `update_tree_ship_golden.ts`: Regenerate map-generator ASCII goldens (see `tests/data/README.md`).
 - `scripts/TreeShipGenerator_dump.ts`: Dumps a generated map to `tests/data/map_16x16.txt` for inspection.
+- `scripts/visual_audit.ts`: Deterministic screenshot harness for CSS changes — captures a fixed screen set at desktop+mobile viewports (`--out <dir> --port N`) and pixel-compares two capture dirs (`--compare <a> <b>`). Animations frozen, seeded state; a double-run against unchanged CSS yields 0.0000% diff.
 
 ## Asset Processor
 

@@ -198,3 +198,37 @@
   right: 20px;
 }
 
+
+/* Equipment screen main content (EquipmentScreen.tsx). mobile.css overrides
+   overflow-y for small viewports — keep this rule before it in the cascade. */
+.equipment-main-content {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.equipment-main-content .soldier-list-panel {
+  width: 260px;
+}
+
+.equipment-main-content .soldier-equipment-panel {
+  flex-grow: 1;
+}
+
+.equipment-main-content .armory-panel {
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+}
+
+.equipment-main-content .panel-title {
+  flex-shrink: 0;
+}
+
+.equipment-main-content .scroll-content {
+  padding: 10px;
+}
+
+.equipment-main-content .roster-list {
+  flex-grow: 1;
+  overflow-y: auto;
+}

@@ -264,24 +264,24 @@ export class EquipmentScreen extends BaseScreen {
 
     return (
       <Fragment>
-        <div class="flex-row flex-grow p-10 gap-10 equipment-main-content" style={{ overflow: "hidden", minHeight: "0" }}>
-          <div class="panel soldier-list-panel" style={{ width: "260px" }}>
-            <h2 class="panel-title" style={{ flexShrink: "0" }}>{t(I18nKeys.screen.equipment.roster)}</h2>
-            <div class="scroll-content" style={{ padding: "10px" }}>
+        <div class="flex-row flex-grow p-10 gap-10 equipment-main-content">
+          <div class="panel soldier-list-panel">
+            <h2 class="panel-title">{t(I18nKeys.screen.equipment.roster)}</h2>
+            <div class="scroll-content">
               {this.renderSoldierListItems()}
             </div>
           </div>
 
-          <div class="panel soldier-equipment-panel" style={{ flexGrow: "1" }}>
-            <h2 class="panel-title" style={{ flexShrink: "0" }}>{t(I18nKeys.screen.equipment.loadout)}</h2>
-            <div class="scroll-content" style={{ padding: "10px" }}>
+          <div class="panel soldier-equipment-panel">
+            <h2 class="panel-title">{t(I18nKeys.screen.equipment.loadout)}</h2>
+            <div class="scroll-content">
               {this.inspector.renderDetails()}
             </div>
           </div>
 
-          <div class="panel armory-panel roster-panel" style={{ width: "400px", display: "flex", flexDirection: "column" }}>
-            <h2 class="panel-title" style={{ flexShrink: "0" }}>{rightPanelTitle}</h2>
-            <div class="scroll-content roster-list" style={{ padding: "10px", flexGrow: "1", overflowY: "auto" }}>
+          <div class="panel armory-panel roster-panel">
+            <h2 class="panel-title">{rightPanelTitle}</h2>
+            <div class="scroll-content roster-list">
               {this.renderRightPanelContent()}
             </div>
             {this.renderRightPanelActions()}
