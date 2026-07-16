@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { TreeShipGenerator } from "@src/engine/generators/TreeShipGenerator";
 import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
-import { calculateFillRate } from "@src/engine/tests/utils/GraphUtils";
+import { calculateFillRate } from "@tests/helpers/GraphUtils";
 
 describe("TreeShipGenerator 9x9", () => {
   it("should generate a 9x9 map (Seed 42) with sparse fill", async () => {

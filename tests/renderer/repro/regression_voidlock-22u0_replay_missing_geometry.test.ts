@@ -4,7 +4,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
 import { GameState, CellType, EngineMode, MissionType } from "@src/shared/types";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
+import { createMockCanvasContext } from "@tests/helpers/CanvasStub";
 
 describe("Replay Geometry Regression (voidlock-22u0)", () => {
   let canvas: HTMLCanvasElement;
@@ -18,30 +19,9 @@ describe("Replay Geometry Regression (voidlock-22u0)", () => {
     canvas.height = 480;
     
     // Mock getContext
-    vi.spyOn(canvas, "getContext").mockReturnValue({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      fill: vi.fn(),
-      arc: vi.fn(),
-      fillText: vi.fn(),
-      drawImage: vi.fn(),
-      createRadialGradient: vi.fn().mockReturnValue({
-        addColorStop: vi.fn(),
-      }),
-      setLineDash: vi.fn(),
-      measureText: vi.fn(() => ({ width: 0 })),
-      getBoundingClientRect: vi.fn(() => ({
-        left: 0,
-        top: 0,
-        width: 640,
-        height: 480,
-      })),
-    } as any);
+    vi.spyOn(canvas, "getContext").mockReturnValue(
+      createMockCanvasContext() as any,
+    );
 
     mockTheme = {
       getAssetUrl: vi.fn().mockReturnValue("mock-url"),

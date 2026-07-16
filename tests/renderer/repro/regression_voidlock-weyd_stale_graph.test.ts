@@ -11,6 +11,7 @@ import {
   MissionType,
 } from "@src/shared/types";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
+import { createMockCanvasContext } from "@tests/helpers/CanvasStub";
 
 describe("Renderer Stale Graph Regression (voidlock-weyd)", () => {
   let canvas: HTMLCanvasElement;
@@ -19,22 +20,7 @@ describe("Renderer Stale Graph Regression (voidlock-weyd)", () => {
   beforeEach(() => {
     canvas = document.createElement("canvas");
     // Mock getContext
-    canvas.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      fill: vi.fn(),
-      arc: vi.fn(),
-      fillText: vi.fn(),
-      drawImage: vi.fn(),
-      createRadialGradient: vi.fn().mockReturnValue({
-        addColorStop: vi.fn(),
-      }),
-    } as any);
+    canvas.getContext = vi.fn().mockReturnValue(createMockCanvasContext() as any);
     const mockThemeManager = {
       getAssetUrl: vi.fn().mockReturnValue("mock-asset-url"),
       getColor: vi.fn().mockReturnValue("#ffffff"),

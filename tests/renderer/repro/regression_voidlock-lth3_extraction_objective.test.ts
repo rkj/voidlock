@@ -6,22 +6,15 @@ import {
   CellType,
   UnitStyle,
 } from "@src/shared/types";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
 import { Icons } from "@src/renderer/Icons";
+import { createMockCanvas } from "@tests/helpers/CanvasStub";
 
-// Mock HTMLCanvasElement
-const mockCanvas = {
-  getContext: vi.fn(() => mockContext),
-  width: 640,
-  height: 480,
-  getBoundingClientRect: vi.fn(() => ({
-    left: 0,
-    top: 0,
-    width: 640,
-    height: 480,
-  })),
-} as unknown as HTMLCanvasElement;
+// Mock HTMLCanvasElement and CanvasRenderingContext2D
+const mock = createMockCanvas(640, 480);
+const mockCanvas = mock.canvas as unknown as HTMLCanvasElement;
+const mockContext = mock.context as unknown as CanvasRenderingContext2D;
 
 // Mock Image
 class MockImage {
@@ -30,28 +23,6 @@ class MockImage {
   complete: boolean = true;
 }
 vi.stubGlobal("Image", MockImage);
-
-// Mock CanvasRenderingContext2D
-const mockContext = {
-  clearRect: vi.fn(),
-  fillRect: vi.fn(),
-  strokeRect: vi.fn(),
-  beginPath: vi.fn(),
-  arc: vi.fn(),
-  moveTo: vi.fn(),
-  lineTo: vi.fn(),
-  closePath: vi.fn(),
-  fill: vi.fn(),
-  stroke: vi.fn(),
-  setLineDash: vi.fn(),
-  fillText: vi.fn(),
-  drawImage: vi.fn(),
-  createRadialGradient: vi.fn(() => ({
-    addColorStop: vi.fn(),
-  })),
-  textAlign: "",
-  textBaseline: "",
-} as unknown as CanvasRenderingContext2D;
 
 describe("Renderer Regression: LTH3 Redundant Objective Marker", () => {
   let renderer: Renderer;

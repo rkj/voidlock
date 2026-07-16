@@ -1,49 +1,21 @@
 import { asEnemyId, asItemId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
   SquadConfig,
   CommandType,
-  CellType,
   EnemyType,
 } from "@src/shared/types";
 import { asWorldPos } from "@src/shared/types/geometry";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 describe("Turret (Auto Cannon)", () => {
-  const mockMap: MapDefinition = {
-    width: 5,
-    height: 5,
-    cells: [
-      { x: 0, y: 0, type: CellType.Floor },
-      { x: 1, y: 0, type: CellType.Floor },
-      { x: 2, y: 0, type: CellType.Floor },
-      { x: 3, y: 0, type: CellType.Floor },
-      { x: 4, y: 0, type: CellType.Floor },
-      { x: 0, y: 1, type: CellType.Floor },
-      { x: 1, y: 1, type: CellType.Floor },
-      { x: 2, y: 1, type: CellType.Floor },
-      { x: 3, y: 1, type: CellType.Floor },
-      { x: 4, y: 1, type: CellType.Floor },
-      { x: 0, y: 2, type: CellType.Floor },
-      { x: 1, y: 2, type: CellType.Floor },
-      { x: 2, y: 2, type: CellType.Floor },
-      { x: 3, y: 2, type: CellType.Floor },
-      { x: 4, y: 2, type: CellType.Floor },
-      { x: 0, y: 3, type: CellType.Floor },
-      { x: 1, y: 3, type: CellType.Floor },
-      { x: 2, y: 3, type: CellType.Floor },
-      { x: 3, y: 3, type: CellType.Floor },
-      { x: 4, y: 3, type: CellType.Floor },
-      { x: 0, y: 4, type: CellType.Floor },
-      { x: 1, y: 4, type: CellType.Floor },
-      { x: 2, y: 4, type: CellType.Floor },
-      { x: 3, y: 4, type: CellType.Floor },
-      { x: 4, y: 4, type: CellType.Floor },
-    ],
+  const mockMap: MapDefinition = makeFloorMap(5, 5, {
     spawnPoints: [{ id: "spawn-1", pos: { x: 4, y: 4 }, radius: 1 }],
     squadSpawn: { x: 0, y: 0 },
-  };
+    extraction: undefined,
+  });
 
   const squadConfig: SquadConfig = {
     soldiers: [
@@ -53,12 +25,10 @@ describe("Turret (Auto Cannon)", () => {
   };
 
   it("should be deployable and automatically shoot enemies", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: squadConfig,
+      squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
     const state = engine.getState();
     const unit = state.units[0];

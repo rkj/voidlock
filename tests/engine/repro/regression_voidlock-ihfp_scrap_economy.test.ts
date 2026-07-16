@@ -1,6 +1,7 @@
 import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -38,12 +39,10 @@ describe("Scrap Economy Regression", () => {
   const getInternalState = (engine: CoreEngine) => engine.getRawState();
 
   it("should reward scrap for killing elite enemies", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     expect(engine.getState().stats.scrapGained).toBe(0);
@@ -81,12 +80,10 @@ describe("Scrap Economy Regression", () => {
   });
 
   it("should reward scrap for completing objectives", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     // Move unit to objective - must modify internal state
@@ -107,12 +104,10 @@ describe("Scrap Economy Regression", () => {
   });
 
   it("should reward bonus scrap on mission win", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     // Complete objective
@@ -138,12 +133,10 @@ describe("Scrap Economy Regression", () => {
   });
 
   it("should reward small scrap on mission loss", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     // Kill all units

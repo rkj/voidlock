@@ -1,6 +1,6 @@
 import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   UnitState,
@@ -25,15 +25,12 @@ describe("Regression OCMI: Innate AI Profiles", () => {
   }
 
   it("STAND_GROUND (Heavy) should stay put and shoot", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: {
         soldiers: [{ archetypeId: "heavy" }],
         inventory: {},
       },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
 
     // Manually add an enemy nearby
@@ -70,15 +67,12 @@ describe("Regression OCMI: Innate AI Profiles", () => {
   });
 
   it("RUSH (Assault) should move toward enemy", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: {
         soldiers: [{ archetypeId: "assault" }],
         inventory: {},
       },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
 
     // @ts-ignore
@@ -116,15 +110,12 @@ describe("Regression OCMI: Innate AI Profiles", () => {
   });
 
   it("RETREAT (Medic) should move away from enemy while maintaining LOF", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: {
         soldiers: [{ archetypeId: "medic" }],
         inventory: {},
       },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
 
     // Start medic closer to enemy

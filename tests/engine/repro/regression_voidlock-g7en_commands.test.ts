@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CommandType,
@@ -32,13 +33,10 @@ describe("New Command Logic: EXPLORE, OVERWATCH, and Agent Control", () => {
   }
 
   beforeEach(() => {
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
   });
 

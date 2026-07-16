@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { DebriefScreen } from "@src/renderer/screens/DebriefScreen";
 import { MissionReport } from "@src/shared/campaign_types";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 
 describe("DebriefScreen Visual Audit", () => {
   let container: HTMLElement;
@@ -13,26 +14,7 @@ describe("DebriefScreen Visual Audit", () => {
   let screen: DebriefScreen;
 
   beforeEach(() => {
-    // Mock Canvas Context
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      drawImage: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      fill: vi.fn(),
-      arc: vi.fn(),
-      closePath: vi.fn(),
-      scale: vi.fn(),
-      translate: vi.fn(),
-      save: vi.fn(),
-      restore: vi.fn(),
-      setLineDash: vi.fn(),
-      measureText: vi.fn(() => ({ width: 0 })),
-      fillText: vi.fn(),
-    } as any);
+    stubCanvasGetContext();
 
     document.body.innerHTML = '<div id="screen-debrief"></div>';
     container = document.getElementById("screen-debrief")!;

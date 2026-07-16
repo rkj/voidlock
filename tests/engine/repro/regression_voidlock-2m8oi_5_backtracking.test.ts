@@ -1,39 +1,27 @@
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   AIProfile,
   EnemyType,
 } from "@src/shared/types";
+import { makeCorridorMap } from "@tests/helpers/MapFactory";
 
 describe("Anti-Backtracking", () => {
-  const mockMap: MapDefinition = {
-    width: 10,
-    height: 1,
-    cells: Array(10)
-      .fill(null)
-      .map((_, i) => ({
-        x: i,
-        y: 0,
-        type: CellType.Floor,
-      })),
+  const mockMap: MapDefinition = makeCorridorMap(10, {
     spawnPoints: [{ id: "s1", pos: { x: 1, y: 0 }, radius: 1 }],
-    extraction: { x: 9, y: 0 },
-  };
+  });
 
   let engine: CoreEngine;
 
   beforeEach(() => {
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
       debugOverlayEnabled: true,
-      missionType: undefined
+      missionType: undefined,
     });
     engine.clearUnits();
     engine.clearEnemies();

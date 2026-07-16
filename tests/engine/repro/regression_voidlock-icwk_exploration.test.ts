@@ -1,6 +1,6 @@
 import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import { MapFactory as MapGenerator } from "@src/engine/map/MapFactory";
 import { UnitState, SquadConfig, AIProfile } from "@src/shared/types";
 import { countDiscoveredCells } from "@src/shared/VisibilityUtils";
@@ -34,12 +34,10 @@ describe("Exploration Efficiency Regression (ICWK)", () => {
       },
     ];
 
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: map,
       seed: seed,
       squadConfig: squad,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
     engine.clearUnits();
     // @ts-ignore

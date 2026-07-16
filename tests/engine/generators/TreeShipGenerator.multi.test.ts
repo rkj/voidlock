@@ -3,7 +3,7 @@ import { TreeShipGenerator } from "@src/engine/generators/TreeShipGenerator";
 import {
   calculateFillRate,
   checkConnectivity,
-} from "@src/engine/tests/utils/GraphUtils";
+} from "@tests/helpers/GraphUtils";
 
 describe("TreeShipGenerator Multi-Corridor", () => {
   const seeds = [1, 42, 123, 999];

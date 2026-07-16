@@ -1,6 +1,7 @@
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "../../../src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -145,12 +146,10 @@ describe("Tactical AI Reproduction Tests", () => {
         }
     }
 
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: customMap,
       seed: 12345,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: true
+      debugOverlayEnabled: true,
     });
     engine.clearUnits();
 
@@ -212,12 +211,10 @@ describe("Tactical AI Reproduction Tests", () => {
         }
     }
     
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: customMap,
       seed: 12345,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: true
+      debugOverlayEnabled: true,
     });
     engine.clearUnits();
 

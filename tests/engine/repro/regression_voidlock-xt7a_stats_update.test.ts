@@ -1,6 +1,7 @@
 import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -31,12 +32,10 @@ describe("UnitManager Recalculate Stats Regression", () => {
       soldiers: [{ archetypeId: "scout" }],
       inventory: { light_recon: 1 },
     };
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: defaultSquad,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
     engine.clearUnits();
     // @ts-ignore

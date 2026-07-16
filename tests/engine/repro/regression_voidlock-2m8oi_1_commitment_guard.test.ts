@@ -1,39 +1,22 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   EnemyType,
   AIProfile,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
 
 import { asUnitId } from "@src/shared/types/ids";
 describe("AI Commitment Guard", () => {
-  const mockMap: MapDefinition = {
-    width: 10,
-    height: 10,
-    cells: Array(100)
-      .fill(null)
-      .map((_, i) => ({
-        x: i % 10,
-        y: Math.floor(i / 10),
-        type: CellType.Floor,
-      })),
-    spawnPoints: [{ id: "s1", pos: { x: 1, y: 1 }, radius: 1 }],
-    extraction: { x: 9, y: 9 },
-  };
+  const mockMap: MapDefinition = makeFloorMap();
 
   let engine: CoreEngine;
 
   beforeEach(() => {
-    engine = new CoreEngine({
-      map: mockMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: mockMap });
     engine.clearUnits();
   });
 

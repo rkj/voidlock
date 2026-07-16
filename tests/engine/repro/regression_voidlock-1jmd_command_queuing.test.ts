@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CommandType,
@@ -30,13 +31,10 @@ describe("Regression 1jmd: Command Queuing", () => {
   }
 
   beforeEach(() => {
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
   });
 

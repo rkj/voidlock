@@ -1,24 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
 import {
-  CellType,
   MapDefinition,
   MissionType,
   AIProfile,
   UnitState,
   BoundaryType,
 } from "@src/shared/types";
+import { makeCorridorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asUnitId } from "@src/shared/types/ids";
 describe("CoreEngine Door Sync", () => {
-  const mockMap: MapDefinition = {
-    width: 3,
-    height: 1,
-    cells: [
-      { x: 0, y: 0, type: CellType.Floor },
-      { x: 1, y: 0, type: CellType.Floor },
-      { x: 2, y: 0, type: CellType.Floor },
-    ],
+  const mockMap: MapDefinition = makeCorridorMap(3, {
+    extraction: undefined,
     doors: [
       {
         id: "door1",
@@ -33,17 +27,13 @@ describe("CoreEngine Door Sync", () => {
         openDuration: 0.5, // 500ms
       },
     ],
-    spawnPoints: [],
     objectives: [],
-  };
+  });
 
   it("should update Graph boundary type when door opens", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
       missionType: MissionType.Default
     });
     const grid = (engine as any).gameGrid;
@@ -98,12 +88,9 @@ describe("CoreEngine Door Sync", () => {
     const mapWithOpenDoor = JSON.parse(JSON.stringify(mockMap));
     mapWithOpenDoor.doors[0].state = "Open";
 
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mapWithOpenDoor,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
       missionType: MissionType.Default
     });
     const grid = (engine as any).gameGrid;

@@ -1,6 +1,7 @@
 import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -56,13 +57,7 @@ describe("AI Coordination (Y-Split)", () => {
 
   beforeEach(() => {
     Logger.setLevel(LogLevel.DEBUG);
-    engine = new CoreEngine({
-      map: yMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: yMap });
     engine.clearUnits();
   });
 

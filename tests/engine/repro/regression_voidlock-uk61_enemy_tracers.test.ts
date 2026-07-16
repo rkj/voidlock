@@ -1,6 +1,6 @@
 import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   SquadConfig,
@@ -32,13 +32,11 @@ describe("Enemy Tracers Regression (voidlock-uk61)", () => {
   };
 
   it("should set lastAttackTime and lastAttackTarget when an enemy attacks", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
 
     // Clear initial units/enemies and add our own

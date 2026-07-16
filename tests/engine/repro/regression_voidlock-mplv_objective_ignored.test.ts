@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -67,13 +68,7 @@ describe("Regression MPLV: Objective Ignored During Exploration", () => {
     }
 
     // Initialize engine with all cells discovered EXCEPT where the objective is
-    engine = new CoreEngine({
-      map: mockMap,
-      seed: 123,
-      squadConfig: defaultSquad,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: mockMap, squadConfig: defaultSquad });
     const state = engine.getRawState();
     ensureGridState(state).fill(0);
 

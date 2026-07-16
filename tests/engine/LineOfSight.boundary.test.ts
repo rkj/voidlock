@@ -1,19 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { LineOfSight } from "@src/engine/LineOfSight";
 import { GameGrid } from "@src/engine/GameGrid";
-import { CellType, MapDefinition } from "@src/shared/types";
+import { MapDefinition } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
 
 describe("LOS Boundary Logic", () => {
   it("should handle unit exactly on cell boundary", () => {
-    const map: MapDefinition = {
-      width: 3,
-      height: 3,
-      cells: Array.from({ length: 9 }, (_, i) => ({
-        x: i % 3,
-        y: Math.floor(i / 3),
-        type: CellType.Floor,
-      })),
-    };
+    const map: MapDefinition = makeFloorMap(3, 3, {
+      spawnPoints: undefined,
+      extraction: undefined,
+    });
     const grid = new GameGrid(map);
     const los = new LineOfSight(grid.getGraph(), new Map());
 
@@ -27,15 +23,10 @@ describe("LOS Boundary Logic", () => {
   });
 
   it("should handle unit slightly inside cell boundary", () => {
-    const map: MapDefinition = {
-      width: 3,
-      height: 3,
-      cells: Array.from({ length: 9 }, (_, i) => ({
-        x: i % 3,
-        y: Math.floor(i / 3),
-        type: CellType.Floor,
-      })),
-    };
+    const map: MapDefinition = makeFloorMap(3, 3, {
+      spawnPoints: undefined,
+      extraction: undefined,
+    });
     const grid = new GameGrid(map);
     const los = new LineOfSight(grid.getGraph(), new Map());
 

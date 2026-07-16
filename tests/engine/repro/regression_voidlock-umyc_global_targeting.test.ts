@@ -7,7 +7,7 @@ import {
   UseItemCommand,
   Unit,
 } from "@src/shared/types";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
 import { Director } from "@src/engine/Director";
 import { UnitManager } from "@src/engine/managers/UnitManager";
 import { asWorldPos } from "@src/shared/types/geometry";

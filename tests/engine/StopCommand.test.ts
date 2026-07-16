@@ -5,38 +5,22 @@ import {
   CommandType,
   UnitState,
   MissionType,
-  CellType,
 } from "@src/shared/types";
 import { asWorldPos } from "@src/shared/types/geometry";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 describe("Stop Command and AI Logic", () => {
   let engine: CoreEngine;
-  const mockMap: MapDefinition = {
-    width: 10,
-    height: 10,
-    cells: [],
+  const mockMap: MapDefinition = makeFloorMap(10, 10, {
     spawnPoints: [{ id: "sp1", pos: { x: 1, y: 1 }, radius: 1 }],
-    extraction: { x: 9, y: 9 },
     objectives: [{ id: "obj1", kind: "Recover", targetCell: { x: 5, y: 5 } }],
-  };
-
-  for (let y = 0; y < 10; y++) {
-    for (let x = 0; x < 10; x++) {
-      mockMap.cells.push({
-        x,
-        y,
-        type: CellType.Floor,
-      });
-    }
-  }
+  });
 
   beforeEach(() => {
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
       missionType: MissionType.Default
     });
   });

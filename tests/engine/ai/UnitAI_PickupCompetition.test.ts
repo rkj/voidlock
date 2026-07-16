@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   CommandType,
   SquadConfig,
@@ -10,6 +9,8 @@ import {
   PickupCommand,
 } from "@src/shared/types";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
+import { makeCorridorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asUnitId } from "@src/shared/types/ids";
 describe("UnitAI Pickup Competition", () => {
@@ -22,25 +23,9 @@ describe("UnitAI Pickup Competition", () => {
 
   beforeEach(() => {
     // 15x1 floor map
-    mockMap = {
-      width: 15,
-      height: 1,
-      cells: [],
-      spawnPoints: [],
-      extraction: { x: 14, y: 0 },
-      objectives: [],
-    };
-    for (let x = 0; x < 15; x++) {
-      mockMap.cells.push({ x, y: 0, type: CellType.Floor });
-    }
+    mockMap = makeCorridorMap(15, { objectives: [] });
 
-    engine = new CoreEngine({
-      map: mockMap,
-      seed: 123,
-      squadConfig: defaultSquad,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: mockMap, squadConfig: defaultSquad });
     engine.clearUnits();
   });
 

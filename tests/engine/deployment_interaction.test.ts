@@ -6,28 +6,22 @@ import {
   CommandType,
   MissionType,
   EngineMode,
-  CellType,
   SquadConfig,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
 
 import { asUnitId } from "@src/shared/types/ids";
 import { asWorldPos } from "@src/shared/types/geometry";
 describe("Deployment Validation and Interaction", () => {
-  const mockMap: MapDefinition = {
-    width: 5,
-    height: 5,
-    cells: Array.from({ length: 25 }, (_, i) => ({
-      x: i % 5,
-      y: Math.floor(i / 5),
-      type: CellType.Floor,
-    })),
+  const mockMap: MapDefinition = makeFloorMap(5, 5, {
+    spawnPoints: undefined,
     squadSpawns: [
       { x: 1, y: 1 },
       { x: 2, y: 1 },
       { x: 3, y: 1 },
     ],
     extraction: { x: 0, y: 0 },
-  };
+  });
 
   const squadConfig: SquadConfig = {
     soldiers: [
@@ -227,17 +221,11 @@ describe("Deployment Validation and Interaction", () => {
   });
 
   it("should correctly validate squadSpawn (singular) property", () => {
-    const singularMap: MapDefinition = {
-      width: 5,
-      height: 5,
-      cells: Array.from({ length: 25 }, (_, i) => ({
-        x: i % 5,
-        y: Math.floor(i / 5),
-        type: CellType.Floor,
-      })),
+    const singularMap: MapDefinition = makeFloorMap(5, 5, {
+      spawnPoints: undefined,
       squadSpawn: { x: 4, y: 4 },
       extraction: { x: 0, y: 0 },
-    };
+    });
 
     const singularEngine = new CoreEngine({
       map: singularMap,

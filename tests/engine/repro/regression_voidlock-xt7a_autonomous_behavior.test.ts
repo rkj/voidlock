@@ -1,6 +1,7 @@
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -33,12 +34,10 @@ describe("Autonomous RUSH Behavior Regression", () => {
       soldiers: [{ archetypeId: "scout" }],
       inventory: {},
     };
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: defaultSquad,
-      agentControlEnabled: true,
-      debugOverlayEnabled: true
+      debugOverlayEnabled: true,
     }); // agentControlEnabled = true
     engine.clearUnits();
   });

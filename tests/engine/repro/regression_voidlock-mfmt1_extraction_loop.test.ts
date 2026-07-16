@@ -1,6 +1,7 @@
 import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -39,14 +40,7 @@ describe("Regression MFMT1 - Extraction Loop", () => {
   let engine: CoreEngine;
 
   beforeEach(() => {
-    engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
-    });
+    engine = makeEngine({ map: map, missionType: MissionType.Default });
     engine.clearUnits();
   });
 

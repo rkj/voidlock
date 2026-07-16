@@ -1,6 +1,6 @@
 import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, vi } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import { LineOfSight } from "@src/engine/LineOfSight";
 import {
   CellType,
@@ -41,12 +41,9 @@ describe("Visibility Caching (voidlock-z257x)", () => {
     const spy = vi.spyOn(LineOfSight.prototype, "updateVisibleCells");
 
     // Initialize engine
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
       missionType: MissionType.Default,
       skipDeployment: true,
     });

@@ -1,6 +1,7 @@
 import { asLootId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -35,13 +36,7 @@ describe("Regression voidlock-v8kk: Multiple units picking up same item", () => 
       }
     }
 
-    engine = new CoreEngine({
-      map: mockMap,
-      seed: 123,
-      squadConfig: defaultSquad,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: mockMap, squadConfig: defaultSquad });
     engine.clearUnits();
   });
 

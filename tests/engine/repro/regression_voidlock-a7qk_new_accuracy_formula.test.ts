@@ -2,25 +2,18 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   SquadConfig,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
 
 describe("Regression a7qk - New Accuracy Formula", () => {
   let engine: CoreEngine;
-  const mockMap: MapDefinition = {
-    width: 20,
-    height: 3,
-    cells: Array.from({ length: 60 }, (_, i) => ({
-      x: i % 20,
-      y: Math.floor(i / 20),
-      type: CellType.Floor,
-    })),
+  const mockMap: MapDefinition = makeFloorMap(20, 3, {
     spawnPoints: [],
     extraction: { x: 19, y: 0 },
     objectives: [],
-  };
+  });
 
   beforeEach(() => {
     const defaultSquad: SquadConfig = {

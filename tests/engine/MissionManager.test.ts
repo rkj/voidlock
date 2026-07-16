@@ -12,7 +12,7 @@ import { PRNG } from "@src/shared/PRNG";
 import {
   createMockGameState,
   createMockUnit,
-} from "@src/engine/tests/utils/MockFactory";
+} from "@tests/helpers/MockFactory";
 import { EnemyManager } from "@src/engine/managers/EnemyManager";
 import { MovementManager } from "@src/engine/managers/MovementManager";
 

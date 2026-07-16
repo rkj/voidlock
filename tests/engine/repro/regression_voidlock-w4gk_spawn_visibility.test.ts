@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -34,12 +34,10 @@ describe("Regression voidlock-w4gk: Enemy Spawn Point Visibility", () => {
       soldiers: [{ archetypeId: "assault" }],
       inventory: {},
     };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     // Initial state (tick 0)

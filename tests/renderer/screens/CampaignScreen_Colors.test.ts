@@ -4,6 +4,7 @@ import { CampaignScreen } from "@src/renderer/screens/CampaignScreen";
 import { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import { MetaManager } from "@src/renderer/campaign/MetaManager";
 import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 
 describe("CampaignScreen Node Colors", () => {
   let container: HTMLElement;
@@ -52,23 +53,7 @@ describe("CampaignScreen Node Colors", () => {
       popContext: vi.fn(),
     };
 
-    // Mock HTMLCanvasElement.getContext
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      beginPath: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      stroke: vi.fn(),
-      fillText: vi.fn(),
-      strokeText: vi.fn(),
-      drawImage: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      setLineDash: vi.fn(),
-    });
+    stubCanvasGetContext();
   });
 
   it("should apply correct CSS classes for each node type", () => {

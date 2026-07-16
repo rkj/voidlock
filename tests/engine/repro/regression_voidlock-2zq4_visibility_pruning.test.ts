@@ -1,6 +1,6 @@
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -29,14 +29,7 @@ describe("Regression: Unit visibility and state pruning", () => {
   });
 
   it("should prune enemies out of LOS when debug mode is OFF", () => {
-    const engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: undefined
-    });
+    const engine = makeEngine({ map: map, missionType: undefined });
     engine.clearUnits();
 
     // Soldier at (0,0)
@@ -76,13 +69,7 @@ describe("Regression: Unit visibility and state pruning", () => {
     ];
 
     // Re-init engine with walls
-    const engineWithWalls = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    const engineWithWalls = makeEngine({ map: map });
     engineWithWalls.clearUnits();
     // @ts-ignore
     engineWithWalls.addUnit({
@@ -146,13 +133,10 @@ describe("Regression: Unit visibility and state pruning", () => {
       { p1: { x: 2, y: 3 }, p2: { x: 2, y: 4 } },
       { p1: { x: 2, y: 4 }, p2: { x: 2, y: 5 } },
     ];
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
       debugOverlayEnabled: true,
-      missionType: undefined
+      missionType: undefined,
     });
     engine.clearUnits();
 

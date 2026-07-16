@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -25,12 +25,10 @@ describe("ExtractHandler Auto-Targeting Repro", () => {
   }
 
   it("should automatically pathfind to extraction zone when EXTRACT is issued", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ id: "u1", archetypeId: "scout" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     const u1 = engine.getState().units[0];
@@ -65,12 +63,10 @@ describe("ExtractHandler Auto-Targeting Repro", () => {
   });
 
   it("should immediately start interaction if unit is already in extraction zone", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ id: "u1", archetypeId: "scout" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     const u1 = engine.getState().units[0];
@@ -94,12 +90,10 @@ describe("ExtractHandler Auto-Targeting Repro", () => {
   });
 
   it("should overwrite existing path when EXTRACT is issued", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ id: "u1", archetypeId: "scout" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     const u1 = engine.getState().units[0];

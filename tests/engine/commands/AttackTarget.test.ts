@@ -2,42 +2,31 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   SquadConfig,
   EnemyType,
   AIProfile,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Autonomous Targeting Logic", () => {
   let engine: CoreEngine;
-  const map: MapDefinition = {
-    width: 10,
-    height: 10,
-    cells: Array(100)
-      .fill(null)
-      .map((_, i) => ({
-        x: i % 10,
-        y: Math.floor(i / 10),
-        type: CellType.Floor,
-      })),
+  const map: MapDefinition = makeFloorMap(10, 10, {
     spawnPoints: [],
-    extraction: { x: 9, y: 9 },
     objectives: [],
-  };
+  });
 
   beforeEach(() => {
     const defaultSquad: SquadConfig = {
       soldiers: [{ archetypeId: "assault" }],
       inventory: {},
     };
-    engine = new CoreEngine({
-      map: map,
-      seed: 123,
+    engine = makeEngine({
+      map,
       squadConfig: defaultSquad,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
     engine.clearUnits();
     // Add one unit

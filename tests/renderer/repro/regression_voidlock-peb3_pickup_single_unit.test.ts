@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, CellType } from "@src/shared/types";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Regression voidlock-peb3: Restrict PICKUP to single unit", () => {

@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 
 // Mock dependencies before importing main.ts
 vi.mock("@package.json", () => ({
@@ -164,14 +165,7 @@ describe("Regression: Campaign Shell Visibility (voidlock-tbuh)", () => {
     }));
 
     // Mock getContext for canvas
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      setLineDash: vi.fn(),
-    }) as any;
+    stubCanvasGetContext();
 
     // Set up DOM
     document.body.innerHTML = `

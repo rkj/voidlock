@@ -1,18 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { FormationManager } from "@src/engine/managers/FormationManager";
 import { GameGrid } from "@src/engine/GameGrid";
-import { MapDefinition, Unit, UnitState, CellType } from "@src/shared/types";
+import { MapDefinition, Unit, UnitState } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
 
 describe("FormationManager", () => {
-  const mockMap: MapDefinition = {
-    width: 10,
-    height: 10,
-    cells: Array.from({ length: 100 }, (_, i) => ({
-      x: i % 10,
-      y: Math.floor(i / 10),
-      type: CellType.Floor,
-    })),
-  };
+  const mockMap: MapDefinition = makeFloorMap(10, 10, {
+    spawnPoints: undefined,
+    extraction: undefined,
+  });
   const grid = new GameGrid(mockMap);
   const formationManager = new FormationManager();
 

@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   CommandType,
   SquadConfig,
@@ -11,22 +9,18 @@ import {
   AIProfile,
 } from "@src/shared/types";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { asWorldPos } from "@src/shared/types/geometry";
 describe("VIP AI Behavior", () => {
-  const mockMap: MapDefinition = {
-    width: 5,
-    height: 5,
-    cells: Array.from({ length: 25 }, (_, i) => ({
-      x: i % 5,
-      y: Math.floor(i / 5),
-      type: CellType.Floor,
-    })),
+  const mockMap: MapDefinition = makeFloorMap(5, 5, {
+    spawnPoints: undefined,
     squadSpawn: { x: 0, y: 0 },
     extraction: { x: 4, y: 4 },
     objectives: [],
-  };
+  });
 
   it("should be locked initially and rescued by a nearby soldier", () => {
     const squadConfig: SquadConfig = {
@@ -39,12 +33,9 @@ describe("VIP AI Behavior", () => {
         { p1: { x: 2, y: 0 }, p2: { x: 2, y: 1 } }, // Wall between (1,0) and (2,0)
       ],
     };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: wallMap,
-      seed: 123,
-      squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
+      squadConfig,
       missionType: MissionType.EscortVIP
     });
 
@@ -122,13 +113,8 @@ describe("VIP AI Behavior", () => {
   });
 
   it("should flee from nearby enemies", () => {
-    const squadConfig: SquadConfig = { soldiers: [], inventory: {} };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
       missionType: MissionType.EscortVIP
     });
     engine.clearUnits();
@@ -194,13 +180,8 @@ describe("VIP AI Behavior", () => {
   });
 
   it("should prioritize extraction once discovered", () => {
-    const squadConfig: SquadConfig = { soldiers: [], inventory: {} };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
       missionType: MissionType.EscortVIP
     });
     engine.clearUnits();
@@ -237,13 +218,8 @@ describe("VIP AI Behavior", () => {
   });
 
   it("should ignore objectives", () => {
-    const squadConfig: SquadConfig = { soldiers: [], inventory: {} };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
       missionType: MissionType.Default
     });
     engine.clearUnits();

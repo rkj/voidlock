@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import { MapDefinition, CellType, CommandType } from "@src/shared/types";
 import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 
@@ -34,12 +34,10 @@ describe("Regression 8b9a: Auto Extraction Discovery", () => {
       map.cells.push({ x, y: 0, type: CellType.Floor });
     }
 
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: map,
       seed: 1,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
 
     engine.applyCommand({

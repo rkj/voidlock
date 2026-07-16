@@ -2,12 +2,12 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   GameState,
-  SquadConfig,
   AIProfile,
 } from "@src/shared/types";
+import { makeCorridorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import { ensureGridState, markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 import { asUnitId } from "@src/shared/types/ids";
@@ -20,17 +20,7 @@ describe("Coordinated Exploration", () => {
     // Indices: 0,0 (Floor) | 1,0 (Floor) | 2,0 (Floor) | 3,0 (Floor) | 4,0 (Floor)
     // We will manually manipulate discovery.
 
-    map = {
-      width: 5,
-      height: 1,
-      cells: [
-        { x: 0, y: 0, type: CellType.Floor },
-        { x: 1, y: 0, type: CellType.Floor },
-        { x: 2, y: 0, type: CellType.Floor },
-        { x: 3, y: 0, type: CellType.Floor },
-        { x: 4, y: 0, type: CellType.Floor },
-      ],
-      spawnPoints: [],
+    map = makeCorridorMap(5, {
       extraction: undefined,
       objectives: [
         {
@@ -65,16 +55,9 @@ describe("Coordinated Exploration", () => {
           openDuration: 1,
         },
       ],
-    };
+    });
 
-    const squad: SquadConfig = { soldiers: [], inventory: {} };
-    engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: squad,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    }); // agentControl = true
+    engine = makeEngine({ map }); // agentControl = true
     engine.clearUnits();
   });
 

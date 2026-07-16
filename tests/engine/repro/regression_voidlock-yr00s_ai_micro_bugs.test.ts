@@ -1,6 +1,7 @@
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -106,13 +107,7 @@ describe("regression voidlock-yr00s: AI micro-bugs", () => {
         objectives: [],
       };
 
-      const engine = new CoreEngine({
-        map,
-        seed: 123,
-        squadConfig: { soldiers: [], inventory: {} },
-        agentControlEnabled: true,
-        debugOverlayEnabled: false,
-      });
+      const engine = makeEngine({ map });
       engine.clearUnits();
 
       engine.addEnemy(createRangedEnemy("e1", 2.5, 4.5));
@@ -148,14 +143,7 @@ describe("regression voidlock-yr00s: AI micro-bugs", () => {
         extraction: undefined,
         objectives: [],
       };
-      const engine = new CoreEngine({
-        map,
-        seed: 123,
-        squadConfig: { soldiers: [], inventory: {} },
-        agentControlEnabled: true,
-        debugOverlayEnabled: false,
-        missionType: MissionType.EscortVIP,
-      });
+      const engine = makeEngine({ map, missionType: MissionType.EscortVIP });
       engine.clearUnits();
       return engine;
     }

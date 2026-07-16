@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MissionType,
   CellType,
@@ -31,13 +31,11 @@ describe("Regression 0nub: Debug Force Win/Lose Buttons", () => {
   };
 
   it("should force win when DEBUG_FORCE_WIN command is received", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
       seed: 1,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
     const state = engine.getState();
     expect(state.status).toBe("Playing");
@@ -53,13 +51,11 @@ describe("Regression 0nub: Debug Force Win/Lose Buttons", () => {
   });
 
   it("should force lose when DEBUG_FORCE_LOSE command is received", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
       seed: 1,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
     const state = engine.getState();
     expect(state.status).toBe("Playing");

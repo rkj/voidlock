@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 
 // Mock dependencies
 vi.mock("@package.json", () => ({
@@ -64,12 +65,7 @@ vi.mock("@src/renderer/ThemeManager", () => {
 describe("Regression: Mission Setup Sticky Footer (voidlock-vwhe)", () => {
   beforeEach(async () => {
     // Mock canvas context
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      stroke: vi.fn(),
-    }) as any;
+    stubCanvasGetContext();
 
     // Load index.html content (simulated)
     // We strictly assume the structure modified in the previous step

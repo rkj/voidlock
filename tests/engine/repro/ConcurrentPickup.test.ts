@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import { UnitState, CommandType } from "@src/shared/types";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
 
 describe("Concurrent Pickup Regression", () => {
   it("should cancel channeling for the second unit when the first unit picks up the item", () => {
@@ -31,13 +31,7 @@ describe("Concurrent Pickup Regression", () => {
       ],
     });
 
-    const engine = new CoreEngine({
-      map: mockState.map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: false,
-      debugOverlayEnabled: false
-    });
+    const engine = makeEngine({ map: mockState.map, agentControlEnabled: false });
     // @ts-ignore
     engine.state = mockState;
 

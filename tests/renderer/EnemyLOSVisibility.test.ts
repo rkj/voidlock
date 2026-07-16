@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 import { Renderer } from "@src/renderer/Renderer";
 import {
   GameState,
@@ -82,21 +83,8 @@ describe("Enemy LOS Visibility", () => {
     vi.clearAllMocks();
 
     // Mock getContext for canvas
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      setLineDash: vi.fn(),
-      fillRect: vi.fn(),
-      fillText: vi.fn(),
-      measureText: vi.fn().mockReturnValue({ width: 10 }),
-      drawImage: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      closePath: vi.fn(),
-    }) as any;
+    const context = stubCanvasGetContext();
+    context.measureText.mockReturnValue({ width: 10 });
 
     mockCanvas = document.createElement("canvas");
     renderer = new Renderer({

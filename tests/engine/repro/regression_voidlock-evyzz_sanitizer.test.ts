@@ -6,26 +6,18 @@ import {
   CellType,
   MapGeneratorType,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
 
 describe("Regression voidlock-evyzz: MapSanitizer reachability and feature cleanup", () => {
   it("should preserve cells reachable from squadSpawn even when there are no enemy spawnPoints", () => {
-    const map: MapDefinition = {
-      width: 5,
-      height: 5,
-      cells: Array(25)
-        .fill(null)
-        .map((_, i) => ({
-          x: i % 5,
-          y: Math.floor(i / 5),
-          type: CellType.Floor,
-        })),
+    const map: MapDefinition = makeFloorMap(5, 5, {
       spawnPoints: [], // No enemy spawn points
       squadSpawn: { x: 2.5, y: 2.5 },
       extraction: { x: 4, y: 4 },
       objectives: [
         { id: "obj-1", kind: "Recover", targetCell: { x: 0, y: 0 } },
       ],
-    };
+    });
 
     MapSanitizer.sanitize(map);
 

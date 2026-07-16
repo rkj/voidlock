@@ -2,7 +2,7 @@ import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from 'vitest';
 import { InteractionBehavior } from '@src/engine/ai/behaviors/InteractionBehavior';
 import { UnitState, MissionType, CommandType } from '@src/shared/types';
-import { createMockUnit } from '@src/engine/tests/utils/MockFactory';
+import { createMockUnit } from '@tests/helpers/MockFactory';
 
 describe('InteractionBehavior Handled Status (voidlock-2xztg)', () => {
   const mockGameGrid: any = {

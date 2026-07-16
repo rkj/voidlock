@@ -1,21 +1,16 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
 import { GameState, MapDefinition, CellType, Door } from "@src/shared/types";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
+import { createMockCanvas } from "@tests/helpers/CanvasStub";
 
-// Mock HTMLCanvasElement
-const mockCanvas = {
-  getContext: vi.fn(() => mockContext),
-  width: 0,
-  height: 0,
-  getBoundingClientRect: vi.fn(() => ({
-    left: 0,
-    top: 0,
-    width: 640,
-    height: 480,
-  })),
-} as unknown as HTMLCanvasElement;
+// Mock HTMLCanvasElement and CanvasRenderingContext2D
+const mock = createMockCanvas(640, 480);
+mock.canvas.width = 0;
+mock.canvas.height = 0;
+const mockCanvas = mock.canvas as unknown as HTMLCanvasElement;
+const mockContext = mock.context as unknown as CanvasRenderingContext2D;
 
 // Mock Image
 class MockImage {
@@ -24,25 +19,6 @@ class MockImage {
   complete: boolean = true;
 }
 vi.stubGlobal("Image", MockImage);
-
-// Mock CanvasRenderingContext2D
-const mockContext = {
-  clearRect: vi.fn(),
-  fillRect: vi.fn(),
-  strokeRect: vi.fn(),
-  beginPath: vi.fn(),
-  arc: vi.fn(),
-  moveTo: vi.fn(),
-  lineTo: vi.fn(),
-  closePath: vi.fn(),
-  fill: vi.fn(),
-  stroke: vi.fn(),
-  setLineDash: vi.fn(),
-  fillText: vi.fn(),
-  drawImage: vi.fn(),
-  textAlign: "",
-  textBaseline: "",
-} as unknown as CanvasRenderingContext2D;
 
 describe("Renderer Door Drawing", () => {
   let renderer: Renderer;

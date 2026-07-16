@@ -12,41 +12,16 @@ import {
   createMockUnit,
   createMockEnemy,
   createMockGameState,
-} from "@src/engine/tests/utils/MockFactory";
+} from "@tests/helpers/MockFactory";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
+import { createMockCanvas } from "@tests/helpers/CanvasStub";
 
 // Mock HTMLCanvasElement and Context
-const mockContext = {
-  clearRect: vi.fn(),
-  fillRect: vi.fn(),
-  strokeRect: vi.fn(),
-  beginPath: vi.fn(),
-  moveTo: vi.fn(),
-  lineTo: vi.fn(),
-  closePath: vi.fn(),
-  fill: vi.fn(),
-  stroke: vi.fn(),
-  createRadialGradient: vi.fn(() => ({
-    addColorStop: vi.fn(),
-  })),
-  // ... other methods
-  setLineDash: vi.fn(),
-  fillText: vi.fn(),
-  drawImage: vi.fn(),
-  arc: vi.fn(),
-} as unknown as CanvasRenderingContext2D;
-
-const mockCanvas = {
-  getContext: vi.fn(() => mockContext),
-  width: 0,
-  height: 0,
-  getBoundingClientRect: vi.fn(() => ({
-    left: 0,
-    top: 0,
-    width: 100,
-    height: 100,
-  })),
-} as unknown as HTMLCanvasElement;
+const mock = createMockCanvas(100, 100);
+mock.canvas.width = 0;
+mock.canvas.height = 0;
+const mockContext = mock.context as unknown as CanvasRenderingContext2D;
+const mockCanvas = mock.canvas as unknown as HTMLCanvasElement;
 
 // Mock Image
 vi.stubGlobal(

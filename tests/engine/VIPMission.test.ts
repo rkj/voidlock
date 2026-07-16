@@ -10,36 +10,24 @@ import {
   GameState,
   Unit,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 describe("VIP Mission Mechanics", () => {
-  const mockMap: MapDefinition = {
-    width: 3,
-    height: 3,
-    cells: [
-      { x: 0, y: 0, type: CellType.Floor },
-      { x: 1, y: 0, type: CellType.Floor },
-      { x: 2, y: 0, type: CellType.Floor },
-      { x: 0, y: 1, type: CellType.Floor },
-      { x: 1, y: 1, type: CellType.Floor },
-      { x: 2, y: 1, type: CellType.Floor },
-      { x: 0, y: 2, type: CellType.Floor },
-      { x: 1, y: 2, type: CellType.Floor },
-      { x: 2, y: 2, type: CellType.Floor },
-    ],
+  const mockMap: MapDefinition = makeFloorMap(3, 3, {
+    spawnPoints: undefined,
     squadSpawn: { x: 0, y: 0 },
     extraction: { x: 2, y: 2 },
-  };
+  });
 
   const getInternalState = (engine: CoreEngine): GameState =>
     engine.getRawState();
 
   it("should fail immediately if a VIP dies", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
       missionType: MissionType.EscortVIP
     });
 
@@ -57,12 +45,10 @@ describe("VIP Mission Mechanics", () => {
   });
 
   it("should support multiple VIPs and fail if any one dies", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
       missionType: MissionType.EscortVIP
     });
 
@@ -86,12 +72,10 @@ describe("VIP Mission Mechanics", () => {
   });
 
   it("should require all VIPs to be extracted to win", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
       missionType: MissionType.EscortVIP
     });
 
@@ -149,12 +133,10 @@ describe("VIP Mission Mechanics", () => {
       }
     }
 
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mapWithRooms,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
       missionType: MissionType.EscortVIP
     });
 

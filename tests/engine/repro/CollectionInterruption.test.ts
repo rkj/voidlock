@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import { MapDefinition, CellType, UnitState } from "@src/shared/types";
 
 describe("Collection Interruption Repro", () => {
@@ -21,12 +21,9 @@ describe("Collection Interruption Repro", () => {
 
   it("should start collection and NOT be interrupted by autonomous exploration", () => {
     // Enable agent control (AI)
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
 
     const realUnit = engine.getRawState().units[0];

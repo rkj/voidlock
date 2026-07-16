@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { createMockCanvasContext } from "@tests/helpers/CanvasStub";
 import { MapEntityLayer } from "@src/renderer/visuals/MapEntityLayer";
 import { SharedRendererState } from "@src/renderer/visuals/SharedRendererState";
 import { GameState, CellType, UnitStyle } from "@src/shared/types";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
 import { markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 // Mock Image
@@ -20,21 +21,7 @@ describe("DebugLoot Rendering", () => {
   let mockAssetManager: any;
 
   beforeEach(() => {
-    mockContext = {
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      setLineDash: vi.fn(),
-      drawImage: vi.fn(),
-      beginPath: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      stroke: vi.fn(),
-      fillText: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-    };
+    mockContext = createMockCanvasContext();
 
     const mockTheme = {
       getAssetUrl: vi.fn().mockReturnValue("mock-asset-url"),

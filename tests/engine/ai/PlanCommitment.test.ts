@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   SquadConfig,
@@ -51,13 +52,7 @@ describe("AI Plan Commitment", () => {
   };
 
   beforeEach(() => {
-    engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map, squadConfig });
   });
 
   it("should set activePlan when ObjectiveBehavior issues a command", () => {
@@ -92,13 +87,7 @@ describe("AI Plan Commitment", () => {
   it("should set activePlan when ExplorationBehavior issues a command", () => {
     // New engine with no objectives to force exploration
     const mapNoObj = { ...map, objectives: [] };
-    const engineExploration = new CoreEngine({
-      map: mapNoObj,
-      seed: 123,
-      squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    const engineExploration = makeEngine({ map: mapNoObj, squadConfig });
     
     const state = engineExploration.getState();
     const unit = state.units[0];

@@ -1,24 +1,18 @@
 import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
 import {
-  CellType,
   MapDefinition,
   MissionType,
   UnitState,
   AIProfile,
 } from "@src/shared/types";
 import { asWorldPos } from "@src/shared/types/geometry";
+import { makeCorridorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 describe("UnitManager Door Movement", () => {
-  const mockMap: MapDefinition = {
-    width: 3,
-    height: 1,
-    cells: [
-      { x: 0, y: 0, type: CellType.Floor },
-      { x: 1, y: 0, type: CellType.Floor },
-      { x: 2, y: 0, type: CellType.Floor },
-    ],
+  const mockMap: MapDefinition = makeCorridorMap(3, {
+    extraction: undefined,
     doors: [
       {
         id: "door1",
@@ -33,17 +27,13 @@ describe("UnitManager Door Movement", () => {
         openDuration: 0.5, // 500ms
       },
     ],
-    spawnPoints: [],
     objectives: [],
-  };
+  });
 
   it("should NOT allow movement through a door that is still opening", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
       missionType: MissionType.Default
     });
 

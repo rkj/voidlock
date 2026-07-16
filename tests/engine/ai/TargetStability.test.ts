@@ -14,6 +14,7 @@ import {
 import { PRNG } from "@src/shared/PRNG";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { markCellDiscovered } from "@src/shared/VisibilityUtils";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("AI Target Stability", () => {
@@ -44,13 +45,7 @@ describe("AI Target Stability", () => {
   };
 
   beforeEach(() => {
-    engine = new CoreEngine({
-      map: mapDef,
-      seed: 12345,
-      squadConfig: defaultSquad,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: mapDef, seed: 12345, squadConfig: defaultSquad });
     engine.clearUnits();
   });
 

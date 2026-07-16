@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MissionType,
   UnitState,
@@ -26,13 +27,10 @@ describe("Regression mqdp: VIP Death Mission Success", () => {
   const getInternalState = (engine: CoreEngine) => engine.getRawState();
 
   it("should definitely fail if VIP dies", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.EscortVIP
+      missionType: MissionType.EscortVIP,
     });
 
     // Find the VIP
@@ -55,13 +53,10 @@ describe("Regression mqdp: VIP Death Mission Success", () => {
       objectives: [{ id: "obj-1", kind: "Kill", targetEnemyId: "enemy-1" }],
     };
 
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mapWithObjective,
-      seed: 123,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.EscortVIP
+      missionType: MissionType.EscortVIP,
     });
 
     // Complete the other objective
@@ -85,13 +80,10 @@ describe("Regression mqdp: VIP Death Mission Success", () => {
       soldiers: [{ archetypeId: "assault" }, { archetypeId: "vip" }],
       inventory: {},
     };
-    const engine2 = new CoreEngine({
+    const engine2 = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadWithVip,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
 
     expect(
@@ -124,13 +116,10 @@ describe("Regression mqdp: VIP Death Mission Success", () => {
       soldiers: [{ archetypeId: "assault" }, { archetypeId: "vip" }],
       inventory: {},
     };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mapNoObj,
-      seed: 123,
       squadConfig: squadWithVip,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
 
     // In Default mission, setupMission adds obj-escort if hasVipInSquad is true.
@@ -178,13 +167,11 @@ describe("Regression mqdp: VIP Death Mission Success", () => {
     };
 
     // We need a seed that guarantees artifacts can be placed
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: artifactMap,
       seed: 1,
       squadConfig: squadWithVip,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.ExtractArtifacts
+      missionType: MissionType.ExtractArtifacts,
     });
 
     // Kill the VIP

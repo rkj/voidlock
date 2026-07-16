@@ -2,11 +2,12 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   SquadConfig,
   AIProfile,
 } from "@src/shared/types";
+import { makeCorridorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asUnitId } from "@src/shared/types/ids";
 describe("Coordinated Objectives AI", () => {
@@ -18,16 +19,7 @@ describe("Coordinated Objectives AI", () => {
   };
 
   beforeEach(() => {
-    mockMap = {
-      width: 5,
-      height: 1,
-      cells: [
-        { x: 0, y: 0, type: CellType.Floor },
-        { x: 1, y: 0, type: CellType.Floor },
-        { x: 2, y: 0, type: CellType.Floor },
-        { x: 3, y: 0, type: CellType.Floor },
-        { x: 4, y: 0, type: CellType.Floor },
-      ],
+    mockMap = makeCorridorMap(5, {
       spawnPoints: [{ id: "s1", pos: { x: 0, y: 0 }, radius: 1 }],
       extraction: { x: 0, y: 0 },
       objectives: [
@@ -64,16 +56,10 @@ describe("Coordinated Objectives AI", () => {
           openDuration: 1,
         },
       ],
-    };
+    });
 
     // Initialize engine
-    engine = new CoreEngine({
-      map: mockMap,
-      seed: 123,
-      squadConfig: defaultSquad,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: mockMap, squadConfig: defaultSquad });
     engine.clearUnits();
 
     // Unit 1 closer to objective

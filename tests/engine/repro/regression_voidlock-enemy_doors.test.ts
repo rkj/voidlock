@@ -1,6 +1,7 @@
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -86,13 +87,7 @@ describe("Enemy Door Interaction Regression", () => {
       objectives: [],
     };
 
-    engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: map });
     engine.clearUnits();
   });
 

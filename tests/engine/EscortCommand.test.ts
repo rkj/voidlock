@@ -1,28 +1,21 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
-  CellType,
   UnitState,
   CommandType,
-  SquadConfig,
   AIProfile,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asUnitId } from "@src/shared/types/ids";
 import { asWorldPos } from "@src/shared/types/geometry";
 describe("Escort Command", () => {
   let engine: CoreEngine;
-  const mockMap = {
-    width: 20,
-    height: 20,
-    cells: Array.from({ length: 400 }, (_, i) => ({
-      x: i % 20,
-      y: Math.floor(i / 20),
-      type: CellType.Floor,
-    })),
+  const mockMap = makeFloorMap(20, 20, {
     spawnPoints: [],
     extraction: { x: 19, y: 19 },
-  };
+  });
 
   const addUnit = (
     id: string,
@@ -55,16 +48,9 @@ describe("Escort Command", () => {
   };
 
   beforeEach(() => {
-    const squad: SquadConfig = {
-      soldiers: [],
-      inventory: {},
-    };
-    engine = new CoreEngine({
-      map: mockMap as any,
-      seed: 123,
-      squadConfig: squad,
+    engine = makeEngine({
+      map: mockMap,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
     engine.clearUnits();
 

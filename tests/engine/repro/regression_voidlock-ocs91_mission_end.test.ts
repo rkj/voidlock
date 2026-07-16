@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MissionType,
   UnitState,
@@ -42,13 +43,11 @@ describe("Mission End Regression (voidlock-ocs91)", () => {
         { id: "intel-0", kind: "Recover", targetCell: { x: 2, y: 2 } },
       ],
     };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: intelMap,
       seed: 1,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.RecoverIntel
+      missionType: MissionType.RecoverIntel,
     });
 
     // Complete objectives
@@ -72,13 +71,11 @@ describe("Mission End Regression (voidlock-ocs91)", () => {
   });
 
   it("should NOT end DestroyHive mission until all soldiers are dead or extracted", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
       seed: 1,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.DestroyHive
+      missionType: MissionType.DestroyHive,
     });
 
     const hiveObj = getInternalState(engine).objectives.find(
@@ -98,13 +95,11 @@ describe("Mission End Regression (voidlock-ocs91)", () => {
   });
 
   it("should NOT end EscortVIP mission when VIP extracts if other soldiers are still active", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
       seed: 1,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.EscortVIP
+      missionType: MissionType.EscortVIP,
     });
 
     const getUnitById = (id: string) => getInternalState(engine).units.find(u => u.id === id);

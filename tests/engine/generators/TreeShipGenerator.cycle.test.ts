@@ -3,7 +3,7 @@ import { TreeShipGenerator } from "@src/engine/generators/TreeShipGenerator";
 import {
   calculateFillRate,
   checkConnectivity,
-} from "@src/engine/tests/utils/GraphUtils";
+} from "@tests/helpers/GraphUtils";
 
 describe("TreeShipGenerator Cycle Detection", () => {
   const numTests = 100;

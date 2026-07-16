@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MissionType,
   CellType,
@@ -37,13 +38,11 @@ describe("Regression voidlock-w2xiy: Optional Objectives", () => {
     engine.getRawState();
 
   it("should NOT include map-defined Recover objectives as mandatory in DestroyHive missions", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
       seed: 1,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.DestroyHive
+      missionType: MissionType.DestroyHive,
     });
 
     const state = engine.getState();
@@ -58,13 +57,11 @@ describe("Regression voidlock-w2xiy: Optional Objectives", () => {
   });
 
   it("should win DestroyHive mission when Hive is killed and squad is gone, even if optional objectives are pending", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
       seed: 1,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.DestroyHive
+      missionType: MissionType.DestroyHive,
     });
 
     // Kill the hive

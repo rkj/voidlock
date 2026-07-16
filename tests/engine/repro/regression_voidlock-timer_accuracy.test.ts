@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -19,13 +19,11 @@ describe("Timer Accuracy Regression", () => {
   };
 
   it("should correctly track elapsed real-time when 1.0x speed is simulated", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: defaultSquad,
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
 
     // Simulate 10 seconds of real time at 1.0x speed
@@ -48,13 +46,11 @@ describe("Timer Accuracy Regression", () => {
   });
 
   it("should correctly track elapsed real-time when 2.0x speed is simulated", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: defaultSquad,
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
 
     const TICK_RATE = 16;

@@ -8,6 +8,7 @@ import { ThemeManager } from "@src/renderer/ThemeManager";
 import { InputDispatcher } from "@src/renderer/InputDispatcher";
 import { t, I18nKeys } from "@src/renderer/i18n";
 import { useStandardLocale } from "../i18n/test_helpers";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 
 // Mock MetaManager
 vi.mock("@src/engine/campaign/MetaManager", () => {
@@ -73,23 +74,7 @@ describe("CampaignScreen", () => {
     vi.spyOn(themeManager, "getAssetUrl").mockReturnValue("mock-url");
     inputDispatcher = new InputDispatcher();
 
-    // Mock HTMLCanvasElement.getContext
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      beginPath: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      stroke: vi.fn(),
-      fillText: vi.fn(),
-      strokeText: vi.fn(),
-      drawImage: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      setLineDash: vi.fn(),
-    });
+    stubCanvasGetContext();
   });
 
   it("should render 'New Campaign' wizard when state is null", () => {

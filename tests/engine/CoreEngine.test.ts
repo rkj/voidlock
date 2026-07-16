@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   CommandType,
   SquadConfig,
@@ -10,6 +9,8 @@ import {
   EnemyType,
   AIProfile,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { asWorldPos } from "@src/shared/types/geometry";
@@ -21,26 +22,11 @@ describe("CoreEngine with Objectives and Game Loop", () => {
     state: "Pending",
     targetCell: { x: 2, y: 0 },
   };
-  const mockMap: MapDefinition = {
-    width: 3,
-    height: 3,
-    cells: [
-      { x: 0, y: 0, type: CellType.Floor },
-      { x: 1, y: 0, type: CellType.Floor },
-      { x: 2, y: 0, type: CellType.Floor },
-
-      { x: 0, y: 1, type: CellType.Floor },
-      { x: 1, y: 1, type: CellType.Floor },
-      { x: 2, y: 1, type: CellType.Floor },
-
-      { x: 0, y: 2, type: CellType.Floor },
-      { x: 1, y: 2, type: CellType.Floor },
-      { x: 2, y: 2, type: CellType.Floor },
-    ],
+  const mockMap: MapDefinition = makeFloorMap(3, 3, {
     spawnPoints: [], // Clear spawn points to prevent enemies
     extraction: { x: 0, y: 2 },
     objectives: [mockObjective],
-  };
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -48,12 +34,10 @@ describe("CoreEngine with Objectives and Game Loop", () => {
       soldiers: [{ archetypeId: "assault" }],
       inventory: {},
     };
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: defaultSquad,
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
     });
     engine.clearUnits();
     // @ts-ignore

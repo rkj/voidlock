@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import { CellType, SquadConfig } from "@src/shared/types";
 
 describe("State Snapshot Integrity", () => {
@@ -14,12 +14,10 @@ describe("State Snapshot Integrity", () => {
       soldiers: [{ archetypeId: "assault" }],
       inventory: {},
     };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: defaultSquad,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     const state1 = engine.getState();

@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 import { UnitStyle } from "@src/shared/types";
 import { UnitStyleSelector } from "@src/renderer/components/UnitStyleSelector";
 import { AssetManager } from "@src/renderer/visuals/AssetManager";
@@ -44,29 +45,7 @@ describe("UnitStyleSelector Asset Regression (voidlock-txq8)", () => {
     };
 
     // Mock Canvas Context
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      fillText: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      drawImage: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      closePath: vi.fn(),
-      strokeText: vi.fn(),
-      scale: vi.fn(),
-      translate: vi.fn(),
-      save: vi.fn(),
-      restore: vi.fn(),
-      measureText: vi.fn().mockReturnValue({ width: 0 }),
-      createRadialGradient: vi.fn().mockReturnValue({
-        addColorStop: vi.fn(),
-      }),
-    } as any);
+    stubCanvasGetContext();
   });
 
   it("should draw 'Loading...' when assets are loading", () => {

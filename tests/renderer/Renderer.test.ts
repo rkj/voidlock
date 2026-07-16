@@ -3,7 +3,8 @@ import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Renderer } from "@src/renderer/Renderer";
 import { GameState, EnemyType, UnitStyle, CellType, MissionType } from "@src/shared/types";
-import { createMockUnit, createMockEnemy, createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockUnit, createMockEnemy, createMockGameState } from "@tests/helpers/MockFactory";
+import { createMockCanvas } from "@tests/helpers/CanvasStub";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("Renderer", () => {
@@ -98,41 +99,7 @@ describe("Renderer", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockContext = {
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      fill: vi.fn(),
-      arc: vi.fn(),
-      closePath: vi.fn(),
-      fillText: vi.fn(),
-      drawImage: vi.fn(),
-      save: vi.fn(),
-      restore: vi.fn(),
-      scale: vi.fn(),
-      translate: vi.fn(),
-      setLineDash: vi.fn(),
-      createRadialGradient: vi.fn().mockReturnValue({
-        addColorStop: vi.fn(),
-      }),
-      measureText: vi.fn(() => ({ width: 0 })),
-    };
-
-    mockCanvas = {
-      getContext: vi.fn(() => mockContext),
-      width: 800,
-      height: 600,
-      getBoundingClientRect: vi.fn(() => ({
-        left: 0,
-        top: 0,
-        width: 800,
-        height: 600,
-      })),
-    };
+    ({ canvas: mockCanvas, context: mockContext } = createMockCanvas());
 
     mockThemeManager = {
       getAssetUrl: vi.fn().mockReturnValue("mock-asset-url"),

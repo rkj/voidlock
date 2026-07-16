@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeCorridorMap, makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -21,25 +22,9 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
   // A. Extraction Discipline
   it("Extraction Discipline: unit with EXTRACT command stays focused on extraction even when attacked", () => {
     // Map: 10x1 Corridor. Unit at (1,0), Extraction at (9,0). Enemy at (0,0).
-    const map: MapDefinition = {
-      width: 10,
-      height: 1,
-      cells: Array(10).fill(null).map((_, i) => ({
-        x: i,
-        y: 0,
-        type: CellType.Floor,
-      })),
-      spawnPoints: [],
-      extraction: { x: 9, y: 0 },
-    };
+    const map: MapDefinition = makeCorridorMap(10);
 
-    const engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    const engine = makeEngine({ map });
     engine.clearUnits();
 
     // @ts-ignore
@@ -131,13 +116,7 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
       extraction: { x: 0, y: 5 },
     };
 
-    const engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    const engine = makeEngine({ map });
     engine.clearUnits();
 
     engine.addUnit({
@@ -182,27 +161,13 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
   // C. Opportunistic Greed
   it("Opportunistic Greed: unit deviates to pick up objective off the optimal path", () => {
     // Map: 10x10 Room.
-    const map: MapDefinition = {
-      width: 10,
-      height: 10,
-      cells: Array(100).fill(null).map((_, i) => ({
-        x: i % 10,
-        y: Math.floor(i / 10),
-        type: CellType.Floor,
-      })),
+    const map: MapDefinition = makeFloorMap(10, 10, {
       spawnPoints: [],
-      extraction: { x: 9, y: 9 },
       // @ts-ignore
       objectives: [{ id: "obj1", kind: "Recover", targetCell: { x: 5, y: 0 }, state: "Pending", visible: true }],
-    };
-
-    const engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
+
+    const engine = makeEngine({ map });
     engine.clearUnits();
 
     engine.addUnit({
@@ -233,14 +198,7 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
   // D. Efficiency Ratio
   it("Efficiency Ratio: Ratio = UniqueCellsDiscovered / TotalStepsTaken is efficient", () => {
     // 5x5 Grid.
-    const map: MapDefinition = {
-      width: 5,
-      height: 5,
-      cells: Array(25).fill(null).map((_, i) => ({
-        x: i % 5,
-        y: Math.floor(i / 5),
-        type: CellType.Floor,
-      })),
+    const map: MapDefinition = makeFloorMap(5, 5, {
       // Add walls to force exploration
       walls: [
         {p1: {x: 0, y: 1}, p2: {x: 4, y: 1}},
@@ -248,15 +206,9 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
       ],
       spawnPoints: [],
       extraction: { x: 4, y: 4 }, // Far from start
-    };
-
-    const engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
+
+    const engine = makeEngine({ map });
     engine.clearUnits();
 
     engine.addUnit({

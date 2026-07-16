@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -32,13 +32,7 @@ describe("Regression Task 0adr: Default EXPLORE command", () => {
     };
 
     // Initialize engine with agent control ENABLED
-    const engine = new CoreEngine({
-      map: mockMap,
-      seed: 123,
-      squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    const engine = makeEngine({ map: mockMap, squadConfig: squadConfig });
     const state = engine.getState();
 
     expect(state.units.length).toBe(2);
@@ -54,13 +48,10 @@ describe("Regression Task 0adr: Default EXPLORE command", () => {
     };
 
     // Use a mission type that spawns a VIP (EscortVIP)
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.EscortVIP
+      missionType: MissionType.EscortVIP,
     });
     const state = engine.getState();
 

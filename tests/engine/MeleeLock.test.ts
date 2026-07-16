@@ -1,48 +1,25 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   MissionType,
   CommandType,
   UnitState,
   EnemyType,
   AIProfile,
 } from "@src/shared/types";
+import { makeCorridorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { asWorldPos } from "@src/shared/types/geometry";
-const mockMap: MapDefinition = {
-  width: 3,
-  height: 1,
-  cells: [
-    {
-      x: 0,
-      y: 0,
-      type: CellType.Floor,
-    },
-    {
-      x: 1,
-      y: 0,
-      type: CellType.Floor,
-    },
-    {
-      x: 2,
-      y: 0,
-      type: CellType.Floor,
-    },
-  ],
-  spawnPoints: [],
-};
+const mockMap: MapDefinition = makeCorridorMap(3, {
+  extraction: undefined,
+});
 
 describe("Melee Lock & Ignore Policy", () => {
   it("should force combat and block movement when in same cell, even if IGNORE", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
       missionType: MissionType.Default
     });
 
@@ -130,12 +107,8 @@ describe("Melee Lock & Ignore Policy", () => {
   });
 
   it("should lock enemy movement if soldier is in same cell", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
       missionType: MissionType.Default
     });
 

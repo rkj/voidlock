@@ -1,42 +1,26 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
-  CellType,
   UnitState,
   CommandType,
-  SquadConfig,
   AIProfile,
   MapDefinition,
   PickupCommand,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 describe("Loot Mechanics", () => {
   let engine: CoreEngine;
-  const mockMap: MapDefinition = {
-    width: 5,
-    height: 5,
-    cells: [],
+  const mockMap: MapDefinition = makeFloorMap(5, 5, {
     spawnPoints: [],
     extraction: { x: 4, y: 4 },
-  };
-
-  for (let y = 0; y < 5; y++) {
-    for (let x = 0; x < 5; x++) {
-      mockMap.cells.push({ x, y, type: CellType.Floor });
-    }
-  }
+  });
 
   beforeEach(() => {
-    const defaultSquad: SquadConfig = {
-      soldiers: [],
-      inventory: {},
-    };
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: defaultSquad,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
     engine.clearUnits();
   });

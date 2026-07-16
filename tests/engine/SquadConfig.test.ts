@@ -1,19 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
-import { MapDefinition, CellType, SquadConfig } from "@src/shared/types";
+import { MapDefinition, SquadConfig } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 describe("Squad Configuration in CoreEngine", () => {
-  const mockMap: MapDefinition = {
-    width: 5,
-    height: 5,
-    cells: Array.from({ length: 25 }, (_, i) => ({
-      x: i % 5,
-      y: Math.floor(i / 5),
-      type: CellType.Floor,
-    })),
+  const mockMap: MapDefinition = makeFloorMap(5, 5, {
     spawnPoints: [{ id: "sp1", pos: { x: 0, y: 0 }, radius: 1 }],
     extraction: { x: 4, y: 4 },
-  };
+  });
 
   it("should initialize units based on SquadConfig", () => {
     const squadConfig: SquadConfig = {
@@ -25,12 +19,10 @@ describe("Squad Configuration in CoreEngine", () => {
       inventory: {},
     };
 
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: squadConfig,
+      squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
     const state = engine.getState();
 
@@ -51,12 +43,10 @@ describe("Squad Configuration in CoreEngine", () => {
 
   it("should handle empty squad config", () => {
     const squadConfig: SquadConfig = { soldiers: [], inventory: {} };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: squadConfig,
+      squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
     const state = engine.getState();
     expect(state.units.length).toBe(0);
@@ -67,12 +57,10 @@ describe("Squad Configuration in CoreEngine", () => {
       soldiers: Array(10).fill({ archetypeId: "assault" }),
       inventory: {},
     };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: squadConfig,
+      squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
     const state = engine.getState();
     expect(state.units.length).toBe(10);
@@ -83,12 +71,10 @@ describe("Squad Configuration in CoreEngine", () => {
       soldiers: [{ archetypeId: "invalid-id" }, { archetypeId: "assault" }],
       inventory: {},
     };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: squadConfig,
+      squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
     const state = engine.getState();
     expect(state.units.length).toBe(1); // Only the assault unit

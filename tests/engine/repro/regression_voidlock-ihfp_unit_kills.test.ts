@@ -1,11 +1,12 @@
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import { MapDefinition, MissionType, CellType } from "@src/shared/types";
 import {
   createMockUnit,
   createMockEnemy,
-} from "@src/engine/tests/utils/MockFactory";
+} from "@tests/helpers/MockFactory";
 
 describe("Regression IHFP: Unit Kill Tracking", () => {
   const mockMap: MapDefinition = {
@@ -19,13 +20,11 @@ describe("Regression IHFP: Unit Kill Tracking", () => {
   };
 
   it("should increment unit.kills when a unit kills an enemy", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
 
     engine.clearUnits();

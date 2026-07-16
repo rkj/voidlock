@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   CellType,
   SquadConfig,
@@ -31,12 +31,10 @@ describe("Immutable Update Integrity", () => {
       soldiers: [{ archetypeId: "scout" }],
       inventory: {},
     };
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: defaultSquad,
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
     // @ts-ignore
     engine.addUnit({

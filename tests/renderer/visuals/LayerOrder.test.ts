@@ -5,8 +5,9 @@ import { GameState, CellType, UnitState, UnitStyle } from "@src/shared/types";
 import {
   createMockUnit,
   createMockGameState,
-} from "@src/engine/tests/utils/MockFactory";
+} from "@tests/helpers/MockFactory";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
+import { createMockCanvas } from "@tests/helpers/CanvasStub";
 
 // Mock Image
 class MockImage {
@@ -22,39 +23,11 @@ describe("Layer Rendering Order", () => {
   let mockContext: Record<string, ReturnType<typeof vi.fn>>;
 
   beforeEach(() => {
-    mockContext = {
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      beginPath: vi.fn(),
-      arc: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      fill: vi.fn(),
-      stroke: vi.fn(),
-      setLineDash: vi.fn(),
-      fillText: vi.fn(),
-      strokeText: vi.fn(),
-      drawImage: vi.fn(),
-      createRadialGradient: vi.fn(() => ({
-        addColorStop: vi.fn(),
-      })),
-      getContext: vi.fn(() => mockContext),
-      measureText: vi.fn(() => ({ width: 0 })),
-    };
-
-    mockCanvas = {
-      getContext: vi.fn(() => mockContext),
-      width: 0,
-      height: 0,
-      getBoundingClientRect: vi.fn(() => ({
-        left: 0,
-        top: 0,
-        width: 640,
-        height: 480,
-      })),
-    } as unknown as HTMLCanvasElement;
+    const mock = createMockCanvas(640, 480);
+    mock.canvas.width = 0;
+    mock.canvas.height = 0;
+    mockContext = mock.context;
+    mockCanvas = mock.canvas as unknown as HTMLCanvasElement;
 
     const mockThemeManager = {
       getAssetUrl: vi.fn().mockReturnValue("mock-asset-url"),

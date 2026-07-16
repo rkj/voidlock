@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 import { MissionCoordinator } from "@src/renderer/app/MissionCoordinator";
 import { GameState, MissionType } from "@src/shared/types";
 
@@ -16,23 +17,7 @@ describe("MissionCoordinator Renderer Lifecycle (voidlock-238qv)", () => {
 
   beforeEach(() => {
     // Mock HTMLCanvasElement.getContext
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      fillRect: vi.fn(),
-      clearRect: vi.fn(),
-      getImageData: vi.fn(),
-      putImageData: vi.fn(),
-      createImageData: vi.fn(),
-      setTransform: vi.fn(),
-      drawImage: vi.fn(),
-      save: vi.fn(),
-      restore: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      fill: vi.fn(),
-      arc: vi.fn(),
-    });
+    stubCanvasGetContext();
 
     // Setup minimal DOM container and canvas
     document.body.innerHTML = `

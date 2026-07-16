@@ -6,7 +6,7 @@ import { GameState, UnitState } from "@src/shared/types";
 import {
   createMockGameState,
   createMockUnit,
-} from "@src/engine/tests/utils/MockFactory";
+} from "@tests/helpers/MockFactory";
 
 describe("HUDManager Regression kvi1", () => {
   let hud: HUDManager;

@@ -1,11 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
   CellType,
   MissionType,
   CommandType,
 } from "@src/shared/types";
+import { makeCorridorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   countDiscoveredCells,
   getDiscoveredCellKeys,
@@ -18,11 +19,9 @@ describe("Exploration Logic", () => {
     // 0123456789
     // S.........
 
-    const map: MapDefinition = {
-      width: 10,
-      height: 1,
-      cells: [],
+    const map: MapDefinition = makeCorridorMap(10, {
       spawnPoints: [{ id: "sp1", pos: { x: 0, y: 0 }, radius: 0 }],
+      extraction: undefined,
       objectives: [
         {
           id: "obj_explore",
@@ -30,22 +29,12 @@ describe("Exploration Logic", () => {
           targetCell: { x: 99, y: 0 },
         },
       ],
-    };
+    });
 
-    for (let x = 0; x < 10; x++) {
-      map.cells.push({
-        x,
-        y: 0,
-        type: CellType.Floor,
-      });
-    }
-
-    const engine = new CoreEngine({
-      map: map,
+    const engine = makeEngine({
+      map,
       seed: 1,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
 
     engine.applyCommand({
@@ -132,12 +121,10 @@ describe("Exploration Logic", () => {
     // Grid handles missing cells as Void/Wall usually.
     // But let's be safe and only add floors.
 
-    const engine = new CoreEngine({
-      map: map,
+    const engine = makeEngine({
+      map,
       seed: 1,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
       missionType: MissionType.Default,
       losOverlayEnabled: false
     });

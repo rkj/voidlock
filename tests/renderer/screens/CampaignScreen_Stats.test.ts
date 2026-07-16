@@ -7,6 +7,7 @@ import { ModalService } from "@src/renderer/ui/ModalService";
 import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
 import { ThemeManager } from "@src/renderer/ThemeManager";
 import { InputDispatcher } from "@src/renderer/InputDispatcher";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 
 describe("CampaignScreen - Global Stats", () => {
   let container: HTMLElement;
@@ -48,23 +49,7 @@ describe("CampaignScreen - Global Stats", () => {
     vi.spyOn(themeManager, "getAssetUrl").mockReturnValue("mock-url");
     inputDispatcher = new InputDispatcher();
 
-    // Mock HTMLCanvasElement.getContext
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      beginPath: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      stroke: vi.fn(),
-      fillText: vi.fn(),
-      strokeText: vi.fn(),
-      drawImage: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      setLineDash: vi.fn(),
-    });
+    stubCanvasGetContext();
 
     screen = new CampaignScreen({
       metaManager: new MetaManager(new MockStorageProvider()),

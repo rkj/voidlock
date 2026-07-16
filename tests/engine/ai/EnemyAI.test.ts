@@ -2,11 +2,12 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   EnemyType,
   AIProfile,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Enemy AI", () => {
@@ -15,28 +16,13 @@ describe("Enemy AI", () => {
 
   beforeEach(() => {
     // 5x5 open floor map
-    const cells: any[] = [];
-    for (let y = 0; y < 5; y++) {
-      for (let x = 0; x < 5; x++) {
-        cells.push({ x, y, type: CellType.Floor });
-      }
-    }
-    map = {
-      width: 5,
-      height: 5,
-      cells,
+    map = makeFloorMap(5, 5, {
       spawnPoints: [],
       extraction: undefined,
       objectives: [],
-    };
-
-    engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
+
+    engine = makeEngine({ map });
     engine.clearUnits();
   });
 

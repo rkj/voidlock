@@ -3,27 +3,17 @@ import { CoreEngine } from "@src/engine/CoreEngine";
 import { ItemEffectService } from "@src/engine/managers/ItemEffectService";
 import {
   MapDefinition,
-  CellType,
   SquadConfig,
   CommandType,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
 
 describe("Regression voidlock-sl0r8: Snapshot-safe Entity ID sequencer", () => {
   let engine: CoreEngine;
-  const map: MapDefinition = {
-    width: 5,
-    height: 5,
-    cells: Array(25)
-      .fill(null)
-      .map((_, i) => ({
-        x: i % 5,
-        y: Math.floor(i / 5),
-        type: CellType.Floor,
-      })),
+  const map: MapDefinition = makeFloorMap(5, 5, {
     spawnPoints: [],
-    extraction: { x: 4, y: 4 },
     objectives: [],
-  };
+  });
 
   beforeEach(() => {
     const squadConfig: SquadConfig = {

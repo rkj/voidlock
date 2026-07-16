@@ -2,7 +2,7 @@ import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, vi } from 'vitest';
 import { UnitAI } from '@src/engine/managers/UnitAI';
 import { UnitState } from '@src/shared/types';
-import { createMockUnit } from '@src/engine/tests/utils/MockFactory';
+import { createMockUnit } from '@tests/helpers/MockFactory';
 
 describe('UnitAI Plan Commitment Guard (voidlock-a4ild)', () => {
   it('should allow a behavior to run if it matches the activePlan behavior name (ownership), even if committed', () => {

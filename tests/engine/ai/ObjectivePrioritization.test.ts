@@ -2,12 +2,13 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   CommandType,
   SquadConfig,
   AIProfile,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asUnitId } from "@src/shared/types/ids";
 describe("Objective Prioritization AI", () => {
@@ -19,10 +20,7 @@ describe("Objective Prioritization AI", () => {
   };
 
   beforeEach(() => {
-    mockMap = {
-      width: 5,
-      height: 5,
-      cells: [],
+    mockMap = makeFloorMap(5, 5, {
       squadSpawn: { x: 0, y: 0 },
       squadSpawns: [{ x: 0, y: 0 }],
       spawnPoints: [{ id: "s1", pos: { x: 0, y: 0 }, radius: 1 }],
@@ -48,21 +46,9 @@ describe("Objective Prioritization AI", () => {
           openDuration: 1,
         },
       ],
-    };
-
-    for (let y = 0; y < 5; y++) {
-      for (let x = 0; x < 5; x++) {
-        mockMap.cells.push({ x, y, type: CellType.Floor });
-      }
-    }
-
-    engine = new CoreEngine({
-      map: mockMap,
-      seed: 123,
-      squadConfig: defaultSquad,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
     });
+
+    engine = makeEngine({ map: mockMap, squadConfig: defaultSquad });
     engine.clearUnits();
     // @ts-ignore
     engine.addUnit({

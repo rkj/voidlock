@@ -4,6 +4,7 @@ import { CampaignScreen } from "@src/renderer/screens/CampaignScreen";
 import { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import { MetaManager } from "@src/renderer/campaign/MetaManager";
 import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 
 describe("CampaignScreen Bonus Loot Pips", () => {
   let container: HTMLElement;
@@ -53,23 +54,7 @@ describe("CampaignScreen Bonus Loot Pips", () => {
       popContext: vi.fn(),
     };
 
-    // Mock HTMLCanvasElement.getContext
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      beginPath: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      stroke: vi.fn(),
-      fillText: vi.fn(),
-      strokeText: vi.fn(),
-      drawImage: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      setLineDash: vi.fn(),
-    });
+    stubCanvasGetContext();
   });
 
   it("should render loot pips for Simulation difficulty", () => {

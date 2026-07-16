@@ -1,23 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
-import { CommandType, MapDefinition, CellType } from "@src/shared/types";
+import { CommandType, MapDefinition } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asEnemyId, asItemId, asUnitId } from "@src/shared/types/ids";
 describe("Grenade Command Behavior", () => {
-  const mockMap: MapDefinition = {
-    width: 20,
-    height: 20,
-    cells: [],
+  const mockMap: MapDefinition = makeFloorMap(20, 20, {
+    spawnPoints: undefined,
+    extraction: undefined,
     squadSpawn: { x: 2, y: 2 },
-  };
-  for (let y = 0; y < 20; y++) {
-    for (let x = 0; x < 20; x++) {
-      mockMap.cells.push({ x, y, type: CellType.Floor });
-    }
-  }
+  });
 
   it("should damage only entities in the exact same cell (regression test for voidlock-4rxw)", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
       seed: 1,
       squadConfig: {
@@ -28,7 +23,6 @@ describe("Grenade Command Behavior", () => {
         inventory: { frag_grenade: 1 },
       },
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     // Access private state for testing purposes

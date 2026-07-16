@@ -3,7 +3,19 @@ import { CombatManager } from "@src/engine/managers/CombatManager";
 import { StatsManager } from "@src/engine/managers/StatsManager";
 import { LineOfSight } from "@src/engine/LineOfSight";
 import { PRNG } from "@src/shared/PRNG";
-import { Unit, GameState, UnitState, Enemy } from "@src/shared/types";
+import {
+  Unit,
+  GameState,
+  UnitState,
+  Enemy,
+  EnemyType,
+  asUnitId,
+  asEnemyId,
+} from "@src/shared/types";
+import {
+  createMockUnit as makeMockUnit,
+  createMockEnemy as makeMockEnemy,
+} from "@tests/helpers/MockFactory";
 
 describe("Regression voidlock-mfmt1: Channeling interruption", () => {
   const mockLos = {
@@ -15,11 +27,9 @@ describe("Regression voidlock-mfmt1: Channeling interruption", () => {
   const prng = new PRNG(123);
 
   const createMockUnit = (id: string, x: number, y: number): Unit =>
-    ({
-      id,
+    makeMockUnit({
+      id: asUnitId(id),
       pos: { x, y },
-      hp: 100,
-      maxHp: 100,
       state: UnitState.Channeling,
       channeling: {
         action: "Extract",
@@ -36,20 +46,14 @@ describe("Regression voidlock-mfmt1: Channeling interruption", () => {
         equipmentAccuracyBonus: 0,
       },
       archetypeId: "soldier",
-      commandQueue: [],
-      kills: 0,
-      experience: 0,
-      level: 1,
-    }) as unknown as Unit;
+    });
 
   const createMockEnemy = (id: string, x: number, y: number): Enemy =>
-    ({
-      id,
+    makeMockEnemy({
+      id: asEnemyId(id),
       pos: { x, y },
-      hp: 50,
-      maxHp: 50,
-      type: "Worker",
-    }) as unknown as Enemy;
+      type: "Worker" as unknown as EnemyType,
+    });
 
   it("should NOT interrupt Channeling state to attack", () => {
     const unit = createMockUnit("u1", 1.5, 1.5);

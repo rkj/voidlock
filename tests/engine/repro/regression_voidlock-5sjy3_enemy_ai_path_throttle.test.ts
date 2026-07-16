@@ -10,10 +10,10 @@ import {
   Enemy,
   Unit,
   GameState,
-  CellType,
   UnitState,
   MapDefinition,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
 
 describe("Regression voidlock-5sjy3: Enemy AI pathfinding and target-finding throttle", () => {
   let pathfinder: Pathfinder;
@@ -23,17 +23,7 @@ describe("Regression voidlock-5sjy3: Enemy AI pathfinding and target-finding thr
   let mockMap: MapDefinition;
 
   beforeEach(() => {
-    mockMap = {
-      width: 10,
-      height: 10,
-      cells: Array(100).fill(null).map((_, i) => ({
-        x: i % 10,
-        y: Math.floor(i / 10),
-        type: CellType.Floor,
-      })),
-      spawnPoints: [],
-      extraction: { x: 9, y: 9 },
-    };
+    mockMap = makeFloorMap(10, 10, { spawnPoints: [] });
     gameGrid = new GameGrid(mockMap);
     pathfinder = new Pathfinder(gameGrid.getGraph(), new Map());
     los = {

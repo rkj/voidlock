@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { ReplayController } from "@src/renderer/controllers/ReplayController";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
 import { EngineMode } from "@src/shared/types";
 
 describe("ReplayController", () => {

@@ -2,7 +2,7 @@ import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from 'vitest';
 import { InteractionBehavior } from '@src/engine/ai/behaviors/InteractionBehavior';
 import { UnitState, MissionType } from '@src/shared/types';
-import { createMockUnit } from '@src/engine/tests/utils/MockFactory';
+import { createMockUnit } from '@tests/helpers/MockFactory';
 
 describe('InteractionBehavior Zero Floor Cells (voidlock-eci8u)', () => {
   // Mock GameGrid

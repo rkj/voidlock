@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import {
+  createMockCanvasContext,
+  stubCanvasGetContext,
+} from "@tests/helpers/CanvasStub";
 import { MapLayer } from "@src/renderer/visuals/MapLayer";
 import { GameState, CellType } from "@src/shared/types";
 import {
@@ -13,16 +17,7 @@ describe("MapLayer Offscreen Caching (voidlock-kaotq)", () => {
 
   beforeEach(() => {
     // Mock HTMLCanvasElement.getContext to return a mock context
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      clearRect: vi.fn(),
-      drawImage: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-    });
+    stubCanvasGetContext();
 
     mockSharedState = {
       cellSize: 20,
@@ -73,16 +68,7 @@ describe("MapLayer Offscreen Caching (voidlock-kaotq)", () => {
   };
 
   it("should draw floor on offscreen canvas first time, and draw cached offscreen canvas second time", () => {
-    const mainCtx = {
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      clearRect: vi.fn(),
-      drawImage: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-    } as any;
+    const mainCtx = createMockCanvasContext() as any;
 
     const state = createBaseState();
 

@@ -1,39 +1,18 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
-  MapDefinition,
-  CellType,
   UnitState,
   EnemyType,
   AIProfile,
 } from "@src/shared/types";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("SoldierCoreAI", () => {
-  const mockMap: MapDefinition = {
-    width: 10,
-    height: 10,
-    cells: Array(100)
-      .fill(null)
-      .map((_, i) => ({
-        x: i % 10,
-        y: Math.floor(i / 10),
-        type: CellType.Floor,
-      })),
-    spawnPoints: [{ id: "s1", pos: { x: 1, y: 1 }, radius: 1 }],
-    extraction: { x: 9, y: 9 },
-  };
-
   let engine: CoreEngine;
 
   beforeEach(() => {
-    engine = new CoreEngine({
-      map: mockMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    }); // agentControlEnabled = true
+    engine = makeEngine(); // agentControlEnabled = true
     engine.clearUnits(); // Clear default spawns
   });
 

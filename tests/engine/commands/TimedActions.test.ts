@@ -1,36 +1,24 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   CommandType,
 } from "@src/shared/types";
 import { asWorldPos } from "@src/shared/types/geometry";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 describe("Timed Actions (Extraction/Collection)", () => {
-  const mockMap: MapDefinition = {
-    width: 5,
-    height: 5,
-    cells: [],
+  const mockMap: MapDefinition = makeFloorMap(5, 5, {
     spawnPoints: [],
     extraction: { x: 4, y: 4 },
-  };
-
-  // Fill cells
-  for (let y = 0; y < 5; y++) {
-    for (let x = 0; x < 5; x++) {
-      mockMap.cells.push({ x, y, type: CellType.Floor });
-    }
-  }
+  });
 
   it("should delay extraction by 5 seconds", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "scout" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     const realUnit = engine.getRawState().units[0];
@@ -82,12 +70,10 @@ describe("Timed Actions (Extraction/Collection)", () => {
       objectives: [{ id: "obj1", kind: "Recover", targetCell: { x: 2, y: 2 } }],
     };
 
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: objMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "scout" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     const realUnit = engine.getRawState().units[0];
@@ -127,12 +113,10 @@ describe("Timed Actions (Extraction/Collection)", () => {
   });
 
   it("should interrupt channeling on STOP command", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "scout" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     const realUnit = engine.getRawState().units[0];
@@ -166,12 +150,10 @@ describe("Timed Actions (Extraction/Collection)", () => {
   });
 
   it("should interrupt channeling on MOVE command", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "scout" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     const realUnit = engine.getRawState().units[0];
@@ -202,12 +184,10 @@ describe("Timed Actions (Extraction/Collection)", () => {
   });
 
   it("should couple extraction to game time (scaledDt)", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: { soldiers: [{ archetypeId: "scout" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
 
     const realUnit = engine.getRawState().units[0];

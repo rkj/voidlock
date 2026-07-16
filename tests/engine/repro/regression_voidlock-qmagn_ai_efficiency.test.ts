@@ -1,39 +1,24 @@
 import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   AIProfile,
   CommandType,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
 import { countDiscoveredCells } from "@src/shared/VisibilityUtils";
 
 describe("AI Efficiency (Step Count)", () => {
   // 5x5 Open Room
-  const openRoomMap: MapDefinition = {
-    width: 5,
-    height: 5,
-    cells: Array(25).fill(null).map((_, i) => ({
-        x: i % 5,
-        y: Math.floor(i / 5),
-        type: CellType.Floor,
-    })),
-    spawnPoints: [],
-    extraction: { x: 4, y: 4 },
-  };
+  const openRoomMap: MapDefinition = makeFloorMap(5, 5, { spawnPoints: [] });
 
   let engine: CoreEngine;
 
   beforeEach(() => {
-    engine = new CoreEngine({
-      map: openRoomMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: openRoomMap });
     engine.clearUnits();
   });
 

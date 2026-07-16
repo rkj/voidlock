@@ -14,7 +14,7 @@ import {
   Unit,
   Command,
 } from "@src/shared/types";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
 import type { UnitManager } from "@src/engine/managers/UnitManager";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 

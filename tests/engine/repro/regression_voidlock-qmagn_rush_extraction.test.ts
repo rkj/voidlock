@@ -1,40 +1,23 @@
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   EnemyType,
   AIProfile,
   CommandType,
 } from "@src/shared/types";
+import { makeCorridorMap } from "@tests/helpers/MapFactory";
 
 describe("AI Discipline (Extraction) - RUSH Repro", () => {
-  const corridorMap: MapDefinition = {
-    width: 10,
-    height: 1,
-    cells: Array(10)
-      .fill(null)
-      .map((_, i) => ({
-        x: i,
-        y: 0,
-        type: CellType.Floor,
-      })),
-    spawnPoints: [],
-    extraction: { x: 9, y: 0 },
-  };
+  const corridorMap: MapDefinition = makeCorridorMap(10);
 
   let engine: CoreEngine;
 
   beforeEach(() => {
-    engine = new CoreEngine({
-      map: corridorMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: corridorMap });
     engine.clearUnits();
   });
 

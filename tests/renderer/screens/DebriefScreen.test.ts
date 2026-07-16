@@ -4,6 +4,7 @@ import { DebriefScreen } from "@src/renderer/screens/DebriefScreen";
 import type { MissionReport } from "@src/shared/campaign_types";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 
 // Mock ConfigManager
 vi.mock("@src/renderer/ConfigManager", () => ({
@@ -74,23 +75,7 @@ describe("DebriefScreen", () => {
 
     mockAssetManager = {};
 
-    // Mock HTMLCanvasElement.getContext
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      beginPath: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      stroke: vi.fn(),
-      fillText: vi.fn(),
-      strokeText: vi.fn(),
-      drawImage: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      setLineDash: vi.fn(),
-    });
+    stubCanvasGetContext();
 
     screen = new DebriefScreen({
       containerId: "screen-debrief",

@@ -18,7 +18,7 @@ import {
   AIProfile,
   EngagementPolicy,
 } from "@src/shared/types";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
 import type { Pathfinder } from "@src/engine/Pathfinder";
 
 import { asUnitId } from "@src/shared/types/ids";

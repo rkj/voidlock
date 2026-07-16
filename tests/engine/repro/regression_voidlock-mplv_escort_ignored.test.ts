@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -32,13 +33,10 @@ describe("Regression MPLV: Escort Objective Ignored", () => {
       }
     }
 
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadWithVip,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.EscortVIP
+      missionType: MissionType.EscortVIP,
     });
   });
 

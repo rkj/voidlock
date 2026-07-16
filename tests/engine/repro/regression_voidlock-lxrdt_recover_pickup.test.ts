@@ -1,6 +1,7 @@
 import { asLootId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import { 
   CommandType, 
   UnitState, 
@@ -50,13 +51,10 @@ describe("Repro LXRDt: Recover Objective Pickup", () => {
       inventory: {}
     };
     
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: map as any,
-      seed: 123,
       squadConfig: squadConfig as any,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
     
     // Position unit at the objective
@@ -108,13 +106,10 @@ describe("Repro LXRDt: Recover Objective Pickup", () => {
       inventory: {}
     };
     
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: map as any,
-      seed: 123,
       squadConfig: squadConfig as any,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.Default
+      missionType: MissionType.Default,
     });
     
     const unit = engine.getState().units[0];

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -30,13 +31,10 @@ describe("Regression: VIP Death Scrap Reward", () => {
   const getInternalState = (engine: CoreEngine) => engine.getRawState();
 
   it("should reward consolation scrap when VIP dies", () => {
-    const engine = new CoreEngine({
+    const engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false,
-      missionType: MissionType.EscortVIP
+      missionType: MissionType.EscortVIP,
     });
 
     expect(engine.getState().stats.scrapGained).toBe(0);

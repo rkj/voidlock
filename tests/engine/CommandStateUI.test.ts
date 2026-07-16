@@ -10,6 +10,7 @@ import {
 
 import { asUnitId } from "@src/shared/types/ids";
 import { asWorldPos } from "@src/shared/types/geometry";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 describe("Unit Command State UI Tracking", () => {
   let engine: CoreEngine;
   const map: MapDefinition = {
@@ -27,12 +28,10 @@ describe("Unit Command State UI Tracking", () => {
   };
 
   beforeEach(() => {
-    engine = new CoreEngine({
-      map: map,
-      seed: 123,
+    engine = makeEngine({
+      map,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
       agentControlEnabled: false,
-      debugOverlayEnabled: false
     });
   });
 
@@ -90,13 +89,7 @@ describe("Unit Command State UI Tracking", () => {
       longMap.cells.push({ x: i, y: 1, type: CellType.Floor });
     }
 
-    engine = new CoreEngine({
-      map: longMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: longMap });
 
     engine.clearUnits();
     engine.addUnit({

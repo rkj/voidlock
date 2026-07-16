@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MenuController } from "@src/renderer/MenuController";
 import { CommandType, GameState, UnitState, CellType } from "@src/shared/types";
-import { createMockGameState } from "@src/engine/tests/utils/MockFactory";
+import { createMockGameState } from "@tests/helpers/MockFactory";
 import { markCellVisible, markCellDiscovered } from "@src/shared/VisibilityUtils";
 
 describe("Reproduction voidlock-7icmn: Pickup menu visibility", () => {

@@ -3,42 +3,31 @@ import { CoreEngine } from "@src/engine/CoreEngine";
 import { isCellVisible } from "@src/shared/VisibilityUtils";
 import {
   MapDefinition,
-  CellType,
   UnitState,
   CommandType,
   SquadConfig,
   AIProfile,
   EnemyType,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 describe("Autonomous RUSH Behavior", () => {
   let engine: CoreEngine;
-  const mockMap: MapDefinition = {
-    width: 10,
-    height: 10,
-    cells: [],
+  const mockMap: MapDefinition = makeFloorMap(10, 10, {
     spawnPoints: [],
-    extraction: { x: 9, y: 9 },
     objectives: [],
-  };
-
-  for (let y = 0; y < 10; y++) {
-    for (let x = 0; x < 10; x++) {
-      mockMap.cells.push({ x, y, type: CellType.Floor });
-    }
-  }
+  });
 
   beforeEach(() => {
     const defaultSquad: SquadConfig = {
       soldiers: [{ archetypeId: "scout" }],
       inventory: {},
     };
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
       squadConfig: defaultSquad,
-      agentControlEnabled: true,
       debugOverlayEnabled: true
     }); // agentControlEnabled = true
     engine.clearUnits();

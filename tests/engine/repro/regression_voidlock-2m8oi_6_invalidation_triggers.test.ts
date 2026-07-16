@@ -1,6 +1,7 @@
 import { asEnemyId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   SquadConfig,
@@ -50,13 +51,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
         map.walls?.push({ p1: { x: 10, y: y }, p2: { x: 10, y: y + 1 } });
     }
 
-    engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: map, squadConfig: squadConfig });
   });
 
   it("should invalidate Exploration plan when a new enemy enters LOS", () => {
@@ -192,13 +187,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
             { x1: 4, y1: 10, x2: 5, y2: 10, type: BoundaryType.Door, doorId: "door1" }
         ]
     };
-    engine = new CoreEngine({
-      map: mapWithDoor,
-      seed: 123,
-      squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: mapWithDoor, squadConfig: squadConfig });
 
     // 2. Force an exploration plan
     let unit = engine.getState().units[0];
@@ -258,13 +247,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
             { id: "obj1", kind: "Recover" as const, targetCell: { x: 15, y: 15 } }
         ]
     };
-    engine = new CoreEngine({
-      map: mapWithObj,
-      seed: 123,
-      squadConfig: squadConfig,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: mapWithObj, squadConfig: squadConfig });
 
     // 2. Run until unit has an objective plan
     engine.updateObjective(engine.getRawState().objectives[0].id, { visible: true });

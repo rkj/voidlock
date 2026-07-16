@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { stubCanvasGetContext } from "@tests/helpers/CanvasStub";
 import { GameApp } from "@src/renderer/app/GameApp";
 import { ConfigManager } from "@src/renderer/ConfigManager";
 import { CampaignManager } from "@src/renderer/campaign/CampaignManager";
@@ -185,22 +186,7 @@ describe("Regression voidlock-14fv: Campaign Mission Setup Reload", () => {
     `;
 
     // Mock HTMLCanvasElement.getContext
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      beginPath: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      stroke: vi.fn(),
-      fillText: vi.fn(),
-      strokeText: vi.fn(),
-      drawImage: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      setLineDash: vi.fn(),
-    });
+    stubCanvasGetContext();
 
     app = new GameApp();
     await app.initialize();

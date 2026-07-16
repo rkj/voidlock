@@ -2,31 +2,22 @@ import { describe, it, expect } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   SquadConfig,
   EngineMode,
   CommandType,
   MissionType,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
 
 import { asUnitId } from "@src/shared/types/ids";
 import { asWorldPos } from "@src/shared/types/geometry";
 describe("Replay Determinism", () => {
-  const mockMap: MapDefinition = {
-    width: 5,
-    height: 5,
-    cells: [],
+  const mockMap: MapDefinition = makeFloorMap(5, 5, {
     walls: [],
     spawnPoints: [{ id: "sp1", pos: { x: 1, y: 1 }, radius: 1 }],
     squadSpawns: [{ x: 0, y: 0 }],
     extraction: { x: 4, y: 4 },
-  };
-
-  for (let y = 0; y < 5; y++) {
-    for (let x = 0; x < 5; x++) {
-      mockMap.cells.push({ x, y, type: CellType.Floor });
-    }
-  }
+  });
 
   const defaultSquad: SquadConfig = {
     soldiers: [

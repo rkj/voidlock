@@ -1,6 +1,7 @@
 import { asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -30,13 +31,7 @@ describe("AI Opportunism (Shiny Object)", () => {
 
   beforeEach(() => {
     Logger.setLevel(LogLevel.DEBUG);
-    engine = new CoreEngine({
-      map: roomMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    engine = makeEngine({ map: roomMap });
     engine.clearUnits();
   });
 

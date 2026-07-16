@@ -1,6 +1,7 @@
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import {
   MapDefinition,
   CellType,
@@ -9,32 +10,18 @@ import {
   AIProfile,
   CommandType,
 } from "@src/shared/types";
+import { makeCorridorMap, makeFloorMap } from "@tests/helpers/MapFactory";
 
 describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
-  const mockMap: MapDefinition = {
-    width: 10,
-    height: 10,
-    cells: Array(100)
-      .fill(null)
-      .map((_, i) => ({
-        x: i % 10,
-        y: Math.floor(i / 10),
-        type: CellType.Floor,
-      })),
-    spawnPoints: [{ id: "s1", pos: { x: 1, y: 1 }, radius: 1 }],
-    extraction: { x: 9, y: 9 },
-  };
+  const mockMap: MapDefinition = makeFloorMap();
 
   let engine: CoreEngine;
 
   beforeEach(() => {
-    engine = new CoreEngine({
+    engine = makeEngine({
       map: mockMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
       debugOverlayEnabled: true,
-      missionType: undefined
+      missionType: undefined,
     });
     engine.clearUnits();
     engine.clearEnemies();
@@ -42,20 +29,10 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
   it("1) Kiting unit in a corridor does not revisit the same cell within 6 ticks (oscillation check)", () => {
     // 1x10 corridor
-    const corridorMap: MapDefinition = {
-      width: 10,
-      height: 1,
-      cells: Array(10).fill(null).map((_, i) => ({ x: i, y: 0, type: CellType.Floor })),
+    const corridorMap: MapDefinition = makeCorridorMap(10, {
       spawnPoints: [{ id: "s1", pos: { x: 0, y: 0 }, radius: 1 }],
-      extraction: { x: 9, y: 0 },
-    };
-    engine = new CoreEngine({
-      map: corridorMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: true
     });
+    engine = makeEngine({ map: corridorMap, debugOverlayEnabled: true });
     engine.clearUnits();
 
     // Unit at (2,0), Enemy at (1,0). Engagement: AVOID.
@@ -142,13 +119,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       ],
       spawnPoints: [{ id: "s1", pos: { x: 0, y: 0 }, radius: 1 }],
     };
-    engine = new CoreEngine({
-      map: lMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: true
-    });
+    engine = makeEngine({ map: lMap, debugOverlayEnabled: true });
     engine.clearUnits();
 
     // Unit at (0,0), Target at (9,9)
@@ -279,13 +250,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       ],
       spawnPoints: [{ id: "s1", pos: { x: 0, y: 0 }, radius: 1 }],
     };
-    engine = new CoreEngine({
-      map: lMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: true
-    });
+    engine = makeEngine({ map: lMap, debugOverlayEnabled: true });
     engine.clearUnits();
 
     engine.addUnit({
@@ -465,13 +430,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       ],
       spawnPoints: [{ id: "s1", pos: { x: 0, y: 0 }, radius: 1 }],
     };
-    engine = new CoreEngine({
-      map: deadEndMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: true
-    });
+    engine = makeEngine({ map: deadEndMap, debugOverlayEnabled: true });
     engine.clearUnits();
 
     // Unit at (2,0), neighbor (1,0) is in history
@@ -544,13 +503,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       ],
       spawnPoints: [{ id: "s1", pos: { x: 0, y: 0 }, radius: 1 }],
     };
-    engine = new CoreEngine({
-      map: lMap,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: true
-    });
+    engine = makeEngine({ map: lMap, debugOverlayEnabled: true });
     engine.clearUnits();
 
     engine.addUnit({

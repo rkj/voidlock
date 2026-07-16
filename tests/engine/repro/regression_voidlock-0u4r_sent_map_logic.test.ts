@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 import { CellType, EngineMode } from "@src/shared/types";
 
 describe("CoreEngine sentMap Logic (voidlock-0u4r)", () => {
@@ -16,13 +17,7 @@ describe("CoreEngine sentMap Logic (voidlock-0u4r)", () => {
   };
 
   it("should NOT set sentMap=true when getState is called without pruneForObservation", () => {
-    const engine = new CoreEngine({
-      map: mockMap as any,
-      seed: 123,
-      squadConfig: { soldiers: [], inventory: {} },
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    });
+    const engine = makeEngine({ map: mockMap as any });
 
     // Call getState as a snapshot would (pruneForObservation = false)
     const snapshot = engine.getState(false);

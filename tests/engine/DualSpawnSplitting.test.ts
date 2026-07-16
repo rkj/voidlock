@@ -1,41 +1,32 @@
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
 import {
   MapDefinition,
-  CellType,
   SquadConfig,
   MissionType,
 } from "@src/shared/types";
+import { makeFloorMap } from "@tests/helpers/MapFactory";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 describe("CoreEngine Dual Spawn Splitting", () => {
   it("should split squad members randomly between available squad spawns", () => {
-    const map: MapDefinition = {
-      width: 10,
-      height: 10,
-      cells: Array(100)
-        .fill(null)
-        .map((_, i) => ({
-          x: i % 10,
-          y: Math.floor(i / 10),
-          type: CellType.Floor,
-        })),
+    const map: MapDefinition = makeFloorMap(10, 10, {
+      spawnPoints: undefined,
+      extraction: undefined,
       squadSpawns: [
         { x: 1, y: 1 },
         { x: 8, y: 8 },
       ],
-    };
+    });
 
     const squadConfig: SquadConfig = {
       soldiers: Array(10).fill({ archetypeId: "assault" }),
       inventory: {},
     };
 
-    const engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: squadConfig,
+    const engine = makeEngine({
+      map,
+      squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
       missionType: undefined
     });
 
@@ -55,33 +46,24 @@ describe("CoreEngine Dual Spawn Splitting", () => {
   });
 
   it("should split VIP and squad members in EscortVIP mission", () => {
-    const map: MapDefinition = {
-      width: 10,
-      height: 10,
-      cells: Array(100)
-        .fill(null)
-        .map((_, i) => ({
-          x: i % 10,
-          y: Math.floor(i / 10),
-          type: CellType.Floor,
-        })),
+    const map: MapDefinition = makeFloorMap(10, 10, {
+      spawnPoints: undefined,
+      extraction: undefined,
       squadSpawns: [
         { x: 1, y: 1 },
         { x: 8, y: 8 },
       ],
-    };
+    });
 
     const squadConfig: SquadConfig = {
       soldiers: Array(2).fill({ archetypeId: "assault" }),
       inventory: {},
     };
 
-    const engine = new CoreEngine({
-      map: map,
-      seed: 123,
-      squadConfig: squadConfig,
+    const engine = makeEngine({
+      map,
+      squadConfig,
       agentControlEnabled: false,
-      debugOverlayEnabled: false,
       missionType: MissionType.EscortVIP
     });
 

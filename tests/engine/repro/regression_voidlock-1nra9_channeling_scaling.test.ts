@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { CoreEngine } from '@src/engine/CoreEngine';
 import { EngineMode, UnitState, MissionType, AIProfile } from '@src/shared/types';
-import { createMockUnit } from '@src/engine/tests/utils/MockFactory';
+import { createMockUnit } from '@tests/helpers/MockFactory';
 
 import { asUnitId } from "@src/shared/types/ids";
 describe('Channeling Scaling Regression (voidlock-1nra9)', () => {

@@ -11,6 +11,7 @@ import {
   countDiscoveredCells,
   markCellDiscovered,
 } from "@src/shared/VisibilityUtils";
+import { makeEngine } from "@tests/helpers/EngineFactory";
 
 import { asUnitId } from "@src/shared/types/ids";
 describe("Soldier Exploration AI", () => {
@@ -48,13 +49,7 @@ describe("Soldier Exploration AI", () => {
       ],
     };
 
-    engine = new CoreEngine({
-      map: mockMap,
-      seed: 123,
-      squadConfig: defaultSquad,
-      agentControlEnabled: true,
-      debugOverlayEnabled: false
-    }); // agentControlEnabled = true
+    engine = makeEngine({ map: mockMap, squadConfig: defaultSquad }); // agentControlEnabled = true
     engine.clearUnits(); // Clear default unit to add our own
     // @ts-ignore
     engine.addUnit({
