@@ -1,21 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Mobile Touch Scroll Repro", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 400, height: 800, isMobile: true, hasTouch: true });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 400, height: 800, isMobile: true, hasTouch: true });
 
   it("should allow touch scrolling on New Expedition screen", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -50,7 +41,15 @@ describe("Mobile Touch Scroll Repro", () => {
       await page.touchscreen.touchEnd();
     }
 
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for the swipe to actually scroll the container
+    await page.waitForFunction(
+      (prev) => {
+        const sc = document.querySelector(".campaign-setup-wizard div.overflow-y-auto");
+        return (sc?.scrollTop || 0) > prev;
+      },
+      {},
+      initialScrollTop,
+    );
 
     const finalScrollTop = await page.evaluate(() => {
         const scrollContainer = document.querySelector(".campaign-setup-wizard div.overflow-y-auto");

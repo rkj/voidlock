@@ -1,21 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Sector Map Scaling Regression voidlock-23de3", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage();
 
   async function getMapDimensions() {
-    return await page.evaluate(() => {
+    return await getPage().evaluate(() => {
         const content = document.querySelector(".campaign-map-content") as HTMLElement;
         if (!content) return null;
         return {
@@ -26,6 +17,7 @@ describe("Sector Map Scaling Regression voidlock-23de3", () => {
   }
 
   it("should scale map content on different resolutions", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();

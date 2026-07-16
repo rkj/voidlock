@@ -1,18 +1,16 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 import { asUnitId } from "@src/shared/types/ids";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 describe("voidlock-49x66: Deployment Bug Repro", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1600, height: 1200 });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1600, height: 1200 });
-    
+    const page = getPage();
+
     // Log console messages
     page.on("console", (msg) => {
         console.log(`[BROWSER]: ${msg.text()}`);
@@ -23,11 +21,8 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
     await page.reload();
   }, 30000);
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should handle deployment correctly: drag-and-drop, auto-fill, and double-click", async () => {
+    const page = getPage();
     await page.goto(E2E_URL, { waitUntil: "load" });
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: "load" });
@@ -118,7 +113,8 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
         const app = window.GameAppInstance;
         return app && app.renderer !== null;
     });
-    await new Promise(r => setTimeout(r, 2000));
+    // Wait for the deployment roster to be populated
+    await page.waitForSelector(".deployment-unit-item");
 
     // Check if Start Mission is disabled initially
     const isStartDisabled = await page.evaluate(() => {
@@ -136,10 +132,13 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
     const unit0Id = await units[0].evaluate(el => (el as HTMLElement).dataset.unitId ?? "");
     console.log(`Unit 0 ID: ${unit0Id}`);
     
-    // Double click first unit
+    // Double click first unit, then wait for its status to flip to Deployed
     await units[0].click({ clickCount: 2 });
-    await new Promise(r => setTimeout(r, 1000));
-    
+    await page.waitForFunction((deployedText) => {
+        const span = document.querySelector(".deployment-unit-item .roster-item-details span:last-child");
+        return span?.textContent === deployedText;
+    }, {}, enCorporate[I18nKeys.hud.deployed]);
+
     // Re-fetch to avoid stale handle
     const updatedUnits1 = await page.$$(".deployment-unit-item");
     let statusText0 = await updatedUnits1[0].evaluate(el => {
@@ -188,7 +187,9 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
         await page.mouse.down();
         await page.mouse.move(spawnPoints[1].pixelX, spawnPoints[1].pixelY, { steps: 10 });
         await page.mouse.up();
-        await new Promise(r => setTimeout(r, 1000));
+        // The drop removes the drag ghost; state sync is covered by the
+        // Pending-status wait after the undeploy command below.
+        await page.waitForFunction(() => !document.querySelector(".deployment-drag-ghost"));
     }
 
     // --- TEST 3: Undeploy by dragging off-map ---
@@ -202,7 +203,11 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
             unitId: unitId
         });
     }, asUnitId(unit0Id));
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for the undeploy to be reflected in the roster UI
+    await page.waitForFunction((pendingText) => {
+        const span = document.querySelector(".deployment-unit-item .roster-item-details span:last-child");
+        return span?.textContent === pendingText;
+    }, {}, enCorporate[I18nKeys.hud.pending]);
 
     // Re-fetch units to avoid stale handles
     const updatedUnits2 = await page.$$(".deployment-unit-item");
@@ -220,7 +225,14 @@ describe("voidlock-49x66: Deployment Bug Repro", () => {
         const btn = document.getElementById("btn-autofill-deployment");
         if (btn) btn.click();
     });
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for Auto-Fill to mark every roster item as Deployed
+    await page.waitForFunction(() => {
+        const items = document.querySelectorAll(".deployment-unit-item");
+        return items.length > 0 && Array.from(items).every(item => {
+            const span = item.querySelector(".roster-item-details span:last-child");
+            return span?.textContent === "Deployed";
+        });
+    });
 
     const allDeployed = await page.evaluate(() => {
         const items = document.querySelectorAll(".deployment-unit-item");

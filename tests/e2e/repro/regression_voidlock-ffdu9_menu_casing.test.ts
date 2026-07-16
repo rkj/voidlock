@@ -1,21 +1,12 @@
-import { describe, expect, test, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, expect, test } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Command Menu Casing Repro (voidlock-ffdu9)", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1024, height: 768 });
 
   test("Command menu buttons should NOT be all-caps and should NOT have text-transform: uppercase", async () => {
+    const page = getPage();
     await page.goto(E2E_URL, { waitUntil: "networkidle0" });
     
     // Start a custom mission
@@ -54,11 +45,8 @@ describe("Command Menu Casing Repro (voidlock-ffdu9)", () => {
     // Wait for the command menu to be populated (now in Playing phase)
     console.log("Waiting for Command Menu...");
     await page.waitForSelector(".command-menu", { visible: true });
-    
-    // We might need to wait for units to be ready
-    await new Promise(r => setTimeout(r, 2000));
 
-    // Ensure we have menu items
+    // Ensure we have menu items (this is the observable "units ready" condition)
     await page.waitForSelector(".command-menu .menu-item", { visible: true });
 
     // Take screenshot of the fixed state

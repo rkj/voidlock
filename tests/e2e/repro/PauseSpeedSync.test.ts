@@ -1,21 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Pause and Speed Synchronization E2E", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1024, height: 768 });
 
   it("should hide speed and threat UI during deployment", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -51,6 +42,7 @@ describe("Pause and Speed Synchronization E2E", () => {
   });
 
   it("should show speed and pause UI after deployment starts", async () => {
+    const page = getPage();
     // 1. Click Auto-Fill Spawns
     await page.waitForSelector("#btn-autofill-deployment", { visible: true });
     await page.click("#btn-autofill-deployment");
@@ -92,6 +84,7 @@ describe("Pause and Speed Synchronization E2E", () => {
   });
 
   it("should work correctly on mobile viewport", async () => {
+    const page = getPage();
     await page.setViewport({ width: 400, height: 800 });
     await page.goto(E2E_URL);
     await page.reload();

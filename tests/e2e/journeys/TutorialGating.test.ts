@@ -1,23 +1,19 @@
 // @vitest-environment node
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Tutorial Input Gating E2E", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should verify input gating during tutorial prologue steps", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.waitForSelector("#screen-main-menu.title-splash-complete", { timeout: 10000 });
 
@@ -45,7 +41,8 @@ describe("Tutorial Input Gating E2E", () => {
         const btn = document.querySelector(".advisor-btn[data-id='dismiss']") as HTMLElement;
         if (btn) btn.click();
     });
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for the start message to be fully dismissed
+    await page.waitForSelector(".advisor-message", { hidden: true });
 
     // Now in mission, first step: Select Unit
     await page.waitForSelector("#screen-mission", { visible: true });

@@ -1,22 +1,18 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("US_005: Mission HUD Tactical Layout", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should display a clean, non-overlapping HUD with selected unit and correct CSS classes", async () => {
+    const page = getPage();
     page.on("console", (msg) => console.log(`[BROWSER] ${msg.text()}`));
     await page.setViewport({ width: 1024, height: 768 });
     await page.goto(E2E_URL);

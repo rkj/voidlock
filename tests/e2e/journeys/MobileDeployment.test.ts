@@ -1,17 +1,15 @@
-import { describe, it, expect, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 import { KnownDevices } from "puppeteer";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Mobile Deployment Flow", () => {
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage();
 
   it("should deploy units via tapping in mobile-action-panel", async () => {
-    const page = await getNewPage();
+    const page = getPage();
     await page.emulate(KnownDevices["iPhone 12"]);
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
@@ -63,9 +61,12 @@ describe("Mobile Deployment Flow", () => {
 
     // 5. Tap first unit to deploy (Double click required)
     await page.click(".deployment-unit-item", { clickCount: 2 });
-    
-    // Wait for state update
-    await new Promise(r => setTimeout(r, 1000));
+
+    // Wait for the unit item to reflect the deployed state
+    await page.waitForFunction(
+        () => document.querySelector(".deployment-unit-item")?.textContent?.includes("Deployed"),
+        { timeout: 5000 },
+    );
 
     // Verify unit is now "Deployed"
     const firstUnitTextAfter = await page.$eval(".deployment-unit-item", el => el.textContent);

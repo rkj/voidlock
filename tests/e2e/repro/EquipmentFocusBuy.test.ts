@@ -1,20 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Equipment Screen Focus Buy Reproduction", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage();
 
   it("should maintain focus after buying equipment in campaign mode", async () => {
+    const page = getPage();
     page.on("console", msg => {
         if (msg.text().startsWith("DEBUG:")) console.log("PAGE " + msg.text());
     });

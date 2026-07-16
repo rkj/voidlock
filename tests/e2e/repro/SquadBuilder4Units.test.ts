@@ -1,23 +1,19 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("SquadBuilder: 4-Unit Support Verification", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
     // Ensure clean state
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should allow adding up to 4 soldiers in Custom Mission Setup", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
 
     // 1. Enter Custom Mission Setup
@@ -74,9 +70,9 @@ describe("SquadBuilder: 4-Unit Support Verification", () => {
     // Take screenshot
     await page.screenshot({ path: "tests/e2e/__snapshots__/squad_builder_4_units_verified.png" });
     
-    // Check mobile layout
+    // Check mobile layout: wait for the viewport resize to reach the page
     await page.setViewport({ width: 400, height: 800 });
-    await new Promise(r => setTimeout(r, 1000));
+    await page.waitForFunction(() => window.innerWidth === 400);
     await page.screenshot({ path: "tests/e2e/__snapshots__/squad_builder_4_units_mobile.png" });
   });
 });

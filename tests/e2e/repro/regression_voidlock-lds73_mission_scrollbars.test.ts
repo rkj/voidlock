@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
-import { Page } from 'puppeteer';
-import { getNewPage } from "../utils/puppeteer";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
+const getPage = usePage();
+
 test('Mission screen should fill full height and have no scrollbars', async () => {
-  const page = await getNewPage();
+  const page = getPage();
 
   await page.goto(E2E_URL);
   await page.waitForSelector('#btn-menu-custom');
@@ -26,9 +27,12 @@ test('Mission screen should fill full height and have no scrollbars', async () =
   // Launch Mission
   await page.click('#btn-launch-mission');
   await page.waitForSelector('#screen-mission', { visible: true });
-  
-  // Wait a bit for everything to settle
-  await new Promise(r => setTimeout(r, 1000));
+
+  // Wait for the renderer to size the canvas (first frame) so layout has settled
+  await page.waitForFunction(() => {
+    const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
+    return !!canvas && canvas.width > 0 && canvas.height > 0;
+  }, { timeout: 15000 });
 
   // Check for scrollbars on the main document
   const hasScrollbars = await page.evaluate(() => {

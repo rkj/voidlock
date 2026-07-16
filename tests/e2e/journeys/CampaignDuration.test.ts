@@ -45,9 +45,13 @@ describe("Campaign Duration Selector E2E", () => {
     // 3. Select "Short" duration
     await page.select(durationSelector, "1.0");
 
-    // 4. Start Campaign
+    // 4. Start Campaign. Click via evaluate: the duration change re-renders
+    // the wizard, so a handle-based page.click can hit a detached node.
     const startBtnSelector = ".campaign-setup-wizard .primary-button";
-    await page.click(startBtnSelector);
+    await page.evaluate((sel) => {
+      const btn = document.querySelector(sel);
+      if (btn instanceof HTMLElement) btn.click();
+    }, startBtnSelector);
 
     // 5. Verify we reach the Sector Map
     await page.waitForSelector(".campaign-node.accessible");

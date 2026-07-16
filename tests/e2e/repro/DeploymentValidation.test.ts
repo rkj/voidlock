@@ -1,21 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Deployment Validation", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1024, height: 768 });
 
   it("should allow drag-and-drop deployment and enable Start Mission", async () => {
+    const page = getPage();
     console.log("Navigating to", E2E_URL);
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
@@ -88,8 +79,9 @@ describe("Deployment Validation", () => {
     await page.mouse.move(canvasBox!.x + canvasBox!.width / 2, canvasBox!.y + canvasBox!.height / 2, { steps: 10 });
     await page.mouse.up();
 
-    // Wait a bit for state update
-    await new Promise(r => setTimeout(r, 1000));
+    // Drag outcome is only logged (autofill below guarantees deployment);
+    // short stabilization delay after the drop gesture.
+    await new Promise(r => setTimeout(r, 300));
 
     // Check if unit is marked as Deployed in roster
     const statusText = await page.$eval(".deployment-unit-item .roster-item-details span:last-child", (el: any) => el.textContent);
@@ -98,7 +90,8 @@ describe("Deployment Validation", () => {
     // Let's use Auto-Fill to be sure
     console.log("Clicking #btn-autofill-deployment");
     await page.click("#btn-autofill-deployment");
-    await new Promise(r => setTimeout(r, 1000));
+    // Autofill deploys all units, which enables the Start Mission button
+    await page.waitForSelector("#btn-start-mission:not([disabled])", { timeout: 10000 });
 
     const statusAfterAutoFill = await page.$eval(".deployment-unit-item .roster-item-details span:last-child", (el: any) => el.textContent);
     console.log("Unit status after auto-fill:", statusAfterAutoFill);

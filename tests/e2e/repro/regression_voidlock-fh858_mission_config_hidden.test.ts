@@ -1,20 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Regression voidlock-fh858: Mission Configuration Hidden in Campaign (New Flow)", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage();
 
   async function resetToMainMenu() {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -23,6 +15,7 @@ describe("Regression voidlock-fh858: Mission Configuration Hidden in Campaign (N
   }
 
   it("should skip mission setup and launch directly from equipment in campaign", async () => {
+    const page = getPage();
     await resetToMainMenu();
 
     // 1. Start Campaign
@@ -90,6 +83,7 @@ describe("Regression voidlock-fh858: Mission Configuration Hidden in Campaign (N
   });
 
   it("should maintain equipment screen state after reload in campaign", async () => {
+    const page = getPage();
     await resetToMainMenu();
 
     // 1. Start Campaign

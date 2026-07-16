@@ -1,22 +1,16 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import type { Page } from "puppeteer";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Debrief Replay E2E", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1280, height: 720 });
 
-  beforeAll(async () => {
-    page = await getNewPage();
-    page.on("console", msg => console.log("BROWSER:", msg.text()));
-    await page.setViewport({ width: 1280, height: 720 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
+  beforeAll(() => {
+    getPage().on("console", msg => console.log("BROWSER:", msg.text()));
   });
 
   it("should play a replay on the debrief screen", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.waitForSelector("#screen-main-menu.title-splash-complete", { timeout: 10000 });
 
@@ -68,7 +62,10 @@ describe("Debrief Replay E2E", () => {
     });
 
     // Wait for mission to actually start playing
-    await new Promise(r => setTimeout(r, 2000));
+    await page.waitForFunction(() => {
+      const app = (window as any).GameAppInstance;
+      return app?.registry?.missionRunner?.getCurrentGameState()?.status === "Playing";
+    }, { timeout: 15000 });
 
     // 4. Force Win via Debug
     await page.waitForSelector("#btn-force-win", { timeout: 15000 });
@@ -102,8 +99,11 @@ describe("Debrief Replay E2E", () => {
     const speedBtns = await page.$$(".replay-speed-btn");
     expect(speedBtns.length).toBe(4);
 
-    // 8. Wait a bit for replay to progress
-    await new Promise((r) => setTimeout(r, 2000));
+    // 8. Wait for the replay to progress (progress bar fill gets a width)
+    await page.waitForFunction(() => {
+      const fill = document.querySelector(".replay-progress-fill") as HTMLElement | null;
+      return !!fill && fill.style.width !== "" && fill.style.width !== "0%";
+    }, { timeout: 15000 });
     await page.screenshot({ path: "tests/e2e/__snapshots__/debrief_replay_progress.png" });
 
     // 9. Check if progress bar has width

@@ -1,25 +1,17 @@
-import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
-import { Page } from "puppeteer";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
+import { describe, it, expect, beforeEach } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Mobile Scrolling Regression Test", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-  });
+  const getPage = usePage();
 
   beforeEach(async () => {
     // Set mobile viewport
-    await page.setViewport({ width: 375, height: 667, isMobile: true });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
+    await getPage().setViewport({ width: 375, height: 667, isMobile: true });
   });
 
   it("should allow scrolling in UI panels on mobile", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -75,7 +67,13 @@ describe("Mobile Scrolling Regression Test", () => {
       await page.touchscreen.touchEnd();
     }
 
-    await new Promise((r) => setTimeout(r, 1000));
+    // Wait for the touch gesture to actually scroll the container
+    await page.waitForFunction(
+      (initial) =>
+        (document.querySelector(".equipment-main-content")?.scrollTop || 0) > initial,
+      { timeout: 10000 },
+      initialScrollTop,
+    );
 
     const finalScrollTop = await page.evaluate(
       () => document.querySelector(".equipment-main-content")?.scrollTop || 0,
@@ -85,6 +83,7 @@ describe("Mobile Scrolling Regression Test", () => {
   });
 
   it("should still allow panning the mission map via touch", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -181,7 +180,15 @@ describe("Mobile Scrolling Regression Test", () => {
       await page.touchscreen.touchEnd();
     }
 
-    await new Promise((r) => setTimeout(r, 1000));
+    // Wait for the pan gesture to move the container scroll position on both axes
+    await page.waitForFunction(
+      (init) => {
+        const c = document.getElementById("game-container");
+        return !!c && c.scrollLeft !== init.x && c.scrollTop !== init.y;
+      },
+      { timeout: 10000 },
+      initialScroll,
+    );
 
     const finalScroll = await page.evaluate(() => ({
       x: document.getElementById("game-container")?.scrollLeft || 0,

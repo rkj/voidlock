@@ -1,22 +1,18 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Regression Guard voidlock-1gvpw: Sector Map Icon Visibility", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should verify that node icons are visible, rendered, and correctly sized", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.setViewport({ width: 1024, height: 768 });
 
@@ -33,9 +29,12 @@ describe("Regression Guard voidlock-1gvpw: Sector Map Icon Visibility", () => {
 
     // 3. Wait for Sector Map nodes
     await page.waitForSelector(".campaign-node", { visible: true });
-    
-    // Stabilize layout
-    await new Promise(r => setTimeout(r, 1000));
+
+    // Wait for node icons to render with their final layout size
+    await page.waitForFunction(() => {
+      const svg = document.querySelector(".campaign-node .node-icon svg");
+      return !!svg && svg.getBoundingClientRect().width > 0;
+    }, { timeout: 10000 });
 
     // 4. Audit icon visibility and size
     const auditData = await page.evaluate(() => {

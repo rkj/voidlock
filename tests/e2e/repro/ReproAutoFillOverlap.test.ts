@@ -1,23 +1,20 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("voidlock-1yb5o: Auto-Fill Overlap Repro", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1024, height: 768 });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   }, 30000);
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should deploy all 4 units using Auto-Fill even if there are fewer spawn points", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     
     // Set up custom config in localStorage
@@ -74,13 +71,14 @@ describe("voidlock-1yb5o: Auto-Fill Overlap Repro", () => {
     });
     console.log("Initial Unit States:", JSON.stringify(unitStates));
 
-    const initialDeployedCount = await page.evaluate(() => {
+    const pendingLabel = enCorporate[I18nKeys.hud.pending];
+    const initialDeployedCount = await page.evaluate((label) => {
         const items = document.querySelectorAll(".deployment-unit-item");
         return Array.from(items).filter(item => {
             const span = item.querySelector(".roster-item-details span:last-child") as HTMLElement;
-            return span && span.textContent === "Pending";
+            return span && span.textContent === label;
         }).length;
-    });
+    }, pendingLabel);
     expect(initialDeployedCount).toBe(4);
 
     // Click Auto-Fill Spawns

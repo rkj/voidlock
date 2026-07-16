@@ -1,21 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("voidlock-49x66: Deployment Overlap Bug", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1600, height: 1200 });
-  }, 30000);
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1600, height: 1200 });
 
   it("should ALLOW multiple units to be deployed on the same spawn point", async () => {
+    const page = getPage();
     await page.goto(E2E_URL, { waitUntil: "load" });
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: "load" });
@@ -81,8 +72,12 @@ describe("voidlock-49x66: Deployment Overlap Bug", () => {
     await page.waitForSelector(".deployment-summary", { visible: true });
     await page.waitForSelector("#game-canvas", { visible: true });
 
-    // Wait for renderer to be ready
-    await new Promise(r => setTimeout(r, 2000));
+    // Wait for renderer to be ready and the map/spawn points to be available
+    await page.waitForFunction(() => {
+      const app = (window as any).GameAppInstance;
+      const state = app?.registry?.missionRunner?.getCurrentGameState();
+      return !!app?.renderer && !!state?.map?.squadSpawns?.length;
+    }, { timeout: 15000 });
 
     // Get spawn point 0 coordinates
     const spawnPoint = await page.evaluate(() => {
@@ -112,7 +107,11 @@ describe("voidlock-49x66: Deployment Overlap Bug", () => {
         }
     }, spawnPoint);
 
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for both DEPLOY_UNIT commands to be reflected in the game state
+    await page.waitForFunction(() => {
+      const state = (window as any).GameAppInstance.registry.missionRunner.getCurrentGameState();
+      return state.units.filter((u: any) => u.isDeployed !== false).length >= 2;
+    }, { timeout: 10000 });
 
     // Check for overlaps in the game state
     const unitPositions = await page.evaluate(() => {

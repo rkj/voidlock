@@ -13,5 +13,10 @@ export default defineConfig({
     globals: true,
     globalSetup: "./tests/e2e/setup.ts",
     testTimeout: 120000,
+    // Each e2e file launches its own headless Chrome; at the default
+    // worker count (= CPU cores) the browsers starve each other and
+    // timing-sensitive tests (splash animations, tutorial steps) time out.
+    maxWorkers: 4,
+    minWorkers: 1,
   },
 });

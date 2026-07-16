@@ -1,22 +1,14 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
+import { describe, it, expect } from "vitest";
 import type { Page } from "puppeteer";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Weapon Removal Verification", () => {
-  let page: Page;
+  const getPage = usePage();
 
-  beforeAll(async () => {
-    page = await getNewPage();
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
-  async function navigateToEquipment() {
+  async function navigateToEquipment(page: Page) {
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.goto(E2E_URL);
@@ -34,8 +26,9 @@ describe("Weapon Removal Verification", () => {
   }
 
   it("should not have a remove button for the primary weapon (Right Hand)", async () => {
+    const page = getPage();
     await page.setViewport({ width: 1024, height: 768 });
-    await navigateToEquipment();
+    await navigateToEquipment(page);
 
     // Select the first soldier slot to ensure the inspector is populated
     await page.waitForSelector("[data-focus-id^=\"soldier-slot-\"]", { visible: true });
@@ -103,11 +96,15 @@ describe("Weapon Removal Verification", () => {
       const armorItem = armoryItems.find(i => i.textContent?.includes("Light Recon") || i.textContent?.includes("Plate"));
       if (armorItem) armorItem.click();
     });
-    // Wait for render
-    await new Promise(r => setTimeout(r, 200));
+    // Wait for the equipped Body item to render (its remove button appears)
+    const bodyLabel = enCorporate[I18nKeys.screen.inspector.slot_body];
+    await page.waitForFunction((label) => {
+      const slots = Array.from(document.querySelectorAll(".paper-doll-slot"));
+      const bodySlot = slots.find(s => s.querySelector(".slot-title")?.textContent === label);
+      return !!bodySlot?.querySelector(".slot-remove-btn");
+    }, {}, bodyLabel);
 
     // Verify that Body slot STILL has a remove button
-    const bodyLabel = enCorporate[I18nKeys.screen.inspector.slot_body];
     const removeBtnStatusBody = await page.evaluate((label) => {
       // Find the slot labeled "Body"
       const slots = Array.from(document.querySelectorAll(".paper-doll-slot"));

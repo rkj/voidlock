@@ -46,10 +46,21 @@ describe("Mobile Tutorial Directive Verification", () => {
     });
     for (let i = 0; i < 2; i++) {
       await page.waitForSelector(".advisor-btn[data-id='dismiss']", { visible: true });
+      const prevTitle = await page.evaluate(
+        () => document.querySelector(".advisor-title")?.textContent ?? "",
+      );
       await page.evaluate(() => {
         (document.querySelector(".advisor-btn[data-id='dismiss']") as HTMLElement | null)?.click();
       });
-      await new Promise((r) => setTimeout(r, 700));
+      // Dismiss either closes the modal or advances the queue to the next message
+      await page.waitForFunction(
+        (prev) => {
+          const title = document.querySelector(".advisor-title")?.textContent ?? "";
+          return !document.querySelector(".advisor-modal-backdrop") || title !== prev;
+        },
+        { timeout: 10000 },
+        prevTitle,
+      );
     }
 
     // 3. Wait for mission to load (increased timeout)
@@ -63,30 +74,34 @@ describe("Mobile Tutorial Directive Verification", () => {
       return !!el?.textContent;
     }, { timeout: 30000 });
 
+    // The pause step completes as soon as the sim is paused: resume first so
+    // the step (and its directive) sticks.
     await page.evaluate(() => {
       const app = (window as any).GameAppInstance;
-      const tm = app.registry.tutorialManager;
-      // The pause step completes as soon as the sim is paused: resume first
-      // so the step (and its directive) sticks.
       app.registry.gameClient.resume();
+    });
+    // resume() is applied asynchronously by the sim: wait until the state is
+    // actually unpaused before entering the step, or it completes instantly.
+    await page.waitForFunction(() => {
+      const app = (window as any).GameAppInstance;
+      return app.registry.missionRunner.getCurrentGameState()?.settings?.isPaused === false;
+    }, { timeout: 15000 });
+    // 5. Enter the pause step and read the directive in ONE evaluate:
+    // enterStep writes the directive synchronously, and later-step
+    // conditions latch while the sim runs (e.g. engagement_engage once an
+    // alien dies), so any state update processed between enterStep and the
+    // read could forward-complete the tutorial past the pause step.
+    const directiveText = await page.evaluate(() => {
+      const app = (window as any).GameAppInstance;
+      const tm = app.registry.tutorialManager;
       const state = app.registry.missionRunner.getCurrentGameState();
       const pauseStepIndex = tm.prologueSteps.findIndex((s: any) => s.id === "pause");
       if (pauseStepIndex !== -1) {
         tm.currentStepIndex = pauseStepIndex;
         tm.enterStep(pauseStepIndex, state);
       }
+      return document.getElementById("tutorial-directive-text")?.textContent ?? "";
     });
-
-    // 5. The directive must be the mobile variant on a touch viewport.
-    await page.waitForFunction(
-      () => {
-        const el = document.getElementById("tutorial-directive-text");
-        return el && (el.textContent?.includes("Tap 'Pause'") || el.textContent?.includes("Press [Space]"));
-      },
-      { timeout: 15000 },
-    );
-
-    const directiveText = await page.$eval("#tutorial-directive-text", el => el.textContent);
     console.log("Current Tutorial Directive:", directiveText);
 
     // FAILURE CASE: If it says "Press [Space]", the bug is reproduced.

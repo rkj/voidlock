@@ -1,21 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Repro: Empty squad triggers instant loss", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1280, height: 800 });
-  }, 30000);
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1280, height: 800 });
 
   it("should start mission with empty squad and result in instant loss after clicking START", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -59,9 +50,18 @@ describe("Repro: Empty squad triggers instant loss", () => {
     await page.waitForSelector("#btn-launch-mission", { visible: true });
     await page.click("#btn-launch-mission");
 
-    // 6. It should go to tactical and fail immediately because skipDeployment is true
+    // 6. It should go to tactical and fail immediately because skipDeployment is true.
+    // NOTE: with an empty squad the Launch button is actually disabled, so the click
+    // triggers nothing observable — the bounded wait below falls through after 3s and
+    // the game-over-title assertion decides the outcome (an instant loss would show
+    // the game-over screen well within the window).
     console.log("Waiting for mission to settle...");
-    await new Promise(r => setTimeout(r, 2000));
+    await page.waitForFunction(() => {
+        if (document.querySelector(".game-over-title")) return true;
+        const app = (window as any).GameAppInstance;
+        const state = app?.registry?.missionRunner?.getCurrentGameState();
+        return state?.status === "Playing" && state.t >= 1000;
+    }, { timeout: 3000 }).catch(() => { /* no mission started; assert below */ });
 
     const status = await page.evaluate(() => {
         const gameOverTitle = document.querySelector(".game-over-title");

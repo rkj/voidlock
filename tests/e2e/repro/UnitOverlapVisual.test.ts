@@ -1,21 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("voidlock-19uqe: Unit Overlap Visual Verification", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-  }, 30000);
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1024, height: 768 });
 
   it("should deploy 4 units to the same cell and verify they are visually distinct", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -49,9 +40,14 @@ describe("voidlock-19uqe: Unit Overlap Visual Verification", () => {
     await page.waitForSelector("#btn-launch-mission");
     await page.click("#btn-launch-mission");
 
-    // Wait for Mission to start
+    // Wait for Mission to start and all units to be auto-deployed to spawns
     await page.waitForSelector("#game-canvas");
-    await new Promise(r => setTimeout(r, 2000)); // Wait for rendering and initial movement to settle
+    await page.waitForFunction(() => {
+        // @ts-ignore
+        const app = window.GameAppInstance;
+        const state = app?.registry?.missionRunner?.getCurrentGameState();
+        return !!state && state.units.length > 0 && state.units.every((u: any) => u.isDeployed);
+    });
 
     // Check unit positions in GameState
     const data = await page.evaluate(() => {

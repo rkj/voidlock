@@ -127,7 +127,10 @@ describe("Red Rectangle (Terminal Offline) Regression (voidlock-v8vpv)", () => {
         if (btn) btn.click();
     });
 
-    // Because Mission 1 is done and tutorial is active, the app automatically navigates to the Equipment Screen (Ready Room intro)
+    // Clicking the campaign lands on the sector map; select the accessible
+    // node to reach the Equipment Screen (Ready Room intro fires there).
+    const node = await page.waitForSelector(".campaign-node.accessible", { visible: true, timeout: 10000 });
+    await page.evaluate((el) => (el as HTMLElement).click(), node);
     await page.waitForSelector("#screen-equipment", { visible: true });
 
     // Wait for the Terminal Offline message

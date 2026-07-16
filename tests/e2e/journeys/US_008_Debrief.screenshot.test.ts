@@ -1,23 +1,19 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("US_008: Debrief Screen", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.goto(E2E_URL);
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should capture Debrief screen after mission victory", async () => {
+    const page = getPage();
     await page.setViewport({ width: 1024, height: 768 });
     
     // Wait for App to be ready
@@ -56,9 +52,8 @@ describe("US_008: Debrief Screen", () => {
     console.log("Waiting for .debrief-screen...");
     await page.waitForSelector(".debrief-screen", { timeout: 15000 });
     
-    // 5. Capture Debrief Screen
-    // Ensure data has loaded
-    await new Promise(r => setTimeout(r, 2000));
+    // 5. Capture Debrief Screen once its content (continue button) has rendered
+    await page.waitForSelector(".debrief-button", { visible: true, timeout: 10000 });
     await page.screenshot({ path: "tests/e2e/__snapshots__/us008_debrief_victory.png" });
   });
 });

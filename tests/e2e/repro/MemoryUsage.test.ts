@@ -1,17 +1,12 @@
-import { describe, it, expect, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
-import type { Page } from "puppeteer";
 
 describe("Memory Usage Regression", () => {
-  let page: Page;
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage();
 
   it("should not leak significant memory over multiple mission cycles", async () => {
-    page = await getNewPage();
+    const page = getPage();
     await page.goto(E2E_URL, { waitUntil: "load" });
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: "load" });
@@ -66,16 +61,19 @@ describe("Memory Usage Regression", () => {
           const btn = document.getElementById("btn-autofill-deployment");
           if (btn) btn.click();
       });
-      await new Promise(r => setTimeout(r, 1000));
+      // Autofill enables the Start Mission button once all units are deployed
+      await page.waitForSelector("#btn-start-mission:not([disabled])", { timeout: 10000 });
       await page.evaluate(() => {
           const btn = document.getElementById("btn-start-mission");
           if (btn) btn.click();
       });
 
-      // 4. Wait for game to load
+      // 4. Wait for game to load and the engine to start playing
       await page.waitForSelector("#game-canvas", { visible: true });
-      // Wait a bit for engine to start
-      await new Promise((r) => setTimeout(r, 1000));
+      await page.waitForFunction(() => {
+          const app = (window as any).GameAppInstance;
+          return app?.registry?.missionRunner?.getCurrentGameState()?.status === "Playing";
+      }, { timeout: 15000 });
 
       // 5. Toggle Debug Mode via keyboard (Backquote key `)
       await page.keyboard.press("Backquote"); // (Spec 8.2)

@@ -1,22 +1,18 @@
-import { describe, expect, test, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, expect, test, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("UI labels are rendered in Title Case", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1024, height: 768 });
 
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-    page.on('console', msg => console.log('BROWSER:', msg.text()));
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
+  beforeAll(() => {
+    getPage().on('console', msg => console.log('BROWSER:', msg.text()));
   });
 
   test("UI labels are rendered in Title Case", async () => {
+    const page = getPage();
     // Helper to get text content
     const getText = async (selector: string) => {
       try {
@@ -44,19 +40,34 @@ describe("UI labels are rendered in Title Case", () => {
     await page.waitForSelector("#screen-mission-setup", { visible: true });
     console.log("In Mission Setup");
 
-    // Wait for App to initialize and render SquadBuilder
-    await new Promise(r => setTimeout(r, 2000));
-
-    // 2. Add first soldier to squad
+    // 2. Add first soldier to squad (waitForSelector below covers SquadBuilder render)
     console.log("Waiting for soldier card...");
     await page.waitForSelector(".roster-list .soldier-card");
-    const cards = await page.$$(".roster-list .soldier-card");
-    console.log(`Found ${cards.length} cards in roster`);
-    await cards[0].click();
+    const cardCount = await page.evaluate(
+      () => document.querySelectorAll(".roster-list .soldier-card").length,
+    );
+    console.log(`Found ${cardCount} cards in roster`);
+    // Click via a fresh DOM query: the SquadBuilder re-renders after load, so a
+    // previously captured element handle can go stale.
+    await page.evaluate(() => {
+      (document.querySelector(".roster-list .soldier-card") as HTMLElement | null)?.click();
+    });
     console.log("Clicked first soldier card");
-    
-    // Wait for state propagation and UI render
-    await new Promise(r => setTimeout(r, 1500));
+
+    // The click either adds the soldier (its card leaves the roster list) or,
+    // if the default squad is already full, shows a "max squad" modal alert.
+    await page.waitForFunction(
+      (before) =>
+        document.querySelectorAll(".roster-list .soldier-card").length < before ||
+        !!document.querySelector(".modal-backdrop"),
+      {},
+      cardCount,
+    );
+    // Dismiss the "max squad" alert if it appeared so it doesn't linger.
+    await page.evaluate(() => {
+      const btn = document.querySelector(".modal-backdrop button") as HTMLElement | null;
+      btn?.click();
+    });
     await page.screenshot({ path: "tests/e2e/__snapshots__/debug_after_roster_click.png" });
     
     // 3. Equipment screen check
@@ -69,8 +80,10 @@ describe("UI labels are rendered in Title Case", () => {
     await page.waitForSelector("#screen-equipment", { visible: true, timeout: 10000 });
     console.log("In Equipment screen");
 
-    // Wait a bit more for inspector to render
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for the inspector to render its section headers
+    await page.waitForFunction(() =>
+      document.querySelectorAll("#screen-equipment h3").length > 0,
+    );
 
     const soldierAttributesText = await page.evaluate(() => {
         const h3s = Array.from(document.querySelectorAll("#screen-equipment h3"));
@@ -106,11 +119,8 @@ describe("UI labels are rendered in Title Case", () => {
         const btn = document.getElementById("btn-autofill-deployment");
         if (btn) btn.click();
     });
-    
-    // Wait for state update
-    await new Promise(r => setTimeout(r, 1000));
-    
-    // Start Mission
+
+    // Start Mission (waitForSelector below covers the autofill state update)
     await page.waitForSelector("#btn-start-mission:not([disabled])", { visible: true, timeout: 10000 });
     const startMissionText = await getText("#btn-start-mission");
     console.log("Start Mission text:", startMissionText);
@@ -131,7 +141,7 @@ describe("UI labels are rendered in Title Case", () => {
         return h3s[0]?.textContent?.trim();
     });
     console.log("Objectives title:", objectivesTitle);
-    expect(objectivesTitle).toBe("Recovery Targets");
+    expect(objectivesTitle).toBe(enCorporate[I18nKeys.hud.objectives_title]);
 
     // 6. Objectives toggle (index.html)
     const objectivesToggle = await getText("#btn-toggle-right");
@@ -150,7 +160,7 @@ describe("UI labels are rendered in Title Case", () => {
 
     const debriefHeader = await getText("#screen-debrief .debrief-header");
     console.log("Debrief header text:", debriefHeader);
-    expect(debriefHeader).toBe("OPERATION CLOSED — Targets Secured");
+    expect(debriefHeader).toBe(enCorporate[I18nKeys.screen.debrief.header_success]);
 
     const returnBtn = await getText(".debrief-footer .debrief-button");
     console.log("Return button text:", returnBtn);

@@ -1,21 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Drawer Toggle Visibility Regression (voidlock-5k8f)", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1024, height: 768 });
 
   it("should hide OBJ and SQD buttons on desktop even if mobile-touch class is present", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -52,14 +43,22 @@ describe("Drawer Toggle Visibility Regression (voidlock-5k8f)", () => {
   });
 
   it("should show OBJ and SQD buttons on mobile viewport", async () => {
+    const page = getPage();
     await page.setViewport({ width: 375, height: 667 });
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    // Wait for App to be ready
+    // Wait for App to be ready and the mobile layout (display: flex from the
+    // media query) to be applied to the toggle buttons
     await page.waitForFunction(() => (window as any).__VOIDLOCK_READY__ === true);
-    await new Promise(r => setTimeout(r, 1000));
+    await page.waitForFunction(() => {
+      const sqd = document.getElementById("btn-toggle-squad");
+      const obj = document.getElementById("btn-toggle-right");
+      return !!sqd && !!obj &&
+        window.getComputedStyle(sqd).display === "flex" &&
+        window.getComputedStyle(obj).display === "flex";
+    }, { timeout: 10000 });
 
     // Check visibility of the buttons
     const btnVisibility = await page.evaluate(() => {

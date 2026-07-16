@@ -1,22 +1,16 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Prologue: Advisor Intro Illustration and Backstory", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1280, height: 800 });
 
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1280, height: 800 });
-    page.on("console", (msg) => console.log("BROWSER:", msg.text()));
-  }, 30000);
-
-  afterAll(async () => {
-    await closeBrowser();
+  beforeAll(() => {
+    getPage().on("console", (msg) => console.log("BROWSER:", msg.text()));
   });
 
   it("should show Advisor Intro modal before launching Prologue mission", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => {
         localStorage.clear();
@@ -35,13 +29,11 @@ describe("Prologue: Advisor Intro Illustration and Backstory", () => {
     await page.waitForSelector("#btn-menu-campaign", { visible: true });
     await page.click("#btn-menu-campaign");
     
-    // Wait for the campaign screen container to be visible
+    // Wait for the campaign screen container and the wizard content to be visible
     await page.waitForSelector("#screen-campaign", { visible: true });
-    await new Promise(r => setTimeout(r, 1000));
-    await page.screenshot({ path: "screenshots/after_campaign_click.png" });
-    
     const startBtnSelector = ".campaign-setup-wizard .primary-button";
     await page.waitForSelector(startBtnSelector, { visible: true });
+    await page.screenshot({ path: "screenshots/after_campaign_click.png" });
 
     // 2. Click Start Campaign
     console.log("Clicking Initialize Expedition...");
@@ -90,6 +82,7 @@ describe("Prologue: Advisor Intro Illustration and Backstory", () => {
   }, 120000);
 
   it("should allow dismissing Advisor Intro modal with Enter key", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => {
         localStorage.clear();

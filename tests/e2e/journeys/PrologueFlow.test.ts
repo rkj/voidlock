@@ -1,14 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Prologue Flow Reproduction", () => {
-  let page: Page;
+  const getPage = usePage({ width: 800, height: 600 });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 800, height: 600 });
+    const page = getPage();
     // page.on('console', msg => console.log('PAGE LOG:', msg.text()));
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
@@ -20,11 +18,8 @@ describe("Prologue Flow Reproduction", () => {
     `});
   }, 30000);
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should demonstrate overwhelming prologue UI and redundant flow", async () => {
+    const page = getPage();
     console.log("Starting test...");
     await page.goto(E2E_URL);
     
@@ -38,8 +33,8 @@ describe("Prologue Flow Reproduction", () => {
     await page.waitForSelector(campaignBtn, { visible: true });
     await page.click(campaignBtn);
 
-    // Wait for transition
-    await new Promise(r => setTimeout(r, 2000));
+    // Wait for the transition: clicking Campaign with a fresh profile opens the setup wizard
+    await page.waitForSelector(".campaign-setup-wizard", { visible: true, timeout: 10000 });
     const visibleScreens = await page.evaluate(() => {
         return Array.from(document.querySelectorAll(".screen"))
             .filter(el => (el as HTMLElement).style.display === "flex")

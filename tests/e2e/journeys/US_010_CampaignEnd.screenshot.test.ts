@@ -1,23 +1,19 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("US_010: Campaign End Screens", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.goto(E2E_URL);
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should capture Campaign Victory and Defeat screens", async () => {
+    const page = getPage();
     await page.setViewport({ width: 1024, height: 768 });
     
     // Wait for App to be ready
@@ -43,7 +39,10 @@ describe("US_010: Campaign End Screens", () => {
     });
 
     await page.waitForSelector(".campaign-screen", { timeout: 10000 });
-    await new Promise(r => setTimeout(r, 1000));
+    // Victory state renders a dedicated summary button (CampaignScreen.render).
+    // Presence only: the shell keeps the tab content ancestor hidden, so the
+    // button never becomes "visible" to puppeteer.
+    await page.waitForSelector("#btn-victory-summary", { timeout: 10000 });
     await page.screenshot({ path: "tests/e2e/__snapshots__/us010_campaign_victory.png" });
 
     // 2. Trigger Defeat Screen
@@ -64,7 +63,8 @@ describe("US_010: Campaign End Screens", () => {
         (window as any).GameAppInstance.registry.navigationOrchestrator.switchScreen("campaign", true);
     });
 
-    await new Promise(r => setTimeout(r, 1000));
+    // Defeat state renders a dedicated summary button (CampaignScreen.render); presence only (see above)
+    await page.waitForSelector("#btn-defeat-summary", { timeout: 10000 });
     await page.screenshot({ path: "tests/e2e/__snapshots__/us010_campaign_defeat.png" });
   });
 });

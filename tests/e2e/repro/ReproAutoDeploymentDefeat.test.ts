@@ -1,22 +1,16 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Repro: Auto-deployment failure triggers instant loss", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1280, height: 800 });
 
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1280, height: 800 });
-    page.on("console", (msg) => console.log("BROWSER:", msg.text()));
-  }, 30000);
-
-  afterAll(async () => {
-    await closeBrowser();
+  beforeAll(() => {
+    getPage().on("console", (msg) => console.log("BROWSER:", msg.text()));
   });
 
   it("should start mission and NOT result in instant loss when starting without manual deployment", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -90,9 +84,16 @@ describe("Repro: Auto-deployment failure triggers instant loss", () => {
         btn.click();
     });
     
-    // 9. Wait for mission to start and check status
+    // 9. Wait for mission to start and check status: either the sim is running
+    // (status Playing, >= 1s of sim time so an instant loss would have fired)
+    // or the game-over screen appeared.
     console.log("Waiting for mission to settle...");
-    await new Promise(r => setTimeout(r, 2000));
+    await page.waitForFunction(() => {
+        if (document.querySelector(".game-over-title")) return true;
+        const app = (window as any).GameAppInstance;
+        const state = app?.registry?.missionRunner?.getCurrentGameState();
+        return state?.status === "Playing" && state.t >= 1000;
+    }, { timeout: 30000 });
 
     const status = await page.evaluate(() => {
         const gameOverTitle = document.querySelector(".game-over-title");

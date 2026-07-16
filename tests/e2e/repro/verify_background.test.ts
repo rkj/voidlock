@@ -1,26 +1,12 @@
-import { test, expect, beforeAll, afterAll } from "vitest";
-import puppeteer, { Browser, Page } from "puppeteer";
-// @ts-ignore
-import { config } from "../config";
+import { test, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
+import { E2E_URL } from "../config";
 
-let browser: Browser;
-let page: Page;
-
-beforeAll(async () => {
-  browser = await puppeteer.launch({
-    headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  });
-  page = await browser.newPage();
-  await page.setViewport({ width: 1024, height: 768 });
-});
-
-afterAll(async () => {
-  await browser.close();
-});
+const getPage = usePage({ width: 1024, height: 768 });
 
 test("Verify Campaign Screen Background and Effects", async () => {
-  await page.goto("http://localhost:5199", { waitUntil: "networkidle2" });
+  const page = getPage();
+  await page.goto(E2E_URL, { waitUntil: "networkidle2" });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: "networkidle2" });
 
@@ -32,7 +18,7 @@ test("Verify Campaign Screen Background and Effects", async () => {
   });
 
   await page.waitForSelector(".campaign-setup-wizard", { visible: true });
-  
+
   const skipCheckbox = await page.$("#campaign-skip-prologue");
   if (skipCheckbox) {
     await skipCheckbox.click();
@@ -44,13 +30,13 @@ test("Verify Campaign Screen Background and Effects", async () => {
   const result = await page.evaluate(() => {
     const viewport = document.querySelector(".campaign-map-viewport") as HTMLElement;
     if (!viewport) return { error: "No viewport found" };
-    
+
     const styles = window.getComputedStyle(viewport);
     const bgImage = styles.backgroundImage;
-    
+
     const grain = viewport.querySelector(".grain");
     const scanline = viewport.querySelector(".scanline");
-    
+
     return {
       bgImage,
       hasGrain: !!grain,

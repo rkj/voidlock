@@ -1,23 +1,19 @@
 // @vitest-environment node
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Prologue Tutorial E2E", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should launch prologue directly and show first advisor message", async () => {
+    const page = getPage();
     page.on("console", (msg) => console.log(`[BROWSER] ${msg.text()}`));
     await page.goto(E2E_URL);
     await page.waitForSelector("#screen-main-menu.title-splash-complete", { timeout: 10000 });
@@ -55,7 +51,9 @@ describe("Prologue Tutorial E2E", () => {
         const btn = document.querySelector(selector) as HTMLElement;
         if (btn) btn.click();
     }, dismissBtn);
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for the intro message to be fully dismissed so step 6 doesn't
+    // match the old message before it is removed
+    await page.waitForSelector(".advisor-message", { hidden: true });
 
     // 5. Should go to Mission Screen
     await page.waitForSelector("#screen-mission", { visible: true });
@@ -76,10 +74,9 @@ describe("Prologue Tutorial E2E", () => {
     // Take screenshot for proof
     await page.screenshot({ path: "tests/e2e/__snapshots__/prologue_tutorial_start.png" });
 
-    // 9. Dismiss and verify advisor gone
+    // 9. Dismiss and verify advisor gone (button is visible and the click is
+    // dispatched via evaluate, so no animation settle delay is needed)
     await page.waitForSelector(dismissBtn, { visible: true });
-    // Small delay for animation to finish
-    await new Promise(r => setTimeout(r, 1000));
     await page.evaluate((selector) => {
         const btn = document.querySelector(selector) as HTMLElement;
         if (btn) btn.click();

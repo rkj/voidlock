@@ -1,13 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Prologue HUD Regression: Tutorial dimmed state and layout", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
+    const page = getPage();
     await page.goto(E2E_URL);
     // Clearing localStorage here before navigation is most reliable
     await page.evaluate(() => {
@@ -17,11 +16,8 @@ describe("Prologue HUD Regression: Tutorial dimmed state and layout", () => {
     await page.goto(E2E_URL); // Reload to apply clear
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should maintain right-panel class and non-overlapping layout during prologue tutorial", async () => {
+    const page = getPage();
     // page.on("console", (msg) => console.log(`[BROWSER] ${msg.text()}`));
     await page.setViewport({ width: 1024, height: 768 });
     
@@ -58,8 +54,15 @@ describe("Prologue HUD Regression: Tutorial dimmed state and layout", () => {
     // 4. Handle Prologue Launch
     console.log("Waiting for redirection after Start Expedition...");
     
-    // Diagnostic: Log what we see after a few seconds
-    await new Promise(r => setTimeout(r, 3000));
+    // Starting the expedition lands on either the Equipment screen or the Sector Map
+    await page.waitForFunction(() => {
+        const isShown = (el: Element | null) =>
+            !!el && (el as HTMLElement).style.display === "flex";
+        return (
+            isShown(document.getElementById("screen-equipment")) ||
+            isShown(document.getElementById("screen-campaign"))
+        );
+    }, { timeout: 15000 });
     const pageState = await page.evaluate(() => {
         const visibleScreens = Array.from(document.querySelectorAll(".screen"))
             .filter(s => (s as HTMLElement).style.display !== "none")
@@ -89,8 +92,9 @@ describe("Prologue HUD Regression: Tutorial dimmed state and layout", () => {
             return btns.some(b => b.textContent?.includes("Authorize Operation") && b.offsetParent !== null);
         }, { timeout: 15000 });
 
+        // The waitForFunction above already guarantees a visible button, and the
+        // click is dispatched via evaluate (no hit-testing), so no extra delay needed.
         console.log("Launch button found by text, clicking via evaluate...");
-        await new Promise(r => setTimeout(r, 1000)); // Stabilization
         const clicked = await page.evaluate(() => {
             const btns = Array.from(document.querySelectorAll("button"));
             const launchBtn = btns.find(b => b.textContent?.includes("Authorize Operation") && b.offsetParent !== null);

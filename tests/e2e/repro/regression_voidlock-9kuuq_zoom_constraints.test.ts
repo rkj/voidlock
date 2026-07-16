@@ -1,21 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Zoom Constraints Regression (voidlock-9kuuq)", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1024, height: 768 });
 
   it("should start with map fitting container and enforce zoom-out limits", async () => {
+    const page = getPage();
     console.log("Navigating to", E2E_URL);
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
@@ -73,9 +64,21 @@ describe("Zoom Constraints Regression (voidlock-9kuuq)", () => {
     // 5. Wait for tactical mission view
     console.log("Waiting for game canvas...");
     await page.waitForSelector("#game-canvas", { visible: true });
-    
-    // Wait for renderer initialization and first frame
-    await new Promise(r => setTimeout(r, 2000));
+
+    // Wait for renderer initialization: canvas leaves its 300x150 HTML default
+    // (map-derived size applied) and stays stable across two animation frames.
+    await page.waitForFunction(() => new Promise<boolean>((resolve) => {
+      const canvas = document.getElementById("game-canvas") as HTMLCanvasElement | null;
+      if (!canvas || canvas.width === 0 || (canvas.width === 300 && canvas.height === 150)) {
+        resolve(false);
+        return;
+      }
+      const w = canvas.width;
+      const h = canvas.height;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        resolve(canvas.width === w && canvas.height === h);
+      }));
+    }), { timeout: 15000 });
 
     const getDimensions = async () => {
       return await page.evaluate(() => {
@@ -141,8 +144,19 @@ describe("Zoom Constraints Regression (voidlock-9kuuq)", () => {
       await new Promise(r => setTimeout(r, 20));
     }
     
-    // Wait for settle
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for zoom to settle: canvas size stable across two consecutive animation frames
+    await page.waitForFunction(() => new Promise<boolean>((resolve) => {
+      const canvas = document.getElementById("game-canvas") as HTMLCanvasElement | null;
+      if (!canvas) {
+        resolve(false);
+        return;
+      }
+      const w = canvas.width;
+      const h = canvas.height;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        resolve(canvas.width === w && canvas.height === h);
+      }));
+    }), { timeout: 10000 });
 
     const zoomedOut = await getDimensions();
     console.log("Zoomed out dimensions:", zoomedOut);

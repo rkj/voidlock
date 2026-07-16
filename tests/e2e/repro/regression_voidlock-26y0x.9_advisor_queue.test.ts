@@ -1,22 +1,18 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Advisor Queue Regression (voidlock-26y0x.9)", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should queue blocking advisor messages instead of stacking them", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.waitForSelector("#screen-main-menu.title-splash-complete", { timeout: 10000 });
 

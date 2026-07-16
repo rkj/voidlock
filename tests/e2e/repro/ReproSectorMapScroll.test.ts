@@ -1,22 +1,13 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Mobile Sector Map Scroll Repro", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    // Emulate mobile device
-    await page.setViewport({ width: 400, height: 800, isMobile: true, hasTouch: true });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  // Emulate mobile device
+  const getPage = usePage({ width: 400, height: 800, isMobile: true, hasTouch: true });
 
   it("should allow touch scrolling on Sector Map", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -37,41 +28,46 @@ describe("Mobile Sector Map Scroll Repro", () => {
     // Wait for Sector Map
     await page.waitForSelector(".campaign-map-viewport");
     
-    // Check initial scroll position
-    const initialScrollTop = await page.evaluate(() => {
+    // On mobile the map is sized to force HORIZONTAL scrolling (rank spacing
+    // x rank count exceeds the viewport width); vertically it fits, so the
+    // scrollable axis is X. Swipe left to scroll right.
+    const initialScrollLeft = await page.evaluate(() => {
         const viewport = document.querySelector(".campaign-map-viewport");
-        return viewport?.scrollTop || 0;
+        return viewport?.scrollLeft || 0;
     });
 
-    console.log(`Initial ScrollTop: ${initialScrollTop}`);
+    console.log(`Initial ScrollLeft: ${initialScrollLeft}`);
 
-    // Perform touch scroll (swipe up to scroll down)
     const viewport = await page.$(".campaign-map-viewport");
     const box = await viewport?.boundingBox();
     if (box) {
       const centerX = box.x + box.width / 2;
       const centerY = box.y + box.height / 2;
 
-      // Swipe up
-      await page.touchscreen.touchStart(centerX, centerY + 200);
-      await page.touchscreen.touchMove(centerX, centerY - 200);
+      // Swipe left
+      await page.touchscreen.touchStart(centerX + 150, centerY);
+      await page.touchscreen.touchMove(centerX - 150, centerY);
       await page.touchscreen.touchEnd();
     }
 
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait (bounded) for the swipe to change the scroll position; fall through on
+    // timeout so the assertion below reports the actual scroll values.
+    await page.waitForFunction(
+      (prev) => {
+        const vp = document.querySelector(".campaign-map-viewport");
+        return (vp?.scrollLeft || 0) !== prev;
+      },
+      { timeout: 5000 },
+      initialScrollLeft,
+    ).catch(() => { /* no scroll observed; assert below */ });
 
-    const finalScrollTop = await page.evaluate(() => {
+    const finalScrollLeft = await page.evaluate(() => {
         const viewport = document.querySelector(".campaign-map-viewport");
-        return viewport?.scrollTop || 0;
+        return viewport?.scrollLeft || 0;
     });
 
-    console.log(`Final ScrollTop: ${finalScrollTop}`);
+    console.log(`Final ScrollLeft: ${finalScrollLeft}`);
 
-    // Expect scroll to have happened (might not if content fits, but we saw scrollHeight > clientHeight)
-    // Wait, if scrollHeight (688) is barely larger than clientHeight (612), 
-    // a small swipe might reach the end.
-    // But 200px swipe should definitely move it.
-    
-    expect(finalScrollTop).not.toBe(initialScrollTop);
+    expect(finalScrollLeft).not.toBe(initialScrollLeft);
   });
 });

@@ -1,22 +1,16 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("voidlock-n34wo: Focus stay when buying equipment", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1024, height: 768 });
 
-  beforeAll(async () => {
-    page = await getNewPage();
-    page.on('console', msg => console.log('BROWSER CONSOLE:', msg.text()));
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
+  beforeAll(() => {
+    getPage().on('console', msg => console.log('BROWSER CONSOLE:', msg.text()));
   });
 
   async function startCampaignAndInjectScrap() {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.goto(E2E_URL);
@@ -63,6 +57,7 @@ describe("voidlock-n34wo: Focus stay when buying equipment", () => {
   }
 
   it("should keep focus on armory item after buying it in Campaign Mode", async () => {
+    const page = getPage();
     await startCampaignAndInjectScrap();
     
     // Click on the first node
@@ -141,6 +136,7 @@ describe("voidlock-n34wo: Focus stay when buying equipment", () => {
   }, 60000);
 
   it("should keep focus on supply plus button after buying a grenade", async () => {
+    const page = getPage();
     await startCampaignAndInjectScrap();
     
     // Click on the first node

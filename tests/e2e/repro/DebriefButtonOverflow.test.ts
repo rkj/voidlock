@@ -27,21 +27,27 @@ describe("Debrief Responsiveness", () => {
     // Start Custom Mission
     await page.click("#btn-menu-custom");
     
-    // Bypass broken UI flow and force win directly
-    await page.evaluate(async () => {
+    // Bypass the setup UI and launch directly
+    await page.evaluate(() => {
       const app = (window as any).GameAppInstance;
-      if (app && app.registry) {
-        app.registry.missionSetupManager.debugOverlayEnabled = true;
-        app.registry.missionSetupManager.saveCurrentConfig();
-        app.registry.missionRunner.launchMission();
-        
-        // Wait a bit for engine to start then force win
-        setTimeout(() => {
-            if (app.registry.gameClient) {
-                app.registry.gameClient.forceWin();
-            }
-        }, 1000);
-      }
+      app.registry.missionSetupManager.debugOverlayEnabled = true;
+      app.registry.missionSetupManager.saveCurrentConfig();
+      app.registry.missionRunner.launchMission();
+    });
+
+    // Custom missions start in manual deployment: forceWin is a no-op until
+    // the mission is actually Playing, so deploy and start first.
+    await page.waitForSelector("#btn-autofill-deployment", { visible: true, timeout: 15000 });
+    await page.click("#btn-autofill-deployment");
+    const startBtn = await page.waitForSelector("#btn-start-mission:not([disabled])", { visible: true, timeout: 10000 });
+    await startBtn?.click();
+    await page.waitForFunction(() => {
+      const app = (window as any).GameAppInstance;
+      return app.registry.missionRunner.getCurrentGameState()?.status === "Playing";
+    }, { timeout: 15000 });
+
+    await page.evaluate(() => {
+      (window as any).GameAppInstance.registry.gameClient.forceWin();
     });
 
     // Wait for Debrief Screen

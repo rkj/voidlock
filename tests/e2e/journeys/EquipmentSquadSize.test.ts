@@ -1,21 +1,12 @@
-import { describe, it, beforeAll, afterAll, expect } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Equipment Screen Squad Size E2E", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1024, height: 768 });
 
   it("should allow selecting 4 soldiers in a new campaign", async () => {
+    const page = getPage();
     try {
       await page.goto(E2E_URL, { waitUntil: "load" });
       await page.evaluate(() => localStorage.clear());
@@ -85,7 +76,9 @@ describe("Equipment Screen Squad Size E2E", () => {
 
       // Mobile Viewport Check
       await page.setViewport({ width: 400, height: 800 });
-      await new Promise(r => setTimeout(r, 1000)); // Let layout settle
+      // No observable condition for a pure CSS reflow after a viewport change;
+      // minimal settle delay before the screenshot.
+      await new Promise(r => setTimeout(r, 300));
       await page.screenshot({ path: "tests/e2e/__snapshots__/equipment_squad_size_mobile.png" });
 
       // 7. Verify we can select the 4th slot

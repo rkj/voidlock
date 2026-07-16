@@ -1,21 +1,14 @@
-import { describe, expect, test, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, expect, test } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Reproduction: HUD All-caps labels (voidlock-8ai79)", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1024, height: 768 });
 
   const checkIsTitleCase = async (selector: string, expectedText: string) => {
+    const page = getPage();
     const text = await page.evaluate((sel) => {
         const el = document.querySelector(sel);
         if (!el) return null;
@@ -40,6 +33,7 @@ describe("Reproduction: HUD All-caps labels (voidlock-8ai79)", () => {
   };
 
   test("HUD labels like Deployment Phase, Start Mission, and Objectives should be Title Case", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
 
     // Go to Mission Setup
@@ -64,10 +58,11 @@ describe("Reproduction: HUD All-caps labels (voidlock-8ai79)", () => {
     await page.click("#btn-launch-mission");
     
     await page.waitForSelector("#screen-mission", { visible: true });
-    await new Promise(r => setTimeout(r, 1000));
-    
+    // Wait for the deployment HUD to render before inspecting its labels
+    await page.waitForSelector(".deployment-title", { visible: true });
+
     // 1. Check Deployment Phase Title
-    await checkIsTitleCase(".deployment-title", "Asset Deployment Phase");
+    await checkIsTitleCase(".deployment-title", enCorporate[I18nKeys.hud.deployment_phase]);
     
     // Autofill deployment
     await page.waitForSelector("#btn-autofill-deployment", { visible: true });
@@ -75,16 +70,16 @@ describe("Reproduction: HUD All-caps labels (voidlock-8ai79)", () => {
 
     // 2. Check Start Mission Button
     await page.waitForSelector("#btn-start-mission:not([disabled])", { visible: true });
-    await checkIsTitleCase("#btn-start-mission", "Start Mission");
+    await checkIsTitleCase("#btn-start-mission", enCorporate[I18nKeys.hud.start_mission]);
     
     // Start Mission to see Objectives
     await page.click("#btn-start-mission");
     await page.waitForSelector(".objectives-status h3", { visible: true });
     
     // 3. Check Objectives Header
-    await checkIsTitleCase(".objectives-status h3", "Recovery Targets");
+    await checkIsTitleCase(".objectives-status h3", enCorporate[I18nKeys.hud.objectives_title]);
 
     // 4. Check Enemy Intel Header
-    await checkIsTitleCase(".enemy-intel h3", "Hostile Contact Intel");
+    await checkIsTitleCase(".enemy-intel h3", enCorporate[I18nKeys.hud.intel_title]);
   });
 });

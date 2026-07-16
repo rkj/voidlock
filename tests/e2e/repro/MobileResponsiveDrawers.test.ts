@@ -1,15 +1,13 @@
-import { describe, it, expect, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 import { KnownDevices } from "puppeteer";
 
 describe("Mobile Responsive Drawers", () => {
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage();
 
   it("should toggle drawers on mobile viewport", async () => {
-    const page = await getNewPage();
+    const page = getPage();
     await page.emulate(KnownDevices["iPhone 12"]);
     await page.goto(E2E_URL, { waitUntil: "load" });
     await page.evaluate(() => localStorage.clear());
@@ -73,8 +71,12 @@ describe("Mobile Responsive Drawers", () => {
         if (el) el.click();
     });
 
-    // Wait for transition
-    await new Promise((r) => setTimeout(r, 1000));
+    // Clicking the game container closes all drawers (the .active class is removed)
+    await page.waitForFunction(() => {
+      const squad = document.getElementById("soldier-panel");
+      const right = document.getElementById("right-panel");
+      return !squad?.classList.contains("active") && !right?.classList.contains("active");
+    }, { timeout: 10000 });
 
     const drawersStateFinal = await page.evaluate(() => {
       const squad = document.getElementById("soldier-panel");

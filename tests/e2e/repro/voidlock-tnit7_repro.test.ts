@@ -1,21 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("voidlock-tnit7 Repro: Drag and Drop Deployment", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1280, height: 1024 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1280, height: 1024 });
 
   it("should move the correct soldier when dragging from a cell with multiple soldiers", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -105,8 +96,13 @@ describe("voidlock-tnit7 Repro: Drag and Drop Deployment", () => {
         }, worldX, worldY);
     };
 
-    // Wait for state sync
-    await new Promise(r => setTimeout(r, 500));
+    // Wait for both deploy commands to be reflected in the game state
+    await page.waitForFunction((id1, id2) => {
+        const state = (window as any).GameAppInstance.registry.missionRunner.getCurrentGameState();
+        const u1 = state.units.find((u: any) => u.id === id1);
+        const u2 = state.units.find((u: any) => u.id === id2);
+        return !!u1?.isDeployed && !!u2?.isDeployed;
+    }, {}, unit1Id, unit2Id);
 
     // Re-verify positions before dragging
     const unit1PosInitial = await page.evaluate((id) => {
@@ -151,8 +147,12 @@ describe("voidlock-tnit7 Repro: Drag and Drop Deployment", () => {
     // Take a screenshot of the final state
     await page.screenshot({ path: "screenshots/voidlock-tnit7_fixed.png" });
 
-    // Wait for state sync
-    await new Promise(r => setTimeout(r, 500));
+    // Wait for the drag-move to land unit 2 on the other spawn point
+    await page.waitForFunction((id, sx, sy) => {
+        const state = (window as any).GameAppInstance.registry.missionRunner.getCurrentGameState();
+        const u = state.units.find((u: any) => u.id === id);
+        return !!u && Math.floor(u.pos.x) === sx && Math.floor(u.pos.y) === sy;
+    }, {}, unit2Id, otherSpawnPoint.x, otherSpawnPoint.y);
 
     // Verify which unit moved.
     const unit1Pos = await page.evaluate((id) => {

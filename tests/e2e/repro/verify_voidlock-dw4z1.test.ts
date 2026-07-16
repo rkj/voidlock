@@ -1,20 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Visual Verification: Terminal Offline Position", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage();
 
   it("should show Terminal Offline message at the top of the right panel", async () => {
+    const page = getPage();
     await page.setViewport({ width: 1024, height: 768 });
     
     // 1. Initial load to set up domain
@@ -81,7 +73,6 @@ describe("Visual Verification: Terminal Offline Position", () => {
     });
 
     await page.waitForSelector(".locked-store-message", { visible: true, timeout: 5000 });
-    await new Promise(r => setTimeout(r, 1000)); // Allow screen to render
 
     // 5. Take screenshot
     await page.screenshot({ path: "tests/e2e/screenshots/voidlock-dw4z1_fix_verification_desktop.png" });
@@ -96,9 +87,9 @@ describe("Visual Verification: Terminal Offline Position", () => {
 
     expect(isTop).toBe(true);
 
-    // 7. Mobile verification
+    // 7. Mobile verification: wait for the viewport resize to reach the page
     await page.setViewport({ width: 400, height: 800 });
-    await new Promise(r => setTimeout(r, 1000)); // Wait for layout
+    await page.waitForFunction(() => window.innerWidth === 400);
     await page.screenshot({ path: "tests/e2e/screenshots/voidlock-dw4z1_fix_verification_mobile.png" });
   });
 });

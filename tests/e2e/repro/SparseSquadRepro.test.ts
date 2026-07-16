@@ -1,22 +1,18 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("SquadBuilder Sparse Array Reproduction", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should handle sparse squad arrays without crashing", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
 
     // 1. Enter Custom Mission Setup
@@ -35,7 +31,12 @@ describe("SquadBuilder Sparse Array Reproduction", () => {
         const btn = document.querySelector(".remove-soldier-btn") as HTMLElement;
         if (btn) btn.click();
       });
-      await new Promise(r => setTimeout(r, 500)); // Simple wait
+      // Wait for the roster to re-render with one fewer remove button
+      await page.waitForFunction(
+        (prev) => document.querySelectorAll(".remove-soldier-btn").length < prev,
+        {},
+        currentCount,
+      );
       currentCount = await page.evaluate(() => document.querySelectorAll(".remove-soldier-btn").length);
     }
 

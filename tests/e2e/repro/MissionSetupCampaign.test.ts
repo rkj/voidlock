@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Mission Setup Campaign Mode Visibility", () => {
   let page: Page;
@@ -78,12 +80,12 @@ describe("Mission Setup Campaign Mode Visibility", () => {
     // 2. We should be in Mission Setup
     await page.waitForSelector("#screen-mission-setup");
 
-    // A. Check if the title is "Mission Configuration"
+    // A. Check the title (default locale en-corporate: "Operation Configuration")
     const titleText = await page.evaluate(() => {
         const h1 = document.getElementById("mission-setup-title");
         return h1 ? h1.textContent : "not found";
     });
-    expect(titleText).toBe("Mission Configuration");
+    expect(titleText).toBe(enCorporate[I18nKeys.mission.setup.title]);
 
     // B. Check if map-config-section is visible
     const configVisible = await page.evaluate(() => {

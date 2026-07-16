@@ -1,25 +1,20 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Mission Deployment Keyboard Flow", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1280, height: 800 });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1280, height: 800 });
+    const page = getPage();
     page.on("console", (msg) => console.log("BROWSER:", msg.text()));
-    
+
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   }, 30000);
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   const pressTab = async (count: number = 1) => {
+    const page = getPage();
     for (let i = 0; i < count; i++) {
       await page.keyboard.press("Tab");
       await new Promise(r => setTimeout(r, 100));
@@ -27,12 +22,13 @@ describe("Mission Deployment Keyboard Flow", () => {
   };
 
   const pressEnter = async () => {
+    const page = getPage();
     await page.keyboard.press("Enter");
     await new Promise(r => setTimeout(r, 500));
   };
 
   const getActiveElementInfo = async () => {
-    return await page.evaluate(() => {
+    return await getPage().evaluate(() => {
       const el = document.activeElement;
       if (!el) return null;
       return {
@@ -46,6 +42,7 @@ describe("Mission Deployment Keyboard Flow", () => {
   };
 
   it("should deploy units and start mission using only keyboard", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.waitForSelector("#btn-menu-custom");
 
@@ -183,7 +180,11 @@ describe("Mission Deployment Keyboard Flow", () => {
     }
     expect(foundAutoFillBtn, "Failed to find 'Auto-Fill Spawns' button").toBe(true);
     await pressEnter();
-    await new Promise(r => setTimeout(r, 1000));
+    // Auto-fill deploys every unit, which enables the Start Mission button
+    await page.waitForFunction(() => {
+      const btn = document.getElementById("btn-start-mission") as HTMLButtonElement | null;
+      return btn !== null && !btn.disabled;
+    }, { timeout: 10000 });
 
     // 9. Reach Start Mission button
     console.log("Tabbing to 'Start Mission' button...");

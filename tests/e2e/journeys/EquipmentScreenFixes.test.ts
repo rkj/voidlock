@@ -1,20 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Equipment Screen Fixes Verification", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage();
 
   async function navigateToEquipment() {
+    const page = getPage();
     try {
       await page.goto(E2E_URL);
       await page.evaluate(() => localStorage.clear());
@@ -48,6 +40,7 @@ describe("Equipment Screen Fixes Verification", () => {
   }
 
   it("should have right-aligned prices in the Armory panel", async () => {
+    const page = getPage();
     await page.setViewport({ width: 1280, height: 720 });
     await navigateToEquipment();
 
@@ -125,6 +118,7 @@ describe("Equipment Screen Fixes Verification", () => {
   });
 
   it("should preserve scroll position in the Armory panel after re-render", async () => {
+    const page = getPage();
     // Force a small viewport to ensure scrolling is needed
     await page.setViewport({ width: 800, height: 400 });
     await navigateToEquipment();

@@ -1,28 +1,23 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("voidlock-49x66: Deployment Verification", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1920, height: 1080 });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1920, height: 1080 });
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   }, 30000);
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   async function takeScreenshot(name: string) {
-    await page.screenshot({ path: `tests/e2e/screenshots/${name}.png` });
+    await getPage().screenshot({ path: `tests/e2e/screenshots/${name}.png` });
     console.log(`Screenshot saved: tests/e2e/screenshots/${name}.png`);
   }
 
   it("should verify deployment fixes and features", async () => {
+    const page = getPage();
     // Ensure screenshots directory exists
     await page.evaluate(() => {
         // Just a dummy to ensure page is responsive

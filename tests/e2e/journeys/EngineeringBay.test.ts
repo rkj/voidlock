@@ -1,23 +1,14 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Engineering Bay E2E Verification", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1024, height: 768 });
 
   it("should display Engineering Bay tab and render content", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
 
     // Wait for App to be ready and splash to complete
@@ -27,8 +18,13 @@ describe("Engineering Bay E2E Verification", () => {
     await page.waitForSelector("#btn-menu-campaign", { visible: true });
     await page.click("#btn-menu-campaign");
 
-    // Give it time to transition
-    await new Promise((r) => setTimeout(r, 1000));
+    // Wait for the transition: either the setup wizard or the shell tabs appear
+    await page.waitForFunction(
+      () =>
+        !!document.querySelector(".campaign-setup-wizard") ||
+        !!document.querySelector(".tab-button"),
+      { timeout: 10000 },
+    );
 
     // Check if we are at the wizard or campaign screen
     const isWizard = await page.evaluate(
@@ -41,10 +37,9 @@ describe("Engineering Bay E2E Verification", () => {
       await page.click("#campaign-skip-prologue");
 
       await page.click('[data-focus-id="btn-start-campaign"]');
-      await new Promise((r) => setTimeout(r, 1000));
     }
 
-    // 2. Wait for Shell tabs
+    // 2. Wait for Shell tabs (covers the wizard -> shell transition)
     await page.waitForSelector(".tab-button", { timeout: 10000 });
 
     // 3. Verify presence of Engineering tab

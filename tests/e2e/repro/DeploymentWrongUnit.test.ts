@@ -1,21 +1,12 @@
-import { expect, test, describe, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import { Page } from "puppeteer";
+import { expect, test, describe } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Deployment Wrong Unit Selection", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1280, height: 800 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1280, height: 800 });
 
   test("Dragging a unit from a stacked cell should move the top-most unit", async () => {
+    const page = getPage();
     page.on("console", (msg) => console.log(`[BROWSER] ${msg.text()}`));
     await page.goto(E2E_URL, { waitUntil: "load" });
     await page.evaluate(() => localStorage.clear());
@@ -51,8 +42,14 @@ describe("Deployment Wrong Unit Selection", () => {
         const app = window.GameAppInstance;
         return app && app.renderer !== null;
     });
-    
-    await new Promise(r => setTimeout(r, 2000)); 
+
+    // Wait for the game state (map + spawn points) to be available
+    await page.waitForFunction(() => {
+        // @ts-ignore
+        const app = window.GameAppInstance;
+        const state = app?.registry?.missionRunner?.getCurrentGameState();
+        return !!state?.map && !!(state.map.squadSpawns?.length || state.map.squadSpawn);
+    }, { timeout: 15000 });
 
     const spawnPoint = await page.evaluate(() => {
         // @ts-ignore
@@ -79,7 +76,14 @@ describe("Deployment Wrong Unit Selection", () => {
             }
         });
     }, spawnPoint);
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for all non-VIP units to be reflected as deployed in the game state
+    await page.waitForFunction(() => {
+        // @ts-ignore
+        const state = window.GameAppInstance.registry.missionRunner.getCurrentGameState();
+        return state.units
+            .filter((u: any) => u.archetypeId !== "vip")
+            .every((u: any) => u.isDeployed !== false);
+    }, { timeout: 10000 });
 
     // Get pixel coords directly from element
     const canvasHandle = await page.$("#game-canvas");
@@ -130,8 +134,15 @@ describe("Deployment Wrong Unit Selection", () => {
     await new Promise(r => setTimeout(r, 200));
     await page.mouse.move(targetX, targetY, { steps: 5 });
     await page.mouse.up();
-    
-    await new Promise(r => setTimeout(r, 1000));
+
+    // Wait for the drag to be processed: the moved unit leaves the deployed set
+    await page.waitForFunction((movedId) => {
+        // @ts-ignore
+        const state = window.GameAppInstance.registry.missionRunner.getCurrentGameState();
+        return !state.units
+            .filter((u: any) => u.isDeployed !== false)
+            .some((u: any) => u.id === movedId);
+    }, { timeout: 10000 }, lastUnitId);
 
     const finalDeployedIds = await page.evaluate(() => {
         // @ts-ignore

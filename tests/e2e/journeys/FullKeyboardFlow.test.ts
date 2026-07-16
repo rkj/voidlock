@@ -1,29 +1,24 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Full Keyboard-Only Campaign Walkthrough", () => {
-  let page: Page;
+  // Increased viewport to ensure everything is visible
+  const getPage = usePage({ width: 1280, height: 800 });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    // Increase viewport to ensure everything is visible
-    await page.setViewport({ width: 1280, height: 800 });
+    const page = getPage();
     page.on("console", (msg) => console.log("BROWSER:", msg.text()));
-    
+
     // Ensure clean state
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   }, 30000);
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   const pressTab = async (count: number = 1) => {
+    const page = getPage();
     for (let i = 0; i < count; i++) {
       await page.keyboard.press("Tab");
       await new Promise(r => setTimeout(r, 50)); // Small delay for focus updates
@@ -31,12 +26,13 @@ describe("Full Keyboard-Only Campaign Walkthrough", () => {
   };
 
   const pressEnter = async () => {
+    const page = getPage();
     await page.keyboard.press("Enter");
     await new Promise(r => setTimeout(r, 500)); // Wait for transition
   };
 
   const getActiveElementInfo = async () => {
-    return await page.evaluate(() => {
+    return await getPage().evaluate(() => {
       const el = document.activeElement;
       if (!el) return null;
       return {
@@ -50,6 +46,7 @@ describe("Full Keyboard-Only Campaign Walkthrough", () => {
   };
 
   it("should complete a full campaign flow using only keyboard", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.waitForSelector("#btn-menu-campaign");
 

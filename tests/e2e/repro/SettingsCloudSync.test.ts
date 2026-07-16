@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Settings Cloud Sync Visual Verification", () => {
   let page: Page;
@@ -29,11 +31,11 @@ describe("Settings Cloud Sync Visual Verification", () => {
     await page.waitForSelector("#screen-settings");
 
     // 3. Find the Cloud Sync toggle and label
-    const syncInfo = await page.evaluate(() => {
+    const syncInfo = await page.evaluate((enableLabel) => {
       const labels = Array.from(document.querySelectorAll('label'));
-      const syncLabel = labels.find(l => l.textContent.includes("Enable Cloud Sync:"));
+      const syncLabel = labels.find(l => l.textContent.includes(enableLabel));
       if (!syncLabel) return { found: false };
-      
+
       const syncToggle = syncLabel.nextElementSibling as HTMLInputElement;
       return {
         found: true,
@@ -41,7 +43,7 @@ describe("Settings Cloud Sync Visual Verification", () => {
         disabled: syncToggle?.disabled,
         checked: syncToggle?.checked
       };
-    });
+    }, enCorporate[I18nKeys.screen.settings.cloud_sync_enable]);
 
     expect(syncInfo.found).toBe(true);
 

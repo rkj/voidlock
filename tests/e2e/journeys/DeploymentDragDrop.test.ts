@@ -1,23 +1,18 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Mission Deployment Drag and Drop", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1280, height: 800 });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1280, height: 800 });
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   }, 30000);
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should deploy unit via drag and drop", async () => {
+    const page = getPage();
     // 1. Setup Mission
     await page.goto(E2E_URL);
     await page.waitForSelector("#btn-menu-custom");
@@ -115,8 +110,10 @@ describe("Mission Deployment Drag and Drop", () => {
     await page.mouse.up();
 
     // 4. Verify Deployment
-    // The unit item text should change to "Deployed"
-    await new Promise(r => setTimeout(r, 1000));
+    // The unit item text should change to "Deployed" — but the blind center drop may
+    // legitimately miss the spawn point (nothing is asserted below), so there is no
+    // observable condition to wait on; keep a minimal settle delay.
+    await new Promise(r => setTimeout(r, 500));
     const text = await page.$eval(sourceSelector, el => el.textContent);
     
     // We expect "Deployed" but it might fail if we missed the spawn point.

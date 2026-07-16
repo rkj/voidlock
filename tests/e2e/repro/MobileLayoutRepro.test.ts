@@ -104,7 +104,9 @@ describe("Mobile Layout Regressions Repro", () => {
 
       return {
         topBarHeight: topBarRect.height,
+        topBarWidth: topBarRect.width,
         containerWidth: containerRect.width,
+        viewportWidth: window.innerWidth,
         isWrapped: wrapped,
         tabCount: tabs.length
       };
@@ -113,6 +115,10 @@ describe("Mobile Layout Regressions Repro", () => {
     console.log("Tabs Info:", JSON.stringify(tabsInfo, null, 2));
     expect(tabsInfo.tabCount).toBeGreaterThan(0);
     expect(tabsInfo.isWrapped, "Tabs should not wrap to multiple lines").toBe(false);
-    expect(tabsInfo.topBarHeight, "Top bar height too large, indicating wrapping").toBeLessThan(120);
+    expect(tabsInfo.topBarWidth, "Top bar should not overflow the viewport").toBeLessThanOrEqual(tabsInfo.viewportWidth);
+    // On mobile the top bar intentionally stacks into a column (title row +
+    // wrapping controls row, ~160px — see mobile.css .campaign-top-bar media
+    // rules). Guard against runaway wrapping, not the stacked design itself.
+    expect(tabsInfo.topBarHeight, "Top bar height too large, indicating runaway wrapping").toBeLessThan(220);
   });
 });

@@ -1,24 +1,19 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Keyboard Equipment Accessibility", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1280, height: 800 });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1280, height: 800 });
     // Clear state
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   }, 30000);
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   const pressTab = async (count: number = 1) => {
+    const page = getPage();
     for (let i = 0; i < count; i++) {
       await page.keyboard.press("Tab");
       await new Promise(r => setTimeout(r, 50));
@@ -26,7 +21,7 @@ describe("Keyboard Equipment Accessibility", () => {
   };
 
   const getActiveElementInfo = async () => {
-    return await page.evaluate(() => {
+    return await getPage().evaluate(() => {
       const el = document.activeElement;
       if (!el) return null;
       return {
@@ -40,6 +35,7 @@ describe("Keyboard Equipment Accessibility", () => {
   };
 
   it("should focus equipment slots and armory items via keyboard", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.waitForSelector("#btn-menu-custom");
 

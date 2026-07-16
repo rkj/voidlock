@@ -1,20 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll, beforeEach } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeEach } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Equipment Purchase Focus Management", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage();
 
   async function startCampaign() {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.goto(E2E_URL);
@@ -42,6 +34,7 @@ describe("Equipment Purchase Focus Management", () => {
   });
 
   it("should keep focus on the armory item after purchasing it via keyboard", async () => {
+    const page = getPage();
     // Click on the first node to start a mission setup (goes straight to Equipment in campaign)
     await page.waitForSelector(".campaign-node");
     await page.click(".campaign-node");
@@ -99,6 +92,7 @@ describe("Equipment Purchase Focus Management", () => {
   });
 
   it("should keep focus on the plus button after adding a supply item via keyboard", async () => {
+    const page = getPage();
     // Click on the first node to start a mission setup (goes straight to Equipment in campaign)
     await page.waitForSelector(".campaign-node");
     await page.click(".campaign-node");
@@ -130,13 +124,23 @@ describe("Equipment Purchase Focus Management", () => {
         return document.activeElement === document.querySelector(sel);
     }, plusBtnSelector);
     console.log("Focused before Enter:", beforeFocus);
-    
+
+    // Capture the current supply count so we can await the re-render
+    const countBefore = await page.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        return el?.parentElement?.querySelector('span')?.textContent ?? null;
+    }, plusBtnSelector);
+
     // Press Enter
     await page.keyboard.press("Enter");
-    
-    // Wait for re-render
-    await new Promise(r => setTimeout(r, 1000));
-    
+
+    // Buying increments the supply count; wait for the re-render to reflect it
+    await page.waitForFunction((sel, before) => {
+        const el = document.querySelector(sel);
+        const count = el?.parentElement?.querySelector('span')?.textContent ?? null;
+        return count !== before;
+    }, { timeout: 10000 }, plusBtnSelector, countBefore);
+
     // Check if it is still focused
     const result = await page.evaluate((sel) => {
         const el = document.querySelector(sel);

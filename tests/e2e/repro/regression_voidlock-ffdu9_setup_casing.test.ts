@@ -2,6 +2,8 @@ import { describe, expect, test, beforeAll, afterAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Mission Setup Casing Repro (voidlock-ffdu9)", () => {
   let page: Page;
@@ -27,7 +29,9 @@ describe("Mission Setup Casing Repro (voidlock-ffdu9)", () => {
     const contextText = await page.$eval("#mission-setup-context", (el) => el.textContent);
     console.log(`Context Header: "${contextText}"`);
     
-    expect(contextText).toBe("Custom Simulation");
+    // Default locale is en-corporate; the regression under test is casing,
+    // so assert the locale's actual Title Case string.
+    expect(contextText).toBe(enCorporate[I18nKeys.mission.setup.custom_sim]);
     
     // Take screenshot
     await page.screenshot({ path: "screenshots/voidlock-ffdu9-mission-setup-fixed.png" });

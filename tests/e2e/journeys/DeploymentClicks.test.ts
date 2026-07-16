@@ -1,23 +1,18 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Mission Deployment Click Interactions", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1280, height: 800 });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1280, height: 800 });
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   }, 30000);
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should undeploy via right click and deploy via left click", async () => {
+    const page = getPage();
     // 1. Setup Mission
     await page.goto(E2E_URL);
     await page.waitForSelector("#btn-menu-custom");
@@ -75,9 +70,13 @@ describe("Mission Deployment Click Interactions", () => {
     const rosterItem = await page.waitForSelector(".deployment-unit-item");
     if (rosterItem) {
         await rosterItem.click({ clickCount: 2 });
-        await new Promise(r => setTimeout(r, 1000)); // Wait for animation/state
+        // Wait for the unit item to reflect the deployed state
+        await page.waitForFunction(
+            () => document.querySelector(".deployment-unit-item")?.textContent?.includes("Deployed"),
+            { timeout: 5000 },
+        );
     }
-    
+
     let text = await rosterItem.evaluate(el => el.textContent);
     expect(text).toContain("Deployed");
 

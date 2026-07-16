@@ -1,21 +1,16 @@
-import { describe, it, expect, afterAll, beforeAll, beforeEach } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Regression 39B1 - Map Entity Rendering", () => {
-  let page: Page;
+  const getPage = usePage();
 
-  beforeAll(async () => {
-    page = await getNewPage();
-    page.on("console", msg => console.log("BROWSER:", msg.text()));
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
+  beforeAll(() => {
+    getPage().on("console", msg => console.log("BROWSER:", msg.text()));
   });
 
   async function setupCustomMission(style: "Sprites" | "TacticalIcons") {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -29,7 +24,7 @@ describe("Regression 39B1 - Map Entity Rendering", () => {
     await page.click(`.style-preview-item[data-style="${style}"]`);
 
     // Back to menu
-    const backBtn = await page.waitForSelector("::-p-text(Save & Back)");
+    const backBtn = await page.waitForSelector('[data-focus-id="btn-settings-back"]');
     await backBtn!.click();
 
     // Custom Mission
@@ -77,7 +72,9 @@ describe("Regression 39B1 - Map Entity Rendering", () => {
         return false;
     });
 
-    await new Promise(r => setTimeout(r, 1000));
+    // Back on the mission setup screen: the launch button wait below is the
+    // observable condition for the transition.
+    await page.waitForSelector("#screen-mission-setup", { visible: true });
 
     // Launch Mission (Deployment Phase)
     await page.waitForSelector("#btn-launch-mission", { visible: true });
@@ -88,6 +85,7 @@ describe("Regression 39B1 - Map Entity Rendering", () => {
   }
 
   it("should render spawn and extraction points in TacticalIcons mode", async () => {
+    const page = getPage();
     await setupCustomMission("TacticalIcons");
     await page.screenshot({
       path: "tests/e2e/__snapshots__/regression_voidlock-39b1_tactical.png",
@@ -96,6 +94,7 @@ describe("Regression 39B1 - Map Entity Rendering", () => {
   }, 60000);
 
   it("should render spawn and extraction points in Sprites mode", async () => {
+    const page = getPage();
     await setupCustomMission("Sprites");
     await page.screenshot({
       path: "tests/e2e/__snapshots__/regression_voidlock-39b1_sprites.png",

@@ -1,32 +1,33 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Campaign Settings Tab E2E Verification", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1024, height: 768 });
 
-  beforeAll(async () => {
-    page = await getNewPage();
-    page.on("console", msg => console.log("BROWSER:", msg.text()));
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
+  beforeAll(() => {
+    getPage().on("console", (msg) => console.log("BROWSER:", msg.text()));
   });
 
   it("should display Settings tab in Campaign shell and render SettingsScreen", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
 
     // 1. Navigate to Campaign
     await page.waitForSelector("#btn-menu-campaign");
     await page.click("#btn-menu-campaign");
 
-    // Give it time to transition
-    await new Promise((r) => setTimeout(r, 1000));
+    // Wait for the transition: either the setup wizard or the campaign shell appears
+    await page.waitForFunction(() => {
+      const wizard = document.querySelector(".campaign-setup-wizard");
+      const shell = document.querySelector("#campaign-shell");
+      return (
+        (wizard && window.getComputedStyle(wizard).display !== "none") ||
+        (shell && window.getComputedStyle(shell).display === "flex")
+      );
+    }, { timeout: 10000 });
 
     // Check if we are at the wizard or campaign screen
     const screenInfo = await page.evaluate(() => {
@@ -51,10 +52,9 @@ describe("Campaign Settings Tab E2E Verification", () => {
       await page.click("#campaign-skip-prologue");
 
       await page.click('[data-focus-id="btn-start-campaign"]');
-      await new Promise((r) => setTimeout(r, 1000));
     }
 
-    // 2. Wait for Shell tabs
+    // 2. Wait for Shell tabs (covers the wizard -> shell transition)
     await page.waitForSelector(".tab-button", { timeout: 10000 });
 
     // 3. Verify presence of Settings tab

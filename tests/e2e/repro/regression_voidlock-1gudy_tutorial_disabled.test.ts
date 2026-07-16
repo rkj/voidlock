@@ -119,8 +119,13 @@ describe("Regression 1gudy: Tutorial Disabled Setting", () => {
         if (btn) btn.click();
     });
 
-    // 8. Force Win to complete mission
+    // 8. Force Win to complete mission. DEBUG_FORCE_WIN is a no-op while
+    // the mission is still in the Deployment phase, so wait for Playing.
     console.log("Forcing win...");
+    await page.waitForFunction(() => {
+        const app = (window as any).GameAppInstance;
+        return app?.registry.missionRunner.getCurrentGameState()?.status === "Playing";
+    }, { timeout: 15000 });
     await page.evaluate(() => {
         const client = (window as any).GameAppInstance?.registry.gameClient;
         if (client) {
@@ -131,18 +136,18 @@ describe("Regression 1gudy: Tutorial Disabled Setting", () => {
     // Wait for Debrief Screen
     console.log("Waiting for debrief screen...");
     await page.waitForSelector('#screen-debrief', { visible: true, timeout: 30000 });
-    
-    // Click "Return to Command Bridge"
+
+    // Click "Return to Command Bridge". Find and click in the SAME poll:
+    // the screen becomes visible before its buttons render, and state
+    // updates re-render the debrief, detaching any previously-found handle
+    // (a click on a detached node is a silent no-op).
     console.log("Clicking return to command bridge...");
-    await page.evaluate(async () => {
+    await page.waitForFunction(() => {
         const buttons = Array.from(document.querySelectorAll('.debrief-button'));
-        const continueBtn = buttons.find(b => b.textContent?.includes('Return')) as HTMLElement;
-        if (continueBtn) {
-            continueBtn.click();
-        } else {
-            console.error("Return button NOT FOUND in debrief");
-        }
-    });
+        const btn = buttons.find(b => b.textContent?.includes('Return'));
+        if (btn instanceof HTMLElement) { btn.click(); return true; }
+        return false;
+    }, { timeout: 10000 });
 
     // Should return to Equipment Screen (Mission 2 flow) or Sector Map
     console.log("Waiting for screen after debrief...");

@@ -1,22 +1,13 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Statistics Screen Mobile Clipping Regression", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    // Test on 390x844 as per issue description
-    await page.setViewport({ width: 390, height: 844 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  // Test on 390x844 as per issue description
+  const getPage = usePage({ width: 390, height: 844 });
 
   it("should not clip stat labels horizontally on mobile", async () => {
+    const page = getPage();
     await page.goto(E2E_URL, { waitUntil: "load" });
 
     // 1. Navigate to Statistics Screen

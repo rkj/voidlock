@@ -1,22 +1,16 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Spawn Point Overlap Verification", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1024, height: 768 });
 
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-    page.on("console", msg => console.log("PAGE LOG:", msg.text()));
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
+  beforeAll(() => {
+    getPage().on("console", msg => console.log("PAGE LOG:", msg.text()));
   });
 
   it("should allow 4 units to occupy 2 spawn points and enable Start Mission", async () => {
+    const page = getPage();
     console.log("Navigating to", E2E_URL);
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
@@ -25,8 +19,6 @@ describe("Spawn Point Overlap Verification", () => {
     // Wait for App to be ready
     await page.waitForFunction(() => (window as any).__VOIDLOCK_READY__ === true);
 
-    await new Promise(r => setTimeout(r, 2000));
-    
     // Wait for the main menu to be ready
     console.log("Waiting for #btn-menu-custom...");
     await page.waitForSelector("#btn-menu-custom", { visible: true });
@@ -85,9 +77,12 @@ describe("Spawn Point Overlap Verification", () => {
 
     // Wait for Deployment Phase
     await page.waitForSelector(".deployment-summary", { visible: true });
-    
-    // Wait for renderer/engine to be ready
-    await new Promise(r => setTimeout(r, 2000));
+
+    // Wait for renderer/engine to be ready (game client + state available)
+    await page.waitForFunction(() => {
+        const app = (window as any).GameAppInstance;
+        return !!app?.registry?.gameClient && !!app?.registry?.missionRunner?.getCurrentGameState();
+    });
 
     // 1. Manually deploy Unit 1 to Spawn A (0,0)
     console.log("Deploying Unit 1 to Spawn A...");
@@ -102,12 +97,22 @@ describe("Spawn Point Overlap Verification", () => {
             target: { x: 0.5, y: 0.5 }
         });
     });
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for the deploy command to be reflected in the game state
+    await page.waitForFunction(() => {
+        const app = (window as any).GameAppInstance;
+        const state = app.registry.missionRunner.getCurrentGameState();
+        return state.units[0]?.isDeployed === true;
+    });
 
     // 2. Click Auto-Fill
     console.log("Clicking Auto-Fill...");
     await page.click("#btn-autofill-deployment");
-    await new Promise(r => setTimeout(r, 2000));
+    // Wait for Auto-Fill to deploy every unit
+    await page.waitForFunction(() => {
+        const app = (window as any).GameAppInstance;
+        const state = app.registry.missionRunner.getCurrentGameState();
+        return state.units.length > 0 && state.units.every((u: any) => u.isDeployed);
+    });
 
     // Log final state
     const finalStateInfo = await page.evaluate(() => {

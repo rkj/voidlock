@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Settings Cloud Sync Repro", () => {
   let page: Page;
@@ -39,20 +41,22 @@ describe("Settings Cloud Sync Repro", () => {
     // Wait for settings screen
     await page.waitForSelector("#screen-settings");
 
-    // Check for "Cloud Sync Service Unavailable (Firebase not configured)"
-    const errorText = await page.evaluate(() => {
-      const el = Array.from(document.querySelectorAll("div")).find(d => 
-        d.textContent?.includes("Cloud Sync Service Unavailable (Firebase not configured)")
+    // Check for the firebase-unavailable message (en-corporate:
+    // "Network Cloud Sync Unavailable (Firebase error)")
+    const firebaseMsg = enCorporate[I18nKeys.screen.settings.sync_unavailable_firebase];
+    const errorText = await page.evaluate((msg) => {
+      const el = Array.from(document.querySelectorAll("div")).find(d =>
+        d.textContent?.includes(msg)
       );
       return el ? el.textContent : null;
-    });
+    }, firebaseMsg);
 
-    expect(errorText).toContain("Cloud Sync Service Unavailable (Firebase not configured)");
+    expect(errorText).toContain(firebaseMsg);
 
     // Check that the Cloud Sync section is still visible
-    const isSectionVisible = await page.evaluate(() => {
+    const isSectionVisible = await page.evaluate((headerText) => {
       const headers = Array.from(document.querySelectorAll("h3"));
-      const accountHeader = headers.find(h => h.textContent === "Account & Cloud Sync");
+      const accountHeader = headers.find(h => h.textContent === headerText);
       if (!accountHeader) return false;
       
       let current: HTMLElement | null = accountHeader;
@@ -61,7 +65,7 @@ describe("Settings Cloud Sync Repro", () => {
         current = current.parentElement;
       }
       return true;
-    });
+    }, enCorporate[I18nKeys.screen.settings.cloud_sync_header]);
 
     expect(isSectionVisible).toBe(true);
     
@@ -94,15 +98,17 @@ describe("Settings Cloud Sync Repro", () => {
     // Wait for settings screen
     await page.waitForSelector("#screen-settings");
 
-    // Check for "Cloud Sync Service Unavailable"
-    const errorText = await page.evaluate(() => {
-      const el = Array.from(document.querySelectorAll("div")).find(d => 
-        d.textContent === "Cloud Sync Service Unavailable"
+    // Check for the service-missing message (en-corporate:
+    // "Network Cloud Sync Unavailable")
+    const unavailableMsg = enCorporate[I18nKeys.screen.settings.sync_unavailable];
+    const errorText = await page.evaluate((msg) => {
+      const el = Array.from(document.querySelectorAll("div")).find(d =>
+        d.textContent === msg
       );
       return el ? el.textContent : null;
-    });
+    }, unavailableMsg);
 
-    expect(errorText).toBe("Cloud Sync Service Unavailable");
+    expect(errorText).toBe(unavailableMsg);
     
     // Take screenshot for visual proof
     await page.setViewport({ width: 1024, height: 768 });

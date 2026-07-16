@@ -1,24 +1,20 @@
 // @vitest-environment node
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Tutorial Redesign E2E (ADR 0057)", () => {
-  let page: Page;
+  const getPage = usePage();
 
   beforeAll(async () => {
-    page = await getNewPage();
+    const page = getPage();
     page.on('console', msg => console.log(`BROWSER: ${msg.text()}`));
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should verify always-visible HUD and highlight system", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.waitForSelector("#screen-main-menu.title-splash-complete", { timeout: 10000 });
 
@@ -31,10 +27,23 @@ describe("Tutorial Redesign E2E (ADR 0057)", () => {
     await page.waitForSelector("#screen-equipment");
     await page.click('[data-focus-id="btn-launch-mission"]');
 
-    // Dismiss intro narrative
+    // Dismiss intro narrative. Dismissing either closes the modal or
+    // immediately advances the queue to the next message (the tutorial start
+    // message), so a plain hidden-wait can miss the gap: wait on
+    // title-changed-or-closed instead.
     await page.waitForSelector(".advisor-btn[data-id='dismiss']", { visible: true });
+    const introTitle = await page.evaluate(
+        () => document.querySelector(".advisor-title")?.textContent ?? "",
+    );
     await page.click(".advisor-btn[data-id='dismiss']");
-    await new Promise(r => setTimeout(r, 1000));
+    await page.waitForFunction(
+        (prev) => {
+            const title = document.querySelector(".advisor-title")?.textContent ?? "";
+            return !document.querySelector(".advisor-modal-backdrop") || title !== prev;
+        },
+        { timeout: 15000 },
+        introTitle,
+    );
 
     // Now in mission
     await page.waitForSelector("#screen-mission", { visible: true });

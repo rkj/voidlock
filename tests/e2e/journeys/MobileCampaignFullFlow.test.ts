@@ -1,15 +1,13 @@
-import { describe, it, expect, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 import { KnownDevices } from "puppeteer";
 
 describe("Mobile Full Campaign Flow", () => {
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage();
 
   it("should go through a full mission flow on mobile", async () => {
-    const page = await getNewPage();
+    const page = getPage();
     page.on("console", msg => console.log("BROWSER:", msg.text()));
     await page.emulate(KnownDevices["iPhone 12"]);
     await page.goto(E2E_URL, { waitUntil: "load" });
@@ -104,8 +102,15 @@ describe("Mobile Full Campaign Flow", () => {
     }
 
     // 7. Playing state
+    // Wait until the mission is actually running before using the HUD
+    // (pre-existing race: nothing awaited the Deployment -> Playing switch)
+    await page.waitForFunction(() => {
+        const app = (window as any).GameAppInstance;
+        return app?.registry?.missionRunner?.getCurrentGameState()?.status === "Playing";
+    }, { timeout: 10000 });
     // On mobile, we need to select a unit to see the command menu.
     // Open squad panel drawer first
+    await page.waitForSelector("#btn-toggle-squad", { visible: true });
     await page.click("#btn-toggle-squad");
     await page.waitForSelector("#soldier-panel.active");
     await new Promise(r => setTimeout(r, 500)); // Wait for transition

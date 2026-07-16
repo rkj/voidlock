@@ -1,21 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Deployment Fog of War Repro", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
-  });
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1024, height: 768 });
 
   it("should respect FOW during deployment", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -58,18 +49,32 @@ describe("Deployment Fog of War Repro", () => {
     await page.waitForSelector("#btn-autofill-deployment");
     await page.click("#btn-autofill-deployment");
 
+    // Wait until the deployment game state (incl. visibility gridState) and
+    // the renderer's shared cell state have been published
+    await page.waitForFunction(() => {
+      const app = (window as any).GameAppInstance;
+      const state = app?.registry?.missionRunner?.getCurrentGameState();
+      return !!state?.gridState?.length && !!app?.renderer?.sharedState?.cells?.length;
+    }, { timeout: 15000 });
+
     // Check GameState visibility
     const visibilityInfo = await page.evaluate(() => {
       const app = (window as any).GameAppInstance;
       if (!app || !app.registry || !app.registry.missionRunner) return null;
       const state = app.registry.missionRunner.getCurrentGameState();
       if (!state) return null;
-      
+
       // Get floor cells from renderer's shared state since it's omitted in GameState message
       const floorCells = app.renderer.sharedState.cells.filter((c: any) => c.type === 'Floor');
-      
+
+      // Visibility is stored as a per-cell bitfield (voidlock-sg9bx); DISCOVERED_BIT = 2
+      let discoveredCount = 0;
+      for (let i = 0; i < state.gridState.length; i++) {
+        if (state.gridState[i] & 2) discoveredCount++;
+      }
+
       return {
-        discoveredCount: state.discoveredCells.length,
+        discoveredCount,
         totalCells: state.map.width * state.map.height,
         floorCellsCount: floorCells.length,
         status: state.status,
@@ -128,18 +133,31 @@ describe("Deployment Fog of War Repro", () => {
 
     // Start Mission
     await page.click("#btn-start-mission");
-    
-    // Wait for a bit for exploration to happen
-    await new Promise(r => setTimeout(r, 2000));
+
+    // Wait until the mission is playing and exploration has revealed more cells
+    await page.waitForFunction((initialDiscovered) => {
+      const app = (window as any).GameAppInstance;
+      const state = app?.registry?.missionRunner?.getCurrentGameState();
+      if (!state || state.status !== "Playing" || !state.gridState) return false;
+      let discovered = 0;
+      for (let i = 0; i < state.gridState.length; i++) {
+        if (state.gridState[i] & 2) discovered++;
+      }
+      return discovered > initialDiscovered;
+    }, { timeout: 15000 }, visibilityInfo!.discoveredCount);
 
     // Check GameState visibility again
     const postStartVisibility = await page.evaluate(() => {
       const app = (window as any).GameAppInstance;
       if (!app || !app.registry || !app.registry.missionRunner) return null;
       const state = app.registry.missionRunner.getCurrentGameState();
-      if (!state) return null;
+      if (!state || !state.gridState) return null;
+      let discoveredCount = 0;
+      for (let i = 0; i < state.gridState.length; i++) {
+        if (state.gridState[i] & 2) discoveredCount++;
+      }
       return {
-        discoveredCount: state.discoveredCells.length,
+        discoveredCount,
         status: state.status,
       };
     });

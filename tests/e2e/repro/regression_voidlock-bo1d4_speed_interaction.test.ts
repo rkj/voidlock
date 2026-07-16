@@ -1,23 +1,18 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Tutorial Speed Interaction Regression (voidlock-bo1d4)", () => {
-  let page: Page;
+  const getPage = usePage({ width: 1024, height: 768 });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1024, height: 768 });
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
   });
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should allow interacting with pause button during tutorial", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     
     // 1. Start Campaign
@@ -32,7 +27,7 @@ describe("Tutorial Speed Interaction Regression (voidlock-bo1d4)", () => {
 
     // 3. Check if we are in Sector Map or directly in Equipment
     console.log("Waiting for next screen...");
-    await new Promise(r => setTimeout(r, 2000));
+    await page.waitForSelector('.campaign-node.accessible, [data-focus-id="btn-launch-mission"]');
     let url = page.url();
     console.log("Current URL:", url);
 
@@ -40,7 +35,6 @@ describe("Tutorial Speed Interaction Regression (voidlock-bo1d4)", () => {
         console.log("In Sector Map. Selecting first node...");
         const node = await page.waitForSelector(".campaign-node.accessible");
         await page.evaluate((el) => (el as HTMLElement).click(), node);
-        await new Promise(r => setTimeout(r, 1000));
     }
 
     // 4. Equipment Screen
@@ -95,19 +89,63 @@ describe("Tutorial Speed Interaction Regression (voidlock-bo1d4)", () => {
     
     console.log("Pause button pointer-events:", btnPointerEvents);
     expect(btnPointerEvents).not.toBe("none");
-    
-    // Final check: click it!
-    console.log("Clicking Pause...");
+
+    // Blocking advisor messages freeze the sim (freezeForDialog) and would
+    // override resume(): dismiss anything still queued.
+    for (let i = 0; i < 4; i++) {
+        const dismissed = await page.evaluate(() => {
+            const btn = document.querySelector(".advisor-modal-backdrop .advisor-btn[data-id='dismiss']");
+            if (btn instanceof HTMLElement) { btn.click(); return true; }
+            return false;
+        });
+        if (!dismissed) break;
+        await page.waitForFunction(
+            () => !document.querySelector(".advisor-modal-backdrop"),
+            { timeout: 5000 },
+        ).catch(() => {});
+    }
+
+    // Resume FIRST and wait for the worker round-trip: the pause step's
+    // condition is settings.isPaused, so entering it while the sim still
+    // reports paused would complete it instantly and advance the tutorial.
     await page.evaluate(() => {
-        const btn = document.getElementById("btn-pause-toggle");
-        btn?.click();
+        (window as any).GameAppInstance.registry.gameClient.resume();
+    });
+    await page.waitForFunction(() => {
+        const app = (window as any).GameAppInstance;
+        const state = app.registry.missionRunner.getCurrentGameState();
+        return !app.registry.gameClient.getIsPaused() && state?.settings?.isPaused === false;
+    }, { timeout: 5000 });
+
+    // TOGGLE_PAUSE is input-gated until the tutorial's 'pause' step (see
+    // TutorialSteps inputGate + TutorialGating e2e): jump there and click in
+    // ONE evaluate. Later-step conditions latch while the sim runs (e.g.
+    // engagement_engage once an alien dies), so a state update processed
+    // between enterStep and the click could forward-complete the tutorial
+    // past the pause step and re-gate the button.
+    console.log("Entering pause step and clicking Pause...");
+    await page.evaluate(() => {
+        const app = (window as any).GameAppInstance;
+        const tm = app.registry.tutorialManager;
+        const state = app.registry.missionRunner.getCurrentGameState();
+        const pauseStepIndex = tm.prologueSteps.findIndex((s: any) => s.id === "pause");
+        if (pauseStepIndex !== -1) {
+            tm.currentStepIndex = pauseStepIndex;
+            tm.enterStep(pauseStepIndex, state);
+        }
+        document.getElementById("btn-pause-toggle")?.click();
     });
     
-    // Check if it's paused
-    await new Promise(r => setTimeout(r, 1000));
+    // Check if it's paused: the toggle button relabels to the resume label
+    // (en-corporate: "> Resume") once paused.
+    // Swallow the timeout so a regression fails at the assertion below.
+    await page.waitForFunction(() => {
+        const btn = document.getElementById("btn-pause-toggle");
+        return btn?.textContent?.toLowerCase().includes("resume");
+    }, { timeout: 10000 }).catch(() => {});
     const isPaused = await page.evaluate(() => {
         const btn = document.getElementById("btn-pause-toggle");
-        return btn?.textContent?.toLowerCase().includes("play");
+        return btn?.textContent?.toLowerCase().includes("resume");
     });
     console.log("Is paused:", isPaused);
     expect(isPaused).toBe(true);

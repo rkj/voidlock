@@ -1,16 +1,13 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect, beforeAll } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Mobile Drawers", () => {
-  let page: Page;
+  // Mobile viewport
+  const getPage = usePage({ width: 375, height: 667, isMobile: true });
 
   beforeAll(async () => {
-    page = await getNewPage();
-    // Set mobile viewport
-    await page.setViewport({ width: 375, height: 667, isMobile: true });
-    
+    const page = getPage();
     await page.goto(`${E2E_URL}/#main-menu`);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -35,20 +32,36 @@ describe("Mobile Drawers", () => {
     // Launch mission
     await page.waitForSelector("#screen-mission", { visible: true });
     await page.waitForSelector("#btn-toggle-squad", { visible: true });
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait until the mission is actually running instead of a fixed settle delay
+    await page.waitForFunction(() => {
+        const app = (window as any).GameAppInstance;
+        return app?.registry?.missionRunner?.getCurrentGameState()?.status === "Playing";
+    }, { timeout: 10000 });
   }, 40000);
 
-  afterAll(async () => {
-    await closeBrowser();
-  });
-
   it("should verify all mobile drawer behaviors in sequence", async () => {
+    const page = getPage();
     const clickToggle = async (selector: string) => {
         await page.waitForSelector(selector, { visible: true });
         await page.evaluate((sel) => {
             const btn = document.querySelector(sel) as HTMLElement;
             if (btn) btn.click();
         }, selector);
+    };
+
+    // Drawers slide via translateX; "open" means the transform has settled at 0.
+    const waitForDrawer = async (id: string, open: boolean) => {
+        await page.waitForFunction(
+            (elId: string, shouldBeOpen: boolean) => {
+                const el = document.getElementById(elId);
+                if (!el) return false;
+                const matrix = new WebKitCSSMatrix(window.getComputedStyle(el).transform);
+                return shouldBeOpen ? matrix.m41 === 0 : matrix.m41 !== 0;
+            },
+            { timeout: 5000 },
+            id,
+            open,
+        );
     };
 
     // 1. should show drawer toggles and hide panels by default on mobile
@@ -70,7 +83,7 @@ describe("Mobile Drawers", () => {
 
     // 2. should toggle Squad drawer
     await clickToggle("#btn-toggle-squad");
-    await new Promise(r => setTimeout(r, 1000));
+    await waitForDrawer("soldier-panel", true);
 
     const isSquadVisibleNow = await page.evaluate(() => {
         const el = document.getElementById("soldier-panel");
@@ -83,11 +96,11 @@ describe("Mobile Drawers", () => {
 
     // Toggle off
     await clickToggle("#btn-toggle-squad");
-    await new Promise(r => setTimeout(r, 1000));
+    await waitForDrawer("soldier-panel", false);
 
     // 3. should toggle Objectives drawer
     await clickToggle("#btn-toggle-right");
-    await new Promise(r => setTimeout(r, 1000));
+    await waitForDrawer("right-panel", true);
 
     const isRightVisible = await page.evaluate(() => {
         const el = document.getElementById("right-panel");
@@ -100,14 +113,15 @@ describe("Mobile Drawers", () => {
 
     // Toggle off
     await clickToggle("#btn-toggle-right");
-    await new Promise(r => setTimeout(r, 1000));
+    await waitForDrawer("right-panel", false);
 
     // 4. should close one drawer when opening another
     await clickToggle("#btn-toggle-squad");
-    await new Promise(r => setTimeout(r, 1000));
-    
+    await waitForDrawer("soldier-panel", true);
+
     await clickToggle("#btn-toggle-right");
-    await new Promise(r => setTimeout(r, 1000));
+    await waitForDrawer("right-panel", true);
+    await waitForDrawer("soldier-panel", false);
 
     const isSquadVisibleFinal = await page.evaluate(() => {
         const el = document.getElementById("soldier-panel");
@@ -130,7 +144,8 @@ describe("Mobile Drawers", () => {
       const container = document.getElementById("game-container");
       if (container) container.click();
     });
-    await new Promise(r => setTimeout(r, 1000));
+    await waitForDrawer("right-panel", false);
+    await waitForDrawer("soldier-panel", false);
 
     const isAnyVisible = await page.evaluate(() => {
         const s = document.getElementById("soldier-panel");
@@ -143,10 +158,10 @@ describe("Mobile Drawers", () => {
 
     // 6. should be able to change speed via mobile mission controls
     await clickToggle("#btn-toggle-right");
-    await new Promise(r => setTimeout(r, 1000));
+    await waitForDrawer("right-panel", true);
 
     const speedValue = await page.$eval("#speed-value", el => el.textContent);
-    
+
     await page.evaluate(() => {
       const slider = document.querySelector(".mobile-speed-slider") as HTMLInputElement;
       if (slider) {
@@ -155,7 +170,13 @@ describe("Mobile Drawers", () => {
       }
     });
 
-    await new Promise(r => setTimeout(r, 1000));
+    // Wait for the mobile speed label to reflect the slider change
+    await page.waitForFunction(
+      (oldValue: string | null) =>
+        document.querySelector(".mobile-speed-value")?.textContent !== oldValue,
+      { timeout: 5000 },
+      speedValue,
+    );
     const mobileSpeedValue = await page.$eval(".mobile-speed-value", el => el.textContent);
     expect(mobileSpeedValue).not.toBe(speedValue);
     await page.screenshot({ path: "screenshots/mobile_speed_sync_playing.png" });

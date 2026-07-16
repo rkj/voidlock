@@ -1,21 +1,12 @@
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
-import { getNewPage, closeBrowser } from "../utils/puppeteer";
-import type { Page } from "puppeteer";
+import { describe, it, expect } from "vitest";
+import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
 describe("Verify Auto-Deploy", () => {
-  let page: Page;
-
-  beforeAll(async () => {
-    page = await getNewPage();
-    await page.setViewport({ width: 1280, height: 800 });
-  }, 30000);
-
-  afterAll(async () => {
-    await closeBrowser();
-  });
+  const getPage = usePage({ width: 1280, height: 800 });
 
   it("should auto-deploy soldiers when manual deployment is disabled", async () => {
+    const page = getPage();
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: "load" });
@@ -65,9 +56,15 @@ describe("Verify Auto-Deploy", () => {
         if (btn) btn.click();
     });
 
-    // 5. Wait for game start
+    // 5. Wait for game start: either the sim is running (>= 1s sim time, so an
+    // instant loss would have fired) or the game-over screen appeared.
     console.log("Waiting for mission to settle...");
-    await new Promise(r => setTimeout(r, 2000));
+    await page.waitForFunction(() => {
+        if (document.querySelector(".game-over-title")) return true;
+        const app = (window as any).GameAppInstance;
+        const state = app?.registry?.missionRunner?.getCurrentGameState();
+        return state?.status === "Playing" && state.t >= 1000;
+    }, { timeout: 30000 });
 
     const status = await page.evaluate(() => {
         const gameOverTitle = document.querySelector(".game-over-title");
