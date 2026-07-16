@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Weapon Removal Verification", () => {
   let page: Page;
@@ -40,10 +42,11 @@ describe("Weapon Removal Verification", () => {
     await page.click("[data-focus-id^=\"soldier-slot-\"]");
 
     // Check for the Right Hand slot remove button
-    const removeBtnStatus = await page.evaluate(() => {
+    const rhLabel = enCorporate[I18nKeys.screen.inspector.primary_rh];
+    const removeBtnStatus = await page.evaluate((label) => {
       // Find the slot labeled "Right Hand"
       const slots = Array.from(document.querySelectorAll(".paper-doll-slot"));
-      const rhSlot = slots.find(s => s.querySelector(".slot-title")?.textContent === "Right Hand");
+      const rhSlot = slots.find(s => s.querySelector(".slot-title")?.textContent === label);
       
       if (!rhSlot) return { error: "Right Hand slot not found" };
       
@@ -59,7 +62,7 @@ describe("Weapon Removal Verification", () => {
         isHidden,
         className: removeBtn.className
       };
-    });
+    }, rhLabel);
 
     console.log("Remove Button Status (RH):", removeBtnStatus);
     
@@ -68,10 +71,11 @@ describe("Weapon Removal Verification", () => {
     expect(removeBtnStatus.found === false || removeBtnStatus.isHidden === true).toBe(true);
 
     // Check for the Left Hand slot remove button
-    const removeBtnStatusLH = await page.evaluate(() => {
+    const lhLabel = enCorporate[I18nKeys.screen.inspector.secondary_lh];
+    const removeBtnStatusLH = await page.evaluate((label) => {
       // Find the slot labeled "Left Hand"
       const slots = Array.from(document.querySelectorAll(".paper-doll-slot"));
-      const lhSlot = slots.find(s => s.querySelector(".slot-title")?.textContent === "Left Hand");
+      const lhSlot = slots.find(s => s.querySelector(".slot-title")?.textContent === label);
       
       if (!lhSlot) return { error: "Left Hand slot not found" };
       
@@ -86,7 +90,7 @@ describe("Weapon Removal Verification", () => {
         isHidden,
         className: removeBtn.className
       };
-    });
+    }, lhLabel);
 
     console.log("Remove Button Status (LH):", removeBtnStatusLH);
     expect(removeBtnStatusLH.error).toBeUndefined();
@@ -103,10 +107,11 @@ describe("Weapon Removal Verification", () => {
     await new Promise(r => setTimeout(r, 200));
 
     // Verify that Body slot STILL has a remove button
-    const removeBtnStatusBody = await page.evaluate(() => {
+    const bodyLabel = enCorporate[I18nKeys.screen.inspector.slot_body];
+    const removeBtnStatusBody = await page.evaluate((label) => {
       // Find the slot labeled "Body"
       const slots = Array.from(document.querySelectorAll(".paper-doll-slot"));
-      const bodySlot = slots.find(s => s.querySelector(".slot-title")?.textContent === "Body");
+      const bodySlot = slots.find(s => s.querySelector(".slot-title")?.textContent === label);
       
       if (!bodySlot) return { error: "Body slot not found" };
       
@@ -121,7 +126,7 @@ describe("Weapon Removal Verification", () => {
         isVisible,
         className: removeBtn.className
       };
-    });
+    }, bodyLabel);
 
     console.log("Remove Button Status (Body):", removeBtnStatusBody);
     expect(removeBtnStatusBody.error).toBeUndefined();

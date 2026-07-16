@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Engineering Bay E2E Verification", () => {
   let page: Page;
@@ -46,20 +48,21 @@ describe("Engineering Bay E2E Verification", () => {
     await page.waitForSelector(".tab-button", { timeout: 10000 });
 
     // 3. Verify presence of Engineering tab
-    const hasEngineeringTab = await page.evaluate(() => {
+    const engineeringTabLabel = enCorporate[I18nKeys.hud.shell.system_engineering];
+    const hasEngineeringTab = await page.evaluate((label) => {
       const tabs = Array.from(document.querySelectorAll(".tab-button"));
-      return tabs.some((t) => t.textContent === "Engineering");
-    });
+      return tabs.some((t) => t.textContent === label);
+    }, engineeringTabLabel);
     expect(hasEngineeringTab).toBe(true);
 
     // 4. Click Engineering tab
-    await page.evaluate(() => {
+    await page.evaluate((label) => {
       const tabs = Array.from(document.querySelectorAll(".tab-button"));
       const engTab = tabs.find(
-        (t) => t.textContent === "Engineering",
+        (t) => t.textContent === label,
       ) as HTMLElement;
       engTab.click();
-    });
+    }, engineeringTabLabel);
 
     // 5. Wait for Engineering screen
     await page.waitForSelector("#screen-engineering", { timeout: 5000 });
@@ -70,9 +73,11 @@ describe("Engineering Bay E2E Verification", () => {
         (h) => h.textContent,
       );
     });
+    const archetypesHeader = enCorporate[I18nKeys.screen.engineering.unit_archetypes];
+    const equipmentHeader = enCorporate[I18nKeys.screen.engineering.advanced_equipment];
     expect(
       headers.some(
-        (h) => h?.includes("Archetypes") || h?.includes("Equipment"),
+        (h) => h === archetypesHeader || h === equipmentHeader,
       ),
     ).toBe(true);
 

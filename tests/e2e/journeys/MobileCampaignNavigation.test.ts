@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Mobile Campaign Navigation", () => {
   let page: Page;
@@ -71,30 +73,31 @@ describe("Mobile Campaign Navigation", () => {
       const tabsContainer = await page.$(".shell-tabs");
       expect(tabsContainer).toBeTruthy();
 
-      // Check if "Terminal" tab exists
-      const settingsTab = await page.evaluateHandle(() => {
+      // Check if the settings tab ("Asset Terminal" in en-corporate) exists
+      const settingsTabLabel = enCorporate[I18nKeys.hud.shell.terminal];
+      const settingsTabExists = await page.evaluate((label) => {
           const btns = Array.from(document.querySelectorAll(".tab-button"));
-          return btns.find(b => b.textContent === "Terminal");
-      });
-      expect(settingsTab).toBeTruthy();
+          return btns.some(b => b.textContent === label);
+      }, settingsTabLabel);
+      expect(settingsTabExists).toBe(true);
 
       // Ensure we can click it (scrolling might be needed)
       // If it's off-screen, click might fail or scroll automatically.
       // We want to ensure it's accessible.
-      await page.evaluate(() => {
+      await page.evaluate((label) => {
           const btns = Array.from(document.querySelectorAll(".tab-button"));
-          const btn = btns.find(b => b.textContent === "Terminal") as HTMLElement;
+          const btn = btns.find(b => b.textContent === label) as HTMLElement;
           if (btn) btn.click();
-      });
-      
+      }, settingsTabLabel);
+
       // Verify we switched to Settings tab
-      // The content area should change. 
+      // The content area should change.
       // Or check active class on tab.
-      const isActive = await page.evaluate(() => {
+      const isActive = await page.evaluate((label) => {
           const btns = Array.from(document.querySelectorAll(".tab-button"));
-          const btn = btns.find(b => b.textContent === "Terminal");
+          const btn = btns.find(b => b.textContent === label);
           return btn?.classList.contains("active");
-      });
+      }, settingsTabLabel);
       expect(isActive).toBe(true);
   });
 });

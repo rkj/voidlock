@@ -25,7 +25,7 @@ describe('Screenshot Utility', () => {
     await captureAndCompare(page, testName);
     
     // Verify baseline exists
-    const baselinePath = path.resolve(__dirname, '__baselines__', `${testName}.png`);
+    const baselinePath = path.resolve(__dirname, '..', '__baselines__', `${testName}.png`);
     expect(fs.existsSync(baselinePath)).toBe(true);
 
     // Compare
@@ -36,7 +36,7 @@ describe('Screenshot Utility', () => {
     expect(diff).toBe(0);
     
     // Verify snapshot exists
-    const snapshotPath = path.resolve(__dirname, '__snapshots__', `${testName}.png`);
+    const snapshotPath = path.resolve(__dirname, '..', '__snapshots__', `${testName}.png`);
     expect(fs.existsSync(snapshotPath)).toBe(true);
   });
 });

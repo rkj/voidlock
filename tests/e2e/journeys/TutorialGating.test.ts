@@ -61,7 +61,7 @@ describe("Tutorial Input Gating E2E", () => {
     await page.evaluate(() => {
         const app = (window as any).GameAppInstance;
         const tm = app.registry.tutorialManager;
-        const state = app.registry.gameClient.latestState;
+        const state = app.registry.missionRunner.getCurrentGameState();
         const moveStepIndex = tm.prologueSteps.findIndex((s: any) => s.id === "move");
         if (moveStepIndex !== -1) {
             tm.currentStepIndex = moveStepIndex;

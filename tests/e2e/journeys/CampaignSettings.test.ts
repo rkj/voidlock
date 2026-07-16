@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Campaign Settings Tab E2E Verification", () => {
   let page: Page;
@@ -61,16 +63,17 @@ describe("Campaign Settings Tab E2E Verification", () => {
         (t) => t.textContent,
       );
     });
-    expect(tabs).toContain("Terminal");
+    const settingsTabLabel = enCorporate[I18nKeys.hud.shell.terminal];
+    expect(tabs).toContain(settingsTabLabel);
 
     // 4. Click Settings tab
-    await page.evaluate(() => {
+    await page.evaluate((label) => {
       const tabList = Array.from(document.querySelectorAll(".tab-button"));
       const settingsTab = tabList.find(
-        (t) => t.textContent === "Terminal",
+        (t) => t.textContent === label,
       ) as HTMLElement;
       settingsTab.click();
-    });
+    }, settingsTabLabel);
 
     // 5. Wait for Settings screen
     await page.waitForSelector("#screen-settings", { timeout: 5000 });

@@ -65,6 +65,11 @@ export class CampaignScreen extends BaseScreen {
     this.render();
   }
 
+  // The sector map is a 2D spatial layout: arrow navigation must work on
+  // both axes (Spec 8.3), not just vertically (voidlock-ypujs).
+  protected override getNavigationOrientation(): "vertical" | "horizontal" | "both" {
+    return "both";
+  }
 
 
   private render() {

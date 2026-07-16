@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import { E2E_URL } from "../config";
 import { KnownDevices } from "puppeteer";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Mobile Deployment Flow", () => {
   afterAll(async () => {
@@ -55,9 +57,9 @@ describe("Mobile Deployment Flow", () => {
     await page.waitForSelector("#mobile-action-panel");
     await page.waitForSelector(".deployment-unit-item");
 
-    // Verify units are "Pending"
+    // Verify units are pending ("Authorized" in en-corporate)
     const firstUnitText = await page.$eval(".deployment-unit-item", el => el.textContent);
-    expect(firstUnitText).toContain("Pending");
+    expect(firstUnitText).toContain(enCorporate[I18nKeys.hud.pending]);
 
     // 5. Tap first unit to deploy (Double click required)
     await page.click(".deployment-unit-item", { clickCount: 2 });

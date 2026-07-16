@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Full Keyboard-Only Campaign Walkthrough", () => {
   let page: Page;
@@ -76,17 +78,18 @@ describe("Full Keyboard-Only Campaign Walkthrough", () => {
     // Skip Tutorial Prologue to reach Sector Map
     await page.click("#campaign-skip-prologue");
 
-    // Find "Start Expedition" button (en-standard)
+    // Find the wizard's initialize button ("Finalize Authorization" in en-corporate)
+    const initializeBtnLabel = enCorporate[I18nKeys.screen.campaign.wizard.initialize_btn];
     let foundStart = false;
     for (let i = 0; i < 20; i++) {
       const active = await getActiveElementInfo();
-      if (active?.textContent === "Start Expedition") {
+      if (active?.textContent === initializeBtnLabel) {
         foundStart = true;
         break;
       }
       await pressTab();
     }
-    expect(foundStart, "Failed to find 'Start Expedition' button").toBe(true);
+    expect(foundStart, `Failed to find '${initializeBtnLabel}' button`).toBe(true);
     await pressEnter();
 
     // 3. Select node on Sector Map

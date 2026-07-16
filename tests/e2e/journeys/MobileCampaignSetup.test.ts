@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Mobile Campaign Setup Scrollability", () => {
   let page: Page;
@@ -30,10 +32,12 @@ describe("Mobile Campaign Setup Scrollability", () => {
       path: "tests/e2e/__snapshots__/mobile_campaign_setup_verification.png",
     });
 
-    // 4. Check if the "Initialize Expedition" button is in the viewport (it should be in sticky footer)
-    const isButtonInViewport = await page.evaluate(() => {
+    // 4. Check if the initialize button ("Finalize Authorization" in en-corporate)
+    // is in the viewport (it should be in sticky footer)
+    const initializeBtnLabel = enCorporate[I18nKeys.screen.campaign.wizard.initialize_btn];
+    const isButtonInViewport = await page.evaluate((label) => {
       const buttons = Array.from(document.querySelectorAll("button.primary-button"));
-      const btn = buttons.find(b => b.textContent?.includes("Initialize Expedition"));
+      const btn = buttons.find(b => b.textContent?.includes(label));
       if (!btn) return false;
       
       const rect = btn.getBoundingClientRect();
@@ -43,7 +47,7 @@ describe("Mobile Campaign Setup Scrollability", () => {
         rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
         rect.right <= (window.innerWidth || document.documentElement.clientWidth)
       );
-    });
+    }, initializeBtnLabel);
 
     expect(isButtonInViewport, "Start button should be in viewport (sticky footer)").toBe(true);
 

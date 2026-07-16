@@ -2,6 +2,8 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import { Page } from "puppeteer";
 import { E2E_PORT } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("AdvisorOverlay E2E", () => {
   let page: Page;
@@ -65,7 +67,7 @@ describe("AdvisorOverlay E2E", () => {
     const btnExists = await page.$(".advisor-btn");
     expect(btnExists).not.toBeNull();
     const btnText = await page.$eval(".advisor-btn", el => el.textContent);
-    expect(btnText).toBe("Continue");
+    expect(btnText).toBe(enCorporate[I18nKeys.common.continue]);
 
     // Take screenshot at 1024x768
     await page.screenshot({ path: "screenshots/advisor_blocking_1024x768.png" });

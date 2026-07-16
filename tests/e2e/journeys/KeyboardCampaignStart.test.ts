@@ -2,6 +2,8 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { getNewPage, closeBrowser } from "../utils/puppeteer";
 import type { Page } from "puppeteer";
 import { E2E_URL } from "../config";
+import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enCorporate } from "@src/renderer/i18n/locales/en-corporate";
 
 describe("Keyboard Navigation: Campaign Start Reproduction", () => {
   let page: Page;
@@ -46,12 +48,13 @@ describe("Keyboard Navigation: Campaign Start Reproduction", () => {
     // Difficulty cards have tabIndex=0.
     // The first focusable element should be one of the cards if we press Tab.
 
-    // Let's try to reach "Initialize Expedition" button using Tab.
-    // It's the primary button in the footer.
+    // Let's try to reach the wizard's initialize button using Tab.
+    // It's the primary button in the footer ("Finalize Authorization" in en-corporate).
 
     // We might need to press Tab multiple times.
     // If focus is lost or not working, this will fail.
 
+    const initializeBtnLabel = enCorporate[I18nKeys.screen.campaign.wizard.initialize_btn];
     let found = false;
     for (let i = 0; i < 20; i++) {
       await page.keyboard.press("Tab");
@@ -64,7 +67,7 @@ describe("Keyboard Navigation: Campaign Start Reproduction", () => {
       );
       console.log(`Tab ${i}: <${tagName}> id="${id}" text="${text}"`);
 
-      if (text === "Initialize Expedition") {
+      if (text === initializeBtnLabel) {
         found = true;
         break;
       }
@@ -72,7 +75,7 @@ describe("Keyboard Navigation: Campaign Start Reproduction", () => {
 
     expect(
       found,
-      "Should be able to find 'Initialize Expedition' button using Tab",
+      `Should be able to find '${initializeBtnLabel}' button using Tab`,
     ).toBe(true);
 
     // 4. Press Enter to start campaign

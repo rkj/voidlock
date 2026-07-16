@@ -133,14 +133,10 @@ export class HUDManager {
     missionScreen.appendChild(HUDMobileActionPanel() as Node);
 
     // Attach event listeners
-    document.getElementById("btn-toggle-squad")?.addEventListener("click", () => {
-      const panel = document.getElementById("soldier-panel");
-      if (panel) panel.classList.toggle("active");
-    });
-    document.getElementById("btn-toggle-right")?.addEventListener("click", () => {
-      const panel = document.getElementById("right-panel");
-      if (panel) panel.classList.toggle("active");
-    });
+    // NOTE: #btn-toggle-squad / #btn-toggle-right are handled by the delegated
+    // body-level listener in UIOrchestrator.setupResponsiveDrawers() (ADR 0052).
+    // Do not attach direct listeners here: a second handler would toggle the
+    // .active class twice per click, making the drawers a no-op.
     document.getElementById("btn-pause-toggle")?.addEventListener("click", () => {
       if (this.currentState) this.menuController.handleMenuInput("p", this.currentState);
     });

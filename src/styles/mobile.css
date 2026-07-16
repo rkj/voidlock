@@ -203,6 +203,9 @@
   .campaign-top-bar {
     flex-direction: column !important;
     height: auto !important;
+    /* Base rule clamps to 52px; without this the column+wrap layout wraps
+       children into side columns that overflow the viewport. */
+    max-height: none !important;
     padding: 8px !important;
     gap: 8px !important;
     align-items: stretch !important;
