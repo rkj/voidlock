@@ -84,9 +84,7 @@ describe("Mobile Scrolling Regression Test", () => {
     expect(finalScrollTop).toBeGreaterThan(initialScrollTop);
   });
 
-  // Skip due to touch panning E2E simulation limits; tracked in voidlock-283w9
-  // Skipped: touch-pan assertion never passed on CI viewports — voidlock-h9e8d
-  it.skip("should still allow panning the mission map via touch", async () => {
+  it("should still allow panning the mission map via touch", async () => {
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -145,6 +143,25 @@ describe("Mobile Scrolling Regression Test", () => {
     await page.waitForSelector(".command-menu", {
       visible: true,
       timeout: 10000,
+    });
+
+    // Since voidlock-9kuuq the initial zoom fits the whole map into the
+    // container, so there is nothing to pan yet: zoom in first.
+    await page.evaluate(() => {
+      const app = (window as any).GameAppInstance;
+      const c = document.getElementById("game-container");
+      const rect = c!.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      app.registry.inputOrchestrator.zoomMap(4, cx, cy);
+    });
+    await new Promise((r) => setTimeout(r, 300));
+    // Start panning from a scrolled-in position so both axes can move
+    // in either direction.
+    await page.evaluate(() => {
+      const c = document.getElementById("game-container")!;
+      c.scrollLeft = 50;
+      c.scrollTop = 50;
     });
 
     const initialScroll = await page.evaluate(() => ({

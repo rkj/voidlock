@@ -49,66 +49,42 @@ describe("SquadBuilder Missing Reproduction", () => {
     expect(unitItemsCount).toBeGreaterThan(0);
   });
 
-  // Skip due to flake in E2E campaign start setup; tracked in voidlock-283w9
-  // Skipped: squad-builder container missing in campaign briefing — voidlock-h9e8d
-  it.skip("should verify that .squad-builder-container is present in Campaign Mission Briefing", async () => {
+  it("should show squad management when preparing a campaign mission", async () => {
+    // Re-enabled for voidlock-h9e8d. The old flow expected a separate
+    // "Mission Setup (Briefing)" screen; in the current architecture a
+    // campaign node click goes straight to the Equipment screen, which
+    // hosts the roster/squad management.
     await page.goto(E2E_URL);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    // 1. Start a new campaign
+    // 1. Start a new campaign via the wizard, skipping the prologue.
     await page.waitForSelector("#btn-menu-campaign");
     await page.click("#btn-menu-campaign");
+    await page.waitForSelector(".campaign-setup-wizard .primary-button");
+    await page.click("#campaign-skip-prologue");
+    await page.click(".campaign-setup-wizard .primary-button");
 
-    // 2. Click "New Campaign" or select difficulty if Wizard is shown
-    await new Promise(r => setTimeout(r, 1000)); // Wait for potential screen transition
-    const isWizardShown = await page.evaluate(() => {
-        return document.querySelector(".difficulty-card") !== null;
-    });
-
-    if (isWizardShown) {
-        console.log("Wizard shown, clicking difficulty and start...");
-        await page.evaluate(() => {
-            const card = document.querySelector(".difficulty-card") as HTMLElement;
-            if (card) card.click();
-            const startBtn = document.querySelector('[data-focus-id="btn-start-campaign"]') as HTMLElement;
-            if (startBtn) startBtn.click();
-        });
-    }
-
-    await page.screenshot({
-        path: "tests/e2e/__snapshots__/debug_wizard_after.png",
-    });
-
-    // 3. Select the first node (Start Node)
+    // 2. Select the first accessible node on the sector map.
     await page.waitForSelector(".campaign-node.accessible");
     await page.click(".campaign-node.accessible");
 
-    // 4. Equipment screen should show up. Click "Confirm Squad" to go to Mission Setup
-    await page.waitForSelector("[data-focus-id='btn-back']", { visible: true });
-    await page.click("[data-focus-id='btn-back']");
-
-    // 5. Wait for Mission Setup (Briefing)
-    await page.waitForSelector("#screen-mission-setup");
-    
-    // 6. Check for SquadBuilder
-    const squadBuilderExists = await page.evaluate(() => {
-      return document.querySelector(".squad-builder-container") !== null;
-    });
+    // 3. Equipment screen hosts squad management in campaign flow.
+    await page.waitForSelector("#screen-equipment", { visible: true });
 
     await page.screenshot({
-        path: "tests/e2e/__snapshots__/squad_builder_campaign.png",
-      });
+      path: "tests/e2e/__snapshots__/squad_builder_campaign.png",
+    });
 
-    console.log(`SquadBuilder exists in Campaign: ${squadBuilderExists}`);
-    expect(squadBuilderExists).toBe(true);
+    // 4. Roster soldiers must be rendered (squad-builder context widgets).
+    const soldierWidgetCount = await page.evaluate(() => {
+      return document.querySelectorAll(
+        "#screen-equipment .soldier-widget, #screen-equipment .soldier-item",
+      ).length;
+    });
 
-    const unitItemsCount = await page.evaluate(() => {
-        return document.querySelectorAll(".squad-builder-container .soldier-item").length;
-      });
-  
-      console.log(`Unit items in Campaign SquadBuilder: ${unitItemsCount}`);
-      // In campaign, we should have at least the 4 initial soldiers in roster or squad
-      expect(unitItemsCount).toBeGreaterThan(0);
+    console.log(`Soldier widgets in Campaign equipment: ${soldierWidgetCount}`);
+    // The initial campaign roster has 4 soldiers.
+    expect(soldierWidgetCount).toBeGreaterThan(0);
   });
 });
