@@ -223,6 +223,20 @@ export class CombatManager {
 
     if (prng.next() <= hitChance) {
       target.hp -= stats.damage;
+      // Taking a hit interrupts non-combat channeling (pickup/collect/
+      // extract): a channeling unit is defenseless and would otherwise be
+      // chewed to death mid-channel without ever fighting back
+      // (voidlock-9yy6r). Item use stays uninterruptible so units can
+      // still heal under fire.
+      if (
+        "channeling" in target &&
+        target.channeling &&
+        target.channeling.action !== "UseItem" &&
+        target.hp > 0
+      ) {
+        target.channeling = undefined;
+        target.state = UnitState.Idle;
+      }
       if (target.hp <= 0 && onKilled) {
         onKilled();
       }

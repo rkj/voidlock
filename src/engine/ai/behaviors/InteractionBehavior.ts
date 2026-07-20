@@ -58,6 +58,17 @@ function handleLootInteraction(unit: Unit, state: GameState): BehaviorResult | n
   return { unit: updated, handled: true };
 }
 
+// Channeling is defenseless: never start a non-explicit channel with a live
+// enemy in threat range — fight (or flee) first, channel after
+// (voidlock-9yy6r). Explicit player orders override this.
+function hasThreatNearby(unit: Unit, state: GameState): boolean {
+  return state.enemies.some(
+    (e) =>
+      e.state !== UnitState.Dead &&
+      MathUtils.getDistance(e.pos, unit.pos) < AI.CHANNEL_THREAT_RADIUS,
+  );
+}
+
 function isUnitAtObjectiveTarget(unit: Unit, obj: { targetCell?: { x: number; y: number } }): boolean {
   return !!(
     obj.targetCell &&
@@ -96,6 +107,7 @@ function handleObjectiveInteraction(
     const isUnclaimedOrMine = isObjectiveClaimable(unit, obj.id, hasExplicitPickup, context);
 
     if (!isAtTarget || !isUnclaimedOrMine) continue;
+    if (!hasExplicitPickup && hasThreatNearby(unit, state)) continue;
 
     Logger.info(`InteractionBehavior: Unit ${unit.id} at target for objective ${obj.id}. Starting Pickup/Collect.`);
 
@@ -144,6 +156,11 @@ function handleExtractionInteraction(
      isVipAtExtraction || isExplicitExtract || isLowHP);
 
   if (!shouldExtract) return null;
+  // Autonomous extraction waits until the immediate area is clear; explicit
+  // orders and VIPs extract regardless (voidlock-9yy6r).
+  if (!isExplicitExtract && !isVipAtExtraction && hasThreatNearby(unit, state)) {
+    return null;
+  }
 
   const duration = calcChannelDuration(unit, ITEMS.BASE_EXTRACT_TIME);
   const updated = startChanneling(unit, "Extract", duration);

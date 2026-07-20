@@ -102,6 +102,9 @@ export const GAMEPLAY_CONSTANTS = {
   // AI
   AI: {
     LOW_HP_THRESHOLD: 0.25,
+    // Units refuse to start non-explicit channeling (pickup/collect/extract)
+    // with a live enemy within this range — channeling is defenseless.
+    CHANNEL_THREAT_RADIUS: 3,
     ISOLATION_RADIUS: 5,
     EXPLORATION_CHECK_INTERVAL: 1000,
     EXPLORATION_SWITCH_THRESHOLD: 0.7,
