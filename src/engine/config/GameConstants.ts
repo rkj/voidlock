@@ -1,7 +1,11 @@
 export const GAMEPLAY_CONSTANTS = {
   // Hive Health and Difficulty
   HIVE: {
-    BOSS_HP: 1000,
+    // voidlock-5j5ys: was 1000 — under continuously scaling waves the boss
+    // hive's kill time exceeded what a 4-soldier squad survives (0 boss
+    // wins in ~20 autonomous campaigns). Hives deal no damage themselves;
+    // the fight comes from the waves defending them.
+    BOSS_HP: 700,
     ELITE_HP: 500,
     NORMAL_HP: 500,
     BOSS_DIFFICULTY: 20,
@@ -33,7 +37,11 @@ export const GAMEPLAY_CONSTANTS = {
     BOSS_MULTIPLIER: 3,
     ELITE_MULTIPLIER: 2,
     NORMAL_MULTIPLIER: 1,
-    RECOVER_COUNT_BOSS: 2,
+    // voidlock-5j5ys: was 2 — combined with the hives it stretched boss
+    // missions past what the wave scaling allows a 4-soldier squad to
+    // survive. The hives are the boss mission's core; one recover keeps
+    // the map-sweep texture.
+    RECOVER_COUNT_BOSS: 1,
     RECOVER_COUNT_ELITE: 1,
     OBJECTIVE_COUNT_BOSS: 3,
     OBJECTIVE_COUNT_ELITE: 2,

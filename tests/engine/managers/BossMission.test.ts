@@ -37,7 +37,7 @@ describe("Boss Mission Objectives and Rewards", () => {
     inventory: {},
   };
 
-  it("should generate 3 objectives for a Boss mission (2x Recover, 1x Hive)", () => {
+  it("should generate 2 objectives for a Boss mission (1x Recover, 1x Hive)", () => {
     const engine = new CoreEngine({
       map: mockMap,
       seed: 1,
@@ -59,21 +59,24 @@ describe("Boss Mission Objectives and Rewards", () => {
       nodeType: "Boss"
     });
 
+    // voidlock-5j5ys: boss missions trimmed to 1 recover + the hive, and
+    // the hive's HP reduced — the old load was unwinnable under scaling
+    // waves.
     const state = engine.getState();
-    expect(state.objectives.length).toBe(3);
+    expect(state.objectives.length).toBe(2);
 
     const recoverObjectives = state.objectives.filter(
       (o) => o.kind === "Recover",
     );
     const killObjectives = state.objectives.filter((o) => o.kind === "Kill");
 
-    expect(recoverObjectives.length).toBe(2);
+    expect(recoverObjectives.length).toBe(1);
     expect(killObjectives.length).toBe(1);
     expect(killObjectives[0].targetEnemyId).toBe("boss-hive");
 
     const bossHive = state.enemies.find((e) => e.id === "boss-hive");
     expect(bossHive).toBeDefined();
-    expect(bossHive?.hp).toBe(1000);
+    expect(bossHive?.hp).toBe(700);
   });
 
   it("should reward 3x scrap for Boss objectives and mission completion", () => {
@@ -128,30 +131,20 @@ describe("Boss Mission Objectives and Rewards", () => {
     // Total should be 75 + 225 = 300.
     expect(state.stats.scrapGained).toBe(initialScrap + 300);
 
-    // 3. Complete last Recover objective
-    const lastRecoverObj = state.objectives.filter(
-      (o) => o.kind === "Recover",
-    )[1];
-    engine.getRawState().objectives.find(
-      (o: any) => o.id === lastRecoverObj.id,
-    ).state = "Completed";
-    engine.update(16);
-
-    state = engine.getState();
-    // Total: 300 + 75 = 375.
+    // voidlock-5j5ys: boss missions now carry a single Recover objective,
+    // so both objectives are already complete here.
     // Mission status remains 'Playing' until extraction for Default mission type.
     expect(state.status).toBe("Playing");
-    expect(state.stats.scrapGained).toBe(initialScrap + 375);
 
-    // 4. Extract units to win
+    // 3. Extract units to win
     engine.getRawState().units.forEach((u) => engine.updateUnit(u.id, { state: UnitState.Extracted }));
     engine.update(16);
 
     state = engine.getState();
     // PLUS mission win reward (100 * 3 = 300) since all objectives are now complete.
-    // Total: 375 + 300 = 675
+    // Total: 300 + 300 = 600
     expect(state.status).toBe("Won");
-    expect(state.stats.scrapGained).toBe(initialScrap + 675);
+    expect(state.stats.scrapGained).toBe(initialScrap + 600);
   });
 
   it("should generate 2 objectives for an Elite mission (1x Recover, 1x Hive)", () => {

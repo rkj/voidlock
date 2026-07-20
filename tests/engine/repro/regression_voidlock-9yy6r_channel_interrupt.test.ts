@@ -46,7 +46,7 @@ describe("Regression voidlock-9yy6r: channeling under attack", () => {
       return unit;
     }
 
-    it.each(["Pickup", "Collect", "Extract"] as const)(
+    it.each(["Pickup", "Collect"] as const)(
       "a hit breaks an in-progress %s channel",
       (action) => {
         const unit = landHit(action);
@@ -58,6 +58,16 @@ describe("Regression voidlock-9yy6r: channeling under attack", () => {
 
     it("a hit does NOT break item use (healing under fire stays possible)", () => {
       const unit = landHit("UseItem");
+      expect(unit.hp).toBeLessThan(100);
+      expect(unit.channeling).toBeDefined();
+      expect(unit.state).toBe(UnitState.Channeling);
+    });
+
+    it("a hit does NOT break extraction (escaping under fire stays possible)", () => {
+      // voidlock-5j5ys: interrupting extraction stranded whole squads at
+      // wave-camped extraction points — completing the channel is the
+      // escape.
+      const unit = landHit("Extract");
       expect(unit.hp).toBeLessThan(100);
       expect(unit.channeling).toBeDefined();
       expect(unit.state).toBe(UnitState.Channeling);
