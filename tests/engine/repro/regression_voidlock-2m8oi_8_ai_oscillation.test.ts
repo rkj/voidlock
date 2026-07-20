@@ -205,11 +205,14 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       innateMaxHp: 100,
     });
 
-    // Enemy at (5, 5) triggers Rushing (Priority 2)
+    // Enemy at (9, 9) triggers Rushing (Priority 2)
+    // voidlock-mlv6o: RUSH units now stop at stopDist = attackRange * 0.8 = 8,
+    // so the enemy must be > 8 tiles away (here ~11.3, also out of the 10-tile
+    // firing range) for CombatBehavior to issue a "Rushing" move at all.
     engine.addEnemy({
       id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
-      pos: { x: 5.5, y: 5.5 },
+      pos: { x: 9.5, y: 9.5 },
       hp: 100,
       maxHp: 100,
       state: UnitState.Idle,
@@ -292,11 +295,14 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     let unit = engine.getState().units[0];
     expect(unit.activePlan?.behavior).toBe("Exploring");
 
-    // Spawn enemy in LOS (dist < 10)
+    // Spawn enemy in LOS at the far end of the corridor row.
+    // voidlock-mlv6o: dist must be > stopDist (attackRange 10 * 0.8 = 8) or the
+    // RUSH profile declines to move and no combat plan replaces the Exploring
+    // plan. dist 9 from (0.5,0.5) triggers a "Rushing" move to a firing position.
     engine.addEnemy({
       id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
-      pos: { x: 5.5, y: 0.5 },
+      pos: { x: 9.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
       state: UnitState.Idle,
@@ -607,10 +613,13 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     const unitManager = (engine as any).unitManager;
 
     // 2. Setup an enemy that IS ALREADY tracked as visible to avoid invalidation trigger (hasNewEnemy)
+    // voidlock-mlv6o: enemy moved from (4.5,0.5) to (9.5,0.5) — dist 9 from the
+    // unit is beyond stopDist (attackRange 10 * 0.8 = 8), so the RUSH profile
+    // still issues a "Rushing" move; at dist 4 it now declines to move at all.
     engine.addEnemy({
       id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
-      pos: { x: 4.5, y: 0.5 }, 
+      pos: { x: 9.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
       state: UnitState.Idle,
@@ -622,9 +631,9 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
       difficulty: 1,
     });
     
-    // Mark enemy cell as visible
-    internalState.gridState[4] |= 3;
-    
+    // Mark enemy cell as visible (voidlock-mlv6o: enemy now at x=9)
+    internalState.gridState[9] |= 3;
+
     // Inject into lastVisibleEnemyIds to prevent hasNewEnemy invalidation in next update
     unitManager.lastVisibleEnemyIds = new Set(["e1"]);
     const initialCommittedUntil = engine.getState().units[0].activePlan!.committedUntil;
@@ -812,9 +821,12 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
 
   it("11) Invalidation trigger (all enemies dead) correctly causes combat plan re-evaluation", () => {
     // 1. Setup Unit with ENGAGE policy and an enemy in range
+    // voidlock-mlv6o: unit moved to the west edge so the enemy on the east edge
+    // is 9 tiles away — beyond stopDist (attackRange 10 * 0.8 = 8), which is
+    // required for the RUSH profile to issue a "Rushing" move on a 10x10 map.
     engine.addUnit({
       id: asUnitId("u1"),
-      pos: { x: 5.5, y: 5.5 },
+      pos: { x: 0.5, y: 5.5 },
       hp: 100,
       maxHp: 100,
       state: UnitState.Idle,
@@ -843,7 +855,7 @@ describe("AI Oscillation and Plan Commitment (voidlock-2m8oi.8)", () => {
     engine.addEnemy({
       id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
-      pos: { x: 8.5, y: 5.5 }, // Far enough to trigger Rushing behavior
+      pos: { x: 9.5, y: 5.5 }, // voidlock-mlv6o: dist 9 > stopDist 8, triggers Rushing
       hp: 100,
       maxHp: 100,
       state: UnitState.Idle,

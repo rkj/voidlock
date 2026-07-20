@@ -110,6 +110,11 @@ export const GAMEPLAY_CONSTANTS = {
     EXPLORATION_SWITCH_THRESHOLD: 0.7,
     RUSH_DISTANCE_THRESHOLD: 1.5,
     RETREAT_DISTANCE_FACTOR: 0.8,
+    // Ranged units (attackRange >= MELEE_KITE_MIN_RANGE) step away from
+    // enemies that close within MELEE_KITE_RADIUS instead of brawling —
+    // guns outrange claws (voidlock-mlv6o).
+    MELEE_KITE_RADIUS: 2,
+    MELEE_KITE_MIN_RANGE: 4,
     VIP_FLEE_DISTANCE: 5,
     VIP_FOLLOW_DISTANCE: 2,
     VIP_FLEE_SEARCH_MIN: 2,

@@ -105,8 +105,9 @@ describe("AI Plan Assignment", () => {
       innateMaxHp: 100,
     });
 
-    // Add an enemy far enough to trigger RUSH (dist > 1.5)
-    engine.addEnemy(createEnemy({ x: 5.5, y: 1.5 }));
+    // Add an enemy beyond effective firing range (assault range 10 ->
+    // rush stops at 8 since voidlock-mlv6o), so the rush must move.
+    engine.addEnemy(createEnemy({ x: 12.5, y: 1.5 }));
 
     engine.update(100);
 

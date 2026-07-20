@@ -75,11 +75,14 @@ describe("Regression OCMI: Innate AI Profiles", () => {
       },
     });
 
+    // Enemy beyond the assault pulse rifle's range (10): since
+    // voidlock-mlv6o a rusher inside firing range holds and shoots
+    // instead of closing further.
     // @ts-ignore
     engine.addEnemy({
       id: asEnemyId("enemy-1"),
       type: EnemyType.XenoMite,
-      pos: { x: 5.5, y: 1.5 },
+      pos: { x: 9.5, y: 9.5 },
       hp: 100,
       maxHp: 100,
       damage: 10,
@@ -105,8 +108,11 @@ describe("Regression OCMI: Innate AI Profiles", () => {
     const finalState = engine.getState();
     const finalUnit = finalState.units[0];
 
-    // Should HAVE moved toward enemy
-    expect(finalUnit.pos.x).toBeGreaterThan(unit.pos.x);
+    // Should HAVE moved toward enemy (the path may run along either axis
+    // first, so measure straight-line distance to the threat).
+    const startDist = Math.hypot(9.5 - unit.pos.x, 9.5 - unit.pos.y);
+    const endDist = Math.hypot(9.5 - finalUnit.pos.x, 9.5 - finalUnit.pos.y);
+    expect(endDist).toBeLessThan(startDist);
   });
 
   it("RETREAT (Medic) should move away from enemy while maintaining LOF", () => {

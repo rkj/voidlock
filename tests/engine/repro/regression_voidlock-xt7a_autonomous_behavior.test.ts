@@ -67,12 +67,15 @@ describe("Autonomous RUSH Behavior Regression", () => {
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
     });
 
-    // Add enemy out of range but visible.
+    // Add enemy out of range but visible. The unit's ACTIVE weapon governs
+    // range (scout pistol: 6), so place the enemy beyond it — since
+    // voidlock-mlv6o a rushing unit inside firing range holds and shoots
+    // instead of closing further.
     // @ts-ignore
     engine.addEnemy({
       id: asEnemyId("e1"),
       type: EnemyType.XenoMite,
-      pos: { x: 3.5, y: 0.5 },
+      pos: { x: 9.5, y: 0.5 },
       hp: 100,
       maxHp: 100,
       damage: 10,
@@ -89,10 +92,18 @@ describe("Autonomous RUSH Behavior Regression", () => {
     const state = engine.getState();
     const unit = state.units[0];
 
-    // If CombatBehavior worked, the unit should now have an activeCommand and be moving
-    // Because the unit is in RUSH mode, it attacks while moving, so its visual state is Attacking.
-    expect(unit.activeCommand?.type).toBe(CommandType.MOVE_TO);
-    expect(unit.state).toBe(UnitState.Attacking);
+    // If CombatBehavior worked, the unit advanced toward the enemy. Since
+    // voidlock-mlv6o it rushes to a FIRING position (~80% of weapon range
+    // from the threat) rather than onto the enemy's cell.
     expect(unit.pos.x).toBeGreaterThan(0.5);
+
+    let attacked = false;
+    for (let i = 0; i < 30 && !attacked; i++) {
+      engine.update(100);
+      attacked = engine.getState().units[0].state === UnitState.Attacking;
+    }
+    expect(attacked).toBe(true);
+    const finalUnit = engine.getState().units[0];
+    expect(9.5 - finalUnit.pos.x).toBeGreaterThan(2);
   });
 });

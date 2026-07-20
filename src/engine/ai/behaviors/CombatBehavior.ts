@@ -78,15 +78,46 @@ function moveTowardsTargetCell(
   return { unit, handled: false };
 }
 
-function handleRushProfile(params: ProfileHandlerParams): BehaviorResult | null {
-  const { primaryThreat, dist } = params;
-  if (dist <= AI.RUSH_DISTANCE_THRESHOLD) return null;
-
-  const targetCell = {
+// The cell to advance to when engaging: a firing position at stopDist from
+// the threat along the approach line, NOT the threat's own cell — walking a
+// rifleman to point-blank hands melee enemies a free kill (voidlock-mlv6o).
+// Falls back to the threat's cell when the firing position is unwalkable.
+function firingPositionCell(
+  params: ProfileHandlerParams,
+  stopDist: number,
+): { x: number; y: number } {
+  const { currentUnit, primaryThreat, dist, gameGrid } = params;
+  const len = Math.max(dist, 0.001);
+  const stopPoint = {
+    x: primaryThreat.pos.x + ((currentUnit.pos.x - primaryThreat.pos.x) / len) * stopDist,
+    y: primaryThreat.pos.y + ((currentUnit.pos.y - primaryThreat.pos.y) / len) * stopDist,
+  };
+  const cell = { x: Math.floor(stopPoint.x), y: Math.floor(stopPoint.y) };
+  if (gameGrid.isWalkable(cell.x, cell.y)) return cell;
+  return {
     x: Math.floor(primaryThreat.pos.x),
     y: Math.floor(primaryThreat.pos.y),
   };
-  return moveTowardsTargetCell(params, targetCell, "Rushing");
+}
+
+function effectiveStopDistance(unit: Unit): number {
+  // Melee-armed units (short attackRange) still charge into contact.
+  return Math.max(
+    AI.RUSH_DISTANCE_THRESHOLD,
+    unit.stats.attackRange * AI.RETREAT_DISTANCE_FACTOR,
+  );
+}
+
+function handleRushProfile(params: ProfileHandlerParams): BehaviorResult | null {
+  const { currentUnit, dist } = params;
+  const stopDist = effectiveStopDistance(currentUnit);
+  if (dist <= stopDist) return null;
+
+  return moveTowardsTargetCell(
+    params,
+    firingPositionCell(params, stopDist),
+    "Rushing",
+  );
 }
 
 function handleRetreatProfile(params: ProfileHandlerParams): BehaviorResult | null {
@@ -133,14 +164,14 @@ function handleRetreatProfile(params: ProfileHandlerParams): BehaviorResult | nu
 }
 
 function handleDefaultEngageProfile(params: ProfileHandlerParams): BehaviorResult | null {
-  const { currentUnit, primaryThreat, dist } = params;
+  const { currentUnit, dist } = params;
   if (dist <= currentUnit.stats.attackRange) return null;
 
-  const targetCell = {
-    x: Math.floor(primaryThreat.pos.x),
-    y: Math.floor(primaryThreat.pos.y),
-  };
-  return moveTowardsTargetCell(params, targetCell, "Engaging");
+  return moveTowardsTargetCell(
+    params,
+    firingPositionCell(params, effectiveStopDistance(currentUnit)),
+    "Engaging",
+  );
 }
 
 export class CombatBehavior implements Behavior<BehaviorContext> {
@@ -214,6 +245,18 @@ export class CombatBehavior implements Behavior<BehaviorContext> {
     };
 
     let result: BehaviorResult | null = null;
+
+    // Ranged units open distance from enemies that have closed to melee:
+    // guns outrange claws, so backing off converts a losing brawl into free
+    // shots (voidlock-mlv6o). STAND_GROUND holds position by design (it
+    // returned above), and melee-armed units fight where they stand.
+    if (
+      dist < AI.MELEE_KITE_RADIUS &&
+      currentUnit.stats.attackRange >= AI.MELEE_KITE_MIN_RANGE
+    ) {
+      result = handleRetreatProfile(handlerParams);
+      if (result) return result;
+    }
 
     if (currentUnit.aiProfile === "RUSH") {
       result = handleRushProfile(handlerParams);

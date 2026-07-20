@@ -67,10 +67,16 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
     const oldGoal = unit.activePlan!.goal;
 
     // 2. Spawn an enemy in LOS
+    // voidlock-mlv6o: the assault archetype's effective attackRange is 10
+    // (pulse rifle), so RUSH only issues a move when the threat is > stopDist
+    // (10 * 0.8 = 8) away. Spawn the enemy at the far end of the unit's wall
+    // region (x < 5) so dist > 9 and the re-evaluated combat plan is a real
+    // "Rushing" move rather than a decline. Stationary so distance is stable.
+    const unitPos = unit.pos;
     engine.addEnemy({
       id: asEnemyId("enemy1"),
       type: EnemyType.XenoMite,
-      pos: { x: 2.5, y: 2.5 },
+      pos: { x: 2.5, y: unitPos.y < 10 ? 19.5 : 0.5 },
       hp: 50,
       maxHp: 50,
       state: UnitState.Idle,
@@ -78,7 +84,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
       fireRate: 1000,
       accuracy: 50,
       attackRange: 1,
-      speed: 20,
+      speed: 0,
       difficulty: 1,
     });
 
@@ -93,10 +99,14 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
 
   it("should invalidate Combat plan when all visible enemies die", () => {
     // 1. Spawn enemy to trigger Combat plan
+    // voidlock-mlv6o: at dist < stopDist (assault attackRange 10 * 0.8 = 8) the
+    // RUSH profile declines to move and never forms a combat plan. Place the
+    // enemy far down the unit's wall region (dist ~15 from spawn, out of the
+    // 10-tile firing range) and keep it stationary so "Rushing" fires.
     engine.addEnemy({
         id: asEnemyId("enemy1"),
         type: EnemyType.XenoMite,
-        pos: { x: 2.5, y: 2.5 },
+        pos: { x: 2.5, y: 15.5 },
         hp: 50,
         maxHp: 50,
         state: UnitState.Idle,
@@ -104,7 +114,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
         fireRate: 1000,
         accuracy: 50,
         attackRange: 1,
-        speed: 20,
+        speed: 0,
         difficulty: 1,
       });
 
@@ -131,10 +141,13 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
 
   it("should invalidate plan when HP drops below 25%", () => {
      // 1. Spawn an enemy to provide a threat
+     // voidlock-mlv6o: same geometry as above — the enemy must be > stopDist 8
+     // (here ~15, out of firing range) for RUSH to establish a combat plan;
+     // stationary so the distance stays stable until the HP-drop step.
      engine.addEnemy({
         id: asEnemyId("enemy1"),
         type: EnemyType.XenoMite,
-        pos: { x: 2.5, y: 2.5 },
+        pos: { x: 2.5, y: 15.5 },
         hp: 50,
         maxHp: 50,
         state: UnitState.Idle,
@@ -142,7 +155,7 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
         fireRate: 1000,
         accuracy: 50,
         attackRange: 1,
-        speed: 20,
+        speed: 0,
         difficulty: 1,
       });
 
