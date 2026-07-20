@@ -27,6 +27,24 @@ export interface ExecuteCommandParams {
   director?: IDirector;
 }
 
+// Finite manual actions: once they complete, control returns to the AI
+// (if it was enabled when the order was given). Deliberate holds
+// (STOP, OVERWATCH_POINT, ESCORT_UNIT, EXTRACT) are intentionally absent —
+// they represent a standing order the AI must not override.
+const AUTO_RESUME_COMMAND_TYPES = new Set<CommandType>([
+  CommandType.MOVE_TO,
+  CommandType.OPEN_DOOR,
+  CommandType.LOCK_DOOR,
+  CommandType.PICKUP,
+  CommandType.USE_ITEM,
+]);
+
+// Pure policy changes: they configure the unit and must not seize manual
+// control of it.
+const POLICY_COMMAND_TYPES = new Set<CommandType>([
+  CommandType.SET_ENGAGEMENT,
+]);
+
 export class CommandExecutor {
   private registry: UnitCommandRegistry;
 
@@ -61,14 +79,14 @@ export class CommandExecutor {
     if (
       isManual &&
       cmd.type !== CommandType.EXPLORE &&
-      cmd.type !== CommandType.RESUME_AI
+      cmd.type !== CommandType.RESUME_AI &&
+      !POLICY_COMMAND_TYPES.has(cmd.type)
     ) {
-      // If we are issuing a manual PICKUP or USE_ITEM command while AI is enabled,
-      // we want to resume AI after the action is complete.
-      if (
-        currentUnit.aiEnabled &&
-        (cmd.type === CommandType.PICKUP || cmd.type === CommandType.USE_ITEM)
-      ) {
+      // Finite manual actions hand control back to the AI once they finish
+      // (via a queued RESUME_AI). Without this, a single manual order left
+      // the unit permanently non-autonomous: it would stand on objectives
+      // without collecting them and never auto-extract (voidlock-z943w).
+      if (currentUnit.aiEnabled && AUTO_RESUME_COMMAND_TYPES.has(cmd.type)) {
         currentUnit.commandQueue = currentUnit.commandQueue.concat({
           type: CommandType.RESUME_AI,
           unitIds: [currentUnit.id],

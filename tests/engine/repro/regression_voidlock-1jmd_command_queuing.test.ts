@@ -11,6 +11,12 @@ import {
 } from "@src/shared/types";
 import { asWorldPos } from "@src/shared/types/geometry";
 
+// Since voidlock-z943w, finite manual commands append a RESUME_AI
+// bookkeeping entry to the queue so the AI regains control after the
+// order completes. Player-visible queue assertions ignore those entries.
+const playerQueue = (unit: { commandQueue: { type: CommandType }[] }) =>
+  unit.commandQueue.filter((c) => c.type !== CommandType.RESUME_AI);
+
 describe("Regression 1jmd: Command Queuing", () => {
   let engine: CoreEngine;
   const mockMap: MapDefinition = {
@@ -58,8 +64,8 @@ describe("Regression 1jmd: Command Queuing", () => {
     });
 
     const updatedUnit = engine.getState().units[0];
-    expect(updatedUnit.commandQueue.length).toBe(1);
-    expect((updatedUnit.commandQueue[0] as MoveCommand).target).toEqual({
+    expect(playerQueue(updatedUnit).length).toBe(1);
+    expect((playerQueue(updatedUnit)[0] as MoveCommand).target).toEqual({
       x: 1,
       y: 1,
     });
@@ -82,7 +88,7 @@ describe("Regression 1jmd: Command Queuing", () => {
       queue: true,
     });
 
-    expect(engine.getState().units[0].commandQueue.length).toBe(1);
+    expect(playerQueue(engine.getState().units[0]).length).toBe(1);
 
     // 2. Issue third command with queue: false
     engine.applyCommand({
@@ -120,7 +126,7 @@ describe("Regression 1jmd: Command Queuing", () => {
       queue: true,
     });
 
-    expect(engine.getState().units[0].commandQueue.length).toBe(1);
+    expect(playerQueue(engine.getState().units[0]).length).toBe(1);
 
     // 3. Update engine until both commands should be finished
     // Unit starts at 1.5, 1.5.
