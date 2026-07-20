@@ -10,6 +10,7 @@ import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import { SPEED_NORMALIZATION_CONST, ITEMS, AI } from "@src/engine/config/GameConstants";
 import { Logger } from "@src/shared/Logger";
 import type { GameGrid } from "@src/engine/GameGrid";
+import { allObjectivesReady } from "./BehaviorUtils";
 
 function calcChannelDuration(unit: Unit, baseTime: number): number {
   return baseTime * (SPEED_NORMALIZATION_CONST / unit.stats.speed);
@@ -133,13 +134,7 @@ function handleExtractionInteraction(
   if (!state.map.extraction) return null;
 
   const ext = state.map.extraction;
-  const allObjectivesReady = state.objectives
-    .filter((o) => o.kind !== "Escort")
-    .every((o) => {
-      if (o.state === "Completed") return true;
-      if (o.kind === "Recover") return state.units.some((u) => u.carriedObjectiveId === o.id);
-      return false;
-    });
+  const objectivesReady = allObjectivesReady(state);
 
   const isAtExtraction = MathUtils.sameCellPosition(unit.pos, ext);
   const isVipAtExtraction = unit.archetypeId === "vip" && isAtExtraction;
@@ -152,7 +147,7 @@ function handleExtractionInteraction(
 
   const shouldExtract =
     isAtExtraction &&
-    ((allObjectivesReady && (isMapDiscovered || !unit.aiEnabled)) ||
+    ((objectivesReady && (isMapDiscovered || !unit.aiEnabled)) ||
      isVipAtExtraction || isExplicitExtract || isLowHP);
 
   if (!shouldExtract) return null;

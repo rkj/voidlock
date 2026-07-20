@@ -23,6 +23,7 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import { Logger } from "@src/shared/Logger";
 import type { GameGrid } from "@src/engine/GameGrid";
+import { allObjectivesReady } from "./BehaviorUtils";
 
 type ObjContext = BehaviorContext & ObjectiveContext;
 
@@ -133,8 +134,18 @@ function handleLootCollection(ctx: ActionContext): boolean {
     const claimer = context.claimedObjectives.get(item.id);
     return !claimer || claimer === unit.id;
   });
+  // Objectives already carried stay Pending until delivery — they must not
+  // be re-collected (the carrier itself would loop on its own cargo and
+  // never move on, voidlock-sfdxw).
+  const carriedIds = new Set(
+    state.units
+      .filter((u) => u.state !== UnitState.Dead)
+      .map((u) => u.carriedObjectiveId)
+      .filter((id): id is string => !!id),
+  );
   const visibleObjectives = visibleItemsFromGrid.filter((item) => {
     if (item.type !== "objective") return false;
+    if (carriedIds.has(item.id)) return false;
     const claimer = context.claimedObjectives.get(item.id);
     return !claimer || claimer === unit.id;
   });
@@ -205,6 +216,12 @@ function handleObjectivePursuit(ctx: ActionContext): boolean {
     const assignedUnitId = context.itemAssignments.get(o.id);
     const claimer = context.claimedObjectives.get(o.id);
     if (o.state !== "Pending") return false;
+    // A carried objective stays Pending until delivery — pursuing it again
+    // (including by its own carrier standing on the pickup cell) loops the
+    // AI forever and blocks extraction (voidlock-sfdxw).
+    if (state.units.some((u) => u.state !== UnitState.Dead && u.carriedObjectiveId === o.id)) {
+      return false;
+    }
     if (claimer && claimer !== unit.id) return false;
     if (!o.visible) return false;
     if (assignedUnitId && assignedUnitId !== unit.id) return false;
@@ -302,12 +319,17 @@ function handleObjectivePickupAtTarget(ctx: ActionContext, obj: Objective): bool
 function handleExtraction(ctx: ActionContext): boolean {
   const { unit, state, context } = ctx;
 
-  const objectivesComplete =
-    state.objectives && state.objectives.length > 0 &&
-    state.objectives.every((o) => o.state !== "Pending");
-  const isMapFullyDiscovered = context.isMapFullyDiscovered;
+  // Auto-extraction only once every objective is completed or carried:
+  // otherwise carriers (and idle units on fully-discovered maps) beeline
+  // to extraction alone, die en route and drop their objectives
+  // (voidlock-sfdxw). When everything is secured the whole squad routes
+  // to extraction at the same time. Maps without objectives keep the old
+  // rule: explore everything, then leave.
+  const hasObjectives = (state.objectives ?? []).length > 0;
+  const objectivesReady = hasObjectives
+    ? allObjectivesReady(state)
+    : context.isMapFullyDiscovered;
 
-  if (!objectivesComplete && !isMapFullyDiscovered) return false;
   if (!state.map.extraction) return false;
 
   const ext = state.map.extraction;
@@ -320,8 +342,10 @@ function handleExtraction(ctx: ActionContext): boolean {
     return true;
   }
 
-  const shouldAutoExtract = isMapFullyDiscovered || objectivesComplete;
-  if (!shouldAutoExtract && unit.aiEnabled) return false;
+  // aiEnabled === false means the unit is under a deliberate manual hold at
+  // the extraction cell (e.g. an explicit EXTRACT order) — only then may it
+  // leave before every objective is secured.
+  if (!objectivesReady && unit.aiEnabled !== false) return false;
 
   const updated = { ...unit, explorationTarget: undefined };
   Logger.debug(`ObjectiveBehavior: unit ${unit.id} extracting`);

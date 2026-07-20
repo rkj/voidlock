@@ -16,6 +16,25 @@ export function calculateTravelTimeMs(unit: Unit, distance: number): number {
   return (distance * 1000 * SPEED_NORMALIZATION_CONST) / unit.stats.speed;
 }
 
+/**
+ * True when every non-Escort objective is either completed or being carried
+ * by a living unit — i.e. nothing is left to do on the map and the squad can
+ * head to extraction together.
+ */
+export function allObjectivesReady(state: GameState): boolean {
+  return (state.objectives ?? [])
+    .filter((o) => o.kind !== "Escort")
+    .every((o) => {
+      if (o.state === "Completed") return true;
+      if (o.kind === "Recover") {
+        return state.units.some(
+          (u) => u.state !== UnitState.Dead && u.carriedObjectiveId === o.id,
+        );
+      }
+      return false;
+    });
+}
+
 export function isMapFullyDiscovered(
   state: GameState,
   totalFloorCells: number,

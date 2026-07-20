@@ -50,7 +50,8 @@ describe("Artifact Burden Regression", () => {
     engine.update(8000);
 
     updatedUnit = engine.getState().units[0];
-    expect(updatedUnit.state).toBe(UnitState.Idle);
+    // Since voidlock-sfdxw the carrier heads for extraction as soon as all
+    // objectives are secured, so it may already be Moving here.
     expect(updatedUnit.carriedObjectiveId).toBe("artifact-0");
 
     // Check stats
@@ -81,7 +82,9 @@ describe("Artifact Burden Regression", () => {
     expect(unit.carriedObjectiveId).toBe("artifact-0");
     expect(unit.stats.speed).toBe(initialSpeed - 10);
 
-    // Kill unit
+    // Kill unit (it may already be en route to extraction since
+    // voidlock-sfdxw — the drop lands wherever it dies).
+    const deathCell = { x: Math.floor(unit.pos.x), y: Math.floor(unit.pos.y) };
     unit.hp = 0;
     engine.update(100);
 
@@ -91,7 +94,7 @@ describe("Artifact Burden Regression", () => {
 
     const obj = engine.getState().objectives.find((o) => o.id === "artifact-0");
     expect(obj?.state).toBe("Pending");
-    expect(obj?.targetCell).toEqual({ x: 2, y: 2 });
+    expect(obj?.targetCell).toEqual(deathCell);
   });
 
   it("should win ExtractArtifacts mission only if artifact is extracted", () => {
@@ -113,8 +116,14 @@ describe("Artifact Burden Regression", () => {
     unit = engine.getRawState().units[0];
     expect(unit.carriedObjectiveId).toBe("artifact-0");
 
-    // Teleport to extraction
+    // Teleport to extraction. The carrier is already delivering (Moving,
+    // since voidlock-sfdxw), so clear the in-flight movement to simulate a
+    // clean arrival rather than leaving a stale path.
     unit.pos = { x: 9.5, y: 9.5 };
+    unit.path = undefined;
+    unit.targetPos = undefined;
+    unit.state = UnitState.Idle;
+    unit.activeCommand = undefined;
     engine.update(100);
     engine.update(16000); // Increased from 8000 to account for artifact speed penalty (duration = 15000ms)
 
