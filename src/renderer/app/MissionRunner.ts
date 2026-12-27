@@ -194,9 +194,14 @@ export class MissionRunner {
     });
   }
 
-  /** A Simulation campaign gives back everyone a failed mission lost. */
+  /**
+   * A Simulation campaign gives back everyone a failed mission lost, and a
+   * failed prologue never counts.
+   */
   private abortKeepsSquad(): boolean {
-    if (!this.deps.missionSetupManager.currentCampaignNode) return false;
+    const node = this.deps.missionSetupManager.currentCampaignNode;
+    if (!node) return false;
+    if (node.missionType === MissionType.Prologue) return true;
     const rules = this.deps.campaignManager.getState()?.rules;
     return rules?.deathRule === "Simulation" && rules.difficulty !== "Ironman";
   }
@@ -232,8 +237,19 @@ export class MissionRunner {
     // Clear tactical session state (ADR 0004)
     this.deps.gameClient.clearMissionData();
 
+    // The prologue is the tutorial: losing it means playing it again, so it
+    // leaves no trace in the campaign (voidlock-6arpg).
+    const lostPrologue =
+      report.result !== "Won" &&
+      this.deps.missionSetupManager.currentCampaignNode?.missionType ===
+        MissionType.Prologue;
+    if (lostPrologue) {
+      report.scrapGained = 0;
+      report.intelGained = 0;
+    }
+
     // Update campaign state via manager
-    if (report.nodeId !== "custom") {
+    if (report.nodeId !== "custom" && !lostPrologue) {
       const outcome = this.deps.campaignManager.processMissionResult(report);
 
       // A retried mission changes nothing: nobody is lost (voidlock-crz6t) and
