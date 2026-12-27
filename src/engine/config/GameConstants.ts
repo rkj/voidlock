@@ -138,6 +138,18 @@ export const GAMEPLAY_CONSTANTS = {
   },
 
   // Movement
+  // Behaviour of the newer enemies (docs/spec/enemies.md)
+  LURKER: {
+    /** How close a soldier in sight must come to be pounced on. */
+    SPRING_RANGE: 4,
+    /** A target farther than this has escaped. */
+    ESCAPE_RANGE: 7,
+    MAX_WAIT_MS: 8000,
+    PURSUIT_COMMIT_MS: 2000,
+    LOST_SIGHT_MS: 2000,
+    /** How far, in steps, an ambush cell may be. */
+    SEARCH_STEPS: 12,
+  },
   MOVEMENT: {
     CENTER_OFFSET: 0.5,
     ARRIVAL_THRESHOLD: 0.05,
@@ -153,6 +165,7 @@ export const DIRECTOR = GAMEPLAY_CONSTANTS.DIRECTOR;
 export const ITEMS = GAMEPLAY_CONSTANTS.ITEMS;
 export const COMBAT = GAMEPLAY_CONSTANTS.COMBAT;
 export const MOVEMENT = GAMEPLAY_CONSTANTS.MOVEMENT;
+export const LURKER = GAMEPLAY_CONSTANTS.LURKER;
 export const MISSION_SCALING = GAMEPLAY_CONSTANTS.MISSION_SCALING;
 export const AI = GAMEPLAY_CONSTANTS.AI;
 export const MIN_UNIT_SPEED = GAMEPLAY_CONSTANTS.ENGINE.MIN_UNIT_SPEED;

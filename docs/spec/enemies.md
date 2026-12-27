@@ -2,14 +2,38 @@
 
 ## 1. Enemy Archetypes
 
-Enemies are defined by their stats and their **Point Value**, which the Director uses for wave budgeting.
+The values below are the ones in `EnemyArchetypeLibrary` (`src/content/libraries.ts`), which is the source of truth.
 
-| Type | Name | Points | HP | Speed | Damage | Accuracy | Range |
-| :----- | :--------------- | :----- | :-- | :---- | :----- | :------- | :----------- |
-| Easy | Xeno-Mite | 1 | 10 | 35 | 5 | 80% | 1.0 (Melee) |
-| Medium | Warrior-Drone | 2 | 25 | 25 | 15 | 85% | 1.0 (Melee) |
-| Ranged | Spitter-Acid | 3 | 20 | 25 | 10 | 70% | 8.0 (Ranged) |
-| Hard | Praetorian-Guard | 5 | 100 | 15 | 40 | 90% | 1.5 (Melee) |
+**Cost** is what the Director pays for the enemy out of its wave budget. It is also the enemy's `difficulty`: killing one of difficulty 2 earns the elite scrap reward, and of 3 or more the boss reward.
+
+### 1.1 Spawned by the Director
+
+| Type             | Cost | HP  | Speed | Damage | Interval (ms) | Accuracy | Range | AI     | From threat |
+| :--------------- | :--- | :-- | :---- | :----- | :------------ | :------- | :---- | :----- | :---------- |
+| Xeno-Mite        | 1    | 50  | 30    | 15     | 400           | 50       | 1     | Melee  | 0           |
+| Warrior-Drone    | 2    | 100 | 24    | 35     | 800           | 75       | 1     | Melee  | 30          |
+| Spitter-Acid     | 2    | 120 | 28    | 30     | 1200          | 90       | 6     | Ranged | 30          |
+| Praetorian-Guard | 3    | 600 | 18    | 80     | 1500          | 85       | 1     | Melee  | 30          |
+| Swarm Melee      | 1    | 50  | 30    | 15     | 800           | 50       | 1     | Melee  | 60          |
+
+### 1.2 Newer enemies
+
+These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_ROSTER`, which is **empty** for now. Listed, they share the wave budget with the types above: nothing is added on top of it. Each has a first campaign rank (zero-based), a first threat level and a cap on how many may be alive (`EnemyIntroductionRules`). None of them appears in the prologue.
+
+| Type   | Cost | HP | Speed | Damage | Interval (ms) | Accuracy | Range | From rank | From threat | Max alive |
+| :----- | :--- | :- | :---- | :----- | :------------ | :------- | :---- | :-------- | :---------- | :-------- |
+| Lurker | 2    | 70 | 36    | 25     | 900           | 75       | 1     | 2         | 30          | 1         |
+
+### 1.3 Placed by missions, or not spawned
+
+| Type        | HP                  | Speed | Damage | Interval (ms) | Accuracy | Range | Use                                                              |
+| :---------- | :------------------ | :---- | :----- | :------------ | :------- | :---- | :--------------------------------------------------------------- |
+| Hive        | 500 Elite, 700 Boss | 0     | 0      | -             | -        | 0     | Mission target. HP and difficulty (15, 20) come from the mission. |
+| Tutorial    | 20                  | 20    | 5      | 1000          | 30       | 1     | The one enemy of the prologue.                                   |
+| Boss        | 800                 | 20    | 60     | 1000          | 80       | 1     | Defined, not spawned.                                            |
+| Alien Scout | 60                  | 32    | 10     | 500           | 70       | 4     | Defined ranged type, not spawned.                                |
+| Grunt       | 80                  | 20    | 15     | 800           | 60       | 5     | Defined ranged type, not spawned.                                |
+| Melee       | 75                  | 26    | 20     | 600           | 65       | 1     | Defined melee type, not spawned.                                 |
 
 ## 2. Properties & Logic
 
@@ -18,17 +42,37 @@ Enemies are defined by their stats and their **Point Value**, which the Director
 - `hp`: Total health. If reduced to 0, the enemy is destroyed.
 - `speed`: Determines movement rate. Uses the same formula as soldiers: `Speed / 30` tiles per second.
 - `damage`: The amount of health deducted from a soldier upon a successful hit.
+- `interval`: Time between attacks before speed is applied. The engine uses `interval * 30 / speed`, so a fast enemy attacks more often than its listed interval and a slow one less often.
 - `accuracy`: The base hit chance at effective range. Applied to both Melee and Ranged.
-- `range`: The effective range ($R$) used in the Hit Chance formula.
+- `range`: The effective range ($R$) used in the Hit Chance formula. An enemy can attack up to half a tile beyond it.
 
 **2.2 Movement & Roaming:**
 
 - Enemies roam autonomously when no targets are in Line of Sight (LOS).
-- They prioritize moving between rooms and undiscovered map areas.
-- **Vents:** Active spawns during a mission MUST emerge from designated SpawnPoints (Vents).
+- Active spawns during a mission emerge from the map's spawn points (vents).
+- An enemy standing in either cell of a door opens it, unless it is locked.
 
 **2.3 Combat Logic:**
 
-- **Aggro:** When a soldier enters LOS, the enemy switches to an Attack state.
-- **Pathfinding:** Melee units pathfind directly to the closest soldier.
-- **Kiting (Spitters):** Ranged units attempt to stay at their maximum weapon range. They will retreat if a soldier gets too close.
+- **Aggro:** A soldier in line of sight is noticed within 10 tiles (melee) or 12 (ranged), and the enemy keeps to that target for at least a second.
+- **Pathfinding:** Melee enemies path directly to their target.
+- **Kiting (Spitters):** Ranged enemies hold at one tile inside their range and back away from a soldier closer than 3. A cornered one stands and fights.
+- **Targets:** An enemy attacks a soldier sharing its cell first, then the first one in range that it has a line of fire to.
+
+## 3. Director
+
+- A wave spawns every 10 s, which also raises the threat by 10.
+- The wave budget equals the turn number (1 point at threat 10, 2 at 20, and so on), and a wave holds at most 5 enemies.
+- Each spawn is drawn at random from the types that the threat level allows and the remaining budget affords. Below threat 30 only Mites spawn.
+
+## 4. Behaviour of the newer enemies
+
+All of their state is on the enemy itself, so it travels with snapshots to the client and into replays.
+
+### 4.1 Lurker (`enemy.ambush`)
+
+- **Lying in wait:** It picks a cell one step back from a shut door, on the side it can reach without opening that door, or failing that a corner: one of the three nearest, chosen by the engine PRNG. Two Lurkers never pick the same cell. A waiting Lurker does not open doors.
+- It waits up to 8 s, then moves to another cell.
+- **Springing:** A soldier in line of sight within 4 tiles starts a pursuit, which lasts at least 2 s.
+- **Giving up:** After that, when the target is farther than 7 tiles or has been out of sight for 2 s, it returns to its ambush cell, or to another if that one is taken.
+- **Counters:** Advance under overwatch, look through a door from range before entering, and stay together.

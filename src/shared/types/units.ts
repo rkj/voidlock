@@ -134,9 +134,25 @@ export enum EnemyType {
   Grunt = "grunt",
   Melee = "melee",
   Tutorial = "tutorial",
+  Lurker = "lurker",
 }
 
 export { EnemyArchetypeLibrary } from "@src/content/libraries";
+
+/**
+ * A Lurker's hunt. It seeks an ambush cell, waits there, pursues what comes
+ * close and returns. All of it travels with snapshots.
+ */
+export type AmbushState = {
+  phase: "Seeking" | "Waiting" | "Pursuing" | "Returning";
+  /** The reserved waiting cell. */
+  cell: Vector2;
+  /** Game time the phase began. */
+  since: number;
+  targetId?: UnitId;
+  lastSeenAt?: number;
+  lastSeenCell?: Vector2;
+};
 
 export type Enemy = Entity & {
   id: EnemyId;
@@ -156,6 +172,7 @@ export type Enemy = Entity & {
   targetLockUntil?: number;
   isTargeted?: boolean;
   targetIndex?: number;
+  ambush?: AmbushState;
 };
 
 export type SquadSoldierConfig = EquipmentState & {

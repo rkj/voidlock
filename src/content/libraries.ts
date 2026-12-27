@@ -180,6 +180,16 @@ const rawEnemyArchetypeLibrary = {
     speed: 0,
     ai: "Melee" as const,
   },
+  [EnemyType.Lurker]: {
+    type: EnemyType.Lurker,
+    hp: 70,
+    damage: 25,
+    fireRate: 900,
+    accuracy: 75,
+    attackRange: 1,
+    speed: 36,
+    ai: "Ambush" as const,
+  },
   // Added 4 missing entries
   [EnemyType.Boss]: {
     type: EnemyType.Boss,
@@ -505,8 +515,32 @@ export const EnemyArchetypeLibrary = rawEnemyArchetypeLibrary as {
     accuracy: number;
     attackRange: number;
     speed: number;
-    ai: "Melee" | "Ranged";
+    ai: "Melee" | "Ranged" | "Ambush";
   };
 };
+/**
+ * When the Director may bring in one of the newer enemies: its wave cost (also
+ * its difficulty), the first campaign rank (zero-based) and threat level it
+ * appears at, and how many may be alive at once.
+ */
+export type EnemyIntroductionRule = {
+  cost: number;
+  minRank: number;
+  minThreat: number;
+  maxAlive: number;
+};
+
+export const EnemyIntroductionRules: {
+  [type: string]: EnemyIntroductionRule | undefined;
+} = {
+  [EnemyType.Lurker]: { cost: 2, minRank: 2, minThreat: 30, maxAlive: 1 },
+};
+
+/**
+ * The newer enemies the Director spawns. Empty until the balance baseline for
+ * the original roster is measured; add a type here to enable it.
+ */
+export const DIRECTOR_EXPANSION_ROSTER: readonly EnemyType[] = [];
+
 export const ItemLibrary = rawItemLibrary as { [id: string]: Item };
 export const WeaponLibrary = rawWeaponLibrary as { [id: string]: Weapon };

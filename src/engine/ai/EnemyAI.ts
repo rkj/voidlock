@@ -1,4 +1,4 @@
-import type { GameState, Enemy, Unit, Grid } from "@src/shared/types";
+import type { GameState, Enemy, Unit, Grid, Door } from "@src/shared/types";
 import { UnitState } from "@src/shared/types";
 import type { Pathfinder } from "@src/engine/Pathfinder";
 import type { PRNG } from "@src/shared/PRNG";
@@ -13,6 +13,7 @@ export interface ThinkParams {
   pathfinder: Pathfinder;
   los: LineOfSight;
   prng: PRNG;
+  doors?: Map<string, Door>;
 }
 
 export interface IEnemyAI {
@@ -135,8 +136,8 @@ export abstract class BaseEnemyAI implements IEnemyAI {
 }
 
 export class SwarmMeleeAI extends BaseEnemyAI {
-  constructor() {
-    super(10, 12);
+  constructor(detectRange = 10, stickyRange = 12) {
+    super(detectRange, stickyRange);
   }
 
   protected handleEngage(

@@ -40,11 +40,14 @@ import type {
 } from "@src/shared/types";
 import {
   CommandType,
+  EnemyType,
   MapGeneratorType,
   MissionType,
   UnitState,
 } from "@src/shared/types";
-import { asItemId, asLootId } from "@src/shared/types/ids";
+import { createEnemy } from "@src/engine/createEnemy";
+import { EnemyIntroductionRules } from "@src/content/libraries";
+import { asEnemyId, asItemId, asLootId } from "@src/shared/types/ids";
 import { cellCenter } from "@src/shared/types/geometry";
 import prologueMap from "@src/content/maps/prologue.json";
 import { MapDefinitionSchema } from "@src/shared/schemas/map";
@@ -108,6 +111,8 @@ export interface AuditCase {
   seed: number;
   /** "ai": only START_MISSION. "orders": also seeded random player orders. */
   player: PlayerKind;
+  /** An enemy type the audit adds by hand, whether or not the Director would. */
+  force?: EnemyType;
 }
 
 export interface Violation {
@@ -127,6 +132,14 @@ export interface CaseResult {
   ticks: number;
   casualties: number;
   violations: Violation[];
+  forced?: ForcedTally;
+}
+
+/** What the force-spawned type got up to, so a quiet run is not mistaken. */
+export interface ForcedTally {
+  spawned: number;
+  /** Ambushes sprung, shots aimed or heals started. */
+  actions: number;
 }
 
 export interface AuditSummary {
@@ -138,10 +151,12 @@ export interface AuditSummary {
   casesAffected: Record<string, number>;
   winRate: Record<string, { cases: number; wins: number }>;
   violations: Violation[];
+  forced?: ForcedTally;
 }
 
 export function formatCase(c: AuditCase): string {
-  return `mission=${c.mission},node=${c.node},gen=${c.generator},size=${c.size},squad=${c.squad},seed=${c.seed},player=${c.player}`;
+  const force = c.force ? `,force=${c.force}` : "";
+  return `mission=${c.mission},node=${c.node},gen=${c.generator},size=${c.size},squad=${c.squad},seed=${c.seed},player=${c.player}${force}`;
 }
 
 export function parseCase(text: string): AuditCase {
@@ -174,6 +189,9 @@ export function parseCase(text: string): AuditCase {
     squad: int("squad"),
     seed: int("seed"),
     player: pick("player", ["ai", "orders"] as const),
+    ...(fields.has("force")
+      ? { force: pick("force", Object.values(EnemyType)) }
+      : {}),
   };
 }
 
@@ -994,6 +1012,54 @@ class Monitor {
   }
 }
 
+const FORCE_INTERVAL_MS = 10_000;
+
+/** Puts one more of a type at a vent every few seconds, up to a few alive. */
+class ForcedSpawner {
+  private nextAt = 0;
+  private count = 0;
+  private acted = new Set<string>();
+
+  constructor(
+    private type: EnemyType,
+    private map: MapDefinition,
+  ) {}
+
+  public step(engine: CoreEngine): void {
+    const state = engine.getRawState();
+    for (const e of state.enemies) {
+      if (e.type !== this.type) continue;
+      if (e.ambush?.phase === "Pursuing") {
+        this.acted.add(`${e.id}:${e.ambush.since}`);
+      }
+    }
+
+    const vents = this.map.spawnPoints ?? [];
+    if (state.t < this.nextAt || vents.length === 0) return;
+    this.nextAt += FORCE_INTERVAL_MS;
+    const rule = EnemyIntroductionRules[this.type];
+    // Two alive, so that each also meets another of its kind
+    const alive = state.enemies.filter((e) => e.type === this.type).length;
+    if (alive >= 2) return;
+
+    const vent = vents[this.count % vents.length];
+    const jitter = MathUtils.getDeterministicJitter(this.count);
+    engine.addEnemy(
+      createEnemy({
+        id: asEnemyId(`forced-${this.count++}`),
+        type: this.type,
+        pos: { x: vent.pos.x + 0.5 + jitter.x, y: vent.pos.y + 0.5 + jitter.y },
+        jitter,
+        difficulty: rule?.cost ?? 1,
+      }),
+    );
+  }
+
+  public tally(): ForcedTally {
+    return { spawned: this.count, actions: this.acted.size };
+  }
+}
+
 export interface RunCaseOptions {
   maxSimMs?: number;
 }
@@ -1040,6 +1106,12 @@ export function runCase(c: AuditCase, options: RunCaseOptions = {}): CaseResult 
     engineError = args[0] ?? message;
   };
 
+  // The prologue is authored and never gets the newer types
+  const forced =
+    c.force && c.mission !== MissionType.Prologue
+      ? new ForcedSpawner(c.force, map)
+      : null;
+
   let ticks = 0;
   try {
     engine.applyCommand({ type: CommandType.START_MISSION });
@@ -1051,6 +1123,7 @@ export function runCase(c: AuditCase, options: RunCaseOptions = {}): CaseResult 
           ? prologueOrders(engine.getRawState())
           : (player?.orders(engine.getRawState()) ?? []);
       for (const cmd of orders) engine.applyCommand(cmd);
+      forced?.step(engine);
       engine.update(TICK_MS);
       ticks++;
       if (ticks % SAMPLE_TICKS === 0) {
@@ -1095,6 +1168,7 @@ export function runCase(c: AuditCase, options: RunCaseOptions = {}): CaseResult 
     ticks,
     casualties: state.units.filter((u) => u.state === UnitState.Dead).length,
     violations: monitor.violations,
+    ...(forced ? { forced: forced.tally() } : {}),
   };
 }
 
@@ -1212,6 +1286,14 @@ export function summarize(results: CaseResult[]): AuditSummary {
     casesAffected: sorted(casesAffected),
     winRate,
     violations,
+    ...(results.some((r) => r.forced)
+      ? {
+          forced: {
+            spawned: results.reduce((n, r) => n + (r.forced?.spawned ?? 0), 0),
+            actions: results.reduce((n, r) => n + (r.forced?.actions ?? 0), 0),
+          },
+        }
+      : {}),
   };
 }
 
@@ -1235,6 +1317,8 @@ function main(): void {
       squads: { type: "string" },
       replay: { type: "string" },
       shard: { type: "string" },
+      force: { type: "string" },
+      sample: { type: "string" },
       out: { type: "string" },
       merge: { type: "boolean" },
       "max-minutes": { type: "string" },
@@ -1267,6 +1351,20 @@ function main(): void {
       sizes: intList(values.sizes, DEFAULT_SWEEP.sizes),
       squads: intList(values.squads, DEFAULT_SWEEP.squads),
     });
+    if (values.sample) {
+      // An even spread of generated missions across the sweep
+      const n = intList(values.sample, [60])[0];
+      const all = cases.filter((c) => c.mission !== MissionType.Prologue);
+      cases = Array.from(
+        { length: Math.min(n, all.length) },
+        (_, i) => all[Math.floor((i * all.length) / n)],
+      );
+    }
+    if (values.force) {
+      const force = Object.values(EnemyType).find((t) => t === values.force);
+      if (!force) throw new Error(`Invalid --force: ${values.force}`);
+      cases = cases.map((c) => ({ ...c, force }));
+    }
     if (values.shard) {
       // "i/n": every n-th case starting at i, so a sweep can run in parallel.
       const [i, n] = values.shard.split("/").map(Number);

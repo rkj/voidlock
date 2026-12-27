@@ -117,7 +117,10 @@ export class DoorManager {
       if (
         state.enemies.some(
           (enemy) =>
-            enemy.hp > 0 && MathUtils.sameCellPosition(enemy.pos, adjCell),
+            enemy.hp > 0 &&
+            // A Lurker lying in wait does not give itself away
+            enemy.ambush?.phase !== "Waiting" &&
+            MathUtils.sameCellPosition(enemy.pos, adjCell),
         )
       ) {
         return true;

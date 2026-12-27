@@ -7,9 +7,7 @@ import type {
   MapDefinition} from "@src/shared/types";
 import {
   EnemyType,
-  EnemyArchetypeLibrary,
   CellType,
-  UnitState,
   MissionType,
 } from "@src/shared/types";
 import { asEnemyId } from "@src/shared/types/ids";
@@ -20,7 +18,11 @@ import {
   DIRECTOR,
 } from "./config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
-import { StatsManager } from "./managers/StatsManager";
+import { createEnemy } from "./createEnemy";
+import {
+  DIRECTOR_EXPANSION_ROSTER,
+  EnemyIntroductionRules,
+} from "@src/content/libraries";
 
 export interface DirectorDeps {
   spawnPoints: SpawnPoint[];
@@ -31,6 +33,11 @@ export interface DirectorDeps {
   map?: MapDefinition;
   startingPoints?: number;
   missionType?: MissionType;
+  /** Campaign rank of this mission, zero-based. */
+  rank?: number;
+  /** The newer enemies that may spawn, each under its introduction rule. */
+  roster?: readonly EnemyType[];
+  countAlive?: (type: EnemyType) => number;
 }
 
 export class Director implements IDirector {
@@ -47,6 +54,9 @@ export class Director implements IDirector {
   private map?: MapDefinition;
   private startingPoints: number;
   private missionType: MissionType;
+  private rank: number;
+  private roster: readonly EnemyType[];
+  private countAlive: (type: EnemyType) => number;
 
   private itemEffectService: ItemEffectHandler;
 
@@ -59,6 +69,9 @@ export class Director implements IDirector {
     map,
     startingPoints = DIRECTOR.STARTING_POINTS,
     missionType = MissionType.Default,
+    rank = 0,
+    roster = DIRECTOR_EXPANSION_ROSTER,
+    countAlive = () => 0,
   }: DirectorDeps) {
     this.spawnPoints = spawnPoints ?? [];
     this.prng = prng;
@@ -68,6 +81,9 @@ export class Director implements IDirector {
     this.map = map ? { ...map, cells: map.cells || [] } : { width: 10, height: 10, cells: [] };
     this.startingPoints = startingPoints;
     this.missionType = missionType;
+    this.rank = rank;
+    this.roster = roster;
+    this.countAlive = countAlive;
 
     // Initialize turn and time based on starting threat level
     // Threat = (turn + progress) * 10
@@ -302,6 +318,19 @@ export class Director implements IDirector {
       ];
     }
 
+    // The newer types share the budget and the draw with the old ones
+    for (const type of this.roster) {
+      const rule = EnemyIntroductionRules[type];
+      if (
+        rule &&
+        this.rank >= rule.minRank &&
+        threat >= rule.minThreat &&
+        this.countAlive(type) < rule.maxAlive
+      ) {
+        availableTypes.push({ type, cost: rule.cost });
+      }
+    }
+
     // Filter by what we can afford
     const affordable = availableTypes.filter((a) => a.cost <= budget);
     if (affordable.length === 0) return null;
@@ -321,6 +350,8 @@ export class Director implements IDirector {
     
   }
   private getDifficultyForType(type: EnemyType): number {
+    const rule = EnemyIntroductionRules[type];
+    if (rule) return rule.cost;
     if (type === EnemyType.WarriorDrone || type === EnemyType.SpitterAcid) {
       return DIRECTOR.DIFFICULTY_MEDIUM;
     } if (type === EnemyType.PraetorianGuard) {
@@ -335,23 +366,8 @@ export class Director implements IDirector {
     type: EnemyType,
     difficulty: number,
   ): Enemy {
-    const arch = EnemyArchetypeLibrary[type];
     const jitter = MathUtils.getDeterministicJitter(this.enemyIdCounter);
-    return {
-      id,
-      pos,
-      visualJitter: jitter,
-      hp: arch.hp,
-      maxHp: arch.hp,
-      type: arch.type,
-      damage: arch.damage,
-      fireRate: StatsManager.normalizeFireRate(arch.fireRate, arch.speed),
-      accuracy: arch.accuracy,
-      attackRange: arch.attackRange,
-      speed: arch.speed,
-      difficulty,
-      state: UnitState.Idle,
-    };
+    return createEnemy({ id, type, pos, jitter, difficulty });
   }
 
   private spawnOneEnemyOfType(type: EnemyType, difficulty: number) {

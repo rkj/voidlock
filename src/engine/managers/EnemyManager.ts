@@ -14,6 +14,7 @@ import type { PRNG } from "@src/shared/PRNG";
 import type { IEnemyAI} from "@src/engine/ai/EnemyAI";
 import { SwarmMeleeAI } from "@src/engine/ai/EnemyAI";
 import { RangedKiteAI } from "@src/engine/ai/RangedKiteAI";
+import { LurkerAI } from "@src/engine/ai/LurkerAI";
 import type { CombatManager } from "./CombatManager";
 import type { MovementManager } from "./MovementManager";
 import {
@@ -33,13 +34,15 @@ export interface EnemyUpdateParams {
 }
 
 export class EnemyManager {
-  private meleeAI: IEnemyAI;
-  private rangedAI: IEnemyAI;
+  private ai: Record<"Melee" | "Ranged" | "Ambush", IEnemyAI>;
   private movementManager: MovementManager;
 
   constructor(movementManager: MovementManager) {
-    this.meleeAI = new SwarmMeleeAI();
-    this.rangedAI = new RangedKiteAI();
+    this.ai = {
+      Melee: new SwarmMeleeAI(),
+      Ranged: new RangedKiteAI(),
+      Ambush: new LurkerAI(),
+    };
     this.movementManager = movementManager;
   }
 
@@ -102,11 +105,11 @@ export class EnemyManager {
     const arch =
       EnemyArchetypeLibrary[currentEnemy.type] ||
       EnemyArchetypeLibrary[EnemyType.SwarmMelee];
-    const ai = arch.ai === "Ranged" ? this.rangedAI : this.meleeAI;
+    const ai = this.ai[arch.ai];
 
     // A hive never moves, so it has nowhere to plan to (voidlock-g38yc)
     if (currentEnemy.type !== EnemyType.Hive) {
-      ai.think({ enemy: currentEnemy, state, grid: gameGrid, pathfinder, los, prng });
+      ai.think({ enemy: currentEnemy, state, grid: gameGrid, pathfinder, los, prng, doors });
     }
 
     const unitsInRange = state.units.filter(

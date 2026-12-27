@@ -242,6 +242,9 @@ export class CoreEngine {
       map: p.map,
       startingPoints: effectiveStartingPoints,
       missionType: p.missionType,
+      rank: p.missionDepth,
+      countAlive: (type) =>
+        this.state.enemies.filter((e) => e.type === type && e.hp > 0).length,
     });
     director.preSpawn();
     return director;
