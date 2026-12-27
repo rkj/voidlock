@@ -9,7 +9,6 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
-import { MissionType } from "@src/shared/types";
 import {
   isCampaignFile,
   type CampaignFile,
@@ -24,6 +23,7 @@ import {
   type SweepFile,
   type SweepResult,
 } from "./MissionSweep";
+import { ALIVE_AT_SECONDS } from "./MissionTrace";
 import { DIFFICULTIES, PLAYERS } from "./scenario";
 
 const pct = (n: number, d: number) =>
@@ -83,21 +83,6 @@ function missionSection(file: SweepFile): string[] {
           d,
           ...STAGES.map((stage) =>
             winRate(pick({ difficulty: d, player, stage })),
-          ),
-        ]),
-      ),
-      `### Win rate without Default missions, ${player} player`,
-      "Campaign Default missions have no objectives, so they are shown apart. The boss is unaffected.",
-      table(
-        ["Difficulty", ...STAGES],
-        DIFFICULTIES.map((d) => [
-          d,
-          ...STAGES.map((stage) =>
-            winRate(
-              pick({ difficulty: d, player, stage }).filter(
-                (r) => r.mission !== MissionType.Default,
-              ),
-            ),
           ),
         ]),
       ),
@@ -282,6 +267,119 @@ function campaignSection(file: CampaignFile): string[] {
   return out;
 }
 
+const share = (n: number, d: number) =>
+  d === 0 ? 0 : Math.round((100 * n) / d);
+
+const BOSS_ROW = "Boss";
+const inRow = (row: string) => (r: SweepResult) =>
+  row === BOSS_ROW
+    ? r.stage === "boss"
+    : r.stage !== "boss" && r.mission === row;
+
+/** One table per player: mission types down, stages across. */
+function byMissionAndStage(
+  all: SweepResult[],
+  cell: (rs: SweepResult[], boss: boolean) => string,
+): string[] {
+  const stages = STAGES.filter((s) => s !== "boss");
+  return PLAYERS.flatMap((player) => [
+    `**${player}**`,
+    table(
+      ["Mission", ...stages],
+      [...MISSIONS, BOSS_ROW].map((row) => {
+        const rs = all.filter((r) => r.player === player).filter(inRow(row));
+        const boss = row === BOSS_ROW;
+        return [
+          row,
+          ...stages.map((stage, i) => {
+            if (boss) return i === 0 ? cell(rs, true) : "";
+            return cell(
+              rs.filter((r) => r.stage === stage),
+              false,
+            );
+          }),
+        ];
+      }),
+    ),
+  ]);
+}
+
+/** When a mission is lost, and how deadly the walk back to extraction is. */
+function lethalitySection(missions: SweepFile): string[] {
+  const all = missions.results;
+  if (all.every((r) => r.progress === undefined)) return [];
+  const lost = (rs: SweepResult[]) => {
+    const l = rs.filter((r) => r.result !== "Won");
+    const at = (p: string) =>
+      share(l.filter((r) => r.progress === p).length, l.length);
+    return l.length === 0
+      ? "-"
+      : `${at("none")} / ${at("some")} / ${at("all")} (${l.length})`;
+  };
+  const walk = (rs: SweepResult[]) => {
+    const dead = rs.reduce((n, r) => n + r.deadMarines, 0);
+    const after = rs.reduce((n, r) => n + (r.deadOnWalk ?? 0), 0);
+    return dead === 0 ? "-" : `${share(after, dead)}% (${after}/${dead})`;
+  };
+  return [
+    "## When missions are lost",
+    "Lost missions by the furthest they got, as % before any objective / after some / after all of them, with the number of losses. An objective counts once it is done or in a soldier's hands (the VIP: once freed). The boss row is under the first column. All difficulties together.",
+    ...byMissionAndStage(all, lost),
+    "## The walk back",
+    "Share of dead marines who died after every objective was first secured, with the counts. All difficulties together.",
+    "### Won missions",
+    ...byMissionAndStage(all, (rs) => walk(wins(rs))),
+    "### All missions, won and lost",
+    ...byMissionAndStage(all, walk),
+  ];
+}
+
+/** What the Director put on the map, from both players' missions. */
+function spawnSection(missions: SweepFile): string[] {
+  const all = missions.results;
+  if (all.every((r) => r.spawned === undefined)) return [];
+  const types = [
+    ...new Set(all.flatMap((r) => Object.keys(r.spawned ?? {}))),
+  ].sort();
+  const cells = STAGES.flatMap((stage) =>
+    DIFFICULTIES.map((difficulty) => ({
+      stage,
+      difficulty,
+      rs: all.filter((r) => r.stage === stage && r.difficulty === difficulty),
+    })),
+  );
+  const rows = cells
+    .filter(({ rs }) => rs.length > 0)
+    .map(({ stage, difficulty, rs }) => {
+      const spawned = (type: string) =>
+        rs.reduce((n, r) => n + (r.spawned?.[type] ?? 0), 0) / rs.length;
+      return [
+        stage,
+        difficulty,
+        rs.length,
+        ...ALIVE_AT_SECONDS.map((_, i) => {
+          const running = rs.flatMap((r) => r.aliveAt?.[i] ?? []);
+          return `${mean(running)} (${running.length})`;
+        }),
+        ...types.map((type) => spawned(type).toFixed(1)),
+      ];
+    });
+  return [
+    "## Enemies",
+    "Mean living enemies at each time, over the missions still running then (their number in brackets; short missions drop out), and mean enemies that appeared per mission by type. Both players together. Hives are placed by the mission, not the Director.",
+    table(
+      [
+        "Stage",
+        "Difficulty",
+        "Missions",
+        ...ALIVE_AT_SECONDS.map((s) => `Alive at ${s} s`),
+        ...types,
+      ],
+      rows,
+    ),
+  ];
+}
+
 /** Can a win that cost soldiers pay for replacing one of them? */
 function solvencySection(
   missions: SweepFile,
@@ -342,6 +440,8 @@ export function renderReport(
     "# Voidlock balance baseline",
     preamble,
     ...missionSection(missions),
+    ...lethalitySection(missions),
+    ...spawnSection(missions),
     ...campaignSection(campaigns),
     ...solvencySection(missions, campaigns),
   ]

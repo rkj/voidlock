@@ -166,9 +166,126 @@ export function compareCampaigns(
   return `${pairs.length} paired campaigns, ${unpaired} without a partner.\n\n${table(header, rows)}\n`;
 }
 
-export function compareFiles(a: unknown, b: unknown): string {
+/**
+ * True when two rates differ by more than sampling noise (two proportions,
+ * pooled, about 95%). `na` and `nb` are the independent samples behind them.
+ */
+export function beyondNoise(
+  a: number,
+  na: number,
+  b: number,
+  nb: number,
+): boolean {
+  const pooled = (a * na + b * nb) / (na + nb);
+  const error = Math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / nb));
+  return error > 0 && Math.abs(a - b) > 1.96 * error;
+}
+
+/**
+ * Difficulties and players replay the same seeds, so a cell that pools them
+ * holds fewer independent samples than missions.
+ */
+const samples = (rs: SweepResult[]) =>
+  new Set(rs.map((r) => `${r.stage}|${r.mission}|${r.seed}`)).size;
+
+function cellTable(
+  title: string,
+  columns: string[],
+  a: SweepResult[],
+  b: SweepResult[],
+  cell: (r: SweepResult) => string[],
+): string {
+  const key = (r: SweepResult) => cell(r).join("|");
+  const after = groupBy(b, key);
+  const rate = (rs: SweepResult[]) =>
+    rs.filter((r) => r.result === "Won").length / rs.length;
+  const rows = [...groupBy(a, key)].flatMap(([name, before]) => {
+    const now = after.get(name);
+    if (!now) return [];
+    const points = Math.round((rate(now) - rate(before)) * 100);
+    return [
+      [
+        ...name.split("|"),
+        `${percent(rate(before), 1)}% (${before.length})`,
+        `${percent(rate(now), 1)}% (${now.length})`,
+        signed(points),
+        beyondNoise(rate(before), samples(before), rate(now), samples(now))
+          ? "**yes**"
+          : "no",
+      ],
+    ];
+  });
+  const header = [...columns, "A (n)", "B (n)", "Points", "Beyond noise"];
+  return `### ${title}\n\n${table(header, rows)}\n`;
+}
+
+/** Rates per cell, for files whose seeds no longer give the same maps. */
+export function compareCells(a: SweepResult[], b: SweepResult[]): string {
+  const mission = (r: SweepResult) => (r.stage === "boss" ? "Boss" : r.mission);
+  return [
+    cellTable(
+      "By difficulty and stage",
+      ["Difficulty", "Stage", "Player"],
+      a,
+      b,
+      (r) => [r.difficulty, r.stage, r.player],
+    ),
+    cellTable("By mission type", ["Mission", "Player"], a, b, (r) => [
+      mission(r),
+      r.player,
+    ]),
+    cellTable(
+      "Every cell",
+      ["Difficulty", "Stage", "Mission", "Player"],
+      a,
+      b,
+      (r) => [r.difficulty, r.stage, r.mission, r.player],
+    ),
+  ].join("\n");
+}
+
+export function compareCampaignCells(
+  a: CampaignResult[],
+  b: CampaignResult[],
+): string {
+  const key = (r: CampaignResult) => `${r.difficulty}|${r.player}`;
+  const after = groupBy(b, key);
+  const won = (rs: CampaignResult[]) =>
+    rs.filter((r) => r.result === "Victory").length / rs.length;
+  const rows = [...groupBy(a, key)].flatMap(([name, before]) => {
+    const now = after.get(name);
+    if (!now) return [];
+    return [
+      [
+        ...name.split("|"),
+        `${percent(won(before), 1)}% (${before.length})`,
+        `${percent(won(now), 1)}% (${now.length})`,
+        beyondNoise(won(before), before.length, won(now), now.length)
+          ? "**yes**"
+          : "no",
+        `${median(before.map((r) => r.depth))} → ${median(now.map((r) => r.depth))}`,
+        causes(before),
+        causes(now),
+      ],
+    ];
+  });
+  const header = [
+    "Difficulty",
+    "Player",
+    "Completed in A (n)",
+    "Completed in B (n)",
+    "Beyond noise",
+    "Median depth",
+    "Defeats in A",
+    "Defeats in B",
+  ];
+  return `${table(header, rows)}\n`;
+}
+
+export function compareFiles(a: unknown, b: unknown, unpaired = false): string {
   if (isCampaignFile(a) && isCampaignFile(b)) {
-    return `A: commit ${a.commit}. B: commit ${b.commit}.\n\n${compareCampaigns(a.results, b.results)}`;
+    const compare = unpaired ? compareCampaignCells : compareCampaigns;
+    return `A: commit ${a.commit}. B: commit ${b.commit}.\n\n${compare(a.results, b.results)}`;
   }
   if (
     isSweepFile(a) &&
@@ -176,7 +293,8 @@ export function compareFiles(a: unknown, b: unknown): string {
     !isCampaignFile(a) &&
     !isCampaignFile(b)
   ) {
-    return `A: commit ${a.commit}. B: commit ${b.commit}.\n\n${compareSweeps(a.results, b.results)}`;
+    const compare = unpaired ? compareCells : compareSweeps;
+    return `A: commit ${a.commit}. B: commit ${b.commit}.\n\n${compare(a.results, b.results)}`;
   }
   throw new Error("Give two mission files or two campaign files");
 }
@@ -188,10 +306,15 @@ function main(): void {
       a: { type: "string" },
       b: { type: "string" },
       out: { type: "string" },
+      unpaired: { type: "boolean" },
     },
   });
   if (!values.a || !values.b) throw new Error("--a and --b are required");
-  const report = compareFiles(readJson(values.a), readJson(values.b));
+  const report = compareFiles(
+    readJson(values.a),
+    readJson(values.b),
+    values.unpaired,
+  );
   if (values.out) writeFileSync(values.out, report);
   else process.stdout.write(report);
 }

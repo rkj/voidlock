@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { DIRECTOR_EXPANSION_ROSTER, ItemLibrary } from "@src/content/libraries";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import { DIRECTOR } from "@src/engine/config/GameConstants";
-import { compareSweeps, pairUp } from "@src/harness/CompareReport";
+import { beyondNoise, compareSweeps, pairUp } from "@src/harness/CompareReport";
 import type { SweepResult } from "@src/harness/MissionSweep";
 import {
   applyOverrides,
@@ -54,6 +54,12 @@ describe("balance tuning options (voidlock-s803n)", () => {
   it("reads a loadout and refuses more than two of an item", () => {
     expect(parseLoadout("mine=2,medkit=1")).toEqual({ mine: 2, medkit: 1 });
     expect(() => parseLoadout("mine=3")).toThrow();
+  });
+
+  it("tells a real difference in rates from noise", () => {
+    expect(beyondNoise(0.5, 32, 0.6, 32)).toBe(false);
+    expect(beyondNoise(0.5, 1000, 0.6, 1000)).toBe(true);
+    expect(beyondNoise(0, 16, 0, 16)).toBe(false);
   });
 
   it("pairs results on the same case and counts the flips", () => {

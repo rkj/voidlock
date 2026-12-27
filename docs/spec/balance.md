@@ -77,6 +77,11 @@ count. The squad is not upgraded with the stage.
 It records wins, losses, timeouts (8 simulated minutes) and exceptions
 separately, time to win, dead marines (the VIP is not a marine) and credits.
 
+It also records how far each mission's objectives got (done or in a soldier's
+hands), the marines who died after all of them first were, the living enemies at
+30, 60, 90 and 120 seconds and what appeared by type. The report tabulates
+these.
+
 ### 3.2 Campaign runner
 
 Whole short campaigns through the real campaign manager, prologue skipped.
@@ -152,6 +157,11 @@ Compare two result files on the same seeds, case by case:
 npx tsx --tsconfig ./tsconfig.json src/harness/CompareReport.ts \
   --a before.json --b after.json --out compare.md
 ```
+
+When the engine's seeds or maps have changed, the same seed is no longer the
+same mission. Add `--unpaired` to compare rates per cell and mark differences
+beyond sampling noise (about 95%, so some one cell in twenty is marked by
+chance).
 
 ## Baselines
 

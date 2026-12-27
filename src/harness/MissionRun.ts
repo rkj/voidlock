@@ -14,6 +14,7 @@ import type {
   SquadConfig,
 } from "@src/shared/types";
 import { calculateSpawnPoints } from "@src/shared/campaign_types";
+import { MissionTrace, type TraceData } from "./MissionTrace";
 import { createPlayer, DECISION_MS, type PlayerName } from "./TacticalPlayer";
 
 const TICK_MS = 16;
@@ -41,7 +42,7 @@ export interface MissionSpec {
 
 export type MissionResult = "Won" | "Lost" | "Timeout" | "Exception";
 
-export interface MissionOutcomeData {
+export interface MissionOutcomeData extends Partial<TraceData> {
   result: MissionResult;
   simMs: number;
   marines: number;
@@ -72,6 +73,7 @@ export function runMission(
     engineError = args[0] ?? message;
   };
   let engine: CoreEngine | null = null;
+  const trace = new MissionTrace();
   let commands = 0;
   try {
     const map = MapFactory.generate({
@@ -115,6 +117,7 @@ export function runMission(
         }
       }
       engine.update(TICK_MS);
+      trace.observe(engine.getRawState());
     }
   } catch (error) {
     engineError = error;
@@ -147,6 +150,7 @@ export function runMission(
     credits: state?.stats.scrapGained ?? 0,
     kills: state?.stats.aliensKilled ?? 0,
     commands,
+    ...trace.data(state),
   };
   if (result === "Exception") {
     data.error =
