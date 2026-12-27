@@ -32,6 +32,7 @@ Units operate on committed plans, not per-tick decisions. A plan is a behavior +
   - Manual player command issued
 - **Priority Interrupts:** A higher-priority behavior (Safety > Interaction > Combat > Objective > Exploration) can always interrupt a lower-priority plan. A same-or-lower priority behavior cannot override an active plan until the commitment expires or a re-evaluation trigger fires.
 - **Anti-Backtracking:** A unit MUST NOT select a goal that would require revisiting its recent path (last 4-6 cells), unless it is a transitory cell on an A\*-planned route to a distant goal, or the unit is cornered with no forward options.
+- **Backing Away:** Ranged soldiers step back from aliens that close within 2 cells, and the Medic and Scout (retreat profile) from aliens within 80% of weapon range. A soldier does this once per alien: the back-off ends when the alien is out of sight or the soldier sets off on something else, and afterwards only contact (1 cell) makes them step back from it again. Without this a soldier backs off, loses sight, walks on and backs off again for ever.
 
 **2.1 Engagement Policies:**
 
@@ -45,7 +46,6 @@ Units operate on committed plans, not per-tick decisions. A plan is a behavior +
   - **Behavior:** If a unit has no active orders and detects a threat, it retreats to maintain distance.
   - **Retreat Planning:** The unit MUST pathfind to a retreat waypoint (a discovered cell >= N tiles from all visible threats), not hop cell-by-cell. The full retreat path is committed and followed without per-cell re-evaluation.
   - **LOS Constraint:** The unit MUST prioritize retreat waypoints that maintain Line of Sight with the enemy (e.g., backing down a corridor). It MUST NOT hide in already explored rooms unless cornered.
-  - **Once per alien:** A soldier backs away from each alien once. That back-off ends when the alien is out of sight or the soldier sets off on something else; afterwards only contact (1 cell) makes them step back from it again. Without this a soldier backs off, loses sight, walks on and backs off again for ever.
   - **VIP Exception:** VIP units ignore LOS constraints and flee directly toward the extraction zone or the nearest safe room.
 
 **2.2 Shoot or Run Model:**
