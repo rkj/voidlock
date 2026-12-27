@@ -50,6 +50,8 @@ export class MissionSetupManager {
   public currentSquad: SquadConfig = ConfigManager.getDefault().squadConfig;
   public currentSpawnPointCount = ConfigManager.getDefault().spawnPointCount;
   public currentCampaignNode: CampaignNode | null = null;
+  /** Whose setup is in memory, and so which store a save without a node goes to. */
+  private holdsCampaignConfig = false;
 
   public startingThreatLevel = 0;
   public baseEnemyCount = 3;
@@ -216,7 +218,7 @@ export class MissionSetupManager {
       themeId: this.currentThemeId,
     };
 
-    if (this.currentCampaignNode) {
+    if (this.currentCampaignNode || this.holdsCampaignConfig) {
       if (typeof ConfigManager.saveCampaign === "function") {
         ConfigManager.saveCampaign(config, global);
       }
@@ -230,6 +232,7 @@ export class MissionSetupManager {
   }
 
   public loadAndApplyConfig(isCampaign: boolean = false) {
+    this.holdsCampaignConfig = isCampaign;
     const global = ConfigManager.loadGlobal();
     this.unitStyle = global.unitStyle;
     this.currentThemeId = global.themeId;
