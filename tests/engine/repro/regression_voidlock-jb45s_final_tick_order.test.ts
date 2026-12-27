@@ -35,6 +35,34 @@ describe("voidlock-jb45s [A52]: the last tick's events count", () => {
     expect(state.objectives[0].scrapRewarded).toBe(true);
   });
 
+  it("wins when the hive and the last soldier fall on the same tick", () => {
+    const engine = setup(MissionType.DestroyHive);
+    const [unit] = engine.getRawState().units;
+    const { targetEnemyId } = engine
+      .getRawState()
+      .objectives.find((o) => o.kind === "Kill")!;
+    const hive = engine
+      .getRawState()
+      .enemies.find((e) => e.id === targetEnemyId)!;
+    engine.updateEnemy(hive.id, { hp: 1 });
+    // A turret fires late in the tick, after the objectives were first checked
+    engine.getRawState().turrets.push({
+      id: "turret-1",
+      pos: { ...hive.pos },
+      damage: 100,
+      fireRate: 100,
+      accuracy: 1000,
+      attackRange: 1,
+      ownerId: unit.id,
+    });
+    engine.updateUnit(unit.id, { hp: 0 });
+    engine.update(16);
+
+    // The objective decides a hive mission, whoever survives (mission.md 3.3)
+    expect(engine.getRawState().units[0].state).toBe(UnitState.Dead);
+    expect(engine.getRawState().status).toBe("Won");
+  });
+
   it("wins when the VIP is the last to extract", () => {
     const engine = setup(MissionType.EscortVIP);
     for (const objective of engine.getRawState().objectives) {

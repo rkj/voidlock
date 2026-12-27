@@ -148,7 +148,7 @@ See **[Command System & AI Behaviors](commands.md)** for details on `ESCORT_UNIT
    - **Setup:** Spawns multiple (default: 3) objectives spread across the map.
    - **Win Condition:** All Intel objectives are `Completed`.
    - **Failure:** Squad wiped before all Intel is secured.
-   - **Extraction:** Optional. Mission is a Victory if all Intel is secured, even if the squad is subsequently lost.
+   - **Extraction:** Optional for Victory: the mission is won if all Intel is secured, even if the squad is subsequently lost. It still runs until every soldier is dead or extracted.
 
 1. **Search & Recover:**
 
@@ -163,7 +163,7 @@ See **[Command System & AI Behaviors](commands.md)** for details on `ESCORT_UNIT
 
    - **Goal:** Eliminate the central Hive structure.
    - **Win Condition:** Hive entity killed.
-   - **Extraction:** Optional (Expendable Crew).
+   - **Extraction:** Optional for Victory (Expendable Crew). The mission still runs until every soldier is dead or extracted.
 
 1. **Escort VIP:**
 
@@ -173,11 +173,12 @@ See **[Command System & AI Behaviors](commands.md)** for details on `ESCORT_UNIT
 
 ### Win/Loss Conditions Summary
 
+- **When it is decided:** once every soldier is dead or extracted (voidlock-ocs91). A VIP's death decides it at once. Soldiers lost on the way out are real casualties.
 - **Victory:**
   - **Recover Intel / Destroy Hive:** Objectives Complete (regardless of Squad Status).
   - **Search & Recover:** Objectives Complete AND >0 Units Extracted.
   - **Escort VIP:** VIP Extracted.
 - **Defeat:**
-  - Squad Wiped (Active Units = 0) AND Objectives Incomplete.
+  - No soldier left on the map (all dead or extracted) AND Objectives Incomplete.
   - VIP Dead (in Escort missions).
   - Artifact Lost (Squad wiped in Search & Recover).

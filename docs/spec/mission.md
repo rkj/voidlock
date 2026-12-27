@@ -10,9 +10,9 @@
 
 | Type | Goal | Survival/Extraction Requirement |
 | :-------------------- | :--------------- | :-------------------------------------------------------------------------- |
-| **Recover Intel** | Upload Data Disk | The **Data Disk** is uploaded after a 3s interaction. No extraction needed. |
+| **Recover Intel** | Upload Data Disk | The **Data Disk** is uploaded after a 3s interaction. No extraction needed to succeed (see 3.3). |
 | **Search & Recover** | Secure Artifact | The **Artifact** must be carried to Extraction. If the carrier dies, it drops and another soldier can recover it. |
-| **Extermination** | Destroy Hives | None. Mission succeeds once all Hives are destroyed. |
+| **Extermination** | Destroy Hives | None needed to succeed. Destroying all Hives decides the result (see 3.3). |
 | **Escort VIP** | Extract VIP | The **VIP** must reach the Extraction Zone alive. |
 
 ## 3. Success & Failure Conditions
@@ -31,6 +31,13 @@
 - **VIP Death:** Death of the VIP results in immediate failure.
 - **Total Wipe (Pre-Objective):** All soldiers die before the objectives (Hives, Uploads, etc.) are completed.
 - **Total Wipe (Pre-Extraction):** For Search & Recover, all soldiers die while the Artifact is still on the ship.
+
+**3.3 When a Mission Ends:**
+
+- A mission keeps running until every soldier is dead or extracted. Meeting the objectives does not end it (voidlock-ocs91).
+- For _Recover Intel_ and _Extermination_ the objectives alone decide the result: once they are met the mission is a success even if nobody gets out. Soldiers lost on the way out are real casualties.
+- _Combat_, _Search & Recover_ and _Escort_ missions also need at least one soldier or VIP to have extracted.
+- A VIP's death ends the mission at once. A VIP whom no soldier reached does not hold the mission open once no soldier is left.
 
 ## 4. Mission Entities
 
