@@ -719,9 +719,12 @@ class Monitor {
         : state.units.some(
             (u) =>
               u.id !== unit.id &&
-              beside(u) &&
-              (u.state === UnitState.Channeling ||
-                u.activeCommand?.type === CommandType.PICKUP),
+              // Taking the next one, or still on the way to join
+              ((beside(u) &&
+                (u.state === UnitState.Channeling ||
+                  u.activeCommand?.type === CommandType.PICKUP)) ||
+                (u.state !== UnitState.Idle &&
+                  u.activeCommand?.label === "Covering")),
           ));
     const explained =
       unit.state !== UnitState.Idle ||
