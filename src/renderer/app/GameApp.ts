@@ -523,6 +523,7 @@ export class GameApp {
         kills: u.kills,
         promoted: false,
         status: u.state === UnitState.Dead ? "Dead" : "Healthy",
+        extracted: u.state === UnitState.Extracted,
       })),
     };
   }
@@ -545,6 +546,8 @@ export class GameApp {
         kills: 0,
         promoted: false,
         status: "Healthy",
+        // Commands alone do not say where anyone ended up.
+        extracted: false,
       })),
     };
   }

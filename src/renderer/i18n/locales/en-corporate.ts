@@ -415,6 +415,8 @@ export const enCorporate = {
   [I18nKeys.hud.experience]: "Experience",
   [I18nKeys.hud.threat_index]: "Swarm Activity Index",
   [I18nKeys.hud.abort_operation]: "Abort Operation",
+  [I18nKeys.hud.abort_confirm]: "Abort the operation and return to menu?",
+  [I18nKeys.hud.abort_confirm_lost]: "Abort the operation and return to menu? Assets still on the map are lost.",
   [I18nKeys.hud.pause]: "|| Pause",
   [I18nKeys.hud.resume]: "> Resume",
   [I18nKeys.hud.speed]: "Speed",

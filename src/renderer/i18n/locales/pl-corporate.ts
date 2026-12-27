@@ -415,6 +415,8 @@ export const plCorporate = {
   [I18nKeys.hud.experience]: "Doświadczenie",
   [I18nKeys.hud.threat_index]: "Indeks Zagrożenia",
   [I18nKeys.hud.abort_operation]: "Przerwij Operację",
+  [I18nKeys.hud.abort_confirm]: "Przerwać operację i wrócić do menu?",
+  [I18nKeys.hud.abort_confirm_lost]: "Przerwać operację i wrócić do menu? Zasoby pozostałe na mapie zostaną utracone.",
   [I18nKeys.hud.pause]: "Pauza",
   [I18nKeys.hud.resume]: "Wznów",
   [I18nKeys.hud.speed]: "Prędkość",

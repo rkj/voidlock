@@ -13,6 +13,8 @@ import { Logger } from "@src/shared/Logger";
 import type { ModalService } from "@src/renderer/ui/ModalService";
 import { MapSchemaValidator } from "@src/shared/validation/MapSchemaValidator";
 import prologueMap from "@src/content/maps/prologue.json";
+import { t } from "../i18n";
+import { I18nKeys } from "../i18n/keys";
 
 export interface MissionRunnerDependencies {
   missionCoordinator: MissionCoordinator;
@@ -121,7 +123,11 @@ export class MissionRunner {
     if (this.confirmingAbort) return;
     this.confirmingAbort = true;
     const confirmed = await this.deps.modalService.confirm(
-      "Abort Mission and return to menu?",
+      t(
+        this.abortKeepsSquad()
+          ? I18nKeys.hud.abort_confirm
+          : I18nKeys.hud.abort_confirm_lost,
+      ),
     );
     this.confirmingAbort = false;
     // The mission may have ended while the dialog was open.
@@ -136,6 +142,13 @@ export class MissionRunner {
         this.onMissionComplete(report);
       },
     });
+  }
+
+  /** A Simulation campaign gives back everyone a failed mission lost. */
+  private abortKeepsSquad(): boolean {
+    if (!this.deps.missionSetupManager.currentCampaignNode) return false;
+    const rules = this.deps.campaignManager.getState()?.rules;
+    return rules?.deathRule === "Simulation" && rules.difficulty !== "Ironman";
   }
 
   private onMissionComplete(report: MissionReport) {

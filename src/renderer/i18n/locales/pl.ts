@@ -415,6 +415,8 @@ export const pl = {
   [I18nKeys.hud.experience]: "Doświadczenie",
   [I18nKeys.hud.threat_index]: "Indeks Zagrożenia",
   [I18nKeys.hud.abort_operation]: "Przerwij Misję",
+  [I18nKeys.hud.abort_confirm]: "Przerwać misję i wrócić do menu?",
+  [I18nKeys.hud.abort_confirm_lost]: "Przerwać misję i wrócić do menu? Żołnierze, którzy nie opuścili mapy, zginą.",
   [I18nKeys.hud.pause]: "Pauza",
   [I18nKeys.hud.resume]: "Wznów",
   [I18nKeys.hud.speed]: "Prędkość",

@@ -357,6 +357,8 @@ export const I18nKeys = {
     experience: "hud.experience",
     threat_index: "hud.threat_index",
     abort_operation: "hud.abort_operation",
+    abort_confirm: "hud.abort_confirm",
+    abort_confirm_lost: "hud.abort_confirm_lost",
     pause: "hud.pause",
     resume: "hud.resume",
     speed: "hud.speed",

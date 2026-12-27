@@ -415,6 +415,8 @@ export const enStandard = {
   [I18nKeys.hud.experience]: "Experience",
   [I18nKeys.hud.threat_index]: "Threat Index",
   [I18nKeys.hud.abort_operation]: "Abort Mission",
+  [I18nKeys.hud.abort_confirm]: "Abort Mission and return to menu?",
+  [I18nKeys.hud.abort_confirm_lost]: "Abort Mission and return to menu? Soldiers still on the map are lost.",
   [I18nKeys.hud.pause]: "Pause",
   [I18nKeys.hud.resume]: "Resume",
   [I18nKeys.hud.speed]: "Speed",

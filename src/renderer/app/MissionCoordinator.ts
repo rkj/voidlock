@@ -366,6 +366,7 @@ export class MissionCoordinator {
             : u.hp < u.maxHp
               ? "Wounded"
               : "Healthy",
+        extracted: u.state === UnitState.Extracted,
         recoveryTime: 0,
       })),
     };
@@ -394,7 +395,14 @@ export class MissionCoordinator {
           xpGained: 0,
           kills: u.kills,
           promoted: false,
-          status: "Dead", // Abort = Squad Wipe
+          // An abort loses everyone who has not got out.
+          status:
+            u.state !== UnitState.Extracted
+              ? "Dead"
+              : u.hp < u.maxHp
+                ? "Wounded"
+                : "Healthy",
+          extracted: u.state === UnitState.Extracted,
           recoveryTime: 0,
         })),
       };
@@ -418,6 +426,7 @@ export class MissionCoordinator {
         kills: 0,
         promoted: false,
         status: "Dead",
+        extracted: false,
         recoveryTime: 0,
       })),
     };
