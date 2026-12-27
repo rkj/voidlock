@@ -11,6 +11,13 @@ export enum SyncStatus {
   LOCAL_ONLY = "local-only",
 }
 
+/** Local record of a campaign deletion the cloud has not confirmed yet. */
+const DELETION_KEY = "voidlock_campaign_pending_delete";
+
+interface PendingDeletion {
+  deletedAt: number;
+}
+
 /**
  * Manages game saves by wrapping LocalStorage (primary) and CloudSyncService (backup).
  * Implements a local-first, async-cloud strategy with conflict resolution.
@@ -21,6 +28,8 @@ export class SaveManager implements StorageProvider {
   private syncInProgress: boolean = false;
   private pendingSync: { key: string; data: CampaignState } | null = null;
   private lastSyncFailed: boolean = false;
+  /** "now": the player just asked. "retry": an earlier attempt failed. */
+  private queuedDeletion: "now" | "retry" | null = null;
 
   constructor(localStorage?: StorageProvider, cloudSync?: CloudSyncService) {
     this.localStorage = localStorage ?? new LocalStorageProvider();
@@ -34,7 +43,7 @@ export class SaveManager implements StorageProvider {
     if (!this.cloudSync.isSyncEnabled()) {
       return SyncStatus.LOCAL_ONLY;
     }
-    if (this.syncInProgress || this.pendingSync) {
+    if (this.syncInProgress || this.pendingSync || this.queuedDeletion) {
       return SyncStatus.SYNCING;
     }
     if (this.lastSyncFailed) {
@@ -53,6 +62,10 @@ export class SaveManager implements StorageProvider {
    * @param data Data to save (will be serialized to JSON).
    */
   public save(key: string, data: unknown): void {
+    if (key === CAMPAIGN_DEFAULTS.STORAGE_KEY && data) {
+      this.bumpSaveVersion(key, data as CampaignState);
+    }
+
     // Always save locally first (fast, reliable)
     this.localStorage.save(key, data);
 
@@ -79,52 +92,54 @@ export class SaveManager implements StorageProvider {
    * @returns The latest data after conflict resolution.
    */
   public async loadWithSync<T>(key: string): Promise<T | null> {
-    // Try local first (fast)
-    const local = this.localStorage.load<T>(key);
-
     // Only sync campaign data to cloud
     if (key !== CAMPAIGN_DEFAULTS.STORAGE_KEY) {
-      return local;
+      return this.localStorage.load<T>(key);
     }
 
     try {
       // Check cloud for newer version
-      const cloud = (await this.cloudSync.loadCampaign(key)) as unknown as T;
+      let cloud = await this.cloudSync.loadCampaign(key);
 
-      if (!local && !cloud) return null;
-      if (!cloud) return local;
-      if (!local) return cloud;
+      // Read local only now: it may have been saved or deleted meanwhile
+      const local = this.localStorage.load<CampaignState>(key);
+
+      const deletion = this.pendingDeletion();
+      if (deletion) {
+        if (cloud && !this.isNewerThan(cloud, deletion)) cloud = null;
+        this.queuedDeletion ??= "retry";
+        void this.processQueue();
+      }
+
+      if (!cloud) return local as T | null;
+      if (!local) return cloud as unknown as T;
 
       // Conflict resolution
-      const resolved = this.resolveConflict(
-        local as unknown as CampaignState,
-        cloud as unknown as CampaignState,
-      );
+      const resolved = this.resolveConflict(local, cloud);
 
       // If cloud won, update local storage
-      if (resolved === (cloud as unknown as CampaignState)) {
+      if (resolved === cloud) {
         this.localStorage.save(key, resolved);
       }
 
       return resolved as unknown as T;
     } catch (err) {
       Logger.warn("SaveManager: Failed to load from cloud, using local:", err);
-      return local;
+      return this.localStorage.load<T>(key);
     }
   }
 
   /**
-   * Remove data from storage.
+   * Remove data from storage. Removing the campaign is a deletion the player
+   * asked for, so the cloud copy goes too, now or on a later attempt.
    * @param key Unique key for the data.
-   * @param deleteFromCloud If true, also attempts to delete from cloud.
+   * @param deleteFromCloud Pass false to remove the local copy only.
    */
-  public remove(key: string, deleteFromCloud: boolean = false): void {
+  public remove(key: string, deleteFromCloud: boolean = true): void {
     this.localStorage.remove(key);
 
     if (deleteFromCloud && key === CAMPAIGN_DEFAULTS.STORAGE_KEY) {
-      this.cloudSync.deleteCampaign(key).catch((err) => {
-        Logger.warn(`SaveManager: Failed to delete ${key} from cloud:`, err);
-      });
+      this.deleteFromCloud();
     }
   }
 
@@ -135,6 +150,35 @@ export class SaveManager implements StorageProvider {
     this.localStorage.clear();
   }
 
+  private deleteFromCloud(): void {
+    const deletion: PendingDeletion = { deletedAt: Date.now() };
+    this.localStorage.save(DELETION_KEY, deletion);
+    this.pendingSync = null; // Never upload what was just deleted
+    this.queuedDeletion = "now";
+    void this.processQueue();
+  }
+
+  private pendingDeletion(): PendingDeletion | null {
+    return this.localStorage.load<PendingDeletion>(DELETION_KEY);
+  }
+
+  private isNewerThan(
+    cloud: CampaignState,
+    deletion: PendingDeletion,
+  ): boolean {
+    return (cloud.lastModifiedAt ?? 0) > deletion.deletedAt;
+  }
+
+  /**
+   * Counts saves of one campaign, continuing from the stored copy.
+   */
+  private bumpSaveVersion(key: string, data: CampaignState): void {
+    const stored = this.localStorage.load<CampaignState>(key);
+    const storedVersion =
+      stored?.seed === data.seed ? (stored.saveVersion ?? 0) : 0;
+    data.saveVersion = Math.max(data.saveVersion ?? 0, storedVersion) + 1;
+  }
+
   /**
    * Performs async cloud sync using a coalescing queue.
    */
@@ -142,37 +186,62 @@ export class SaveManager implements StorageProvider {
     // Always update pending with latest data
     this.pendingSync = { key: campaignId, data };
 
-    if (this.syncInProgress) return;
-
     void this.processQueue();
   }
 
   /**
-   * Processes the pending sync queue sequentially.
+   * Processes queued cloud work sequentially, so a deletion never overtakes
+   * an upload that is still in flight.
    */
   private async processQueue(): Promise<void> {
-    if (this.syncInProgress || !this.pendingSync) return;
+    if (this.syncInProgress) return;
 
     this.syncInProgress = true;
     this.lastSyncFailed = false;
 
-    while (this.pendingSync) {
-      const { key, data } = this.pendingSync;
-      this.pendingSync = null; // Clear before starting so new requests can enqueue
-
+    // A failure consumes its request, so this cannot retry forever; anything
+    // queued meanwhile still gets its turn.
+    while (this.queuedDeletion || this.pendingSync) {
       try {
-        await this.cloudSync.saveCampaign(key, data);
+        if (this.queuedDeletion) {
+          const mode = this.queuedDeletion;
+          this.queuedDeletion = null;
+          await this.runDeletion(mode);
+        } else if (this.pendingSync) {
+          const { key, data } = this.pendingSync;
+          this.pendingSync = null; // Clear before starting so new requests can enqueue
+          const written = await this.cloudSync.saveCampaign(key, data);
+          // The upload replaced the deleted campaign's cloud copy
+          if (written && !this.queuedDeletion) {
+            this.localStorage.remove(DELETION_KEY);
+          }
+        }
         this.lastSyncFailed = false;
       } catch (err) {
         Logger.warn("SaveManager: Cloud sync failed:", err);
         this.lastSyncFailed = true;
-        // Break loop on failure to avoid infinite retry,
-        // pending data remains available for next manual/auto trigger
-        break;
       }
     }
 
     this.syncInProgress = false;
+  }
+
+  private async runDeletion(mode: "now" | "retry"): Promise<void> {
+    const deletion = this.pendingDeletion();
+    if (!deletion) return;
+    const key = CAMPAIGN_DEFAULTS.STORAGE_KEY;
+
+    if (mode === "retry") {
+      // Another device may have started a campaign since the deletion
+      const cloud = await this.cloudSync.loadCampaign(key);
+      if (cloud && this.isNewerThan(cloud, deletion)) {
+        this.localStorage.remove(DELETION_KEY);
+        return;
+      }
+    }
+
+    await this.cloudSync.deleteCampaign(key);
+    this.localStorage.remove(DELETION_KEY);
   }
 
   /**
@@ -184,6 +253,16 @@ export class SaveManager implements StorageProvider {
   ): CampaignState {
     const localVer = local.saveVersion ?? 0;
     const cloudVer = cloud.saveVersion ?? 0;
+    const localTime = local.lastModifiedAt ?? 0;
+    const cloudTime = cloud.lastModifiedAt ?? 0;
+
+    // Save counts only compare within one campaign
+    if (local.seed !== cloud.seed) {
+      return cloudTime > localTime ? cloud : local;
+    }
+
+    // A newer local save is never replaced by an older cloud copy
+    if (localTime > cloudTime) return local;
 
     if (cloudVer > localVer) {
       Logger.info(
@@ -200,9 +279,6 @@ export class SaveManager implements StorageProvider {
     }
 
     // Versions are equal, check timestamps
-    const localTime = local.lastModifiedAt ?? 0;
-    const cloudTime = cloud.lastModifiedAt ?? 0;
-
     if (cloudTime > localTime) {
       Logger.info(
         `SaveManager: Versions equal (v${localVer}), but cloud timestamp is newer. Using cloud save.`,

@@ -7,7 +7,10 @@ import {
   CampaignStateSchema,
   CampaignSummarySchema,
 } from "@src/shared/schemas/campaign";
-import type { CampaignState, CampaignSummary } from "@src/shared/campaign_types";
+import type {
+  CampaignState,
+  CampaignSummary,
+} from "@src/shared/campaign_types";
 import { Logger } from "@src/shared/Logger";
 import { APP_VERSION } from "@src/shared/version";
 
@@ -28,7 +31,7 @@ interface FirebaseModules {
 export class CloudSyncService {
   private userId: string | null = null;
   private user: User | null = null;
-  private syncEnabled: boolean = false;
+  private listening: boolean = false;
   private userDesiredSync: boolean = true;
   private initialized: boolean = false;
   private initializationPromise: Promise<void> | null = null;
@@ -40,7 +43,12 @@ export class CloudSyncService {
       import("./firebase"),
       import("firebase/firestore"),
       import("firebase/auth"),
-    ]).then(([app, firestore, auth]) => ({ app, firestore, auth }));
+    ])
+      .then(([app, firestore, auth]) => ({ app, firestore, auth }))
+      .catch((error: unknown) => {
+        this.modulesPromise = null; // Allow a later attempt
+        throw error;
+      });
     return this.modulesPromise;
   }
 
@@ -49,65 +57,82 @@ export class CloudSyncService {
    */
   setEnabled(enabled: boolean): void {
     this.userDesiredSync = enabled;
-    if (!enabled) {
-      this.syncEnabled = false;
-    }
   }
 
   /**
    * Initializes the service, ensuring the user is authenticated (anonymously if needed).
+   * Never rejects: cloud sync is optional, so a failure only leaves it unavailable.
+   * A later call tries again.
    */
-  async initialize(): Promise<void> {
-    if (this.initialized) return;
-    if (this.initializationPromise) return this.initializationPromise;
-
+  initialize(): Promise<void> {
     if (!isFirebaseConfigured || !this.userDesiredSync) {
-      this.syncEnabled = false;
       this.initialized = true;
       return Promise.resolve();
     }
+    if (this.user) return Promise.resolve();
 
-    this.initializationPromise = (async () => {
-      const { app, auth: authMod } = await this.loadFirebase();
-      const fbAuth = app.auth;
-      await new Promise<void>((resolve) => {
-        if (!fbAuth) {
-          this.syncEnabled = false;
-          this.initialized = true;
-          resolve();
-          return;
-        }
-        authMod.onAuthStateChanged(fbAuth, (user) => {
-          if (user) {
-            this.user = user;
-            this.userId = user.uid;
-            this.syncEnabled = true;
-            this.initialized = true;
-            this.notifyAuthStateChanged(user);
-            resolve();
-          } else {
-            void (async () => {
-              try {
-                const credential = await authMod.signInAnonymously(fbAuth);
-                this.user = credential.user;
-                this.userId = credential.user.uid;
-                this.syncEnabled = true;
-                this.initialized = true;
-                this.notifyAuthStateChanged(this.user);
-                resolve();
-              } catch (error) {
-                Logger.error("Firebase anonymous sign-in failed:", error);
-                this.syncEnabled = false;
-                this.initialized = true;
-                resolve();
-              }
-            })();
-          }
-        });
+    this.initializationPromise ??= this.connect()
+      .catch((error: unknown) => {
+        Logger.warn("CloudSyncService: Cloud sync is unavailable:", error);
+      })
+      .finally(() => {
+        this.initialized = true;
+        this.initializationPromise = null;
       });
-    })();
-
     return this.initializationPromise;
+  }
+
+  private async connect(): Promise<void> {
+    const { app, auth: authMod } = await this.loadFirebase();
+    const fbAuth = app.auth;
+    if (!fbAuth) return;
+
+    if (this.listening) {
+      await this.signInAnonymously(authMod, fbAuth);
+      return;
+    }
+
+    await new Promise<void>((resolve) => {
+      authMod.onAuthStateChanged(fbAuth, (user) => {
+        if (user) {
+          this.setUser(user);
+          resolve();
+        } else {
+          this.user = null;
+          this.userId = null;
+          void this.signInAnonymously(authMod, fbAuth).then(resolve);
+        }
+      });
+      this.listening = true;
+    });
+  }
+
+  private async signInAnonymously(
+    authMod: typeof AuthNS,
+    fbAuth: AuthNS.Auth,
+  ): Promise<void> {
+    if (!this.userDesiredSync) return;
+    try {
+      const credential = await authMod.signInAnonymously(fbAuth);
+      this.setUser(credential.user);
+    } catch (error) {
+      Logger.error("Firebase anonymous sign-in failed:", error);
+    }
+  }
+
+  private setUser(user: User): void {
+    this.user = user;
+    this.userId = user.uid;
+    this.initialized = true;
+    this.notifyAuthStateChanged(user);
+  }
+
+  /**
+   * Connects if needed. The player's current setting governs the result.
+   */
+  private async ensureReady(): Promise<boolean> {
+    if (!this.isSyncEnabled()) await this.initialize();
+    return this.isSyncEnabled();
   }
 
   /**
@@ -195,15 +220,16 @@ export class CloudSyncService {
   }
 
   /**
-   * Saves a campaign to the cloud.
+   * Saves a campaign to the cloud. Resolves false if sync is off or unavailable.
    */
-  async saveCampaign(campaignId: string, data: CampaignState): Promise<void> {
-    if (!this.syncEnabled || !this.userId) {
-      await this.initialize();
-      if (!this.syncEnabled || !this.userId) return;
-    }
+  async saveCampaign(
+    campaignId: string,
+    data: CampaignState,
+  ): Promise<boolean> {
+    if (!(await this.ensureReady())) return false;
 
     const { app, firestore } = await this.loadFirebase();
+    if (!this.isSyncEnabled()) return false;
     const docId = `${this.userId}_${campaignId}`;
     const db = app.db;
     if (!db) throw new Error("Firebase Firestore not initialized");
@@ -227,25 +253,24 @@ export class CloudSyncService {
       },
       { merge: true },
     );
+    return true;
   }
 
   /**
    * Loads a campaign from the cloud.
    */
   async loadCampaign(campaignId: string): Promise<CampaignState | null> {
-    if (!this.syncEnabled || !this.userId) {
-      await this.initialize();
-      if (!this.syncEnabled || !this.userId) return null;
-    }
+    if (!(await this.ensureReady())) return null;
 
     const { app, firestore } = await this.loadFirebase();
+    if (!this.isSyncEnabled()) return null;
     const docId = `${this.userId}_${campaignId}`;
     const db = app.db;
     if (!db) throw new Error("Firebase Firestore not initialized");
     const docRef = firestore.doc(db, "campaigns", docId);
     const snapshot = await firestore.getDoc(docRef);
 
-    if (!snapshot.exists()) return null;
+    if (!this.isSyncEnabled() || !snapshot.exists()) return null;
 
     const docData = snapshot.data();
 
@@ -264,12 +289,10 @@ export class CloudSyncService {
    * Lists all campaigns for the current user.
    */
   async listCampaigns(): Promise<CampaignSummary[]> {
-    if (!this.syncEnabled || !this.userId) {
-      await this.initialize();
-      if (!this.syncEnabled || !this.userId) return [];
-    }
+    if (!(await this.ensureReady())) return [];
 
     const { app, firestore } = await this.loadFirebase();
+    if (!this.isSyncEnabled()) return [];
     const db = app.db;
     if (!db) throw new Error("Firebase Firestore not initialized");
     const campaignsRef = firestore.collection(db, "campaigns");
@@ -312,15 +335,14 @@ export class CloudSyncService {
   }
 
   /**
-   * Deletes a campaign from the cloud.
+   * Deletes a campaign from the cloud. Rejects if it cannot be done now.
    */
   async deleteCampaign(campaignId: string): Promise<void> {
-    if (!this.syncEnabled || !this.userId) {
-      await this.initialize();
-      if (!this.syncEnabled || !this.userId) return;
-    }
+    const unavailable = "Cloud sync is off or unavailable";
+    if (!(await this.ensureReady())) throw new Error(unavailable);
 
     const { app, firestore } = await this.loadFirebase();
+    if (!this.isSyncEnabled()) throw new Error(unavailable);
     const docId = `${this.userId}_${campaignId}`;
     const db = app.db;
     if (!db) throw new Error("Firebase Firestore not initialized");
@@ -347,7 +369,7 @@ export class CloudSyncService {
   }
 
   isSyncEnabled(): boolean {
-    return this.syncEnabled;
+    return this.userDesiredSync && this.userId !== null;
   }
 
   isConfigured(): boolean {
