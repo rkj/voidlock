@@ -231,7 +231,9 @@ function handleObjectivePursuit(ctx: ActionContext): boolean {
       const cell = MathUtils.toCellCoord(strandedVip.pos);
       return isCellDiscovered(state, cell.x, cell.y);
     }
-    if (!o.visible) return false;
+    // A scanner reveals the hive's cell without anyone having seen the hive
+    const mapped = o.kind === "Kill" && context.isMapFullyDiscovered;
+    if (!o.visible && !mapped) return false;
     if (assignedUnitId && assignedUnitId !== unit.id) return false;
     return true;
   });
