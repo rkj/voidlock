@@ -88,7 +88,7 @@ describe("Loot Mechanics", () => {
     expect(finalState.squadInventory["medkit"]).toBe(1);
   });
 
-  it("should drop artifact as loot when unit dies", () => {
+  it("should drop the artifact on the floor when the carrier dies", () => {
     engine.addUnit({
       id: "u1",
       pos: { x: 2.5, y: 2.5 },
@@ -128,11 +128,10 @@ describe("Loot Mechanics", () => {
 
     const state = engine.getState();
     expect(state.units[0].state).toBe(UnitState.Dead);
-    expect(state.loot.length).toBe(1);
-    expect(state.loot[0].itemId).toBe("artifact_heavy");
-    expect(state.loot[0].objectiveId).toBe("artifact-0");
-    expect(state.loot[0].pos.x).toBe(2.5);
-    expect(state.loot[0].pos.y).toBe(2.5);
+    // The artifact is on the floor as the objective only (voidlock-219bz)
+    expect(state.loot.length).toBe(0);
+    expect(state.objectives[0].state).toBe("Pending");
+    expect(state.objectives[0].targetCell).toEqual({ x: 2, y: 2 });
   });
 
   it("should pick up artifact loot and update unit stats", () => {
@@ -163,21 +162,14 @@ describe("Loot Mechanics", () => {
         kind: "Recover",
         state: "Pending",
         targetCell: { x: 2, y: 2 },
+        carryRequired: true,
       },
     ];
 
-    engineInternal.lootManager.spawnLoot(
-      engineInternal.state,
-      "artifact_heavy",
-      { x: 2.5, y: 2.5 },
-      "artifact-0",
-    );
-
-    const lootId = engine.getState().loot[0].id;
     engine.applyCommand({
       type: CommandType.PICKUP,
       unitIds: ["u1"],
-      lootId: lootId,
+      lootId: "artifact-0",
     } as PickupCommand);
 
     engine.update(100); // Trigger channeling

@@ -682,9 +682,9 @@ export class UnitManager {
   }
 
   /**
-   * Cleans up dead units, records casualties, drops carried objectives, and spawns heavy artifacts.
+   * Cleans up dead units, records casualties and drops carried objectives.
    */
-  public cleanupDeaths(state: GameState, lootManager: LootManager): void {
+  public cleanupDeaths(state: GameState): void {
     let statsChanged = false;
     let newCasualties = state.stats.casualties;
 
@@ -701,26 +701,15 @@ export class UnitManager {
 
         if (unit.carriedObjectiveId) {
           const objectiveId = unit.carriedObjectiveId;
-          state.objectives = state.objectives.map((o) => {
-            if (o.id === objectiveId) {
-              const updatedObj = {
-                ...o,
-                state: "Pending" as const,
-                targetCell: MathUtils.toCellCoord(unit.pos),
-              };
-
-              if (objectiveId.startsWith("artifact")) {
-                lootManager.spawnLoot(
-                  state,
-                  "artifact_heavy",
-                  unit.pos,
-                  o.id,
-                );
-              }
-              return updatedObj;
-            }
-            return o;
-          });
+          state.objectives = state.objectives.map((o) =>
+            o.id === objectiveId
+              ? {
+                  ...o,
+                  state: "Pending" as const,
+                  targetCell: MathUtils.toCellCoord(unit.pos),
+                }
+              : o,
+          );
         }
         return updatedUnit;
       }

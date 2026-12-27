@@ -131,8 +131,8 @@ To prevent state leakage and UI "ghosting", the following sanitization rules app
 ### World Interaction: Loot & Drops
 
 - **Dropped Items:**
-  - When a unit carrying a "Physical Item" (e.g., Artifact) dies, the item is spawned on the map at their death coordinates (`x, y`).
-  - **Interaction:** Any unit can perform a `Pickup` action (channeling: 1s) to retrieve the item.
+  - When a unit carrying a "Physical Item" (e.g., Artifact) dies, its objective returns to the floor at the cell where they died. No separate loot item is created: an Artifact is always either carried by one unit or on the floor at its objective's cell.
+  - **Interaction:** Any soldier with free hands can perform a `Pickup` action to retrieve it.
 
 ### AI & Commands
 

@@ -24,6 +24,10 @@ export type LootItem = {
   id: string;
   itemId: string;
   pos: Vector2;
+  /**
+   * The engine no longer sets this: a dropped artifact is its objective alone
+   * (voidlock-219bz). Remove once no reader is left.
+   */
   objectiveId?: string;
 };
 

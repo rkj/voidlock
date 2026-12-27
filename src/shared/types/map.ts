@@ -95,7 +95,12 @@ export type ObjectiveDefinition = RecoverObjective | KillObjective | EscortObjec
 
 export type ObjectiveState = "Pending" | "Completed" | "Failed";
 
-export type Objective = ObjectiveDefinition & {
+/** At run time a Recover objective has no cell while a unit carries it. */
+export type Objective = (
+  | (Omit<RecoverObjective, "targetCell"> & { targetCell?: Vector2 })
+  | KillObjective
+  | EscortObjective
+) & {
   state: ObjectiveState;
   visible?: boolean;
   scrapRewarded?: boolean;

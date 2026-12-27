@@ -79,7 +79,8 @@ export class UnitStateManager {
       const targetId = channeling.targetId;
       const isLoot = state.loot?.some((l) => l.id === targetId);
       const isPendingObjective = state.objectives?.some(
-        (o) => o.id === targetId && o.state === "Pending",
+        // Without a cell another unit already carries it
+        (o) => o.id === targetId && o.state === "Pending" && !!o.targetCell,
       );
 
       if (!isLoot && !isPendingObjective) {
@@ -155,8 +156,7 @@ export class UnitStateManager {
       const obj = state.objectives.find((o) => o.id === targetId);
       if (obj) {
         if (obj.carryRequired) {
-          currentUnit = { ...currentUnit, carriedObjectiveId: obj.id };
-          currentUnit = this.statsManager.recalculateStats(currentUnit);
+          currentUnit = this.takeObjective(currentUnit, state, obj.id);
         } else {
           state.objectives = state.objectives.map((o) =>
             o.id === targetId ? { ...o, state: "Completed" as const } : o,
@@ -186,8 +186,7 @@ export class UnitStateManager {
     if (loot) {
       currentUnit = this.applyLootPickup(currentUnit, state, loot, lootManager);
     } else if (objective) {
-      currentUnit = { ...currentUnit, carriedObjectiveId: objective.id };
-      currentUnit = this.statsManager.recalculateStats(currentUnit);
+      currentUnit = this.takeObjective(currentUnit, state, objective.id);
     }
 
     return {
@@ -200,22 +199,30 @@ export class UnitStateManager {
   private applyLootPickup(
     unit: Unit,
     state: GameState,
-    loot: { id: string; itemId: string; objectiveId?: string },
+    loot: { id: string; itemId: string },
     lootManager: LootManager,
   ): Unit {
-    let currentUnit = unit;
-    if (loot.objectiveId) {
-      currentUnit = { ...currentUnit, carriedObjectiveId: loot.objectiveId };
-      currentUnit = this.statsManager.recalculateStats(currentUnit);
-    } else {
-      const itemId = loot.itemId;
-      if (itemId !== "scrap_crate") {
-        state.squadInventory[itemId] = (state.squadInventory[itemId] || 0) + 1;
-      }
-      lootManager.awardScrap(state, itemId);
+    const itemId = loot.itemId;
+    if (itemId !== "scrap_crate") {
+      state.squadInventory[itemId] = (state.squadInventory[itemId] || 0) + 1;
     }
+    lootManager.awardScrap(state, itemId);
     lootManager.removeLoot(state, loot.id);
-    return currentUnit;
+    return unit;
+  }
+
+  /**
+   * Moves an objective from the floor to the unit. A carried objective has no
+   * cell, so it is in exactly one place.
+   */
+  private takeObjective(unit: Unit, state: GameState, objectiveId: string): Unit {
+    state.objectives = state.objectives.map((o) =>
+      o.id === objectiveId ? { ...o, targetCell: undefined } : o,
+    );
+    return this.statsManager.recalculateStats({
+      ...unit,
+      carriedObjectiveId: objectiveId,
+    });
   }
 
   private completeUseItem(

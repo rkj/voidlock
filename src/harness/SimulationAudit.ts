@@ -768,14 +768,17 @@ class Monitor {
       const carriers = state.units.filter(
         (u) => u.state !== UnitState.Dead && u.carriedObjectiveId === o.id,
       );
-      const drops = (state.loot ?? []).filter((l) => l.objectiveId === o.id);
-      if (carriers.length + drops.length > 1) {
-        this.report({
-          kind: "unwinnable",
-          t: state.t,
-          entity: o.id,
-          detail: `objective ${o.id} exists ${carriers.length} times carried and ${drops.length} times on the floor`,
-        });
+      // A Recover objective is on the floor (it has a cell) or with one carrier
+      if (o.state === "Pending" && o.kind === "Recover") {
+        const places = carriers.length + (o.targetCell ? 1 : 0);
+        if (places !== 1) {
+          this.report({
+            kind: "unwinnable",
+            t: state.t,
+            entity: o.id,
+            detail: `objective ${o.id} exists ${carriers.length} times carried and ${o.targetCell ? 1 : 0} times on the floor`,
+          });
+        }
       }
       const orphaned =
         o.state === "Pending" &&

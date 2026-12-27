@@ -5,12 +5,7 @@ export class LootManager {
   /**
    * Spawns a loot item on the map at the given position.
    */
-  public spawnLoot(
-    state: GameState,
-    itemId: string,
-    pos: Vector2,
-    objectiveId?: string,
-  ) {
+  public spawnLoot(state: GameState, itemId: string, pos: Vector2) {
     const idNum = state.entityIdCounter ?? 0;
     state.entityIdCounter = idNum + 1;
     const id = `loot-${idNum}`;
@@ -20,7 +15,6 @@ export class LootManager {
         id,
         itemId,
         pos: { ...pos },
-        objectiveId,
       },
     ];
   }

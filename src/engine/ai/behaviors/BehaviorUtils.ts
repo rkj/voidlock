@@ -27,7 +27,7 @@ export function canCollect(
   state: GameState,
 ): boolean {
   const loot = state.loot?.find((l) => l.id === targetId);
-  if (loot) return !(loot.objectiveId && unit.carriedObjectiveId);
+  if (loot) return true;
 
   const objective = state.objectives?.find((o) => o.id === targetId);
   if (!objective || objective.state !== "Pending") return false;

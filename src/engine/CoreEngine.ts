@@ -678,7 +678,7 @@ export class CoreEngine {
       this.missionManager.handlePrologueRescue(this.state);
 
       // 8. Cleanup Death (Must be after both Unit and Enemy updates)
-      this.unitManager.cleanupDeaths(this.state, this.lootManager);
+      this.unitManager.cleanupDeaths(this.state);
 
       // 8. Win/Loss. Objectives are settled again first, so that this tick's
       // kills, uploads and extractions count and are rewarded (voidlock-jb45s)
