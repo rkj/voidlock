@@ -429,6 +429,17 @@ class Monitor {
 
   /** One-time reachability check of everything the squad has to get to. */
   public checkReachability(state: GameState): void {
+    // Each soldier carries one objective out and cannot come back for another
+    const toCarry = state.objectives.filter((o) => o.carryRequired).length;
+    const soldiers = state.units.filter((u) => u.archetypeId !== "vip").length;
+    if (toCarry > soldiers) {
+      this.report({
+        kind: "unwinnable",
+        t: state.t,
+        entity: "squad",
+        detail: `${toCarry} objectives must be carried out and the squad has ${soldiers}`,
+      });
+    }
     const pathfinder = new Pathfinder(this.grid.getGraph(), this.doors);
     const starts = state.units.map((u) => MathUtils.toCellCoord(u.pos));
     const targets: { name: string; cell: Vector2 }[] = [];
