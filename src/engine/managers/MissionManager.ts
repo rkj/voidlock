@@ -233,9 +233,16 @@ export class MissionManager {
       if (cell) candidates.push(cell);
     }
 
+    // A hand-written map may already use some of these ids (voidlock-yb32n)
+    let next = 0;
+    const freeId = () => {
+      while (result.some((o) => o.id === `${idPrefix}-${next}`)) next++;
+      return `${idPrefix}-${next}`;
+    };
+
     for (let i = 0; i < Math.min(recoverCount, candidates.length); i++) {
       result.push({
-        id: `${idPrefix}-${i}`,
+        id: freeId(),
         kind: "Recover",
         state: "Pending",
         targetCell: { x: candidates[i].x, y: candidates[i].y },
