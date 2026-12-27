@@ -116,7 +116,7 @@ describe("every allowed transition, then Back", () => {
 
       if (to === "mission") {
         // Leaving a mission needs a confirmation and nothing moves until then.
-        expect(modalCount()).toBe(1);
+        await vi.waitFor(() => expect(modalCount()).toBe(1));
         expect(screens(app).getCurrentScreen()).toBe("mission");
         await expectOn(app, "mission");
         return;
