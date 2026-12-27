@@ -1,7 +1,9 @@
 import type {
   GameState,
   LootItem,
-  Objective} from "@src/shared/types";
+  Objective,
+  Unit,
+  Vector2} from "@src/shared/types";
 import {
   UnitState,
   CommandType,
@@ -12,6 +14,38 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import type { VisibleItem } from "@src/engine/interfaces/AIContext";
 import { canCollect } from "@src/engine/ai/behaviors/BehaviorUtils";
+import {
+  isBurdenedOrSlowest,
+  isFieldSoldier,
+  mayFetch,
+} from "@src/engine/ai/carryDuty";
+
+interface Pairing {
+  itemId: string;
+  unitId: string;
+  /** Lower is given out first. */
+  order: number;
+  cost: number;
+}
+
+/** Time to reach a point, and to carry what is there on to `home`. */
+function travelCost(unit: Unit, target: Vector2, home?: Vector2): number {
+  const back = home
+    ? MathUtils.getDistance(target, { x: home.x + 0.5, y: home.y + 0.5 })
+    : 0;
+  return (MathUtils.getDistance(unit.pos, target) + back) / unit.stats.speed;
+}
+
+function isIdleAndFree(unit: Unit): boolean {
+  return (
+    isFieldSoldier(unit) &&
+    unit.aiEnabled !== false &&
+    !unit.carriedObjectiveId &&
+    unit.state === UnitState.Idle &&
+    !unit.activeCommand &&
+    unit.commandQueue.length === 0
+  );
+}
 
 /**
  * Handles opportunistic pickup logic and item assignments to units.
@@ -60,31 +94,45 @@ export class ItemDistributionService {
       return true;
     });
 
-    // 4. Pair units with visible items, closest pair first, one item per unit:
-    // a unit can only walk to one, and items held for it are closed to the
-    // others (voidlock-izhj9).
-    const pairs: { itemId: string; unitId: string; dist: number }[] = [];
+    // 4. Pair units with visible items, one item per unit: a unit can only
+    // walk to one, and items held for it are closed to the others
+    // (voidlock-izhj9). Objectives are given out first, to whoever can best
+    // do them; loot goes to the nearest of the rest.
+    const busyWithObjective = new Set(claimedObjectives.values());
+    const pairs: Pairing[] = [];
     for (const item of allVisibleItems) {
       // Skip items that are already being pursued or channeled by others
       if (claimedObjectives.has(item.id)) continue;
-      const isCollected =
-        item.type === "loot" ||
-        state.objectives.some(
-          (o) => o.id === item.id && o.kind === "Recover",
-        );
+      const objective = state.objectives.find((o) => o.id === item.id);
+      const isCollected = item.type === "loot" || objective?.kind === "Recover";
 
       for (const unit of capableUnits) {
         if (isCollected && !canCollect(unit, item.id, state)) continue;
+        if (item.type === "loot" || objective?.kind !== "Recover") {
+          pairs.push({
+            itemId: item.id,
+            unitId: unit.id,
+            order: item.type === "loot" ? 2 : 1,
+            cost: MathUtils.getDistance(unit.pos, item.pos),
+          });
+          continue;
+        }
+        if (busyWithObjective.has(unit.id) || !mayFetch(unit, objective, state)) {
+          continue;
+        }
+        const lastResort =
+          !objective.carryRequired && isBurdenedOrSlowest(unit, state);
         pairs.push({
           itemId: item.id,
           unitId: unit.id,
-          dist: MathUtils.getDistance(unit.pos, item.pos),
+          order: lastResort ? 1 : 0,
+          cost: travelCost(unit, item.pos, objective.carryRequired ? state.map.extraction : undefined),
         });
       }
     }
 
     // The sort is stable, so ties keep item and squad order
-    pairs.sort((a, b) => a.dist - b.dist);
+    pairs.sort((a, b) => a.order - b.order || a.cost - b.cost);
 
     const busyUnits = new Set<string>();
     for (const { itemId, unitId } of pairs) {
@@ -94,6 +142,55 @@ export class ItemDistributionService {
     }
 
     return itemAssignments;
+  }
+
+  /**
+   * Stands down a soldier who is walking to a data disk with an artifact in
+   * hand, or as the slowest of the squad, while a faster soldier with nothing
+   * to do would get there sooner (voidlock-gk76r). The claim is dropped so the
+   * disk can be given to that soldier.
+   */
+  public releaseSlowClaims(
+    state: GameState,
+    claimedObjectives: Map<string, string>,
+  ): void {
+    for (const [objectiveId, unitId] of claimedObjectives) {
+      const objective = state.objectives.find((o) => o.id === objectiveId);
+      if (objective?.kind !== "Recover" || objective.carryRequired) continue;
+      const cell = objective.targetCell;
+      const slow = state.units.find((u) => u.id === unitId);
+      if (
+        !cell ||
+        !objective.visible ||
+        !slow ||
+        slow.aiEnabled === false ||
+        slow.state !== UnitState.Moving ||
+        !isBurdenedOrSlowest(slow, state)
+      ) {
+        continue;
+      }
+      const target = { x: cell.x + 0.5, y: cell.y + 0.5 };
+      const sooner = state.units.some(
+        (u) =>
+          isIdleAndFree(u) &&
+          u.stats.speed > slow.stats.speed &&
+          travelCost(u, target) < travelCost(slow, target),
+      );
+      if (!sooner) continue;
+      claimedObjectives.delete(objectiveId);
+      state.units = state.units.map((u) =>
+        u.id === unitId
+          ? {
+              ...u,
+              state: UnitState.Idle,
+              activeCommand: undefined,
+              activePlan: undefined,
+              path: undefined,
+              targetPos: undefined,
+            }
+          : u,
+      );
+    }
   }
 
   /**

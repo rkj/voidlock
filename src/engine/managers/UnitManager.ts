@@ -264,6 +264,8 @@ export class UnitManager {
     // 1. Calculate currently claimed objectives (by units already pursuing them)
     const claimedObjectives = this.calculateClaimedObjectives(state);
 
+    this.itemDistributionService.releaseSlowClaims(state, claimedObjectives);
+
     // 2. Identify opportunistic item assignments
     const itemAssignments = this.itemDistributionService.updateItemAssignments(
       state,

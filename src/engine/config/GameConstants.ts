@@ -132,6 +132,10 @@ export const GAMEPLAY_CONSTANTS = {
     // close moves them (voidlock-r5vq0).
     BACK_OFF_AGAIN_RADIUS: 1,
     MELEE_KITE_MIN_RANGE: 4,
+    // Search & Recover: free soldiers keep within this many steps of the
+    // carrier they escort, and close up once they are this far behind.
+    ESCORT_RADIUS: 3,
+    ESCORT_FOLLOW_DISTANCE: 2,
     VIP_FLEE_DISTANCE: 5,
     VIP_FOLLOW_DISTANCE: 2,
     VIP_FLEE_SEARCH_MIN: 2,

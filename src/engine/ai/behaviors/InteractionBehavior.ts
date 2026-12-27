@@ -10,6 +10,7 @@ import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import { SPEED_NORMALIZATION_CONST, ITEMS, AI } from "@src/engine/config/GameConstants";
 import { Logger } from "@src/shared/Logger";
 import type { GameGrid } from "@src/engine/GameGrid";
+import { mayFetch } from "@src/engine/ai/carryDuty";
 import { allObjectivesReady, canCollect } from "./BehaviorUtils";
 
 function calcChannelDuration(unit: Unit, baseTime: number): number {
@@ -114,6 +115,7 @@ function handleObjectiveInteraction(
     // a player's order (manual orders switch the AI off) does not
     const playerOrdered = hasExplicitPickup && unit.aiEnabled === false;
     if (!playerOrdered && hasThreatNearby(unit, state)) continue;
+    if (!hasExplicitPickup && !mayFetch(unit, obj, state)) continue;
 
     Logger.info(`InteractionBehavior: Unit ${unit.id} at target for objective ${obj.id}. Starting Pickup/Collect.`);
 

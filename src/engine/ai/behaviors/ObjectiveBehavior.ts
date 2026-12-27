@@ -23,6 +23,7 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import { Logger } from "@src/shared/Logger";
 import type { GameGrid } from "@src/engine/GameGrid";
+import { mayFetch } from "@src/engine/ai/carryDuty";
 import {
   allObjectivesReady,
   cannotCarryRest,
@@ -139,6 +140,8 @@ function handleLootCollection(ctx: ActionContext): boolean {
   // its own cargo, voidlock-sfdxw) and a second load for a carrier.
   const collectable = visibleItemsFromGrid.filter((item) => {
     if (!canCollect(unit, item.id, state)) return false;
+    const objective = state.objectives?.find((o) => o.id === item.id);
+    if (!mayFetch(unit, objective, state)) return false;
     const claimer = context.claimedObjectives.get(item.id);
     return !claimer || claimer === unit.id;
   });
@@ -222,6 +225,7 @@ function handleObjectivePursuit(ctx: ActionContext): boolean {
     // (including by its own carrier standing on the pickup cell) loops the
     // AI forever and blocks extraction (voidlock-sfdxw).
     if (o.kind === "Recover" && !canCollect(unit, o.id, state)) return false;
+    if (!mayFetch(unit, o, state)) return false;
     if (claimer && claimer !== unit.id) return false;
     if (o.kind === "Escort" && strandedVip) {
       const cell = MathUtils.toCellCoord(strandedVip.pos);

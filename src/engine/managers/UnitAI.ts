@@ -13,6 +13,7 @@ import type { Behavior } from "@src/engine/ai/behaviors/Behavior";
 import { VipBehavior } from "@src/engine/ai/behaviors/VipBehavior";
 import { SafetyBehavior } from "@src/engine/ai/behaviors/SafetyBehavior";
 import { InteractionBehavior } from "@src/engine/ai/behaviors/InteractionBehavior";
+import { CarryGroupBehavior } from "@src/engine/ai/behaviors/CarryGroupBehavior";
 import { CombatBehavior } from "@src/engine/ai/behaviors/CombatBehavior";
 import { ObjectiveBehavior } from "@src/engine/ai/behaviors/ObjectiveBehavior";
 import { ExplorationBehavior } from "@src/engine/ai/behaviors/ExplorationBehavior";
@@ -43,6 +44,7 @@ export class UnitAI {
     this.behaviors = [
       new SafetyBehavior(gameGrid, los),
       new InteractionBehavior(gameGrid),
+      new CarryGroupBehavior(gameGrid, los),
       new CombatBehavior(gameGrid),
       new ObjectiveBehavior(gameGrid),
       new ExplorationBehavior(gameGrid),
@@ -87,7 +89,7 @@ export class UnitAI {
     // 3. Sequential behavior evaluation
     for (let i = 0; i < this.behaviors.length; i++) {
       const behavior = this.behaviors[i];
-      const priority = i; // Priorities are 0 to 4 based on index
+      const { priority } = behavior;
 
       // Plan Commitment Guard (ADR 0056)
       // Allow the behavior to run if it matches the activePlan behavior (ownership)

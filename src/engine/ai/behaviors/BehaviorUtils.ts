@@ -81,7 +81,7 @@ export function canCollect(
   return !(objective.carryRequired && unit.carriedObjectiveId);
 }
 
-function isCarried(objectiveId: string, state: GameState): boolean {
+export function isCarried(objectiveId: string, state: GameState): boolean {
   return state.units.some(
     (u) => u.state !== UnitState.Dead && u.carriedObjectiveId === objectiveId,
   );

@@ -19,7 +19,8 @@ import { Pathfinder } from "@src/engine/Pathfinder";
 import { LineOfSight } from "@src/engine/LineOfSight";
 import { Logger, LogLevel } from "@src/shared/Logger";
 import { PRNG } from "@src/shared/PRNG";
-import { ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
+import { AI, ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
+import { findAnchor } from "@src/engine/ai/carryDuty";
 import {
   isCellDiscovered,
   isCellVisible,
@@ -700,8 +701,16 @@ class Monitor {
           this.isPursued(state, o, unit.id) ||
           (!!unit.carriedObjectiveId && !!o.carryRequired && freeHands),
       );
+    // An escort standing with the carrier it covers is doing its job; the
+    // carrier's own idling is still reported.
+    const anchor = findAnchor(state);
+    const covering =
+      !!anchor &&
+      anchor.id !== unit.id &&
+      MathUtils.getDistance(unit.pos, anchor.pos) <= AI.ESCORT_RADIUS;
     const explained =
       unit.state !== UnitState.Idle ||
+      covering ||
       waitingOrdered ||
       enemyVisible ||
       scripted ||

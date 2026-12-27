@@ -30,9 +30,22 @@ Units operate on committed plans, not per-tick decisions. A plan is a behavior +
   - Unit reaches its plan goal (natural completion)
   - Path becomes blocked
   - Manual player command issued
-- **Priority Interrupts:** A higher-priority behavior (Safety > Interaction > Combat > Objective > Exploration) can always interrupt a lower-priority plan. A same-or-lower priority behavior cannot override an active plan until the commitment expires or a re-evaluation trigger fires.
+- **Priority Interrupts:** A higher-priority behavior (Safety > Interaction > Carry Group > Combat > Objective > Exploration) can always interrupt a lower-priority plan. A same-or-lower priority behavior cannot override an active plan until the commitment expires or a re-evaluation trigger fires.
 - **Anti-Backtracking:** A unit MUST NOT select a goal that would require revisiting its recent path (last 4-6 cells), unless it is a transitory cell on an A\*-planned route to a distant goal, or the unit is cornered with no forward options.
 - **Backing Away:** Ranged soldiers step back from aliens that close within 2 cells, and the Medic and Scout (retreat profile) from aliens within 80% of weapon range. A soldier does this once per alien: the back-off ends when the alien is out of sight or the soldier sets off on something else, and afterwards only contact (1 cell) makes them step back from it again. Without this a soldier backs off, loses sight, walks on and backs off again for ever.
+
+**2.0.1 Carrying Artifacts Out (Search & Recover):**
+
+- Once an Artifact is in hand, autonomous soldiers stay together. The slowest carrier sets the pace; everyone else keeps within 3 cells of them, fights what comes near and does not leave for other loot.
+- While an Artifact is still on the floor, that carrier walks to it if it is in sight (or explores for it), and a free soldier beside them picks it up.
+- Once every Artifact is held, or nobody has free hands, the group walks to extraction.
+- Manual orders override all of this.
+
+**2.0.2 Giving Out Objectives:**
+
+- Each objective goes to the free soldier who would reach it soonest at their own speed. For an Artifact the carry to extraction counts too, which favours faster carriers.
+- The Heavy does not take an Artifact while a lighter soldier has free hands.
+- A soldier carrying an Artifact, and the slowest soldier of the squad, are sent for a Data Disk only when nobody better is available. If one of them is already walking there and a faster soldier stands idle and would arrive sooner, the faster soldier takes it over.
 
 **2.1 Engagement Policies:**
 
