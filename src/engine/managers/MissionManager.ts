@@ -57,8 +57,13 @@ export class MissionManager {
       missionType,
     };
 
-    const isRecoverMission = this.isRecoverMission(missionType, state, nodeType);
-    const { objectives, bonusLootPositions } = this.classifyMapObjectives(map, isRecoverMission, missionType);
+    const isRecoverMission = this.isRecoverMission(missionType, nodeType);
+    // A campaign Combat node has one primary objective (voidlock-t8hkh)
+    const recoverLimit =
+      missionType === MissionType.Default && state.campaignNodeId && nodeType !== "Boss" && nodeType !== "Elite"
+        ? 1
+        : Infinity;
+    const { objectives, bonusLootPositions } = this.classifyMapObjectives(map, isRecoverMission ? recoverLimit : 0, missionType);
 
     this.spawnBonusLoot(state, lootManager, missionType, [...(map.bonusLoot ?? []), ...bonusLootPositions]);
 
@@ -92,13 +97,12 @@ export class MissionManager {
 
   private isRecoverMission(
     missionType: MissionType,
-    state: GameState,
     nodeType?: CampaignNodeType,
   ): boolean {
     return (
       missionType === MissionType.ExtractArtifacts ||
       missionType === MissionType.RecoverIntel ||
-      (missionType === MissionType.Default && state && !state.campaignNodeId) ||
+      missionType === MissionType.Default ||
       missionType === MissionType.Prologue ||
       nodeType === "Boss" ||
       nodeType === "Elite"
@@ -107,14 +111,15 @@ export class MissionManager {
 
   private classifyMapObjectives(
     map: MapDefinition,
-    isRecoverMission: boolean,
+    recoverLimit: number,
     missionType: MissionType,
   ): { objectives: Objective[]; bonusLootPositions: Vector2[] } {
     const objectives: Objective[] = [];
     const bonusLootPositions: Vector2[] = [];
 
+    let recoverRoom = recoverLimit;
     (map.objectives ?? []).forEach((obj) => {
-      if (obj.kind === "Recover" && !isRecoverMission) {
+      if (obj.kind === "Recover" && recoverRoom-- <= 0) {
         if (obj.targetCell) {
           bonusLootPositions.push(obj.targetCell);
         }

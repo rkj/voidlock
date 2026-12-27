@@ -6,6 +6,8 @@
 - **Elite (Hard):** 2 Primary Objectives.
 - **Boss (Final):** 3 Primary Objectives. Triggers Campaign Victory.
 
+A standard (Default) Combat mission's objective is a Data Disk and, like every _Combat_ mission, it also needs a soldier to extract. On a campaign node it is the map's first disk, and any further disk on the map is a Scrap Crate. Custom play requires every disk on the map.
+
 ## 2. Primary Objectives
 
 | Type | Goal | Survival/Extraction Requirement |

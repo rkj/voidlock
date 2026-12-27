@@ -4,7 +4,7 @@ import { GameState, MissionType, CellType } from "@src/shared/types";
 import { PRNG } from "@src/shared/PRNG";
 
 describe("Regression: Optional Scrap Crates appearing in Objectives", () => {
-    it("should NOT include map-based Recover objectives in Default mission objectives when nodeType is Combat", () => {
+    it("should keep one Recover objective in a campaign Combat mission and make further ones optional", () => {
         const prng = new PRNG(12345);
         const missionManager = new MissionManager(MissionType.Default, prng);
 
@@ -15,7 +15,8 @@ describe("Regression: Optional Scrap Crates appearing in Objectives", () => {
                 { x: 5, y: 5, type: CellType.Floor, roomId: "room-1" }
             ],
             objectives: [
-                { id: "map-obj-1", kind: "Recover", targetCell: { x: 5, y: 5 } }
+                { id: "map-obj-1", kind: "Recover", targetCell: { x: 5, y: 5 } },
+                { id: "map-obj-2", kind: "Recover", targetCell: { x: 7, y: 7 } }
             ],
             extraction: { x: 0, y: 0 }
         };
@@ -55,13 +56,11 @@ describe("Regression: Optional Scrap Crates appearing in Objectives", () => {
             lootManager: mockLootManager as any
         });
         
-        const hasMapObj = state.objectives?.some(o => o.id === "map-obj-1");
-        
-        // This should now PASS (returning false)
-        expect(hasMapObj).toBe(false);
-        
-        // And it should have spawned loot instead
-        expect(mockLootManager.spawnLoot).toHaveBeenCalledWith(state, "scrap_crate", { x: 5, y: 5 });
+        // The first is the mission's primary objective (voidlock-t8hkh)
+        expect(state.objectives?.map(o => o.id)).toEqual(["map-obj-1"]);
+
+        // And the other is optional loot
+        expect(mockLootManager.spawnLoot).toHaveBeenCalledWith(state, "scrap_crate", { x: 7, y: 7 });
     });
 
     it("should STILL include map-based Recover objectives in Default mission objectives when nodeType is missing (Legacy/Test support)", () => {
