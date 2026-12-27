@@ -4,6 +4,7 @@ import { makeFloorMap } from "@tests/helpers/MapFactory";
 import { createMockUnit } from "@tests/helpers/MockFactory";
 import { CommandType } from "@src/shared/types";
 import { asUnitId } from "@src/shared/types/ids";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 // docs/spec/ai.md: IGNORE keeps the order under way.
 
@@ -24,7 +25,7 @@ const unitIds = [asUnitId("mock-unit")];
 const move = {
   type: CommandType.MOVE_TO as const,
   unitIds,
-  target: { x: 6.5, y: 1.5 },
+  target: asWorldPos({ x: 6.5, y: 1.5 }),
 };
 const ignore = {
   type: CommandType.SET_ENGAGEMENT as const,

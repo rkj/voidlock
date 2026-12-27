@@ -900,6 +900,8 @@ class Monitor {
         const range = Math.max(unit.stats.attackRange, enemy.attackRange);
         if (
           !idle ||
+          // Told to hold fire, so not shooting is what was asked
+          unit.engagementPolicy === "IGNORE" ||
           enemy.hp <= 0 ||
           MathUtils.getDistance(unit.pos, enemy.pos) > range ||
           !los.hasLineOfSight(unit.pos, enemy.pos)
