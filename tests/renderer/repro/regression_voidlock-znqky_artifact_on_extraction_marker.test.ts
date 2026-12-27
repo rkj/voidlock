@@ -20,7 +20,7 @@ function drawnOnExtraction(kind: Objective["kind"]): unknown[] {
   const theme = { getColor: vi.fn(), getAssetUrl: vi.fn() };
   const shared = new SharedRendererState(
     theme as Partial<ThemeManager> as ThemeManager,
-    assets as Partial<AssetManager> as AssetManager,
+    assets as unknown as AssetManager,
   );
   shared.cellSize = 32;
   const context = createMockCanvasContext();
