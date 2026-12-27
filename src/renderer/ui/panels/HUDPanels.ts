@@ -81,6 +81,8 @@ export class DeploymentPanel {
 
     if (!deploymentDiv) {
       container.innerHTML = "";
+      // The new list is empty, so it must be filled even if the squad is unchanged.
+      this.lastDeploymentHash = "";
       deploymentDiv = document.createElement("div");
       deploymentDiv.className = "deployment-summary";
 

@@ -293,10 +293,8 @@ export class HUDManager {
       return;
     }
 
-    // Explicitly clear deployment from desktop panel if transitioning to Play
-    if (!isMobile) {
-      rightPanel.querySelector(".deployment-summary")?.remove();
-    }
+    // Deployment controls end with the deployment phase, on every layout.
+    actionContainer.querySelector(".deployment-summary")?.remove();
 
     if (state.status !== "Playing") {
       this.gameOverPanel.update(actionContainer, state);
