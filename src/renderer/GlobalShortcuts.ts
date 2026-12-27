@@ -3,6 +3,10 @@ import { InputPriority } from "@src/renderer/types/input";
 import type { InputDispatcher } from "./InputDispatcher";
 import { KeyboardHelpOverlay } from "./ui/KeyboardHelpOverlay";
 
+/** Elements that act on Space themselves: buttons click, keyboard cards select. */
+const SPACE_ACTIVATED =
+  'button, a[href], select, summary, [role="button"], [tabindex]:not([tabindex="-1"])';
+
 export class GlobalShortcuts implements InputContext {
   public id = "GlobalShortcuts";
   public priority = InputPriority.Global;
@@ -45,6 +49,7 @@ export class GlobalShortcuts implements InputContext {
     // Space and Escape are often handled by more specific contexts (like InputManager or ModalService)
     // with higher priority. These are the fallbacks.
     if (e.code === "Space") {
+      if (target instanceof Element && target.closest(SPACE_ACTIVATED)) return false;
       this.togglePause();
       return true;
     }
