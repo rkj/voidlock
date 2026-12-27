@@ -110,7 +110,10 @@ function handleObjectiveInteraction(
     const isUnclaimedOrMine = isObjectiveClaimable(unit, obj.id, hasExplicitPickup, context);
 
     if (!isAtTarget || !isUnclaimedOrMine) continue;
-    if (!hasExplicitPickup && hasThreatNearby(unit, state)) continue;
+    // A pickup the AI ordered for itself still waits for the area to clear;
+    // a player's order (manual orders switch the AI off) does not
+    const playerOrdered = hasExplicitPickup && unit.aiEnabled === false;
+    if (!playerOrdered && hasThreatNearby(unit, state)) continue;
 
     Logger.info(`InteractionBehavior: Unit ${unit.id} at target for objective ${obj.id}. Starting Pickup/Collect.`);
 
