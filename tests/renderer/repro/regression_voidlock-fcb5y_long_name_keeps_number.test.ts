@@ -40,6 +40,8 @@ describe("voidlock-fcb5y: the mission soldier card", () => {
     const rule = (selector: string) =>
       css.match(new RegExp(`\\n${selector.replaceAll(".", "\\.")} \\{([^}]*)\\}`))?.[1] ?? "";
 
+    // Narrow cards stack the header, where only a cap lets the name shrink.
+    expect(rule(".soldier-identity")).toContain("max-width: 100%");
     expect(rule(".soldier-identity .u-name")).toContain("text-overflow: ellipsis");
     expect(rule(".soldier-identity .u-number")).toContain("flex-shrink: 0");
     expect(rule(".soldier-info-header .u-hp")).toContain("flex-shrink: 0");
