@@ -8,6 +8,8 @@ import { isCellVisible } from "@src/shared/VisibilityUtils";
 const CUE_MS = 600;
 /** Length of the pieces of a heal link, in cells, each tested for sight. */
 const LINK_STEP = 0.1;
+/** Half the width of an icon, in cells: a filling link starts past it. */
+const ICON_REACH = 0.3;
 
 type Timed = { startedAt: number; completesAt: number };
 
@@ -88,15 +90,24 @@ export class EnemyCueLayer implements RenderLayer {
     if (!patient) return;
 
     ctx.strokeStyle = this.theme.getColor("--color-success");
-    ctx.lineWidth = this.width(64);
-    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = this.width(32);
+    ctx.globalAlpha = 0.7;
     this.visibleLine(ctx, state, { from: enemy.pos, to: patient.pos });
 
-    ctx.lineWidth = this.width(16);
-    ctx.globalAlpha = 0.9;
-    const reached = this.between(enemy.pos, patient.pos, this.progress(state, channel));
-    this.visibleLine(ctx, state, { from: enemy.pos, to: reached });
+    // The icons hide the ends, so the progress is measured across the gap
+    const gap = this.clearOfIcons(enemy.pos, patient.pos);
+    ctx.lineWidth = this.width(10);
     ctx.globalAlpha = 1;
+    const reached = this.between(gap.from, gap.to, this.progress(state, channel));
+    this.visibleLine(ctx, state, { from: gap.from, to: reached });
+  }
+
+  /** A line between two enemies less the parts under their icons, if any is left. */
+  private clearOfIcons(from: Vector2, to: Vector2): { from: Vector2; to: Vector2 } {
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    if (length <= ICON_REACH * 2) return { from, to };
+    const share = ICON_REACH / length;
+    return { from: this.between(from, to, share), to: this.between(from, to, 1 - share) };
   }
 
   private drawSpring(ctx: CanvasRenderingContext2D, state: GameState, enemy: Enemy) {

@@ -41,6 +41,12 @@ describe("voidlock-hoikh: the Tender's heal", () => {
     expect(Math.min(...drawn)).toBeCloseTo(1.5, 1);
   });
 
+  it("fills between the two icons, so early progress is not hidden under one", () => {
+    const drawn = link(1200, [tender(), patient()]);
+    expect(drawn.some((x) => Math.abs(x - 1.8) < 0.01)).toBe(true);
+    expect(drawn.some((x) => Math.abs(x - 2.14) < 0.01)).toBe(true);
+  });
+
   it("draws only the part of the link that is in sight", () => {
     const drawn = link(2000, [tender(), patient()], [0, 1, 2, 5, 6]);
     expect(drawn.length).toBeGreaterThan(0);
