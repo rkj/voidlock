@@ -68,8 +68,12 @@ export class ConfigManager {
   }
 
   public static clearCampaign() {
-    localStorage.removeItem(CAMPAIGN_STORAGE_KEY);
-    Logger.info(`Campaign configuration cleared from LocalStorage.`);
+    try {
+      localStorage.removeItem(CAMPAIGN_STORAGE_KEY);
+      Logger.info(`Campaign configuration cleared from LocalStorage.`);
+    } catch (e) {
+      Logger.warn("Failed to clear the campaign configuration:", e);
+    }
   }
 
   private static save(key: string, config: GameConfig) {

@@ -220,7 +220,11 @@ export class TutorialManager {
   }
 
   private clearState() {
-      localStorage.removeItem("voidlock_tutorial_state");
+    try {
+        localStorage.removeItem("voidlock_tutorial_state");
+    } catch (e) {
+        Logger.error("Failed to clear tutorial state", e);
+    }
   }
 
   public onScreenShow(id: ScreenId) {
