@@ -4,6 +4,7 @@ import type { IGlobalCommandHandler } from "@src/engine/managers/commands/IGloba
 import type { UnitManager } from "@src/engine/managers/UnitManager";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 import { isOnMission } from "./isOnMission";
+import { dropQueuedOrders } from "./dropQueuedOrders";
 
 export class UnitCommandApplier implements IGlobalCommandHandler<Command> {
   constructor(
@@ -23,7 +24,7 @@ export class UnitCommandApplier implements IGlobalCommandHandler<Command> {
             const unitWithEmptyQueue =
               cmd.type === CommandType.SET_ENGAGEMENT
                 ? unit
-                : { ...unit, commandQueue: [] };
+                : dropQueuedOrders(unit);
             return this.unitManager.executeCommand({
               unit: unitWithEmptyQueue,
               cmd,

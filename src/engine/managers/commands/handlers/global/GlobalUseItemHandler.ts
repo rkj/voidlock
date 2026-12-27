@@ -9,6 +9,7 @@ import type { IGlobalCommandHandler } from "@src/engine/managers/commands/IGloba
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 import type { UnitManager } from "@src/engine/managers/UnitManager";
 import { isOnMission } from "./isOnMission";
+import { dropQueuedOrders } from "./dropQueuedOrders";
 
 export class GlobalUseItemHandler implements IGlobalCommandHandler<UseItemCommand> {
   public readonly type = CommandType.USE_ITEM;
@@ -42,7 +43,7 @@ export class GlobalUseItemHandler implements IGlobalCommandHandler<UseItemComman
           if (useItemCmd.queue) {
             return { ...unit, commandQueue: unit.commandQueue.concat(useItemCmd) };
           } 
-            const unitWithEmptyQueue = { ...unit, commandQueue: [] };
+            const unitWithEmptyQueue = dropQueuedOrders(unit);
             return this.unitManager.executeCommand({
               unit: unitWithEmptyQueue,
               cmd: useItemCmd,
