@@ -1,4 +1,4 @@
-import type { GameState, Unit} from "@src/shared/types";
+import type { GameState, Objective, Unit } from "@src/shared/types";
 import { UnitState, MissionType } from "@src/shared/types";
 import type { MenuController } from "@src/renderer/MenuController";
 import { MenuRenderer } from "@src/renderer/ui/MenuRenderer";
@@ -313,17 +313,9 @@ export class ObjectivesPanel {
   public getObjectivesData(state: GameState) {
     const showCoords = state.settings.debugOverlayEnabled;
     const data: { id: string; icon: string; color: string; text: string; state: string }[] = [];
-    state.objectives.forEach((obj, idx) => {
-      const isCompleted = obj.state === "Completed";
-      const isFailed = obj.state === "Failed";
-      data.push({
-        id: obj.id || `obj-${idx}`,
-        icon: isCompleted ? "✔" : isFailed ? "✘" : "○",
-        color: isCompleted ? "var(--color-success)" : isFailed ? "var(--color-danger)" : "var(--color-text-muted)",
-        text: `${obj.kind ? t("mission.type." + obj.kind.toLowerCase()) : ""}${obj.targetCell && showCoords ? ` at (${obj.targetCell.x},${obj.targetCell.y})` : ""}`,
-        state: obj.state,
-      });
-    });
+    for (const group of this.groupByKind(state.objectives, showCoords)) {
+      data.push(this.objectiveRow(group, showCoords, data.length));
+    }
     if (state.map?.extraction && !state.objectives.some((o) => o.kind === "Escort")) {
       const extractedCount = state.units.filter((u) => u.state === UnitState.Extracted).length;
       const totalUnits = state.units.length;
@@ -340,6 +332,39 @@ export class ObjectivesPanel {
       });
     }
     return data;
+  }
+
+  private objectiveRow(group: Objective[], showCoords: boolean, index: number) {
+    const [obj] = group;
+    const done = group.filter((o) => o.state === "Completed").length;
+    const state =
+      done === group.length ? "Completed" : group.some((o) => o.state === "Failed") ? "Failed" : "Pending";
+    const label = obj.kind ? t(`mission.type.${obj.kind.toLowerCase()}`) : "";
+    const count = group.length > 1 ? ` (${done}/${group.length})` : "";
+    const coords = obj.targetCell && showCoords ? ` at (${obj.targetCell.x},${obj.targetCell.y})` : "";
+    return {
+      id: obj.id || `obj-${index}`,
+      icon: state === "Completed" ? "✔" : state === "Failed" ? "✘" : "○",
+      color:
+        state === "Completed" ? "var(--color-success)" : state === "Failed" ? "var(--color-danger)" : "var(--color-text-muted)",
+      text: `${label}${count}${coords}`,
+      state,
+    };
+  }
+
+  /**
+   * Objectives of one kind read the same, so they share a row with a count. The
+   * debug overlay prints where each is, which tells them apart.
+   */
+  private groupByKind(objectives: Objective[], apart: boolean): Objective[][] {
+    if (apart) return objectives.map((o) => [o]);
+    const groups = new Map<string, Objective[]>();
+    for (const obj of objectives) {
+      const group = groups.get(obj.kind) ?? [];
+      group.push(obj);
+      groups.set(obj.kind, group);
+    }
+    return [...groups.values()];
   }
 
   public renderObjectivesList(state: GameState): string {
