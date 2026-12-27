@@ -115,7 +115,7 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "engagement_ignore",
       directive: t(I18nKeys.tutorial.prologue.step_engagement_ignore_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_engagement_ignore_directive_mobile),
-      highlightTarget: { selector: "#command-menu" },
+      highlightTarget: { selector: ".command-menu" },
       condition: (state, manager) => manager.checkEngagementIgnore(state),
       requiresAction: true,
       message: {
@@ -131,7 +131,7 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "engagement_engage",
       directive: t(I18nKeys.tutorial.prologue.step_engagement_engage_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_engagement_engage_directive_mobile),
-      highlightTarget: { selector: "#command-menu" },
+      highlightTarget: { selector: ".command-menu" },
       condition: (state, manager) => manager.checkEngagementEngage(state) && manager.checkEnemyDied(state),
       requiresAction: true,
       inputGate: { allowedActions: ["SET_ENGAGEMENT", "SELECT_UNIT"] }
