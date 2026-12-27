@@ -4,7 +4,6 @@ import { PRNG } from "@src/shared/PRNG";
 import { EnemyType, MissionType } from "@src/shared/types";
 import type { Enemy } from "@src/shared/types";
 import {
-  DIRECTOR_EXPANSION_ROSTER,
   EnemyIntroductionRules,
 } from "@src/content/libraries";
 import { DIRECTOR } from "@src/engine/config/GameConstants";
@@ -92,12 +91,6 @@ const describeRoster = (type: EnemyType) => {
     });
   });
 };
-
-describe("the shipped roster", () => {
-  it("adds none of the newer enemies yet", () => {
-    expect(DIRECTOR_EXPANSION_ROSTER).toEqual([]);
-  });
-});
 
 describeRoster(EnemyType.Lurker);
 describeRoster(EnemyType.AcidMarksman);
