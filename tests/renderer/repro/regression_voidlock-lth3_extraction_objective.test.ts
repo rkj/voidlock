@@ -47,7 +47,9 @@ describe("Renderer Regression: LTH3 Redundant Objective Marker", () => {
     objectives: [
       {
         id: "obj1",
-        kind: "Recover",
+        // The escort's goal is the extraction cell itself; an artifact dropped
+        // there keeps its own marker (voidlock-znqky).
+        kind: "Escort",
         targetCell: { x: 1, y: 1 }, // SAME AS EXTRACTION
         state: "Pending",
         visible: true,
