@@ -71,7 +71,7 @@ export async function getNewPage(): Promise<Page> {
       const originalPath = options.path;
       if (!originalPath.includes("__baselines__") && !originalPath.includes("__snapshots__")) {
         const filename = path.basename(originalPath);
-        const targetDir = path.resolve("/home/rkj/voidlock/screenshots");
+        const targetDir = path.resolve(process.cwd(), "screenshots");
         if (!fs.existsSync(targetDir)) {
           fs.mkdirSync(targetDir, { recursive: true });
         }
