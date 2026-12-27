@@ -222,7 +222,7 @@ export const enStandard = {
   [I18nKeys.screen.campaign.wizard.scaling_label]: "Enemy Scaling:",
   [I18nKeys.screen.campaign.wizard.scarcity_label]: "Scrap Scarcity:",
   [I18nKeys.screen.campaign.wizard.death_rule_label]: "Death Rule:",
-  [I18nKeys.screen.campaign.wizard.death_rule_default]: "Standard (Default)",
+  [I18nKeys.screen.campaign.wizard.death_rule_default]: "Set by Difficulty",
   [I18nKeys.screen.campaign.wizard.death_rule_simulation]: "Simulation (No Death)",
   [I18nKeys.screen.campaign.wizard.death_rule_clone]: "Cloning (Asset Recovery)",
   [I18nKeys.screen.campaign.wizard.death_rule_iron]: "Ironman (Permanent Loss)",

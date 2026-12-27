@@ -222,7 +222,7 @@ export const enCorporate = {
   [I18nKeys.screen.campaign.wizard.scaling_label]: "Threat Scaling:",
   [I18nKeys.screen.campaign.wizard.scarcity_label]: "Resource Scarcity:",
   [I18nKeys.screen.campaign.wizard.death_rule_label]: "Termination Protocol:",
-  [I18nKeys.screen.campaign.wizard.death_rule_default]: "Reinforced (Default)",
+  [I18nKeys.screen.campaign.wizard.death_rule_default]: "Per Difficulty Profile",
   [I18nKeys.screen.campaign.wizard.death_rule_simulation]: "Simulation (Safe)",
   [I18nKeys.screen.campaign.wizard.death_rule_clone]: "Cloning (Asset Restoration)",
   [I18nKeys.screen.campaign.wizard.death_rule_iron]: "Ironman (Lethal Purge)",

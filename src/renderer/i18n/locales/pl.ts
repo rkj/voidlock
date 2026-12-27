@@ -222,7 +222,7 @@ export const pl = {
   [I18nKeys.screen.campaign.wizard.scaling_label]: "Skalowanie wrogów:",
   [I18nKeys.screen.campaign.wizard.scarcity_label]: "Rzadkość złomu:",
   [I18nKeys.screen.campaign.wizard.death_rule_label]: "Reguła śmierci:",
-  [I18nKeys.screen.campaign.wizard.death_rule_default]: "Standardowa (Domyślna)",
+  [I18nKeys.screen.campaign.wizard.death_rule_default]: "Według poziomu trudności",
   [I18nKeys.screen.campaign.wizard.death_rule_simulation]: "Symulacja (Brak śmierci)",
   [I18nKeys.screen.campaign.wizard.death_rule_clone]: "Klonowanie (Odzyskiwanie)",
   [I18nKeys.screen.campaign.wizard.death_rule_iron]: "Ironman (Trwała strata)",

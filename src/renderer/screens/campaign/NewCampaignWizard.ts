@@ -4,6 +4,7 @@ import { UnitStyle, MapGeneratorType } from "@src/shared/types";
 import type { MetaStats } from "@src/shared/campaign_types";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { difficultyName } from "@src/renderer/screens/campaign/difficultyName";
 
 export interface NewCampaignWizardOptions {
   onStartCampaign: (
@@ -205,8 +206,8 @@ export class NewCampaignWizard {
   private buildDifficultyCards(container: HTMLElement, pauseCheck: HTMLInputElement, pauseLabel: HTMLLabelElement) {
     const DIFFICULTIES = [
       {
-        id: "Simulation",
-        name: t(I18nKeys.screen.campaign.wizard.diff_simulation),
+        id: "Simulation" as const,
+        name: difficultyName("Simulation"),
         rules: [
           t(I18nKeys.screen.campaign.wizard.rule_permadeath_off),
           t(I18nKeys.screen.campaign.wizard.rule_save_manual),
@@ -214,8 +215,8 @@ export class NewCampaignWizard {
         ],
       },
       {
-        id: "Clone",
-        name: t(I18nKeys.screen.campaign.wizard.diff_clone),
+        id: "Clone" as const,
+        name: difficultyName("Clone"),
         rules: [
           t(I18nKeys.screen.campaign.wizard.rule_permadeath_clone),
           t(I18nKeys.screen.campaign.wizard.rule_save_manual),
@@ -223,8 +224,8 @@ export class NewCampaignWizard {
         ],
       },
       {
-        id: "Standard",
-        name: t(I18nKeys.screen.campaign.wizard.diff_standard),
+        id: "Standard" as const,
+        name: difficultyName("Standard"),
         rules: [
           t(I18nKeys.screen.campaign.wizard.rule_permadeath_on),
           t(I18nKeys.screen.campaign.wizard.rule_save_manual),
@@ -232,8 +233,8 @@ export class NewCampaignWizard {
         ],
       },
       {
-        id: "Ironman",
-        name: t(I18nKeys.screen.campaign.wizard.diff_ironman),
+        id: "Ironman" as const,
+        name: difficultyName("Ironman"),
         rules: [
           t(I18nKeys.screen.campaign.wizard.rule_permadeath_on),
           t(I18nKeys.screen.campaign.wizard.rule_save_auto),

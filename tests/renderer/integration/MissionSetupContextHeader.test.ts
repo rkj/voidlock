@@ -233,7 +233,11 @@ describe("Mission Setup Context Header", () => {
     const contextHeader = document.getElementById("mission-setup-context");
     // Mission 3 because history has 2 items. Sector 3 from state.
     expect(contextHeader?.textContent).toBe(
-      t(I18nKeys.mission.setup.campaign_status, { difficulty: "Standard", mission: "3", sector: "3" }),
+      t(I18nKeys.mission.setup.campaign_status, {
+        difficulty: t(I18nKeys.screen.campaign.wizard.diff_standard),
+        mission: "3",
+        sector: "3",
+      }),
     );
   });
 });

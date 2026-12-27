@@ -27,6 +27,7 @@ import type { ModalService } from "@src/renderer/ui/ModalService";
 import { Logger } from "@src/shared/Logger";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { difficultyName } from "@src/renderer/screens/campaign/difficultyName";
 
 export class MissionSetupManager {
   public fogOfWarEnabled = ConfigManager.getDefault().fogOfWarEnabled;
@@ -451,10 +452,8 @@ export class MissionSetupManager {
       if (state) {
         const missionNum = state.history.length + 1;
         const sectorNum = state.currentSector;
-        const difficulty = state.rules.difficulty;
-        const difficultyCased = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
         contextHeader.textContent = t(I18nKeys.mission.setup.campaign_status, {
-          difficulty: difficultyCased,
+          difficulty: difficultyName(state.rules.difficulty),
           mission: missionNum.toString(),
           sector: sectorNum.toString(),
         });

@@ -222,7 +222,7 @@ export const plCorporate = {
   [I18nKeys.screen.campaign.wizard.scaling_label]: "Skalowanie Hostyli:",
   [I18nKeys.screen.campaign.wizard.scarcity_label]: "Rzadkość Zasobów:",
   [I18nKeys.screen.campaign.wizard.death_rule_label]: "Reguła Strat:",
-  [I18nKeys.screen.campaign.wizard.death_rule_default]: "Domyślna",
+  [I18nKeys.screen.campaign.wizard.death_rule_default]: "Zgodnie z profilem trudności",
   [I18nKeys.screen.campaign.wizard.death_rule_simulation]: "Symulacja (Brak strat)",
   [I18nKeys.screen.campaign.wizard.death_rule_clone]: "Rekonstrukcja (Odzyskiwanie)",
   [I18nKeys.screen.campaign.wizard.death_rule_iron]: "Ironman (Strata natychmiastowa)",
