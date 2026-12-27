@@ -26,15 +26,18 @@ export class RangedKiteAI extends BaseEnemyAI {
 
     if (dist < fleeThreshold) {
       const fleeTarget = this.findFleeTarget(enemy, target.pos, grid, pathfinder);
-      if (fleeTarget) {
-        const path = pathfinder.findPath(
-          MathUtils.toCellCoord(enemy.pos),
-          MathUtils.toCellCoord(fleeTarget),
-        );
-        if (path && path.length > 0) {
-          enemy.path = path;
-          enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);
-        }
+      const path = fleeTarget
+        ? pathfinder.findPath(
+            MathUtils.toCellCoord(enemy.pos),
+            MathUtils.toCellCoord(fleeTarget),
+          )
+        : null;
+      if (path && path.length > 0) {
+        enemy.path = path;
+        enemy.targetPos = MathUtils.getCellCenter(path[0], enemy.visualJitter);
+      } else {
+        // Cornered: drop any older route and fight (voidlock-zbp59)
+        this.halt(enemy);
       }
     } else if (dist > optimalRange) {
       const targetCell = MathUtils.toCellCoord(target.pos);
@@ -61,9 +64,13 @@ export class RangedKiteAI extends BaseEnemyAI {
         }
       }
     } else {
-      enemy.path = [];
-      enemy.targetPos = undefined;
+      this.halt(enemy);
     }
+  }
+
+  private halt(enemy: Enemy): void {
+    enemy.path = [];
+    enemy.targetPos = undefined;
   }
 
   private findFleeTarget(
