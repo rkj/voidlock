@@ -21,12 +21,14 @@ describe("Concurrent Pickup Regression", () => {
           pos: { x: 5, y: 5 },
           state: UnitState.Idle,
           stats: { speed: 20 },
+          commandQueue: [],
         } as any,
         {
           id: "u2",
           pos: { x: 5, y: 5 },
           state: UnitState.Idle,
           stats: { speed: 20 },
+          commandQueue: [],
         } as any,
       ],
     });
