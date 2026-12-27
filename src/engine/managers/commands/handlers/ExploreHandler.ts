@@ -19,6 +19,8 @@ export class ExploreHandler implements IUnitCommandHandler {
       currentUnit.state = UnitState.Idle;
       currentUnit.path = undefined;
       currentUnit.targetPos = undefined;
+      // A timed action under way is cancelled (voidlock-zwvgv)
+      currentUnit.channeling = undefined;
       // Default exploration behavior will take over in update()
     }
 
