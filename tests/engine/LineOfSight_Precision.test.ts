@@ -50,24 +50,21 @@ describe("LineOfSight Precision (ADR 0026)", () => {
   };
 
   describe("Door Struts", () => {
-    it("should block LOF through an open door if rays hit struts (outer 1/3)", () => {
+    it("should narrow the fire footprint in an open door (voidlock-fuddj)", () => {
       const { map, doors } = createTestMapWithDoor("Open");
       const grid = new GameGrid(map);
       const los = new LineOfSight(grid.getGraph(), doors);
 
-      // Center ray passes through the gap (0.33 to 0.66)
-      // Perpendicular offsets (+/- 0.3) will hit the struts (0 to 0.33 and 0.66 to 1.0)
-      // For a horizontal shot at y=0.5:
-      // Center: y=0.5 (Pass)
-      // Offset 1: y=0.5 - 0.3 = 0.2 (Hit Strut -> Block)
-      // Offset 2: y=0.5 + 0.3 = 0.8 (Hit Strut -> Block)
-      // LOF requires ALL rays to pass.
-
-      const start = { x: 0.5, y: 0.5 };
-      const end = { x: 1.5, y: 0.5 };
-
-      // This test is expected to FAIL until ADR 0026 is implemented
-      expect(los.hasLineOfFire(start, end)).toBe(false);
+      // The aperture is 0.33 to 0.66. Through a door the outer rays run at
+      // +/- 0.1, elsewhere at +/- 0.3 (UNIT_RADIUS).
+      // Shot at y=0.5 crosses at 0.4, 0.5 and 0.6: all clear.
+      expect(los.hasLineOfFire({ x: 0.5, y: 0.5 }, { x: 1.5, y: 0.5 })).toBe(
+        true,
+      );
+      // Shot at y=0.4: the centre is in the aperture, one side is at 0.3.
+      expect(los.hasLineOfFire({ x: 0.5, y: 0.4 }, { x: 1.5, y: 0.4 })).toBe(
+        false,
+      );
     });
 
     it("should allow LOS through an open door even if some rays hit struts", () => {

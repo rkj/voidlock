@@ -29,6 +29,7 @@ To account for unit radius during combat, `hasLineOfFire` will use a **Multi-Ray
 - **Primary Ray**: Center-to-center.
 - **Secondary Rays**: Two rays offset by `UNIT_RADIUS` perpendicular to the shot direction.
 - **Condition**: LOF is only granted if **ALL** sampled rays are clear. This prevents units from shooting through narrow gaps (like a partially open door) that would physically block their weapon or body.
+- **Door apertures** (voidlock-fuddj): a door opening is 1/3 of a cell wide, narrower than the 0.6 cell footprint, so with a fixed offset nobody could ever fire through an open door. Where a secondary ray goes through a door it is offset by `DOOR_FIRE_RADIUS` (0.1 cells) instead; on every other boundary it keeps `UNIT_RADIUS`. LOS is unchanged.
 
 ### 3. Peek-Aware LOS (Line of Sight)
 

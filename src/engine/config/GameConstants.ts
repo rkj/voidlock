@@ -98,6 +98,8 @@ export const GAMEPLAY_CONSTANTS = {
     // infinite (voidlock-8n35c).
     MIN_UNIT_SPEED: 3,
     UNIT_RADIUS: 0.3,
+    /** Half-width of the firing footprint where it passes through a door aperture. */
+    DOOR_FIRE_RADIUS: 0.1,
   },
 
   // Combat
@@ -157,3 +159,4 @@ export const MIN_UNIT_SPEED = GAMEPLAY_CONSTANTS.ENGINE.MIN_UNIT_SPEED;
 export const SPEED_NORMALIZATION_CONST =
   GAMEPLAY_CONSTANTS.ENGINE.SPEED_NORMALIZATION_CONST;
 export const UNIT_RADIUS = GAMEPLAY_CONSTANTS.ENGINE.UNIT_RADIUS;
+export const DOOR_FIRE_RADIUS = GAMEPLAY_CONSTANTS.ENGINE.DOOR_FIRE_RADIUS;

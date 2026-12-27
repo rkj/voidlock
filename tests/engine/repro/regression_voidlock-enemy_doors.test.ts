@@ -97,8 +97,10 @@ describe("Enemy Door Interaction Regression", () => {
     engine.addEnemy({
       id: asEnemyId("e1"),
       pos: { x: 5.5, y: 1.5 },
-      hp: 100,
-      maxHp: 100,
+      // The soldier can shoot through the open door (voidlock-fuddj); the
+      // enemy has to live long enough to show where it walked
+      hp: 1000,
+      maxHp: 1000,
       type: EnemyType.SwarmMelee,
       damage: 10,
       fireRate: 500,

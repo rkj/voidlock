@@ -1,7 +1,7 @@
 import type { Vector2, Door} from "@src/shared/types";
 import { CellType, BoundaryType } from "@src/shared/types";
 import type { Graph, Boundary } from "./Graph";
-import { UNIT_RADIUS } from "./config/GameConstants";
+import { DOOR_FIRE_RADIUS, UNIT_RADIUS } from "./config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export interface UpdateVisibleCellsParams {
@@ -140,6 +140,10 @@ export class LineOfSight {
    * Determines if there is a clear line of fire between two points.
    * LOF uses "all rays" logic: every ray in the fat ray must be clear.
    * Strictly requires doors to be fully Open or Destroyed.
+   *
+   * A door aperture is narrower than the footprint, so where an outer ray goes
+   * through a door it is judged DOOR_FIRE_RADIUS from the centre instead of
+   * UNIT_RADIUS. Everywhere else it keeps the full width (voidlock-fuddj).
    */
   public hasLineOfFire(start: Vector2, end: Vector2): boolean {
     if (
@@ -148,34 +152,50 @@ export class LineOfSight {
     ) {
       return true;
     }
-    const rays = this.getSampledRays(start, end);
-    return rays.every((ray) =>
-      this.raycast(ray.start, ray.end, (boundary, frac) => {
-        if (boundary.doorId) {
-          // Door struts (outer 1/3) always block LOF
-          if (frac < 1 / 3 || frac > 2 / 3) {
-            return false;
-          }
+    const [center, ...sides] = this.getSampledRays(start, end);
+    if (!this.isClearForFire(center)) return false;
+    const narrow = this.getSampledRays(start, end, DOOR_FIRE_RADIUS).slice(1);
+    return sides.every((side, i) => {
+      // Grid lines on which the narrow ray meets a door
+      const doorLines = new Set<string>();
+      const narrowClear = this.isClearForFire(narrow[i], { doorLines });
+      if (doorLines.size === 0) return this.isClearForFire(side);
+      return narrowClear && this.isClearForFire(side, { skip: doorLines });
+    });
+  }
 
-          const door = this.doors.get(boundary.doorId);
-          if (door && door.state !== "Open" && door.state !== "Destroyed") {
-            return false;
-          }
-        } else if (boundary.type === BoundaryType.Wall) {
+  private isClearForFire(
+    ray: { start: Vector2; end: Vector2 },
+    options: { skip?: Set<string>; doorLines?: Set<string> } = {},
+  ): boolean {
+    return this.raycast(ray.start, ray.end, (boundary, frac, line) => {
+      if (options.skip?.has(line)) return true;
+      if (boundary.doorId) {
+        options.doorLines?.add(line);
+        // Door struts (outer 1/3) always block LOF
+        if (frac < 1 / 3 || frac > 2 / 3) {
           return false;
         }
-        return true;
-      }),
-    );
+
+        const door = this.doors.get(boundary.doorId);
+        if (door && door.state !== "Open" && door.state !== "Destroyed") {
+          return false;
+        }
+      } else if (boundary.type === BoundaryType.Wall) {
+        return false;
+      }
+      return true;
+    });
   }
 
   /**
-   * Samples a "fat ray" between two points using the UNIT_RADIUS.
-   * Returns three rays: center, and two parallel offset rays.
+   * Samples a "fat ray" between two points.
+   * Returns three rays: center, and two parallel rays `radius` to each side.
    */
   private getSampledRays(
     start: Vector2,
     end: Vector2,
+    radius: number = UNIT_RADIUS,
   ): { start: Vector2; end: Vector2 }[] {
     const dx = end.x - start.x;
     const dy = end.y - start.y;
@@ -193,12 +213,12 @@ export class LineOfSight {
     return [
       { start, end }, // Center
       {
-        start: { x: start.x + px * UNIT_RADIUS, y: start.y + py * UNIT_RADIUS },
-        end: { x: end.x + px * UNIT_RADIUS, y: end.y + py * UNIT_RADIUS },
+        start: { x: start.x + px * radius, y: start.y + py * radius },
+        end: { x: end.x + px * radius, y: end.y + py * radius },
       },
       {
-        start: { x: start.x - px * UNIT_RADIUS, y: start.y - py * UNIT_RADIUS },
-        end: { x: end.x - px * UNIT_RADIUS, y: end.y - py * UNIT_RADIUS },
+        start: { x: start.x - px * radius, y: start.y - py * radius },
+        end: { x: end.x - px * radius, y: end.y - py * radius },
       },
     ];
   }
@@ -210,7 +230,7 @@ export class LineOfSight {
   private raycast(
     start: Vector2,
     end: Vector2,
-    isPassable: (boundary: Boundary, frac: number) => boolean,
+    isPassable: (boundary: Boundary, frac: number, line: string) => boolean,
   ): boolean {
     // Add small epsilon to start position towards end to avoid boundary singularities
     const dxRaw = end.x - start.x;
@@ -300,7 +320,9 @@ export class LineOfSight {
         frac = iy - Math.floor(iy);
       }
 
-      if (!isPassable(boundary, frac)) {
+      const line =
+        x === nextX ? `y${Math.max(y, nextY)}` : `x${Math.max(x, nextX)}`;
+      if (!isPassable(boundary, frac, line)) {
         return false;
       }
 
