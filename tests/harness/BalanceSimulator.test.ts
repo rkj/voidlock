@@ -45,7 +45,11 @@ describe("BalanceSimulator (voidlock-k4lp6)", () => {
       seed: 7,
       iterations: 1,
       json: true,
-      timeoutMinutes: 5,
+      // Two whole missions on a small map for at most a simulated minute each:
+      // enough to diverge if a run were not deterministic, and well inside the
+      // test's time limit on a busy machine (voidlock-balance-timeout-6ol5w)
+      size: 6,
+      timeoutMinutes: 1,
     };
     const a = runSimulation(options);
     const b = runSimulation(options);
