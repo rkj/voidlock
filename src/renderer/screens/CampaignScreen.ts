@@ -22,6 +22,15 @@ export interface CampaignScreenConfig {
   onShowSummary?: () => void;
 }
 
+function canReadStorage(): boolean {
+  try {
+    localStorage.getItem("voidlock_campaign_v1");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Why the stored campaign was not loaded, in the player's words. */
 function refusalNotice(reason: CampaignRefusalReason): string {
   const reasons: Record<CampaignRefusalReason, string> = {
@@ -176,7 +185,10 @@ export class CampaignScreen extends BaseScreen {
 
   private renderNoCampaign() {
     const load = this.manager.getLoadResult();
-    const refused = load.status === "refused" ? load.reason : null;
+    // Where the browser denies storage there is no save to protect or replace,
+    // though reading it "fails" all the same (voidlock-phsu4).
+    const refused =
+      load.status === "refused" && canReadStorage() ? load.reason : null;
     this.wizard = new NewCampaignWizard(this.container, {
       metaStats: this.metaManager.getStats(),
       notice: refused ? refusalNotice(refused) : undefined,
