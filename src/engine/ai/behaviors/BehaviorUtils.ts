@@ -11,6 +11,51 @@ import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { SPEED_NORMALIZATION_CONST } from "@src/engine/config/GameConstants";
 
+/**
+ * The floor cells that can be walked to from `start`, nearest (in steps)
+ * first. A closed door is passable if it is in `doors`, a locked one only with
+ * `canUnlock` too. `blocked` cells are neither entered nor returned.
+ */
+export function walkableFrom(
+  gameGrid: GameGrid,
+  start: Vector2,
+  options: {
+    doors?: Map<string, Door>;
+    canUnlock?: boolean;
+    blocked?: (cell: Vector2) => boolean;
+  } = {},
+): Vector2[] {
+  if (!gameGrid.isWalkable(start.x, start.y)) return [];
+  const { doors, canUnlock, blocked } = options;
+  const cells: Vector2[] = [{ x: start.x, y: start.y }];
+  const seen = new Set<string>([`${start.x},${start.y}`]);
+  for (let head = 0; head < cells.length; head++) {
+    const { x, y } = cells[head];
+    for (const next of [
+      { x: x + 1, y },
+      { x: x - 1, y },
+      { x, y: y + 1 },
+      { x, y: y - 1 },
+    ]) {
+      const key = `${next.x},${next.y}`;
+      if (seen.has(key) || blocked?.(next)) continue;
+      const passable = gameGrid.canMove({
+        fromX: x,
+        fromY: y,
+        toX: next.x,
+        toY: next.y,
+        doors,
+        allowClosedDoors: true,
+        canUnlock,
+      });
+      if (!passable) continue;
+      seen.add(key);
+      cells.push(next);
+    }
+  }
+  return cells;
+}
+
 export function calculateTravelTimeMs(unit: Unit, distance: number): number {
   if (unit.stats.speed <= 0) return 0;
   return (distance * 1000 * SPEED_NORMALIZATION_CONST) / unit.stats.speed;
@@ -79,23 +124,15 @@ export function allObjectivesReady(state: GameState): boolean {
     });
 }
 
+/** True once every floor cell that can be walked to has been seen. */
 export function isMapFullyDiscovered(
   state: GameState,
   totalFloorCells: number,
-  gameGrid: GameGrid,
+  floorCells: Vector2[],
 ): boolean {
   if (totalFloorCells <= 0) return false;
-  let discoveredFloors = 0;
-  const width = state.map.width;
-  const height = state.map.height;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (isCellDiscovered(state, x, y) && gameGrid.isWalkable(x, y)) {
-        discoveredFloors++;
-      }
-    }
-  }
-  return discoveredFloors >= totalFloorCells;
+  const discovered = floorCells.filter((c) => isCellDiscovered(state, c.x, c.y));
+  return discovered.length >= totalFloorCells;
 }
 
 export interface FindClosestUndiscoveredCellParams {

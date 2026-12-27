@@ -82,7 +82,7 @@ export class CoreEngine {
 
     this.movementManager = new MovementManager(this.gameGrid, this.pathfinder);
     this.enemyManager = new EnemyManager(this.movementManager);
-    this.unitManager = new UnitManager({ gameGrid: this.gameGrid, pathfinder: this.pathfinder, movementManager: this.movementManager, los: this.los, agentControlEnabled: p.agentControlEnabled });
+    this.unitManager = new UnitManager({ gameGrid: this.gameGrid, pathfinder: this.pathfinder, movementManager: this.movementManager, los: this.los, agentControlEnabled: p.agentControlEnabled, origin: p.map.extraction ?? p.map.spawnPoints?.[0]?.pos, doors: new Map(p.map.doors?.map((d) => [d.id, d])) });
     this.turretManager = new TurretManager(this.los);
     this.lootManager = new LootManager();
     this.missionManager = new MissionManager(p.missionType, this.prng);

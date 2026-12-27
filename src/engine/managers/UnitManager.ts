@@ -29,6 +29,7 @@ import { MapUtils } from "@src/shared/utils/MapUtils";
 import { MOVEMENT } from "@src/engine/config/GameConstants";
 import {
   isMapFullyDiscovered,
+  walkableFrom,
   canCollect,
 } from "@src/engine/ai/behaviors/BehaviorUtils";
 
@@ -54,6 +55,10 @@ export interface UnitManagerConstructorParams {
   movementManager: MovementManager;
   los: LineOfSight;
   agentControlEnabled: boolean;
+  /** A cell the squad can stand on; floor out of reach of it is ignored. */
+  origin?: Vector2;
+  /** The map's doors, all of which the squad can get through from `origin`. */
+  doors?: Map<string, Door>;
 }
 
 export interface UnitUpdateParams {
@@ -105,6 +110,7 @@ export class UnitManager {
   private pathfinder: Pathfinder;
   private agentControlEnabled: boolean;
   private totalFloorCells: number;
+  private floorCells: Vector2[];
   private statsManager: StatsManager;
   private movementManager: MovementManager;
   private combatManager: CombatManager;
@@ -119,14 +125,23 @@ export class UnitManager {
   private lastVisibleEnemyIds: Set<string> = new Set();
 
   constructor(params: UnitManagerConstructorParams) {
-    const { gameGrid, pathfinder, movementManager, los, agentControlEnabled } = params;
+    const { gameGrid, pathfinder, movementManager, los, agentControlEnabled, origin, doors } = params;
     this.gameGrid = gameGrid;
     this.pathfinder = pathfinder;
     this.agentControlEnabled = agentControlEnabled;
-    this.totalFloorCells = gameGrid
-      .getGraph()
-      .cells.flat()
-      .filter((c) => c.type === "Floor").length;
+    // Floor that no door or corridor leads to can never be discovered and must
+    // not keep the squad waiting for it (voidlock-errwj)
+    const reachable = origin
+      ? walkableFrom(gameGrid, origin, { doors, canUnlock: true })
+      : [];
+    this.floorCells =
+      reachable.length > 0
+        ? reachable
+        : gameGrid
+            .getGraph()
+            .cells.flat()
+            .filter((c) => c.type === "Floor");
+    this.totalFloorCells = this.floorCells.length;
     this.statsManager = new StatsManager();
     this.movementManager = movementManager;
     this.combatManager = new CombatManager(los, this.statsManager);
@@ -249,7 +264,7 @@ export class UnitManager {
       }
     }
 
-    const isFullyDiscovered = isMapFullyDiscovered(state, this.totalFloorCells, this.gameGrid);
+    const isFullyDiscovered = isMapFullyDiscovered(state, this.totalFloorCells, this.floorCells);
 
     const aiContext: AIContext = {
       agentControlEnabled: this.agentControlEnabled,
