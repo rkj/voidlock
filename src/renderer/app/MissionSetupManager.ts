@@ -15,6 +15,7 @@ import {
 import type { GameConfig } from "@src/renderer/ConfigManager";
 import { ConfigManager } from "@src/renderer/ConfigManager";
 import { MapUtility } from "@src/renderer/MapUtility";
+import { minimumMapSize } from "@src/renderer/app/mapSizeLimits";
 import { MapSchemaValidator } from "@src/shared/validation/MapSchemaValidator";
 import { MapFactory } from "@src/engine/map/MapFactory";
 import { NameGenerator } from "@src/shared/utils/NameGenerator";
@@ -40,6 +41,8 @@ export class MissionSetupManager {
 
   public currentMapWidth = ConfigManager.getDefault().mapWidth;
   public currentMapHeight = ConfigManager.getDefault().mapHeight;
+  /** The generator the map size was last checked against. */
+  private limitedGenerator?: MapGeneratorType;
   public currentSeed: number = ConfigManager.getDefault().lastSeed;
   public currentThemeId: string = ConfigManager.loadGlobal().themeId;
   public currentMapGeneratorType: MapGeneratorType =
@@ -108,12 +111,26 @@ export class MissionSetupManager {
     addListener("map-height", "input", (el: HTMLInputElement) => {
       this.currentMapHeight = parseInt(el.value) || 10;
     });
+    // Once the player leaves the field: typing "12" passes through "1".
+    addListener("map-width", "change", () => {
+      this.applyMapLimits();
+      this.updateMapSizeInputs();
+    });
+    addListener("map-height", "change", () => {
+      this.applyMapLimits();
+      this.updateMapSizeInputs();
+    });
     addListener("map-spawn-points", "input", (el: HTMLInputElement) => {
       this.currentSpawnPointCount = parseInt(el.value) || 1;
       this.syncUI(); // Update display value
     });
     addListener("map-generator-type", "change", (el: HTMLSelectElement) => {
       this.currentMapGeneratorType = el.value as MapGeneratorType;
+      // syncUI sends this event too, also while a size is still being typed.
+      if (this.currentMapGeneratorType !== this.limitedGenerator) {
+        this.applyMapLimits();
+        this.updateMapSizeInputs();
+      }
     });
     addListener("mission-type", "change", (el: HTMLSelectElement) => {
       this.currentMissionType = el.value as MissionType;
@@ -190,10 +207,13 @@ export class MissionSetupManager {
       this.applyCampaignRules();
     }
 
+    // Whatever is launched or saved, the generator must be able to build it.
+    const minimum = minimumMapSize(this.currentMapGeneratorType);
+
     const config: GameConfig = {
-      mapWidth: this.currentMapWidth,
-      mapHeight: this.currentMapHeight,
-      spawnPointCount: this.currentSpawnPointCount,
+      mapWidth: Math.max(minimum, this.currentMapWidth),
+      mapHeight: Math.max(minimum, this.currentMapHeight),
+      spawnPointCount: Math.max(1, this.currentSpawnPointCount),
       fogOfWarEnabled: this.fogOfWarEnabled,
       debugOverlayEnabled: this.debugOverlayEnabled,
       losOverlayEnabled: this.losOverlayEnabled,
@@ -279,6 +299,15 @@ export class MissionSetupManager {
     if (config.squadConfig) {
       this.currentSquad = config.squadConfig;
     }
+    this.applyMapLimits();
+  }
+
+  private applyMapLimits() {
+    this.limitedGenerator = this.currentMapGeneratorType;
+    const minimum = minimumMapSize(this.currentMapGeneratorType);
+    this.currentMapWidth = Math.max(minimum, this.currentMapWidth);
+    this.currentMapHeight = Math.max(minimum, this.currentMapHeight);
+    this.currentSpawnPointCount = Math.max(1, this.currentSpawnPointCount);
   }
 
   private applyDefaultValues(global: { debugSnapshotInterval: number }, isCampaign: boolean) {
@@ -303,6 +332,7 @@ export class MissionSetupManager {
     this.baseEnemyCount = defaults.baseEnemyCount;
     this.enemyGrowthPerMission = defaults.enemyGrowthPerMission;
     this.bonusLootCount = defaults.bonusLootCount;
+    this.applyMapLimits();
   }
 
   private applyCampaignStateOverrides() {
@@ -458,6 +488,9 @@ export class MissionSetupManager {
     const spInput = document.getElementById("map-spawn-points") as HTMLInputElement;
     const threatInput = document.getElementById("map-starting-threat") as HTMLInputElement;
 
+    const minimum = String(minimumMapSize(this.currentMapGeneratorType));
+    if (wInput) wInput.min = minimum;
+    if (hInput) hInput.min = minimum;
     if (wInput) wInput.value = (this.currentMapWidth ?? 10).toString();
     if (hInput) hInput.value = (this.currentMapHeight ?? 10).toString();
     if (spInput) {

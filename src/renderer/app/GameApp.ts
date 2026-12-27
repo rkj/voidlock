@@ -450,7 +450,11 @@ export class GameApp {
     if (this.registry.missionSetupManager.currentCampaignNode) return;
     this.registry.missionSetupManager.currentMapWidth = width;
     this.registry.missionSetupManager.currentMapHeight = height;
-    this.registry.missionSetupManager.currentSpawnPointCount = calculateSpawnPoints(width);
+    // A side under 6 would otherwise leave no enemy spawn at all.
+    this.registry.missionSetupManager.currentSpawnPointCount = Math.max(
+      1,
+      calculateSpawnPoints(width),
+    );
     this.registry.missionSetupManager.syncUI();
     this.registry.missionSetupManager.saveCurrentConfig();
   }
