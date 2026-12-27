@@ -119,14 +119,16 @@ export class MissionManager {
 
     let recoverRoom = recoverLimit;
     (map.objectives ?? []).forEach((obj) => {
-      if (obj.kind === "Recover" && recoverRoom-- <= 0) {
+      const carryRequired = obj.carryRequired !== undefined
+        ? obj.carryRequired
+        : (obj.id.includes("artifact") || obj.id.includes("prologue-disk") || (missionType === MissionType.Prologue && (obj.id.startsWith("obj-") || obj.kind === "Recover")));
+      // Search & Recover asks only for what is carried out (voidlock-cp56a)
+      const optionalDisk = missionType === MissionType.ExtractArtifacts && !carryRequired;
+      if (obj.kind === "Recover" && (optionalDisk || recoverRoom-- <= 0)) {
         if (obj.targetCell) {
           bonusLootPositions.push(obj.targetCell);
         }
       } else {
-        const carryRequired = obj.carryRequired !== undefined
-          ? obj.carryRequired
-          : (obj.id.includes("artifact") || obj.id.includes("prologue-disk") || (missionType === MissionType.Prologue && (obj.id.startsWith("obj-") || obj.kind === "Recover")));
         let objective: Objective;
         if (obj.kind === "Recover") {
           if (!obj.targetCell) {

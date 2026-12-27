@@ -8,6 +8,8 @@
 
 A standard (Default) Combat mission's objective is a Data Disk and, like every _Combat_ mission, it also needs a soldier to extract. On a campaign node it is the map's first disk, and any further disk on the map is a Scrap Crate. Custom play requires every disk on the map.
 
+A _Search & Recover_ mission requires only its Artifacts. A Data Disk on its map is a Scrap Crate.
+
 ## 2. Primary Objectives
 
 | Type | Goal | Survival/Extraction Requirement |
