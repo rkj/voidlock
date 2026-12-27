@@ -709,10 +709,20 @@ class Monitor {
     // An escort standing with the carrier it covers is doing its job; the
     // carrier's own idling is still reported.
     const anchor = findAnchor(state);
+    // So is a lead carrier standing by while a squadmate takes the next one.
+    const beside = (other: Unit) =>
+      MathUtils.getDistance(unit.pos, other.pos) <= AI.ESCORT_RADIUS;
     const covering =
       !!anchor &&
-      anchor.id !== unit.id &&
-      MathUtils.getDistance(unit.pos, anchor.pos) <= AI.ESCORT_RADIUS;
+      (anchor.id !== unit.id
+        ? beside(anchor)
+        : state.units.some(
+            (u) =>
+              u.id !== unit.id &&
+              beside(u) &&
+              (u.state === UnitState.Channeling ||
+                u.activeCommand?.type === CommandType.PICKUP),
+          ));
     const explained =
       unit.state !== UnitState.Idle ||
       covering ||
