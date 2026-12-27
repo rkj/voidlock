@@ -817,6 +817,11 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     this.openEquipment(true, options.replace);
   }
 
+  /** Returns from a mission that ended without a debrief. */
+  public leaveMission() {
+    if (this.screenManager.getCurrentScreen() === "mission") this.popScreens(1);
+  }
+
   /** The debrief's Return button, and Back on the debrief. */
   public continueFromDebrief() {
     if (this.screenManager.getCurrentScreen() !== "debrief") return;

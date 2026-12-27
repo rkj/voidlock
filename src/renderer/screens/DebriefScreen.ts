@@ -35,6 +35,7 @@ export class DebriefScreen extends BaseScreen {
   private progressFill: HTMLElement | null = null;
   private scrubber: HTMLInputElement | null = null;
   private unitStyle: UnitStyle = UnitStyle.TacticalIcons;
+  private outcomeRecorded = true;
 
   constructor(config: DebriefScreenConfig) {
     super(config.containerId, config.inputDispatcher, "debrief");
@@ -68,12 +69,19 @@ export class DebriefScreen extends BaseScreen {
     return this.report;
   }
 
+  /** The report, unless it stands in for an outcome nobody recorded. */
+  public getRecordedReport(): MissionReport | undefined {
+    return this.outcomeRecorded ? (this.report ?? undefined) : undefined;
+  }
+
   public override show(
     report?: MissionReport,
     unitStyle: UnitStyle = UnitStyle.TacticalIcons,
+    outcomeRecorded = true,
   ) {
     if (report) {
       this.report = report;
+      this.outcomeRecorded = outcomeRecorded;
     }
     if (!this.report) {
       throw new Error("DebriefScreen: report not set.");
@@ -146,12 +154,19 @@ export class DebriefScreen extends BaseScreen {
     const header = document.createElement("h1");
     header.textContent = isWon ? t(I18nKeys.screen.debrief.header_success) : t(I18nKeys.screen.debrief.header_failed);
     header.className = `debrief-header ${isWon ? "success" : "failed"}`;
+    if (!this.outcomeRecorded) {
+      header.textContent = t(I18nKeys.screen.debrief.header_unknown);
+      header.className = "debrief-header";
+    }
     headerSection.appendChild(header);
 
     const subHeader = document.createElement("div");
     subHeader.textContent = isWon
       ? t(I18nKeys.screen.debrief.subheader_success)
       : t(I18nKeys.screen.debrief.subheader_failed);
+    if (!this.outcomeRecorded) {
+      subHeader.textContent = t(I18nKeys.screen.debrief.subheader_unknown);
+    }
     subHeader.className = "debrief-subheader";
     headerSection.appendChild(subHeader);
     summary.appendChild(headerSection);
@@ -183,13 +198,20 @@ export class DebriefScreen extends BaseScreen {
         </div>
       </div>
     `;
-    scrollContent.appendChild(statsPanel);
+    if (this.outcomeRecorded) scrollContent.appendChild(statsPanel);
 
     // Squad
     const squadPanel = this.createPanel(t(I18nKeys.screen.debrief.asset_integrity_report));
     this.report.soldierResults.forEach((res) => {
-      const soldierRow = SoldierWidget.render(res, { context: "debrief" });
-      squadPanel.appendChild(soldierRow);
+      if (this.outcomeRecorded) {
+        squadPanel.appendChild(SoldierWidget.render(res, { context: "debrief" }));
+        return;
+      }
+      // Who was there is known; what became of them is not.
+      const row = document.createElement("div");
+      row.className = "debrief-stat-row";
+      row.textContent = res.name ?? res.soldierId;
+      squadPanel.appendChild(row);
     });
     scrollContent.appendChild(squadPanel);
 

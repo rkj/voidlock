@@ -98,6 +98,8 @@ export const plCorporate = {
   [I18nKeys.screen.debrief.loop_off]: "Pętla: Nieaktywna",
   [I18nKeys.screen.debrief.header_success]: "OPERACJA ZAKOŃCZONA SUKCESEM",
   [I18nKeys.screen.debrief.header_failed]: "OPERACJA ZAKOŃCZONA — Całkowita Utrata Zasobów",
+  [I18nKeys.screen.debrief.header_unknown]: "WYNIK NIEZAPISANY",
+  [I18nKeys.screen.debrief.subheader_unknown]: "Plik nie mówi, jak zakończyła się operacja.",
   [I18nKeys.screen.debrief.subheader_success]: "Wszystkie cele operacyjne sfinalizowane.",
   [I18nKeys.screen.debrief.subheader_failed]: "Zasoby oddziału zneutralizowane lub operacja przerwana.",
   [I18nKeys.screen.debrief.biologicals_neutralized]: "Formy Biologiczne Zneutralizowane:",
@@ -532,6 +534,8 @@ export const plCorporate = {
   [I18nKeys.error.replay_invalid]: "Błędny format zapisu taktycznego.",
   [I18nKeys.error.replay_parse_failed]: "Błąd odczytu zapisu.",
   [I18nKeys.error.replay_no_data]: "Brak danych w zapisie.",
+  [I18nKeys.error.mission_start_failed]: "Nie udało się rozpocząć operacji, więc się ona nie liczy. {message}",
+  [I18nKeys.error.simulation_failed]: "Symulacja zawiodła. Ta operacja się nie liczy i można ją rozpocząć ponownie.",
 
   [I18nKeys.common.back]: "Powrót",
   [I18nKeys.common.confirm]: "Potwierdź",

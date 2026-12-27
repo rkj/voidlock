@@ -1,3 +1,4 @@
+import { MissionReportSchema } from "@src/shared/schemas/campaign";
 import { InputBinder } from "./InputBinder";
 import type {
   MapGeneratorType,
@@ -250,7 +251,10 @@ export class GameApp {
       onContinue: () =>
         this.registry.navigationOrchestrator.continueFromDebrief(),
       onReplay: () => this.registry.missionRunner.launchMission(),
-      onExport: () => this.registry.uiOrchestrator.exportReplay(),
+      onExport: () =>
+        this.registry.uiOrchestrator.exportReplay(
+          this.debriefScreen.getRecordedReport(),
+        ),
     });
 
     this.equipmentScreen = new EquipmentScreen({
@@ -484,9 +488,18 @@ export class GameApp {
       }
 
       this.gameClient.loadReplay(replayData);
-      const report: MissionReport = currentState
-        ? this.buildReportFromState(currentState)
-        : this.buildReportFromReplay(replayData);
+      // An exported file carries its report. Without one, only a finished
+      // state tells the outcome; nothing else is claimed (voidlock-1daci).
+      const recorded = MissionReportSchema.safeParse(data.report);
+      const outcomeRecorded =
+        recorded.success ||
+        currentState?.status === "Won" ||
+        currentState?.status === "Lost";
+      const report: MissionReport = recorded.success
+        ? { ...recorded.data, nodeId: "custom" }
+        : currentState
+          ? this.buildReportFromState(currentState)
+          : this.buildReportFromReplay(replayData);
 
       if (replayData.themeId) {
         this.registry.themeManager.setTheme(replayData.themeId);
@@ -497,7 +510,11 @@ export class GameApp {
         isCampaign: false,
         updateHash: true,
         force: false,
-        showArgs: [report, replayData.unitStyle || this.registry.missionSetupManager.unitStyle],
+        showArgs: [
+          report,
+          replayData.unitStyle || this.registry.missionSetupManager.unitStyle,
+          outcomeRecorded,
+        ],
       });
     } catch (err) {
       console.error("Failed to load replay:", err);

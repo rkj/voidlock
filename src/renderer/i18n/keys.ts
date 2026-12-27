@@ -108,6 +108,8 @@ export const I18nKeys = {
       loop_off: "screen.debrief.loop_off",
       header_success: "screen.debrief.header_success",
       header_failed: "screen.debrief.header_failed",
+      header_unknown: "screen.debrief.header_unknown",
+      subheader_unknown: "screen.debrief.subheader_unknown",
       subheader_success: "screen.debrief.subheader_success",
       subheader_failed: "screen.debrief.subheader_failed",
       biologicals_neutralized: "screen.debrief.biologicals_neutralized",
@@ -446,6 +448,8 @@ export const I18nKeys = {
     replay_invalid: "error.replay_invalid",
     replay_parse_failed: "error.replay_parse_failed",
     replay_no_data: "error.replay_no_data",
+    mission_start_failed: "error.mission_start_failed",
+    simulation_failed: "error.simulation_failed",
   },
   units: {
     archetype: {

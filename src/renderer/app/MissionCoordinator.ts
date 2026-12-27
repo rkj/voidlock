@@ -33,6 +33,12 @@ export interface MissionCoordinatorConfig {
   onRendererCreated: (renderer: Renderer) => void;
 }
 
+/** Why a mission ended without a result. */
+export type MissionFailureHandler = (
+  kind: "start" | "simulation",
+  detail?: string,
+) => void;
+
 export interface AbortMissionParams {
   currentGameState: GameState | null;
   currentCampaignNode: CampaignNode | null;
@@ -45,6 +51,10 @@ export interface AbortMissionParams {
 export class MissionCoordinator {
   private debriefShown = false;
   private renderer: Renderer | null = null;
+  private onFailure?: MissionFailureHandler;
+  // One function for every launch, so a relaunch sends the same config.
+  private reportStartFailure = (message: string) =>
+    this.onFailure?.("start", message);
 
   private campaignShell: CampaignShell;
   private gameClient: GameClient;
@@ -69,6 +79,15 @@ export class MissionCoordinator {
   /** True once the current mission has produced its report. */
   public isMissionOver(): boolean {
     return this.debriefShown;
+  }
+
+  /** Ends the mission on screen without a report. */
+  public stopMission(): void {
+    this.debriefShown = true;
+    this.renderer?.destroy();
+    this.renderer = null;
+    this.gameClient.stop();
+    this.gameClient.onStateUpdate(null);
   }
 
   public launchMission(
@@ -96,6 +115,7 @@ export class MissionCoordinator {
     setupCallbacks: (report: MissionReport, state: GameState) => void,
     updateUI: (state: GameState) => void,
     syncSpeedUI: () => void,
+    onFailure?: MissionFailureHandler,
   ) {
     const tsSlider = document.getElementById(
       "time-scale-slider",
@@ -110,7 +130,7 @@ export class MissionCoordinator {
     this.campaignShell.hide();
 
     syncSpeedUI();
-    this.setupGameClientCallbacks(config, setupCallbacks, updateUI);
+    this.setupGameClientCallbacks(config, setupCallbacks, updateUI, onFailure);
 
     this.gameClient.init({
       seed: config.seed,
@@ -144,6 +164,7 @@ export class MissionCoordinator {
       skipDeployment: config.skipDeployment,
       debugSnapshots: globalConfig.debugSnapshots,
       debugSnapshotInterval: config.debugSnapshotInterval,
+      onStartFailure: this.reportStartFailure,
     });
 
     this.screenManager.show("mission", true, !!config.campaignNode);
@@ -153,7 +174,9 @@ export class MissionCoordinator {
     config: { campaignNode?: CampaignNode },
     onMissionEnd: (report: MissionReport, state: GameState) => boolean | void,
     updateUI: (state: GameState) => void,
+    onFailure?: MissionFailureHandler,
   ) {
+    this.onFailure = onFailure;
     if (this.renderer) {
       this.renderer.destroy();
       this.renderer = null;
@@ -198,6 +221,16 @@ export class MissionCoordinator {
         this.renderer.render(state);
       }
 
+      // The engine gave up. That is no defeat, so the HUD is not told and no
+      // report is made (voidlock-p9v96).
+      if (state.status === "Error") {
+        if (!this.debriefShown) {
+          this.debriefShown = true;
+          onFailure?.("simulation");
+        }
+        return;
+      }
+
       if (
         (state.status === "Won" || state.status === "Lost") &&
         !this.debriefShown
@@ -223,6 +256,7 @@ export class MissionCoordinator {
     updateUI: (state: GameState) => void,
     syncSpeedUI: () => void,
     onCampaignNodeResolved: (node: CampaignNode | null) => void,
+    onFailure?: MissionFailureHandler,
   ): boolean {
     const persisted = this.gameClient.loadPersistedMissionState();
     if (!persisted) return false;
@@ -255,6 +289,7 @@ export class MissionCoordinator {
         },
         setupCallbacks,
         updateUI,
+        onFailure,
       );
 
       this.gameClient.init({
@@ -289,6 +324,7 @@ export class MissionCoordinator {
         skipDeployment: config.skipDeployment ?? true,
         debugSnapshots: config.debugSnapshots,
         debugSnapshotInterval: config.debugSnapshotInterval || 0,
+        onStartFailure: this.reportStartFailure,
       });
 
       syncSpeedUI();
@@ -296,6 +332,9 @@ export class MissionCoordinator {
       return true;
     } catch (e) {
       Logger.error("Failed to resume mission", e);
+      // It would fail the same way on every load.
+      this.gameClient.clearMissionData();
+      onFailure?.("start", e instanceof Error ? e.message : String(e));
       return false;
     }
   }

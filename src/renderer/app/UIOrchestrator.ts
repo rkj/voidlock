@@ -2,6 +2,7 @@ import type { GameClient } from "@src/client/GameClient";
 import type { ModalService } from "@src/renderer/ui/ModalService";
 import { Logger } from "@src/shared/Logger";
 import type { GameState } from "@src/shared/types";
+import type { MissionReport } from "@src/shared/campaign_types";
 import { TimeUtility } from "@src/renderer/TimeUtility";
 import { DebugUtility } from "@src/renderer/DebugUtility";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
@@ -131,14 +132,15 @@ export class UIOrchestrator {
     this.deps.gameClient.togglePause();
   }
 
-  public exportReplay() {
+  /** `report` is the outcome of the replayed mission, when it has one. */
+  public exportReplay(report?: MissionReport) {
     const replay = this.deps.gameClient.getReplayData();
     if (!replay) {
       void this.deps.modalService.alert(t(I18nKeys.error.replay_no_data));
       return;
     }
 
-    const blob = new Blob([JSON.stringify(replay)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ ...replay, report })], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

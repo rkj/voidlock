@@ -66,6 +66,8 @@ export interface GameClientInitConfig {
   debugSnapshots?: boolean;
   debugSnapshotInterval?: number;
   initialSnapshots?: GameState[];
+  /** Called once if the worker fails before it reports any state. */
+  onStartFailure?: (message: string) => void;
 }
 
 export interface MissionConfig {
@@ -155,6 +157,8 @@ export class GameClient {
   private commandStream: RecordedCommand[] = [];
   private snapshots: GameState[] = [];
   private lastTickPersistTime: number = 0;
+  private startFailureListener: ((message: string) => void) | null = null;
+  private hasReportedState: boolean = false;
 
   // Speed State
   private currentScale: number = 1.0;
@@ -182,6 +186,12 @@ export class GameClient {
 
     this.worker.onerror = (e) => {
       console.error("Worker error:", e.message, e.filename, e.lineno);
+      const listener = this.startFailureListener;
+      if (this.isStopped || this.hasReportedState || !listener) return;
+      // No mission is running, so there is nothing to resume either.
+      this.startFailureListener = null;
+      this.stop();
+      listener(e.message);
     };
 
     this.worker.onmessage = (e: MessageEvent<MainMessage>) => {
@@ -194,6 +204,8 @@ export class GameClient {
           console.warn(`[GameClient] Ignoring stale STATE_UPDATE for session ${payloadSessionId} (current: ${this.currentSessionId})`);
           return;
         }
+
+        this.hasReportedState = true;
 
         // Authoritative speed/pause state sync from engine settings
         if (msg.payload.settings) {
@@ -239,6 +251,8 @@ export class GameClient {
     const p = GameClient.resolveInitConfig(cfg);
 
     this.isStopped = false;
+    this.hasReportedState = false;
+    this.startFailureListener = cfg.onStartFailure ?? null;
     this.currentSessionId = Math.random().toString(36).substring(2, 15);
     this.storeInitialParams(p);
     // Replays keep the snapshots they seek from; a new mission has none yet

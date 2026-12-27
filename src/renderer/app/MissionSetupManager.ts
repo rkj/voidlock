@@ -510,7 +510,8 @@ export class MissionSetupManager {
         );
         return;
       }
-      this.currentStaticMapData = MapUtility.transformMapData(
+      this.currentStaticMapData = MapUtility.importStaticMap(
+        parsed,
         validation.data as MapDefinition,
       );
       await this.modalService.alert(t(I18nKeys.mission.setup.static_map_loaded));
@@ -532,7 +533,8 @@ export class MissionSetupManager {
           );
           return;
         }
-        this.currentStaticMapData = MapUtility.transformMapData(
+        this.currentStaticMapData = MapUtility.importStaticMap(
+          parsed,
           validation.data as MapDefinition,
         );
         await this.modalService.alert(t(I18nKeys.mission.setup.static_map_loaded_file));

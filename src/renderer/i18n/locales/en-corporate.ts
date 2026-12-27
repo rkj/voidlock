@@ -98,6 +98,8 @@ export const enCorporate = {
   [I18nKeys.screen.debrief.loop_off]: "Loop: Off",
   [I18nKeys.screen.debrief.header_success]: "OPERATION SUCCESSFUL",
   [I18nKeys.screen.debrief.header_failed]: "OPERATION CLOSED — Total Asset Loss",
+  [I18nKeys.screen.debrief.header_unknown]: "OUTCOME NOT RECORDED",
+  [I18nKeys.screen.debrief.subheader_unknown]: "The file does not say how the operation ended.",
   [I18nKeys.screen.debrief.subheader_success]: "All operational objectives finalized.",
   [I18nKeys.screen.debrief.subheader_failed]: "Roster wiped or contract prematurely terminated.",
   [I18nKeys.screen.debrief.biologicals_neutralized]: "Biological Neutralizations:",
@@ -532,6 +534,8 @@ export const enCorporate = {
   [I18nKeys.error.replay_invalid]: "Invalid replay file format.",
   [I18nKeys.error.replay_parse_failed]: "Failed to parse replay file.",
   [I18nKeys.error.replay_no_data]: "No replay data available.",
+  [I18nKeys.error.mission_start_failed]: "The operation could not be started, so it does not count. {message}",
+  [I18nKeys.error.simulation_failed]: "The simulation failed. This operation does not count, and you can start it again.",
 
   [I18nKeys.common.back]: "Back",
   [I18nKeys.common.confirm]: "Confirm",

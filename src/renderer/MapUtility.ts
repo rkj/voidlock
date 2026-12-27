@@ -8,7 +8,35 @@ interface LegacyMapData extends Omit<MapDefinition, "cells"> {
   cells: LegacyCell[];
 }
 
+/** The schema drops the old per-cell door ids, so they are read from the file. */
+function legacyDoorIds(file: unknown): Map<string, string> {
+  const ids = new Map<string, string>();
+  const cells: unknown =
+    typeof file === "object" && file !== null ? Reflect.get(file, "cells") : null;
+  if (!Array.isArray(cells)) return ids;
+  for (const cell of cells as unknown[]) {
+    if (typeof cell !== "object" || cell === null) continue;
+    const doorId: unknown = Reflect.get(cell, "doorId");
+    if (typeof doorId === "string") {
+      ids.set(`${String(Reflect.get(cell, "x"))},${String(Reflect.get(cell, "y"))}`, doorId);
+    }
+  }
+  return ids;
+}
+
 export class MapUtility {
+  /** A validated static map, with the doors of the file it was read from. */
+  public static importStaticMap(file: unknown, map: MapDefinition): MapDefinition {
+    const doorIds = legacyDoorIds(file);
+    return MapUtility.transformMapData({
+      ...map,
+      cells: map.cells.map((cell) => ({
+        ...cell,
+        doorId: doorIds.get(`${cell.x},${cell.y}`),
+      })),
+    });
+  }
+
   public static transformMapData(oldMapData: LegacyMapData): MapDefinition {
     const newCells = oldMapData.cells.map((cell: LegacyCell) => {
       const { doorId: _doorId, ...rest } = cell;
@@ -59,7 +87,8 @@ export class MapUtility {
     return {
       ...oldMapData,
       cells: newCells,
-      doors,
+      // Doors the map declares win over ones rebuilt from old cell ids.
+      doors: oldMapData.doors?.length ? oldMapData.doors : doors,
     };
   }
 }

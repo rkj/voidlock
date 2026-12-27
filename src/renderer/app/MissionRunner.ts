@@ -75,36 +75,60 @@ export class MissionRunner {
     if (!this.navigationOrchestrator.switchScreen("mission", isCampaign)) return;
     this.uiOrchestrator.setMissionHUDVisible(true);
 
-    // Handle Prologue Map (ADR 0042)
-    let staticMapData = this.deps.missionSetupManager.currentStaticMapData;
-    let mapGeneratorType = config.mapGeneratorType;
+    try {
+      // Handle Prologue Map (ADR 0042)
+      let staticMapData = this.deps.missionSetupManager.currentStaticMapData;
+      let mapGeneratorType = config.mapGeneratorType;
 
-    if (config.missionType === MissionType.Prologue) {
-      const validation = MapSchemaValidator.validate(prologueMap);
-      if (!validation.success || !validation.data) {
-        throw new Error(`Invalid prologue map: ${validation.error || "No data"}`);
+      if (config.missionType === MissionType.Prologue) {
+        const validation = MapSchemaValidator.validate(prologueMap);
+        if (!validation.success || !validation.data) {
+          throw new Error(`Invalid prologue map: ${validation.error || "No data"}`);
+        }
+        staticMapData = validation.data;
+        mapGeneratorType = MapGeneratorType.Static;
       }
-      staticMapData = validation.data;
-      mapGeneratorType = MapGeneratorType.Static;
-    }
 
-    this.currentGameState = null;
-    this.deps.missionCoordinator.launchMission(
-      {
-        ...config,
-        mapGeneratorType,
-        seed: config.lastSeed,
-        staticMapData,
-        campaignNode: this.deps.missionSetupManager.currentCampaignNode ?? undefined,
-        skipDeployment: !this.deps.missionSetupManager.manualDeployment || config.missionType === MissionType.Prologue,
-        debugSnapshotInterval: config.debugSnapshotInterval || 0,
-      },
-      (report, state) => {
-        this.onMissionComplete(report, state.squadInventory);
-        return true;
-      },
-      (state) => this.updateUI(state),
-      () => this.syncSpeedUI(),
+      this.currentGameState = null;
+      this.deps.missionCoordinator.launchMission(
+        {
+          ...config,
+          mapGeneratorType,
+          seed: config.lastSeed,
+          staticMapData,
+          campaignNode: this.deps.missionSetupManager.currentCampaignNode ?? undefined,
+          skipDeployment: !this.deps.missionSetupManager.manualDeployment || config.missionType === MissionType.Prologue,
+          debugSnapshotInterval: config.debugSnapshotInterval || 0,
+        },
+        (report, state) => {
+          this.onMissionComplete(report, state.squadInventory);
+          return true;
+        },
+        (state) => this.updateUI(state),
+        () => this.syncSpeedUI(),
+        (kind, detail) => this.endWithoutResult(kind, detail),
+      );
+    } catch (e) {
+      Logger.error("Failed to start the mission", e);
+      this.endWithoutResult("start", e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  /**
+   * Leaves a mission that produced no result: nothing is recorded, and the
+   * player is told why (voidlock-i3vts, voidlock-p9v96).
+   */
+  private endWithoutResult(kind: "start" | "simulation", detail?: string) {
+    this.deps.missionCoordinator.stopMission();
+    this.navigationOrchestrator.leaveMission();
+    this.tellWhyItEnded(kind, detail);
+  }
+
+  private tellWhyItEnded(kind: "start" | "simulation", detail?: string) {
+    void this.deps.modalService.alert(
+      kind === "start"
+        ? t(I18nKeys.error.mission_start_failed, { message: detail ?? "" })
+        : t(I18nKeys.error.simulation_failed),
     );
   }
 
@@ -115,7 +139,8 @@ export class MissionRunner {
     this.uiOrchestrator.setMissionHUDVisible(true);
 
     this.currentGameState = null;
-    return this.deps.missionCoordinator.resumeMission(
+    let resuming = true;
+    const resumed = this.deps.missionCoordinator.resumeMission(
       (report, state) => {
         this.onMissionComplete(report, state.squadInventory);
         return true;
@@ -130,7 +155,18 @@ export class MissionRunner {
           this.navigationOrchestrator.applyCampaignTheme();
         }
       },
+      (kind, detail) => {
+        // A resume that fails at once returns false, and the caller leaves.
+        if (!resuming) {
+          this.endWithoutResult(kind, detail);
+          return;
+        }
+        this.deps.missionCoordinator.stopMission();
+        this.tellWhyItEnded(kind, detail);
+      },
     );
+    resuming = false;
+    return resumed;
   }
 
   public async abortMission() {

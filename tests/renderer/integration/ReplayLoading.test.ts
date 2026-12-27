@@ -195,8 +195,8 @@ describe("Replay Loading Integration", () => {
     const debriefScreen = document.getElementById("screen-debrief");
     expect(debriefScreen?.style.display).toBe("flex");
 
-    // Verify Mission Success (default)
-    expect(debriefScreen?.innerHTML).toContain(t(I18nKeys.screen.debrief.header_success));
+    // The file records no outcome, so none is claimed (voidlock-1daci)
+    expect(debriefScreen?.innerHTML).toContain(t(I18nKeys.screen.debrief.header_unknown));
     expect(debriefScreen?.innerHTML).toContain("Sarge");
   });
 });

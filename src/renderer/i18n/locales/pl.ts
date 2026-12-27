@@ -98,6 +98,8 @@ export const pl = {
   [I18nKeys.screen.debrief.loop_off]: "Pętla: Wył.",
   [I18nKeys.screen.debrief.header_success]: "MISJA ZAKOŃCZONA SUKCESEM",
   [I18nKeys.screen.debrief.header_failed]: "MISJA NIEUDANA",
+  [I18nKeys.screen.debrief.header_unknown]: "WYNIK NIEZAPISANY",
+  [I18nKeys.screen.debrief.subheader_unknown]: "Plik nie mówi, jak zakończyła się misja.",
   [I18nKeys.screen.debrief.subheader_success]: "Wszystkie cele zrealizowane.",
   [I18nKeys.screen.debrief.subheader_failed]: "Drużyna zniszczona lub misja przerwana.",
   [I18nKeys.screen.debrief.biologicals_neutralized]: "Wrogowie Zneutralizowani:",
@@ -532,6 +534,8 @@ export const pl = {
   [I18nKeys.error.replay_invalid]: "Nieprawidłowy format pliku powtórki.",
   [I18nKeys.error.replay_parse_failed]: "Błąd odczytu pliku powtórki.",
   [I18nKeys.error.replay_no_data]: "Brak danych powtórki.",
+  [I18nKeys.error.mission_start_failed]: "Nie udało się rozpocząć misji, więc się ona nie liczy. {message}",
+  [I18nKeys.error.simulation_failed]: "Symulacja zawiodła. Ta misja się nie liczy i można ją rozpocząć ponownie.",
 
   [I18nKeys.common.back]: "Wstecz",
   [I18nKeys.common.confirm]: "Potwierdź",
