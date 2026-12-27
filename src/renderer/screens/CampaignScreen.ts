@@ -40,7 +40,9 @@ export class CampaignScreen extends BaseScreen {
     if (this.resizeTimer !== null) clearTimeout(this.resizeTimer);
     this.resizeTimer = setTimeout(() => {
       this.resizeTimer = null;
-      if (this.container.style.display !== "none") {
+      // Only a campaign's screens are laid out from the viewport. The wizard
+      // reflows by CSS, and rebuilding it would reset the player's choices.
+      if (this.container.style.display !== "none" && this.manager.getState()) {
         this.render();
       }
     }, 150);
