@@ -78,10 +78,8 @@ const LOOP_MAX_CELLS = 3;
  * between, is a soldier walking to and fro (voidlock-r5vq0). Kills do not
  * count as progress: fresh aliens keep such a loop fed.
  */
-const BACK_OFF_LOOP_COUNT = 4;
+const BACK_OFF_LOOP_COUNT = 10;
 const BACK_OFF_LOOP_WINDOW_MS = 3 * DIRECTOR.TURN_DURATION_MS;
-/** Back-offs closer together than this count once: several aliens arriving. */
-const BACK_OFF_GAP_MS = 2 * DOOR_OPEN_MS;
 /**
  * No new cell discovered, no objective change, no extraction, no kill and no
  * damage for this long means the mission is stalled.
@@ -777,6 +775,12 @@ class Monitor {
     track.windowBusy = false;
   }
 
+  /**
+   * The loop of voidlock-r5vq0: back away, walk back, back away again, many
+   * times over. A soldier backs off from an alien at a distance only once, so a
+   * long run of such back-offs in one spot cannot come from fighting. Steps away
+   * from an alien in contact are not counted: it is chasing.
+   */
   private checkBackAndForth(
     unit: Unit,
     p: { state: GameState; track: EntityTrack },
@@ -787,8 +791,13 @@ class Monitor {
       cmd?.type === CommandType.MOVE_TO && cmd.label === "Retreating";
     const started = backingOff && !track.backingOff;
     track.backingOff = backingOff;
-    const last = track.backOffs[track.backOffs.length - 1];
-    if (!started || (last && state.t - last.t < BACK_OFF_GAP_MS)) return;
+    if (!started) return;
+    const inContact = state.enemies.some(
+      (e) =>
+        e.hp > 0 &&
+        MathUtils.getDistance(unit.pos, e.pos) <= AI.BACK_OFF_AGAIN_RADIUS,
+    );
+    if (inContact) return;
 
     const seen = discoveredCount(state);
     const cell = MathUtils.toCellCoord(unit.pos);
