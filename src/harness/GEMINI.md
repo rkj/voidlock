@@ -1,15 +1,23 @@
 # src/harness
 
-This directory contains tools for performing headless balance simulations.
+This directory contains tools for performing headless balance simulations and
+simulation audits.
 
 ## Files
 
 - `BalanceSimulator.ts`: A tool to run many automated games in the background to collect statistics on win rates and casualties for balancing purposes. Drives `CoreEngine` directly with `agentControlEnabled`.
 
+- `SimulationAudit.ts`: Stuck-unit and crash detector. Runs seeded missions across mission types, node types, generators, map sizes and squad sizes, and checks invariants while each one plays.
+
 ## Functionality
 
 - **Balancing**: Facilitates large-scale simulations to tune game parameters (enemy health, weapon damage, spawn rates).
 - **Usage**: `npm run balance-sim -- --seed 1 --iterations 100 --size 8 --mission Default --timeout-minutes 5 [--json]`. Iteration `i` runs with seed `base + i`, so any anomalous run can be replayed with `--seed <seed> --iterations 1`. `--json` emits a machine-readable summary (per-run `{seed, result, ticks, casualties}` with Timeout separated from Lost) for diffing balance changes.
+
+- **Audit sweep**: `npx tsx --tsconfig ./tsconfig.json src/harness/SimulationAudit.ts --out sweep.json` runs 580 missions (a few minutes). `--seed`, `--seeds`, `--sizes 8+12` and `--squads 4` narrow or widen it. To use more cores, run `--shard 0/4 --out s0.json` … `--shard 3/4 --out s3.json` in parallel, then `--merge s0.json s1.json s2.json s3.json --out sweep.json`.
+- **Replay**: every violation carries a `replay` string; `--replay "<string>"` runs that one mission again. Output holds no timestamps or absolute paths, so the same code and flags give byte-identical JSON.
+- **Players**: `ai` only starts the mission (the BalanceSimulator's player). `orders` also issues seeded random player orders, including ones with stale targets. The prologue gets scripted pickup and extract orders, as its squad waits for the player.
+- **Invariants and thresholds** (from the game's constants): a movement goal without displacement for 5 s; waiting for a door for 3 s (a door may close and reopen, 1 s each); an AI unit idle for 5 s with nothing that explains it; circling within 3 cells for 20 s; no discovery, kill, damage or objective change for 60 s; non-finite or off-map positions, entities in wall cells, paths with illegal steps; unreachable objectives, extraction or spawn points; zero speed or non-finite timers; missions that can no longer end; exceptions, and missions still running after 8 simulated minutes.
 
 ## Connections
 
