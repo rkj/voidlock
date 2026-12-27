@@ -87,6 +87,8 @@ To prevent soft-locks and account for game state divergence, the tutorial system
 
 - **Auto-Skip Pre-conditions**: Before entering any step, the system checks if the completion condition is *already* met. If so, the step is immediately marked as completed without being displayed.
 - **Global Forward-Completion**: The system periodically scans *all future steps*. If a future step's condition is met (e.g., player performs a later task early), the tutorial jumps forward to the step immediately following the highest met condition. Jumps are forward-only.
+- **Required Actions**: Pause, Ignore and Engage teach a player action. While the mission runs they are neither skipped nor jumped over, and only an action taken after the step began completes them. The pause step is skipped when the campaign rules forbid pausing.
+- **Unconditional Cancel**: Input gating never blocks a menu's Back keys.
 - **Recovery Timeouts**: Passive steps (Observe, UI Tour, Doors, etc.) have a maximum duration. If the trigger doesn't fire within the timeout (e.g., unit gets stuck), the tutorial advances anyway to maintain momentum.
 - **State Integrity Enforcement**: If the mission is lost or all units are dead, the tutorial shows a specialized "Mission Failed" advisor message with a "Restart Tutorial" button instead of the standard failure screen.
 

@@ -90,11 +90,15 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     expect(manager.getCurrentStepId()).toBe("ui_tour");
 
     state.t = 400; // Step 1 now met (400 - 200 > 100)
-    listener(state); // Advances Step 1 -> Step 4 (combat)
-    // Step 1 was met, so it advances. 
-    // Step 2 (pause) and Step 3 (doors) were already met in state setup above.
-    // So it skips them and lands on Step 4.
-    
+    listener(state); // Advances Step 1 -> Step 2 (pause)
+    // Pausing is a player action: an earlier pause does not count (voidlock-ls3tm).
+    expect(manager.getCurrentStepId()).toBe("pause");
+
+    state.settings.isPaused = false;
+    listener(state);
+    state.settings.isPaused = true;
+    listener(state);
+    // Step 3 (doors) was already met in the state setup above, so it is skipped.
     expect(manager.getCurrentStepId()).toBe("combat");
   });
 
@@ -115,7 +119,11 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     
     listener(state); // Advances to Step 1
     state.t = 400; // Meet ui_tour condition
-    listener(state); // Advances to Step 4
+    listener(state); // Advances to Step 2 (pause)
+    state.settings.isPaused = false;
+    listener(state);
+    state.settings.isPaused = true;
+    listener(state);
     expect(manager.getCurrentStepId()).toBe("combat");
 
     // Now at Step 4 (combat).
@@ -126,8 +134,10 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     
     listener(state);
 
-    // Should jump to Step 7 (move)
-    expect(manager.getCurrentStepId()).toBe("move");
+    // The kill completes combat, but the orders that follow are player
+    // actions and are not jumped over (voidlock-ls3tm).
+    listener(state);
+    expect(manager.getCurrentStepId()).toBe("engagement_ignore");
   });
 
   it("should NOT jump past a forceDisplay step", () => {

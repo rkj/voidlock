@@ -30,7 +30,7 @@ describe("regression voidlock-rjahz: deployment controls stayed on mobile", () =
       <div id="soldier-list"></div>
     `;
     const menuController = {
-      getRenderableState: () => ({ title: "Actions", options: [] }),
+      getRenderableState: () => ({ title: "Actions", options: [], breadcrumbs: [] }),
     };
     hud = new HUDManager({
       menuController: menuController as Partial<MenuController> as MenuController,

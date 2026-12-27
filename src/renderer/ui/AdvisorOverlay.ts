@@ -96,6 +96,10 @@ export class AdvisorOverlay {
 
     const hasDismissBtn = msg.blocking || (!msg.duration);
     const btnLabel = msg.blocking ? t(I18nKeys.common.continue) : t(I18nKeys.common.dismiss);
+    // A blocking message with its own actions offers those instead of Continue.
+    const buttons = msg.blocking && msg.actions?.length
+      ? msg.actions.map((action) => `<button class="advisor-btn">${action.label}</button>`).join("")
+      : hasDismissBtn ? `<button class="advisor-btn" data-id="dismiss">${btnLabel}</button>` : "";
 
     if (msg.blocking) {
       messageEl.setAttribute("role", "dialog");
@@ -114,7 +118,7 @@ export class AdvisorOverlay {
       </div>
       <div class="advisor-content">
         <div class="advisor-text" id="advisor-text-${msg.id}">${msg.text}</div>
-        ${hasDismissBtn ? `<div class="advisor-controls"><button class="advisor-btn" data-id="dismiss">${btnLabel}</button></div>` : ""}
+        ${buttons ? `<div class="advisor-controls">${buttons}</div>` : ""}
       </div>
     `;
     return messageEl;
@@ -138,7 +142,15 @@ export class AdvisorOverlay {
       if (onDismiss) onDismiss();
     };
 
-    messageEl.querySelector(".advisor-btn")?.addEventListener("click", dismiss);
+    // Index of the button chosen; a message without actions only closes.
+    const choose = (index: number) => {
+      dismiss();
+      msg.actions?.[index]?.onClick();
+    };
+
+    messageEl.querySelectorAll(".advisor-btn").forEach((button, index) => {
+      button.addEventListener("click", () => choose(index));
+    });
 
     this.inputDispatcher.pushContext({
       id: `advisor-${msg.id}`,
@@ -147,7 +159,7 @@ export class AdvisorOverlay {
       modal: true,
       container: messageEl,
       handleKeyDown: (e) => {
-        if (e.key === "Enter" || e.key === " ") { dismiss(); return true; }
+        if (e.key === "Enter" || e.key === " ") { choose(0); return true; }
         return false;
       },
       getShortcuts: () => [{

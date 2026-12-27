@@ -62,6 +62,9 @@ export class TutorialManager {
   private lastSelectionHash: string | null = null;
   private timeoutTimer: number | null = null;
   private lastState: GameState | null = null;
+  /** Seen since the current step began, to tell a new action from an old state. */
+  private sawUnpaused: boolean = false;
+  private ignoringUnitIds: Set<string> = new Set();
 
   
   private get prologueSteps(): TutorialStep[] {
@@ -315,20 +318,24 @@ export class TutorialManager {
             this.highlightElement(this.highlightedElementSelector);
         }
 
+        this.observeActions(state);
+
         // Check for forward-completion (Resilience)
         let latestMetIndex = -1;
         for (let i = this.currentStepIndex; i < this.prologueSteps.length; i++) {
             const step = this.prologueSteps[i];
-            if (step.forceDisplay && i > this.currentStepIndex) {
-                // We can complete the current step even if it's forceDisplay,
-                // but we can't jump OVER a future forceDisplay step.
+            // A required action holds the tutorial only while the mission runs.
+            const mustBeShown = !!(step.forceDisplay || (step.requiresAction && state.status === "Playing"));
+            if (mustBeShown && i > this.currentStepIndex) {
+                // We can complete the current step even if it must be shown,
+                // but we can't jump OVER a future one.
                 break;
             }
             if (step.condition(state, this)) {
                 latestMetIndex = i;
             }
-            if (step.forceDisplay) {
-                // If the current step is forceDisplay and it's NOT met, we stop scanning.
+            if (mustBeShown) {
+                // If the current step must be shown and it's NOT met, we stop scanning.
                 if (latestMetIndex < i) break;
             }
         }
@@ -476,6 +483,10 @@ export class TutorialManager {
       const step = this.prologueSteps[index];
       if (!step) return;
 
+      this.sawUnpaused = false;
+      this.ignoringUnitIds.clear();
+      this.observeActions(state);
+
       // Resilience: Skip if already met and not forced
       if (step.condition(state, this) && !step.forceDisplay) {
           Logger.info(`Tutorial: Step ${step.id} already met on enter, skipping.`);
@@ -611,8 +622,17 @@ export class TutorialManager {
       return (state.t - this.uiTourStartTick) > 100; // 100 ticks = 5 seconds at 20tps
   }
 
+  private observeActions(state: GameState) {
+    if (!state.settings.isPaused) this.sawUnpaused = true;
+    for (const unit of state.units) {
+      if (unit.engagementPolicy === "IGNORE") this.ignoringUnitIds.add(unit.id);
+    }
+  }
+
   public checkPauseToggled(state: GameState): boolean {
-      return state.settings.isPaused;
+      // Nothing to teach when the campaign rules forbid pausing.
+      if (state.settings.allowTacticalPause === false) return true;
+      return this.sawUnpaused && state.settings.isPaused;
   }
 
   public checkDoorOpened(state: GameState): boolean {
@@ -628,7 +648,11 @@ export class TutorialManager {
   }
 
   public checkEngagementEngage(state: GameState): boolean {
-      return state.units.some(u => u.engagementPolicy === "ENGAGE");
+      // Units engage by default, so ask one that was told to ignore. A squad
+      // with none, as after a restart of the mission, has nothing to undo.
+      const ignored = state.units.filter(u => this.ignoringUnitIds.has(u.id) && u.state !== "Dead");
+      const candidates = ignored.length > 0 ? ignored : state.units;
+      return candidates.some(u => u.engagementPolicy === "ENGAGE");
   }
 
   public checkEnemyDied(state: GameState): boolean {

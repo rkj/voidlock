@@ -33,6 +33,8 @@ export interface TutorialStep {
     allowedActions: string[];
   };
   forceDisplay?: boolean;
+  /** Teaches a player action: never skipped because of what happened earlier. */
+  requiresAction?: boolean;
   timeoutMs?: number;
 }
 
@@ -83,6 +85,7 @@ export function getPrologueSteps(): TutorialStep[] {
       directive: t(I18nKeys.tutorial.prologue.step_pause_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_pause_directive_mobile),
       condition: (state, manager) => manager.checkPauseToggled(state),
+      requiresAction: true,
       inputGate: { allowedActions: ["TOGGLE_PAUSE"] }
     },
     {
@@ -114,6 +117,7 @@ export function getPrologueSteps(): TutorialStep[] {
       directiveMobile: t(I18nKeys.tutorial.prologue.step_engagement_ignore_directive_mobile),
       highlightTarget: { selector: "#command-menu" },
       condition: (state, manager) => manager.checkEngagementIgnore(state),
+      requiresAction: true,
       message: {
         id: "first_command",
         title: t(I18nKeys.tutorial.prologue.step_engagement_ignore_title),
@@ -129,6 +133,7 @@ export function getPrologueSteps(): TutorialStep[] {
       directiveMobile: t(I18nKeys.tutorial.prologue.step_engagement_engage_directive_mobile),
       highlightTarget: { selector: "#command-menu" },
       condition: (state, manager) => manager.checkEngagementEngage(state) && manager.checkEnemyDied(state),
+      requiresAction: true,
       inputGate: { allowedActions: ["SET_ENGAGEMENT", "SELECT_UNIT"] }
     },
     {
