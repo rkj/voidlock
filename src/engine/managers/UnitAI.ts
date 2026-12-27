@@ -14,6 +14,7 @@ import { VipBehavior } from "@src/engine/ai/behaviors/VipBehavior";
 import { SafetyBehavior } from "@src/engine/ai/behaviors/SafetyBehavior";
 import { InteractionBehavior } from "@src/engine/ai/behaviors/InteractionBehavior";
 import { CarryGroupBehavior } from "@src/engine/ai/behaviors/CarryGroupBehavior";
+import { WoundedBehavior } from "@src/engine/ai/behaviors/WoundedBehavior";
 import { CombatBehavior } from "@src/engine/ai/behaviors/CombatBehavior";
 import { ObjectiveBehavior } from "@src/engine/ai/behaviors/ObjectiveBehavior";
 import { ExplorationBehavior } from "@src/engine/ai/behaviors/ExplorationBehavior";
@@ -45,6 +46,7 @@ export class UnitAI {
       new SafetyBehavior(gameGrid, los),
       new InteractionBehavior(gameGrid),
       new CarryGroupBehavior(gameGrid, los),
+      new WoundedBehavior(gameGrid),
       new CombatBehavior(gameGrid),
       new ObjectiveBehavior(gameGrid),
       new ExplorationBehavior(gameGrid),

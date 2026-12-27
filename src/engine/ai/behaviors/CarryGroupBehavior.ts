@@ -1,4 +1,3 @@
-import { cellCenter } from "@src/shared/types/geometry";
 import type {
   AIPlan,
   Enemy,
@@ -7,7 +6,7 @@ import type {
   Unit,
   Vector2,
 } from "@src/shared/types";
-import { CommandType, UnitState } from "@src/shared/types";
+import { CommandType } from "@src/shared/types";
 import { asLootId } from "@src/shared/types/ids";
 import type { BehaviorContext } from "@src/engine/interfaces/AIContext";
 import type { GameGrid } from "@src/engine/GameGrid";
@@ -23,6 +22,7 @@ import {
   canCollect,
   isCarried,
 } from "./BehaviorUtils";
+import { headForExtraction, holdWithGroup, walkTo } from "./squadMoves";
 
 const LABEL = "Covering";
 
@@ -63,7 +63,7 @@ export class CarryGroupBehavior implements Behavior<BehaviorContext> {
     if (!anchor || !extraction) return skip;
     const allReady = allObjectivesReady(state);
     if (anchor.id === unit.id) {
-      return allReady ? this.extract(params) : this.lead(params);
+      return allReady ? headForExtraction(params) : this.lead(params);
     }
 
     const distances = walkDistances({
@@ -77,12 +77,12 @@ export class CarryGroupBehavior implements Behavior<BehaviorContext> {
 
     // The group is at the door: everyone leaves
     if (allReady && stepsFromAnchor(extraction) <= AI.ESCORT_RADIUS) {
-      return this.extract(params);
+      return headForExtraction(params);
     }
 
     const cell = MathUtils.toCellCoord(unit.pos);
     if (stepsFromAnchor(cell) > AI.ESCORT_FOLLOW_DISTANCE) {
-      return this.moveTo(params, MathUtils.toCellCoord(anchor.pos));
+      return walkTo(params, MathUtils.toCellCoord(anchor.pos), LABEL);
     }
 
     const near = (pos: Vector2) =>
@@ -92,9 +92,11 @@ export class CarryGroupBehavior implements Behavior<BehaviorContext> {
     if (artifact) return this.pickUp(params, artifact);
 
     const threat = this.threatOutOfShot(unit, state, near);
-    if (threat) return this.moveTo(params, MathUtils.toCellCoord(threat.pos));
+    if (threat) {
+      return walkTo(params, MathUtils.toCellCoord(threat.pos), LABEL);
+    }
 
-    return { unit: this.holdWithGroup(unit, near), handled: true };
+    return { unit: holdWithGroup(unit, near), handled: true };
   }
 
   /**
@@ -112,7 +114,7 @@ export class CarryGroupBehavior implements Behavior<BehaviorContext> {
         (o.visible || isCellVisible(state, o.targetCell.x, o.targetCell.y)),
     );
     if (!next?.targetCell) return { unit, handled: false };
-    return this.moveTo(params, next.targetCell);
+    return walkTo(params, next.targetCell, LABEL);
   }
 
   /** An artifact lying beside the group, which costs it nothing to take. */
@@ -155,68 +157,6 @@ export class CarryGroupBehavior implements Behavior<BehaviorContext> {
         MathUtils.getDistance(unit.pos, a.pos) -
         MathUtils.getDistance(unit.pos, b.pos),
     )[0];
-  }
-
-  /** Stands still, unless already walking somewhere beside the group. */
-  private holdWithGroup(unit: Unit, near: (pos: Vector2) => boolean): Unit {
-    const walking =
-      unit.state === UnitState.Moving || unit.state === UnitState.WaitingForDoor;
-    if (!walking || (unit.targetPos && near(unit.targetPos))) return unit;
-    return {
-      ...unit,
-      state: UnitState.Idle,
-      path: undefined,
-      targetPos: undefined,
-      activeCommand: undefined,
-      activePlan: undefined,
-      explorationTarget: undefined,
-    };
-  }
-
-  private extract({ unit, state, context, director }: Params): BehaviorResult {
-    if (unit.activeCommand?.type === CommandType.EXTRACT) {
-      return { unit, handled: true };
-    }
-    const updated = context.executeCommand({
-      unit: { ...unit, activePlan: undefined, explorationTarget: undefined },
-      cmd: {
-        type: CommandType.EXTRACT,
-        unitIds: [unit.id],
-        label: "Extracting",
-      },
-      state,
-      isManual: false,
-      director,
-    });
-    return { unit: updated, handled: !!updated.activeCommand };
-  }
-
-  private moveTo(
-    { unit, state, context, director }: Params,
-    cell: Vector2,
-  ): BehaviorResult {
-    const cmd = unit.activeCommand;
-    if (
-      cmd?.type === CommandType.MOVE_TO &&
-      cmd.label === LABEL &&
-      MathUtils.sameCellPosition(cmd.target, cell) &&
-      unit.state !== UnitState.Idle
-    ) {
-      return { unit, handled: true };
-    }
-    const updated = context.executeCommand({
-      unit: { ...unit, activePlan: undefined, explorationTarget: undefined },
-      cmd: {
-        type: CommandType.MOVE_TO,
-        unitIds: [unit.id],
-        target: cellCenter(cell),
-        label: LABEL,
-      },
-      state,
-      isManual: false,
-      director,
-    });
-    return { unit: updated, handled: true };
   }
 
   private pickUp(

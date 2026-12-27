@@ -21,6 +21,7 @@ import { Logger, LogLevel } from "@src/shared/Logger";
 import { PRNG, PRNG_VERSION } from "@src/shared/PRNG";
 import { AI, ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
 import { findAnchor } from "@src/engine/ai/carryDuty";
+import { fallBackTo } from "@src/engine/ai/woundedDuty";
 import {
   isCellDiscovered,
   isCellVisible,
@@ -673,6 +674,33 @@ class Monitor {
     });
   }
 
+  /** Idle because keeping to a squadmate is the job in hand. */
+  private standsWithSquad(unit: Unit, state: GameState): boolean {
+    // An escort standing with the carrier it covers is doing its job; the
+    // carrier's own idling is still reported.
+    const anchor = findAnchor(state);
+    // So is a lead carrier standing by while a squadmate takes the next one.
+    const beside = (other: Unit) =>
+      MathUtils.getDistance(unit.pos, other.pos) <= AI.ESCORT_RADIUS;
+    return (
+      // A badly wounded soldier waits beside the squadmate they fell back to
+      !!fallBackTo(unit, state)?.some(beside) ||
+      (!!anchor &&
+      (anchor.id !== unit.id
+        ? beside(anchor)
+        : state.units.some(
+            (u) =>
+              u.id !== unit.id &&
+              // Taking the next one, or still on the way to join
+              ((beside(u) &&
+                (u.state === UnitState.Channeling ||
+                  u.activeCommand?.type === CommandType.PICKUP)) ||
+                (u.state !== UnitState.Idle &&
+                  u.activeCommand?.label === "Covering")),
+          )))
+    );
+  }
+
   private checkIdle(
     unit: Unit,
     p: { state: GameState; track: EntityTrack; enemyVisible: boolean },
@@ -706,29 +734,9 @@ class Monitor {
           this.isPursued(state, o, unit.id) ||
           (!!unit.carriedObjectiveId && !!o.carryRequired && freeHands),
       );
-    // An escort standing with the carrier it covers is doing its job; the
-    // carrier's own idling is still reported.
-    const anchor = findAnchor(state);
-    // So is a lead carrier standing by while a squadmate takes the next one.
-    const beside = (other: Unit) =>
-      MathUtils.getDistance(unit.pos, other.pos) <= AI.ESCORT_RADIUS;
-    const covering =
-      !!anchor &&
-      (anchor.id !== unit.id
-        ? beside(anchor)
-        : state.units.some(
-            (u) =>
-              u.id !== unit.id &&
-              // Taking the next one, or still on the way to join
-              ((beside(u) &&
-                (u.state === UnitState.Channeling ||
-                  u.activeCommand?.type === CommandType.PICKUP)) ||
-                (u.state !== UnitState.Idle &&
-                  u.activeCommand?.label === "Covering")),
-          ));
     const explained =
       unit.state !== UnitState.Idle ||
-      covering ||
+      this.standsWithSquad(unit, state) ||
       waitingOrdered ||
       enemyVisible ||
       scripted ||

@@ -19,6 +19,7 @@ import {
   isFieldSoldier,
   mayFetch,
 } from "@src/engine/ai/carryDuty";
+import { fallBackTo } from "@src/engine/ai/woundedDuty";
 
 interface Pairing {
   itemId: string;
@@ -86,6 +87,8 @@ export class ItemDistributionService {
       // Only consider units that can actually perform autonomous opportunistic pickups
       if (u.archetypeId === "vip") return false;
       if (u.aiEnabled === false) return false;
+      // Keeping to the squad, not running errands
+      if (fallBackTo(u, state)) return false;
       if (u.commandQueue.length > 0) return false;
       // Already collecting something
       if (u.activeCommand?.type === CommandType.PICKUP) return false;
@@ -173,6 +176,7 @@ export class ItemDistributionService {
       const sooner = state.units.some(
         (u) =>
           isIdleAndFree(u) &&
+          !fallBackTo(u, state) &&
           u.stats.speed > slow.stats.speed &&
           travelCost(u, target) < travelCost(slow, target),
       );

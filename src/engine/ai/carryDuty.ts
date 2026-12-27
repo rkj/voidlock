@@ -1,15 +1,8 @@
 import type { GameState, Objective, Unit } from "@src/shared/types";
-import { MissionType, UnitState } from "@src/shared/types";
+import { MissionType } from "@src/shared/types";
+import { fallBackTo, isFieldSoldier } from "@src/engine/ai/woundedDuty";
 
-/** A soldier still on the mission; a VIP carries nothing and takes no jobs. */
-export function isFieldSoldier(unit: Unit): boolean {
-  return (
-    unit.archetypeId !== "vip" &&
-    unit.hp > 0 &&
-    unit.state !== UnitState.Dead &&
-    unit.state !== UnitState.Extracted
-  );
-}
+export { isFieldSoldier };
 
 export function isCarryingArtifact(unit: Unit, state: GameState): boolean {
   return (
@@ -49,6 +42,7 @@ export function mayFetch(
       u.archetypeId !== "heavy" &&
       isFieldSoldier(u) &&
       u.aiEnabled !== false &&
+      !fallBackTo(u, state) &&
       !u.carriedObjectiveId,
   );
 }

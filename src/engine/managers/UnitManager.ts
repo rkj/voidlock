@@ -646,7 +646,9 @@ export class UnitManager {
       unit.engagementPolicy === "AVOID" ||
       unit.activeCommand?.type === CommandType.ESCORT_UNIT ||
       unit.activeCommand?.type === CommandType.EXTRACT ||
-      unit.activeCommand?.label === "Extracting";
+      unit.activeCommand?.label === "Extracting" ||
+      // A wounded soldier shoots on the way back to the squad
+      unit.activeCommand?.label === "Falling Back";
 
     if (canMoveWhileAttacking) {
       const moved = this.movementManager.handleMovement(unit, unit.stats.speed, dt, doors);

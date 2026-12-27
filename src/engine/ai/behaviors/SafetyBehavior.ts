@@ -2,6 +2,7 @@ import { cellCenter } from "@src/shared/types/geometry";
 import type {
   Vector2,
   Unit,
+  Enemy,
   GameState,
   Door,
   AIPlan} from "@src/shared/types";
@@ -21,7 +22,7 @@ import { calculateTravelTimeMs, walkableFrom } from "./BehaviorUtils";
 import { AI } from "@src/engine/config/GameConstants";
 
 interface ThreatEntry {
-  enemy: { pos: Vector2; hp: number };
+  enemy: Enemy;
   distance: number;
 }
 
@@ -317,6 +318,32 @@ function handleGroupUp(params: SafetyActionParams): BehaviorResult | null {
   return { unit, handled: unit.state === UnitState.Moving };
 }
 
+// A badly wounded soldier backs away from an alien once; after that only
+// contact moves them, so seeing it again does not send them back and forth
+// (voidlock-r5vq0, voidlock-op7lq).
+function handleFlight(params: SafetyActionParams): BehaviorResult | null {
+  const { threats } = params;
+  if (params.unit.activeCommand?.label === "Retreating" && params.unit.targetPos) {
+    return { unit: params.unit, handled: true };
+  }
+  // Fire is held only while getting away
+  const unit: Unit =
+    params.unit.engagementPolicySource === "Autonomous"
+      ? { ...params.unit, engagementPolicy: "ENGAGE", engagementPolicySource: undefined }
+      : params.unit;
+  const flees = threats.some(
+    (t) =>
+      unit.backedOff?.[t.enemy.id] === undefined ||
+      t.distance <= AI.BACK_OFF_AGAIN_RADIUS,
+  );
+  if (!flees) return { unit, handled: false };
+  const result = handleRetreat({ ...params, unit });
+  if (!result?.handled) return result;
+  const backedOff = { ...result.unit.backedOff };
+  for (const t of threats) backedOff[t.enemy.id] ??= false;
+  return { ...result, unit: { ...result.unit, backedOff } };
+}
+
 export class SafetyBehavior implements Behavior<AIContext> {
   public readonly name = "Safety";
   public readonly priority = 0;
@@ -383,7 +410,7 @@ export class SafetyBehavior implements Behavior<AIContext> {
     }
 
     if (isLowHP && threats.length > 0) {
-      const result = handleRetreat(actionParams);
+      const result = handleFlight(actionParams);
       if (result) return result;
     } else if (isAvoidMode) {
       const result = handleKite(actionParams);
