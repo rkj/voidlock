@@ -31,20 +31,38 @@ type, as the equipment screen allows).
   1. Grenade a visible hive, or two or more visible enemies in the same or
      neighbouring cells. Never a cell that holds a soldier.
   1. Medkit on a soldier at or below 45% health who has no enemy in sight.
-  1. Extract everyone once the objectives are done or carried, and extract the
-     survivors when the mission can no longer be won.
-  1. Send a free soldier to each visible item, reach the VIP and escort it out.
-  1. Engage by default; ignore enemies while hauling an artifact or the VIP out.
+  1. Stimpack on a soldier at or below 45% health, under fire or not.
+  1. **Retreat:** with fewer than half the squad alive, or every soldier left
+     below 40% health and no medkit, and objectives still open, extract the
+     survivors. They live although the mission is lost.
+  1. **Convoy.** Once something is carried, all move together: one soldier
+     leads (one with free hands while objects are still on the floor, then the
+     carrier farthest from the exit), everyone else escorts the leader, and the
+     leader waits for anyone more than 3 cells behind. A freed VIP is escorted
+     by everyone once the exit is known.
+  1. Extract everyone once the objectives are done, or once the mission can no
+     longer be won.
+  1. Send a free soldier to each visible item (light ones before artifacts),
+     and one to the VIP.
+  1. Engage by default; a carrier under an extract order ignores enemies.
   1. Call back a soldier more than 4 cells from the squad's centre.
-  1. Hold overwatch before entering a room that has a single door.
+  1. At the only door of an unseen room: lay a mine in front of it, set a sentry
+     one step back, then hold overwatch.
   1. Explore.
+
+The sweep's default squad carries only medkits and grenades, so the mine,
+sentry and stimpack rules act only with `--loadout` or in a campaign.
 
 Neither player is perfect, so their win rates are floors for rules 1 and 2. A
 lost mission does not show that the mission could not be won.
 
-Not played by either: mines, sentries, scanners, stimpacks, gear and weapon
-purchases, closing or locking doors, retreating a badly hurt squad from a
-mission that can still be won, and tactical pause.
+Not played: scanners (no simple rule says where to look), weapon and armour
+purchases (which is better is guesswork), closing or locking doors and tactical
+pause.
+
+The engine lets no unit fire while under an extract order, so "extract" is a
+sprint. The convoy walks and shoots but is slower, and on ExtractArtifacts it
+did worse than sprinting in trials.
 
 ## 3. The measuring tools
 
@@ -67,9 +85,12 @@ Whole short campaigns through the real campaign manager, prologue skipped.
   event.
 - **Spending:** heal the wounded until four are fit, then recruit (on Clone,
   revive a promoted soldier instead when it can pay); then top grenades and
-  medkits up to two while the manager allows the purchase.
+  medkits up to two while the manager allows the purchase; then mines,
+  stimpacks and one kind of sentry, if unlocked, while a recruit's price is
+  left over.
 - **Events:** take a free reward; answer a distress call only with four fit.
-- **Simulation retries:** up to three, with new dice on the same map.
+- **Simulation retries:** new dice on the same map; the campaign is given up
+  after 12 losses of one mission.
 - **Supplies:** what the squad used is gone.
 
 It records per node the credits before and after, the soldiers fit, spending by
@@ -100,6 +121,36 @@ shard it. A runner can also be bundled into one file for a machine without
 ```bash
 npx esbuild src/harness/MissionSweep.ts --bundle --platform=node \
   --format=esm --tsconfig=tsconfig.json --outfile=MissionSweep.mjs
+```
+
+## 5. Trying a tuning value
+
+Both runners take `--override key=number`, any number of times; the result
+file records them. The sweep also takes `--loadout mine=2,medkit=1`.
+
+| Key | Reaches |
+|---|---|
+| `rules.<k>` or `rules.<Difficulty>.<k>` | `baseEnemyCount`, `enemyGrowthPerMission`, `startingScrap` (campaigns) |
+| `mission.startingPoints`, `mission.startingThreatLevel` | the opening enemy budget and threat, also at depth 0 |
+| `constants.<GROUP>.<KEY>` | `GameConstants`: `DIRECTOR` (turn length, threat per turn, wave budget growth and cap, tier thresholds, tier costs), `SCRAP_REWARDS`, `XP_REWARDS`, `ITEMS`, `MISSION_SCALING`, `HIVE`, `COMBAT`, `AI`, `MOVEMENT` |
+| `campaign.<KEY>` | recruit, revive and heal prices, roster sizes |
+| `item.<id>.<k>`, `weapon.<id>.<k>` | prices and numbers of items and weapons |
+| `enemy.<type>.<k>`, `archetype.<id>.<k>` | enemy and soldier numbers, such as `enemy.xeno-mite.hp` |
+| `introduction.<type>.<k>`, `roster.<type>=1` | when the newer enemies (`lurker`, `acid-marksman`, `brood-tender`) may spawn, and whether they do |
+
+These cannot be changed without editing the game: which enemy types belong to
+which threat tier, the cost of an original enemy type on its own (only the three
+tier costs), the shape of the wave formula, no opening enemies at depth 0
+(except through `mission.startingPoints`), `constants.ENGINE.*`, event costs
+and rewards, the sector map's node mix, and the loot on a map.
+`resourceScarcity` has no effect in the game, and `difficultyScaling` changes
+only a node's shown difficulty.
+
+Compare two result files on the same seeds, case by case:
+
+```bash
+npx tsx --tsconfig ./tsconfig.json src/harness/CompareReport.ts \
+  --a before.json --b after.json --out compare.md
 ```
 
 ## Baselines

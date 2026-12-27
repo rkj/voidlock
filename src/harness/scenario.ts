@@ -1,6 +1,6 @@
 /** What the mission sweep and the campaign runner share. */
 import type { CampaignSoldier } from "@src/shared/campaign_types";
-import type { SquadConfig } from "@src/shared/types";
+import { ItemLibrary, type SquadConfig } from "@src/shared/types";
 
 export const DIFFICULTIES = [
   "Simulation",
@@ -13,6 +13,20 @@ export const PLAYERS = ["autonomous", "tactical"] as const;
 
 /** At most two of each, as the equipment screen allows. */
 export const LOADOUT: Record<string, number> = { medkit: 2, frag_grenade: 2 };
+
+/** "medkit=2,mine=1": what the squad of a sweep carries. */
+export function parseLoadout(raw: string): Record<string, number> {
+  const loadout: Record<string, number> = {};
+  for (const part of raw.split(",")) {
+    const [id, count] = part.split("=");
+    const n = Number(count);
+    if (!ItemLibrary[id]?.action || !Number.isInteger(n) || n < 0 || n > 2) {
+      throw new Error(`Invalid --loadout entry (item=0..2): ${part}`);
+    }
+    loadout[id] = n;
+  }
+  return loadout;
+}
 
 /**
  * A well spread 32-bit seed. The game's PRNG draws nearly the same first

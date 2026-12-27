@@ -14,6 +14,8 @@ simulation audits.
 - `MissionSweep.ts`: difficulty, stage, mission type, size and player on paired seeds.
 - `CampaignRunner.ts`: whole campaigns through the campaign manager with one spending policy.
 - `BalanceReport.ts`: markdown tables from a sweep and a campaign run.
+- `overrides.ts`: `--override key=value` tuning values for both runners.
+- `CompareReport.ts`: paired comparison of two result files.
 - `scenario.ts`, `cli.ts`: shared loadout, seeds, shard merging and command line helpers.
 
 How the players and runners measure balance, and how to run them: [balance spec](../../docs/spec/balance.md).

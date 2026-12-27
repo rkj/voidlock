@@ -42,11 +42,12 @@ import {
   squadFrom,
   type Difficulty,
 } from "./scenario";
+import { applyOverrides, NO_OVERRIDES, ruleValues } from "./overrides";
 import type { PlayerName } from "./TacticalPlayer";
 
 const SQUAD_SIZE = 4;
-/** A lost Simulation mission is retried this many times, then given up. */
-const MAX_RETRIES = 3;
+/** A campaign is given up after this many losses of one mission. */
+const MAX_NODE_LOSSES = 12;
 /** What a new campaign's squad carries without paying (the client's default). */
 const STARTING_SUPPLIES: Record<string, number> = {
   medkit: 1,
@@ -81,7 +82,7 @@ export type DefeatCause =
   | "ironman loss"
   | "boss lost"
   | "bankrupt"
-  | "retries exhausted"
+  | "12 losses on a node"
   | "exception"
   | "stuck";
 
@@ -100,10 +101,25 @@ export interface CampaignResult {
 const fitSoldiers = (state: CampaignState) =>
   state.roster.filter((s) => s.status === "Healthy");
 
+/** What the client's equipment screen offers without an unlock. */
+const BASIC_GEAR = ["mine"];
+/** Only the first unlocked sentry of these is bought. */
+const SENTRIES = ["sentry_heavy", "sentry_mk2", "sentry_mk1", "autocannon"];
+
+/** The gear the tactical player knows how to use and may buy. */
+function gearOnSale(state: CampaignState): string[] {
+  const unlocked = [...BASIC_GEAR, ...(state.unlockedItems ?? [])];
+  const sentry = SENTRIES.find((id) => unlocked.includes(id));
+  return ["mine", "stimpack", ...(sentry ? [sentry] : [])].filter((id) =>
+    unlocked.includes(id),
+  );
+}
+
 /**
  * The spending policy: keep four fit soldiers (heal the wounded first, then
  * recruit; on Clone revive a promoted soldier if that leaves the money for it),
- * then top grenades and medkits up to two each while the manager allows it.
+ * then top grenades and medkits up to two each while the manager allows it,
+ * then mines, stimpacks and a sentry while the price of a recruit is left.
  */
 export function spend(
   manager: CampaignManager,
@@ -135,9 +151,21 @@ export function spend(
       DEFAULT_ARCHETYPES[state.roster.length % DEFAULT_ARCHETYPES.length];
     if (!pay("recruit", () => manager.recruitSoldier(archetype))) break;
   }
-  for (const [itemId, limit] of Object.entries(LOADOUT)) {
+  const wanted = [
+    ...Object.entries(LOADOUT).map(([id, limit]) => ({ id, limit, keep: 0 })),
+    ...gearOnSale(state).map((id) => ({
+      id,
+      limit: 2,
+      keep: CAMPAIGN_DEFAULTS.RECRUIT_COST,
+    })),
+  ];
+  for (const { id: itemId, limit, keep } of wanted) {
     const cost = ItemLibrary[itemId].cost;
-    while ((supplies[itemId] ?? 0) < limit && manager.canSpend(cost)) {
+    while (
+      (supplies[itemId] ?? 0) < limit &&
+      manager.canSpend(cost) &&
+      state.scrap - cost >= keep
+    ) {
       pay("supplies", () => {
         manager.spendScrap(cost);
         return true;
@@ -240,13 +268,14 @@ export function playCampaign(
   c: CampaignCase,
   growth = 1.0,
   maxSimMs = DEFAULT_MAX_SIM_MS,
+  overrides = NO_OVERRIDES,
 ): CampaignResult {
   const storage = new MockStorageProvider();
   const manager = new CampaignManager(storage, new MetaManager(storage));
   manager.startNewCampaign({
     seed: c.seed,
     difficulty: c.difficulty,
-    overrides: { skipPrologue: true },
+    overrides: { skipPrologue: true, ...ruleValues(c.difficulty, overrides) },
     mapGrowthRate: growth,
   });
   const supplies = { ...STARTING_SUPPLIES };
@@ -299,7 +328,7 @@ export function playCampaign(
     record.mission = mission;
     let outcome = "Retry";
     let run: MissionRun | null = null;
-    while (outcome === "Retry" && record.attempts <= MAX_RETRIES) {
+    while (outcome === "Retry" && record.attempts < MAX_NODE_LOSSES) {
       run = runMission(
         {
           seed: node.mapSeed,
@@ -313,6 +342,7 @@ export function playCampaign(
           baseEnemyCount: state.rules.baseEnemyCount,
           enemyGrowthPerMission: state.rules.enemyGrowthPerMission,
           bonusLootCount: node.bonusLootCount,
+          ...overrides.mission,
           squad: squadFrom(squad, supplies),
           player: c.player,
         },
@@ -336,7 +366,7 @@ export function playCampaign(
       }
     }
     if (run.data.result === "Exception") cause = "exception";
-    else if (outcome === "Retry") cause = "retries exhausted";
+    else if (outcome === "Retry") cause = "12 losses on a node";
     else if (outcome === "Defeat") {
       if (run.data.result === "Won") cause = "bankrupt";
       else if (state.rules.difficulty === "Ironman") cause = "ironman loss";
@@ -377,6 +407,7 @@ export function campaignCases(o: {
 export interface CampaignFile {
   commit: string;
   growth: number;
+  overrides?: string[];
   results: CampaignResult[];
 }
 
@@ -400,6 +431,7 @@ function main(): void {
       difficulties: { type: "string" },
       players: { type: "string" },
       shard: { type: "string" },
+      override: { type: "string", multiple: true },
       merge: { type: "boolean" },
       commit: { type: "string" },
       out: { type: "string" },
@@ -414,7 +446,10 @@ function main(): void {
         throw new Error(`Not a campaign file: ${file}`);
       return parsed;
     });
-    if (new Set(files.map((f) => f.commit)).size !== 1)
+    if (
+      new Set(files.map((f) => JSON.stringify([f.commit, f.overrides])))
+        .size !== 1
+    )
       throw new Error("Shards of different commits");
     writeJson(
       { ...files[0], results: mergeShards(files.map((f) => f.results)) },
@@ -434,11 +469,15 @@ function main(): void {
     const { index, count } = parseShard(values.shard);
     cases = cases.filter((_, i) => i % count === index);
   }
+  const overrides = applyOverrides(values.override);
   writeJson(
     {
       commit: commitHash(values.commit),
       growth,
-      results: cases.map((c) => playCampaign(c, growth)),
+      overrides: overrides.list,
+      results: cases.map((c) =>
+        playCampaign(c, growth, DEFAULT_MAX_SIM_MS, overrides),
+      ),
     },
     values.out,
   );

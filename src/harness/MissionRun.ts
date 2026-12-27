@@ -31,6 +31,9 @@ export interface MissionSpec {
   generator: MapGeneratorType;
   baseEnemyCount: number;
   enemyGrowthPerMission: number;
+  /** Replace the engine's own opening values (--override mission.*). */
+  startingPoints?: number;
+  startingThreatLevel?: number;
   bonusLootCount: number;
   squad: SquadConfig;
   player: PlayerName;
@@ -90,6 +93,8 @@ export function runMission(
       missionDepth: spec.depth,
       baseEnemyCount: spec.baseEnemyCount,
       enemyGrowthPerMission: spec.enemyGrowthPerMission,
+      startingPoints: spec.startingPoints,
+      startingThreatLevel: spec.startingThreatLevel,
     });
     const player = createPlayer(spec.player);
     engine.applyCommand({ type: CommandType.START_MISSION });

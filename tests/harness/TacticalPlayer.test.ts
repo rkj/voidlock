@@ -42,6 +42,30 @@ function corridor(): MapDefinition {
   };
 }
 
+/** The corridor with its last three cells a room behind a closed door. */
+function singleDoorCorridor(): MapDefinition {
+  const map = corridor();
+  map.cells = map.cells.map((c) => (c.x >= 7 ? { ...c, roomId: "room-0" } : c));
+  map.boundaries = map.boundaries?.map((b) =>
+    b.x1 === 6 ? { ...b, type: BoundaryType.Door, doorId: "door-0" } : b,
+  );
+  map.doors = [
+    {
+      id: "door-0",
+      segment: [
+        { x: 6, y: 0 },
+        { x: 7, y: 0 },
+      ],
+      orientation: "Vertical",
+      state: "Closed",
+      hp: 100,
+      maxHp: 100,
+      openDuration: 1,
+    },
+  ] as MapDefinition["doors"];
+  return map;
+}
+
 function soldier(id: string, x: number, extra: Partial<Unit> = {}): Unit {
   return {
     id: asUnitId(id),
@@ -205,14 +229,116 @@ describe("TacticalPlayer (voidlock-s803n)", () => {
         carryRequired: true,
       },
     ];
-    expect(decide(state({ units, objectives }))).toMatchObject({
+    expect(decide(state({ units, objectives }))?.type).toBe(
+      CommandType.EXTRACT,
+    );
+    const walking: Unit[] = [
+      {
+        ...units[0],
+        activeCommand: {
+          type: CommandType.EXTRACT,
+          unitIds: [units[0].id],
+        },
+      },
+    ];
+    expect(decide(state({ units: walking, objectives }))).toMatchObject({
       type: CommandType.SET_ENGAGEMENT,
       mode: "IGNORE",
     });
-    const quiet = [{ ...units[0], engagementPolicy: "IGNORE" as const }];
-    expect(decide(state({ units: quiet, objectives }))?.type).toBe(
+  });
+
+  it("walks every carrier out together", () => {
+    const units = [
+      soldier("a", 3, { carriedObjectiveId: "artifact-0" }),
+      soldier("b", 4),
+      soldier("c", 5),
+    ];
+    const objectives: Objective[] = [
+      {
+        id: "artifact-0",
+        kind: "Recover",
+        state: "Pending",
+        carryRequired: true,
+      },
+    ];
+    expect(decide(state({ units, objectives }))).toEqual({
+      type: CommandType.ESCORT_UNIT,
+      unitIds: ["b", "c"],
+      targetId: "a",
+    });
+  });
+
+  it("does not extract while an artifact is on the floor", () => {
+    const units = [
+      soldier("a", 2, { carriedObjectiveId: "artifact-0" }),
+      soldier("b", 3),
+    ];
+    const artifact = (id: string): Objective => ({
+      id,
+      kind: "Recover",
+      state: "Pending",
+      carryRequired: true,
+      visible: true,
+      targetCell: { x: 5, y: 0 },
+    });
+    const objectives = [artifact("artifact-0"), artifact("artifact-1")];
+    const player = new TacticalPlayer();
+    // The one with free hands leads, the carrier stays with them
+    expect(player.decide(state({ units, objectives }))).toEqual({
+      type: CommandType.ESCORT_UNIT,
+      unitIds: ["a"],
+      targetId: "b",
+    });
+    const following: Unit[] = [
+      {
+        ...units[0],
+        activeCommand: {
+          type: CommandType.ESCORT_UNIT,
+          unitIds: [units[0].id],
+          targetId: units[1].id,
+        },
+      },
+      units[1],
+    ];
+    expect(player.decide(state({ units: following, objectives }))).toEqual({
+      type: CommandType.PICKUP,
+      unitIds: ["b"],
+      lootId: "artifact-1",
+    });
+  });
+
+  it("gets the survivors out once most of the squad is dead", () => {
+    const dead = { hp: 0, state: UnitState.Dead };
+    const units = [
+      soldier("a", 3),
+      soldier("b", 4, dead),
+      soldier("c", 4, dead),
+      soldier("d", 4, dead),
+    ];
+    expect(decide(state({ units }))).toEqual({
+      type: CommandType.EXTRACT,
+      unitIds: ["a"],
+    });
+    const half = [units[0], soldier("b", 4), units[2], units[3]];
+    expect(decide(state({ units: half }))?.type).not.toBe(CommandType.EXTRACT);
+  });
+
+  it("retreats when all are badly hurt and the medkits are gone", () => {
+    const units = [soldier("a", 3, { hp: 30 }), soldier("b", 4, { hp: 35 })];
+    const squadInventory = { medkit: 0 };
+    expect(decide(state({ units, squadInventory }))?.type).toBe(
       CommandType.EXTRACT,
     );
+  });
+
+  it("uses a stimpack on a hurt soldier under fire", () => {
+    const units = [soldier("a", 1, { hp: 40 }), soldier("b", 2)];
+    const squadInventory = { medkit: 2, stimpack: 1 };
+    const enemies = [enemy("e1", 6)];
+    expect(decide(state({ units, enemies, squadInventory }))).toMatchObject({
+      itemId: "stimpack",
+      unitIds: ["a"],
+    });
   });
 
   it("calls a straggler back to the squad", () => {
@@ -224,27 +350,7 @@ describe("TacticalPlayer (voidlock-s803n)", () => {
   });
 
   it("sets up at the only door of an unseen room, then moves on", () => {
-    const map = corridor();
-    map.cells = map.cells.map((c) =>
-      c.x >= 7 ? { ...c, roomId: "room-0" } : c,
-    );
-    map.boundaries = map.boundaries?.map((b) =>
-      b.x1 === 6 ? { ...b, type: BoundaryType.Door, doorId: "door-0" } : b,
-    );
-    map.doors = [
-      {
-        id: "door-0",
-        segment: [
-          { x: 6, y: 0 },
-          { x: 7, y: 0 },
-        ],
-        orientation: "Vertical",
-        state: "Closed",
-        hp: 100,
-        maxHp: 100,
-        openDuration: 1,
-      },
-    ] as MapDefinition["doors"];
+    const map = singleDoorCorridor();
     expect(singleDoorRooms(map)).toEqual([
       { roomId: "room-0", doorId: "door-0", outside: { x: 6, y: 0 } },
     ]);
@@ -270,6 +376,27 @@ describe("TacticalPlayer (voidlock-s803n)", () => {
     expect(player.decide({ ...s, t: 4000, units: holding })).toEqual({
       type: CommandType.EXPLORE,
       unitIds: ["a", "b"],
+    });
+  });
+
+  it("mines the door and sets a sentry behind it before standing watch", () => {
+    const map = singleDoorCorridor();
+    const units = [soldier("a", 5), soldier("b", 6)];
+    const s = state({ units, squadInventory: { mine: 1, sentry_mk1: 1 } }, map);
+    s.gridState.fill(0, 7);
+    const player = new TacticalPlayer();
+    expect(player.decide(s)).toMatchObject({
+      itemId: "mine",
+      target: { x: 6.5, y: 0.5 },
+    });
+    expect(player.decide(s)).toMatchObject({
+      itemId: "sentry_mk1",
+      target: { x: 5.5, y: 0.5 },
+    });
+    // Nobody waits on the mine
+    expect(player.decide(s)).toMatchObject({
+      type: CommandType.OVERWATCH_POINT,
+      target: { x: 5.5, y: 0.5 },
     });
   });
 

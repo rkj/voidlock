@@ -7,7 +7,6 @@
  */
 import { parseArgs } from "node:util";
 import { RosterManager } from "@src/engine/campaign/RosterManager";
-import { rulesForDifficulty } from "@src/engine/campaign/DifficultyPresets";
 import { calculateMapSize } from "@src/shared/campaign_types";
 import { Logger, LogLevel } from "@src/shared/Logger";
 import { PRNG } from "@src/shared/PRNG";
@@ -32,10 +31,12 @@ import {
   LOADOUT,
   PLAYERS,
   mergeShards,
+  parseLoadout,
   spreadSeed,
   squadFrom,
   type Difficulty,
 } from "./scenario";
+import { applyOverrides, NO_OVERRIDES, rulesWith } from "./overrides";
 import type { PlayerName } from "./TacticalPlayer";
 
 export const STAGES = ["opening", "middle", "late", "boss"] as const;
@@ -133,9 +134,14 @@ export function sweepCases(options: SweepOptions): SweepCase[] {
   return cases;
 }
 
-export function missionSpec(c: SweepCase): MissionSpec {
-  const rules = rulesForDifficulty(c.difficulty);
+export function missionSpec(
+  c: SweepCase,
+  overrides = NO_OVERRIDES,
+  loadout: Record<string, number> = LOADOUT,
+): MissionSpec {
+  const rules = rulesWith(c.difficulty, overrides);
   return {
+    ...overrides.mission,
     seed: c.seed,
     mission: c.mission,
     node: c.stage === "boss" ? "Boss" : "Combat",
@@ -147,7 +153,7 @@ export function missionSpec(c: SweepCase): MissionSpec {
     bonusLootCount: 0,
     squad: squadFrom(
       RosterManager.generateInitialRoster(new PRNG(c.seed)),
-      LOADOUT,
+      loadout,
     ),
     player: c.player,
   };
@@ -156,16 +162,20 @@ export function missionSpec(c: SweepCase): MissionSpec {
 export function runSweep(
   cases: SweepCase[],
   maxSimMs = DEFAULT_MAX_SIM_MS,
+  overrides = NO_OVERRIDES,
+  loadout: Record<string, number> = LOADOUT,
 ): SweepResult[] {
   return cases.map((c) => ({
     ...c,
-    ...runMission(missionSpec(c), maxSimMs).data,
+    ...runMission(missionSpec(c, overrides, loadout), maxSimMs).data,
   }));
 }
 
 export interface SweepFile {
   commit: string;
   maxSimMs: number;
+  overrides?: string[];
+  loadout?: Record<string, number>;
   results: SweepResult[];
 }
 
@@ -192,6 +202,8 @@ function main(): void {
       missions: { type: "string" },
       players: { type: "string" },
       sizes: { type: "string" },
+      override: { type: "string", multiple: true },
+      loadout: { type: "string" },
       "max-minutes": { type: "string" },
       shard: { type: "string" },
       merge: { type: "boolean" },
@@ -207,8 +219,11 @@ function main(): void {
       if (!isSweepFile(parsed)) throw new Error(`Not a sweep file: ${file}`);
       return parsed;
     });
-    if (new Set(files.map((f) => f.commit)).size !== 1)
-      throw new Error("Shards of different commits");
+    const settings = files.map((f) =>
+      JSON.stringify([f.commit, f.overrides, f.loadout]),
+    );
+    if (new Set(settings).size !== 1)
+      throw new Error("Shards of different commits or settings");
     writeJson(
       { ...files[0], results: mergeShards(files.map((f) => f.results)) },
       values.out,
@@ -244,11 +259,15 @@ function main(): void {
       DEFAULT_MAX_SIM_MS / 60000,
       "max-minutes",
     ) * 60000;
+  const overrides = applyOverrides(values.override);
+  const loadout = values.loadout ? parseLoadout(values.loadout) : LOADOUT;
   writeJson(
     {
       commit: commitHash(values.commit),
       maxSimMs,
-      results: runSweep(cases, maxSimMs),
+      overrides: overrides.list,
+      loadout,
+      results: runSweep(cases, maxSimMs, overrides, loadout),
     },
     values.out,
   );
