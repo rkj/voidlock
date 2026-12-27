@@ -429,7 +429,8 @@ export class GameClient {
   } | null {
     const config = this.storage.load<unknown>(MISSION_CONFIG_KEY);
     if (!config) return null;
-    const commandLog = this.storage.load<unknown>(MISSION_LOG_KEY) ?? [];
+    // Saved (empty) with the config, so a missing log is a damaged save
+    const commandLog = this.storage.load<unknown>(MISSION_LOG_KEY);
     const targetTick = this.storage.load<unknown>(MISSION_TICK_KEY) ?? 0;
     if (
       !isMissionConfig(config) ||

@@ -56,4 +56,15 @@ describe("voidlock-l6nfm [A05]: the saved mission", () => {
     expect(client.loadPersistedMissionState()).toBeNull();
     vi.unstubAllGlobals();
   });
+
+  // A new mission writes its (empty) log at once, so a save without one is
+  // damaged: resuming it would replay the mission with no orders
+  it("is not resumed when the command log is missing", () => {
+    const { client, storage } = setup();
+    storage.save(MISSION_TICK_KEY, 5000);
+    storage.remove(MISSION_LOG_KEY);
+
+    expect(client.loadPersistedMissionState()).toBeNull();
+    vi.unstubAllGlobals();
+  });
 });
