@@ -157,9 +157,10 @@ export class InputOrchestrator {
     }
 
     if (this.menuController.menuState === "UNIT_SELECT") {
-      this.menuController.selectUnit(unit.id);
       const state = this.missionRunner.getCurrentGameState();
-      if (state) this.hudManager.update(state, this.missionRunner.getSelectedUnitId());
+      if (!state) return;
+      this.menuController.selectListedUnit(unit.id, state, shiftHeld);
+      this.missionRunner.updateUI(state);
       return;
     }
 

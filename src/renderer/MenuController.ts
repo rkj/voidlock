@@ -111,6 +111,13 @@ export class MenuController {
     this.lastState = gameState;
     this.selection.isShiftHeld = shiftHeld;
 
+    // Every advertised Back key pops one level. It is never gated, so a
+    // pending command can always be cancelled.
+    if (["0", "q", "Q", "Escape"].includes(key)) {
+      if (this.stateMachine.state !== "ACTION_SELECT") this.goBack();
+      return;
+    }
+
     const config = MENU_CONFIG[this.stateMachine.state];
     let option: MenuOptionDefinition | undefined;
 
@@ -204,8 +211,7 @@ export class MenuController {
         }
         
         if (this.stateMachine.state === "UNIT_SELECT") {
-            const unitIdx = activeState.units.indexOf(unitAtCell);
-            this.handleUnitSelect((unitIdx + 1).toString(), activeState);
+            this.selectListedUnit(unitAtCell.id, activeState, this.selection.isShiftHeld);
         } else {
             this.selectUnit(unitAtCell.id);
         }
@@ -222,6 +228,31 @@ export class MenuController {
       this.reset();
     }
     this.selection.pendingUnitIds = [unitId];
+  }
+
+  /**
+   * Picks a unit that the menu is waiting for, from a card or the map, exactly
+   * as pressing its number would. A unit that is not listed changes nothing.
+   */
+  public selectListedUnit(unitId: string, gameState: GameState, shiftHeld: boolean = false) {
+    const index = this.listedUnits(gameState).findIndex((u) => u.id === unitId);
+    if (index !== -1) {
+      this.handleMenuInput((index + 1).toString(), gameState, shiftHeld);
+    }
+  }
+
+  /** The units of the unit list, in the order their numbers are assigned. */
+  private listedUnits(gameState: GameState) {
+    const escortTarget =
+      this.selection.pendingAction === CommandType.ESCORT_UNIT
+        ? this.selection.pendingTargetId
+        : null;
+    return gameState.units.filter(
+      (u) =>
+        u.state !== UnitState.Dead &&
+        u.state !== UnitState.Extracted &&
+        u.id !== escortTarget,
+    );
   }
 
   private handleActionSelect(key: string, _gameState: GameState) {
@@ -254,9 +285,7 @@ export class MenuController {
     const option = config.options.find((o) => o.key.toString() === key);
 
     if (option) {
-      if (option.type === "BACK") {
-        this.goBack();
-      } else if (option.type === "ACTION" && option.commandType) {
+      if (option.type === "ACTION" && option.commandType) {
         this.selection.pendingAction = option.commandType;
         if (option.nextState) {
           if (option.nextState === "TARGET_SELECT" || option.nextState === "UNIT_SELECT") {
@@ -281,11 +310,6 @@ export class MenuController {
       ([_, count]) => count > 0,
     );
     const num = parseInt(key);
-
-    if (key === "0") {
-      this.goBack();
-      return;
-    }
 
     if (!isNaN(num) && num > 0 && num <= items.length) {
       const itemId = items[num - 1][0];
@@ -320,17 +344,10 @@ export class MenuController {
     if (option?.type === "MODE") {
       this.selection.pendingMode = option.modeValue || null;
       this.transitionTo(option.nextState || "UNIT_SELECT", t(option.labelKey));
-    } else if (option?.type === "BACK") {
-      this.goBack();
     }
   }
 
   private handleTargetSelect(key: string, _gameState: GameState) {
-    if (key === "0") {
-      this.goBack();
-      return;
-    }
-
     const options = this.overlayOptions;
     const option = options.find((o) => o.key === key);
     if (option?.pos) {
@@ -359,14 +376,7 @@ export class MenuController {
   }
 
   private handleUnitSelect(key: string, gameState: GameState) {
-    if (key === "0") {
-      this.goBack();
-      return;
-    }
-
-    const activeUnits = gameState.units.filter(
-      (u) => u.state !== UnitState.Dead && u.state !== UnitState.Extracted,
-    );
+    const activeUnits = this.listedUnits(gameState);
     let selectedIds: string[] = [];
 
     const num = parseInt(key);
@@ -516,18 +526,7 @@ export class MenuController {
       });
       result.footer = t(I18nKeys.menu.footer_select_target);
     } else if (this.stateMachine.state === "UNIT_SELECT") {
-      let activeUnits = gameState.units.filter(
-        (u) => u.state !== UnitState.Dead && u.state !== UnitState.Extracted,
-      );
-
-      if (
-        this.selection.pendingAction === CommandType.ESCORT_UNIT &&
-        this.selection.pendingTargetId
-      ) {
-        activeUnits = activeUnits.filter(
-          (u) => u.id !== this.selection.pendingTargetId,
-        );
-      }
+      const activeUnits = this.listedUnits(gameState);
 
       result.options = [];
       activeUnits.forEach((u) => {

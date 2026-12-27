@@ -206,7 +206,8 @@ export class InputManager implements InputContext {
   }
 
   private handleNumberKey(e: KeyboardEvent): boolean | null {
-    if (!/^[1-9]$/.test(e.key)) return null;
+    // 0 is the menu's Back option.
+    if (!/^[0-9]$/.test(e.key)) return null;
     this.config.handleMenuInput(e.key, e.shiftKey);
     return true;
   }
