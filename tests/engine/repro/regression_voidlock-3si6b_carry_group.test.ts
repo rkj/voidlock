@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { MissionType, UnitState } from "@src/shared/types";
-import type { ArchetypeId, Unit } from "@src/shared/types";
+import type { Unit } from "@src/shared/types";
 import { makeEngine } from "@tests/helpers/EngineFactory";
 import { makeFloorMap } from "@tests/helpers/MapFactory";
 import { ItemDistributionService } from "@src/engine/managers/ItemDistributionService";
 import { AI } from "@src/engine/config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 
-const SQUAD: ArchetypeId[] = ["assault", "medic", "scout", "heavy"];
+const SQUAD = ["assault", "medic", "scout", "heavy"];
 
 // Search & Recover adds three artifacts of its own; four soldiers leave one
 // with free hands, which should be the Heavy.

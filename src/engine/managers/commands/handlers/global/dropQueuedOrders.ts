@@ -7,7 +7,7 @@ import { CommandType } from "@src/shared/types";
  * one must too (voidlock-ttk6v).
  */
 export function dropQueuedOrders(unit: Unit): Unit {
-  const resumes = unit.commandQueue.some((c) => c.type === CommandType.RESUME_AI);
+  const resumes = (unit.commandQueue ?? []).some((c) => c.type === CommandType.RESUME_AI);
   return {
     ...unit,
     commandQueue: [],

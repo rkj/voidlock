@@ -99,7 +99,8 @@ describe("Regression 1jmd: Command Queuing", () => {
     });
 
     const updatedUnit = engine.getState().units[0];
-    expect(updatedUnit.commandQueue.length).toBe(0);
+    // Only the player's orders are dropped; the AI is still to be handed back
+    expect(playerQueue(updatedUnit).length).toBe(0);
     expect(updatedUnit.activeCommand?.type).toBe(CommandType.MOVE_TO);
     expect((updatedUnit.activeCommand as MoveCommand).target).toEqual({
       x: 1,

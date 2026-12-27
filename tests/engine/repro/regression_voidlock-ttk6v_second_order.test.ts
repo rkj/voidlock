@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { makeEngine } from "@tests/helpers/EngineFactory";
 import { makeFloorMap } from "@tests/helpers/MapFactory";
 import { CommandType } from "@src/shared/types";
+import { asWorldPos } from "@src/shared/types/geometry";
 
 describe("voidlock-ttk6v: a second order still hands control back", () => {
   const orders = () => {
@@ -14,7 +15,7 @@ describe("voidlock-ttk6v: a second order still hands control back", () => {
       engine.applyCommand({
         type: CommandType.MOVE_TO,
         unitIds: [id],
-        target: { x: x + 0.5, y: 0.5 },
+        target: asWorldPos({ x: x + 0.5, y: 0.5 }),
       });
     return { engine, id, move };
   };
