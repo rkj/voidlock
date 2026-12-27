@@ -101,3 +101,10 @@ shard it. A runner can also be bundled into one file for a machine without
 npx esbuild src/harness/MissionSweep.ts --bundle --platform=node \
   --format=esm --tsconfig=tsconfig.json --outfile=MissionSweep.mjs
 ```
+
+## Baselines
+
+The first baseline is commit `d8a97192`, in
+`/mnt/nfs-lithium-public/rkj/games/t3-games/captures/voidlock-balance/baseline-d8a97192/`
+(`report.md` and the raw JSON). Its tactical player is weak on ExtractArtifacts and
+EscortVIP (bead filed), so do not set targets for those two from it.
