@@ -159,6 +159,7 @@ export class GameClient {
   private lastTickPersistTime: number = 0;
   private startFailureListener: ((message: string) => void) | null = null;
   private hasReportedState: boolean = false;
+  private workerFailed: boolean = false;
 
   // Speed State
   private currentScale: number = 1.0;
@@ -179,13 +180,19 @@ export class GameClient {
       (typeof localStorage !== "undefined"
         ? new LocalStorageProvider()
         : new MockStorageProvider());
+    this.worker = this.createWorker();
+  }
+
+  private createWorker(): Worker {
     // Vite handles this import with ?worker suffix
-    this.worker = new Worker(new URL("../engine/worker.ts", import.meta.url), {
+    const worker = new Worker(new URL("../engine/worker.ts", import.meta.url), {
       type: "module",
     });
 
-    this.worker.onerror = (e) => {
+    worker.onerror = (e) => {
       console.error("Worker error:", e.message, e.filename, e.lineno);
+      // A worker that fails before its first state may never have loaded.
+      if (!this.hasReportedState) this.workerFailed = true;
       const listener = this.startFailureListener;
       if (this.isStopped || this.hasReportedState || !listener) return;
       // No mission is running, so there is nothing to resume either.
@@ -194,7 +201,7 @@ export class GameClient {
       listener(e.message);
     };
 
-    this.worker.onmessage = (e: MessageEvent<MainMessage>) => {
+    worker.onmessage = (e: MessageEvent<MainMessage>) => {
       if (this.isStopped) return;
       const msg = e.data;
       if (msg.type === "STATE_UPDATE") {
@@ -245,6 +252,7 @@ export class GameClient {
         this.extraListeners.forEach((cb) => cb(msg.payload));
       }
     };
+    return worker;
   }
 
   public init(cfg: GameClientInitConfig) {
@@ -253,6 +261,13 @@ export class GameClient {
     this.isStopped = false;
     this.hasReportedState = false;
     this.startFailureListener = cfg.onStartFailure ?? null;
+    // It would never answer (voidlock-wvm8f). A new one may load this time,
+    // and reports to this mission if it does not.
+    if (this.workerFailed) {
+      this.workerFailed = false;
+      this.worker.terminate();
+      this.worker = this.createWorker();
+    }
     this.currentSessionId = Math.random().toString(36).substring(2, 15);
     this.storeInitialParams(p);
     // Replays keep the snapshots they seek from; a new mission has none yet

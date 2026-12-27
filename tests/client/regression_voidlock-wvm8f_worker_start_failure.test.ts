@@ -74,4 +74,27 @@ describe("voidlock-wvm8f: a failed worker start reaches the caller", () => {
     expect(told).not.toHaveBeenCalled();
     expect(client.loadPersistedMissionState()).not.toBeNull();
   });
+
+  // A script that cannot be loaded fails as the app boots, before any mission.
+  it("reports a worker that had already failed to load", () => {
+    const told = vi.fn();
+    const client = new GameClient(
+      () => ({
+        generate: vi.fn().mockReturnValue({ width: 10, height: 10, cells: [] }),
+        load: vi.fn(),
+      }) as Partial<ReturnType<ConstructorParameters<typeof GameClient>[0]>> as ReturnType<
+        ConstructorParameters<typeof GameClient>[0]
+      >,
+      new MockStorageProvider(),
+    );
+    fail();
+    const built = vi.mocked(Worker).mock.calls.length;
+
+    client.init({ seed: 1, mapGeneratorType: MapGeneratorType.DenseShip, onStartFailure: told });
+
+    // The dead one would never answer: a new one is tried, and can fail too.
+    expect(vi.mocked(Worker).mock.calls.length).toBe(built + 1);
+    fail();
+    expect(told).toHaveBeenCalledWith("Uncaught Error: no engine");
+  });
 });
