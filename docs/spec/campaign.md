@@ -159,6 +159,7 @@ At most 12 soldiers can be living (healthy or wounded). The dead take no place, 
 
 - A save from an older version is completed with defaults. A campaign that was never played can have a missing sector map or roster rebuilt from its seed.
 - A save from a newer version, a damaged save, or one whose map cannot be finished is refused, and the player is told why. Loading never changes or deletes the stored save.
+- A save that cannot be parsed is reported as unreadable. The game copies it aside in browser storage before anything replaces it, and does not replace it if that copy fails.
 
 ## 5. Meta-Progression
 

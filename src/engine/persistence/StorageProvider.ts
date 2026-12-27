@@ -18,6 +18,12 @@ export interface StorageProvider {
   load<T>(key: string): T | null;
 
   /**
+   * Optional: Whether something is stored under the key but cannot be parsed.
+   * `load` returns null for such data, as it does for no data.
+   */
+  isUnreadable?(key: string): boolean;
+
+  /**
    * Remove data from storage.
    * @param key Unique key for the data.
    * @param deleteFromCloud Optional: If true, also attempts to delete from cloud (if supported).

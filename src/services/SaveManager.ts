@@ -85,6 +85,10 @@ export class SaveManager implements StorageProvider {
     return this.localStorage.load<T>(key);
   }
 
+  public isUnreadable(key: string): boolean {
+    return this.localStorage.isUnreadable?.(key) ?? false;
+  }
+
   /**
    * Loads data from storage and optionally performs a cloud sync check.
    * Use this during application startup or when explicit sync is desired.

@@ -8,6 +8,7 @@ import { RosterManager } from "./RosterManager";
 
 /**
  * Why a stored campaign was not loaded.
+ * - `unreadable`: the stored text cannot be parsed.
  * - `not-a-campaign`: nothing to rebuild a campaign from.
  * - `unsupported-version`: written by a newer game, or the version is garbled.
  * - `invalid`: a field has the wrong shape.
@@ -15,6 +16,7 @@ import { RosterManager } from "./RosterManager";
  * - `no-soldiers`: a played campaign has lost its roster.
  */
 export type CampaignRefusalReason =
+  | "unreadable"
   | "not-a-campaign"
   | "unsupported-version"
   | "invalid"

@@ -7,7 +7,11 @@ import type { StorageProvider } from "@src/engine/persistence/StorageProvider";
 import { SectorMapGenerator } from "@src/engine/generators/SectorMapGenerator";
 import { RosterManager } from "./RosterManager";
 import { MissionReconciler, type MissionOutcome } from "./MissionReconciler";
-import { readCampaign, type CampaignLoadResult } from "./CampaignLoader";
+import {
+  readCampaign,
+  type CampaignLoadResult,
+  type CampaignRefusalReason,
+} from "./CampaignLoader";
 import { canStillFieldSoldier } from "./Bankruptcy";
 import { rulesForDifficulty } from "./DifficultyPresets";
 import { EventManager } from "./EventManager";
@@ -66,27 +70,45 @@ export class CampaignManager {
 
   /** Applies the stored save, or the legacy one if there is no other. */
   private applyStored(stored: unknown): boolean {
+    this.legacyPending = false;
+    const unreadable: { reason: CampaignRefusalReason; detail: string } = {
+      reason: "unreadable",
+      detail: "The stored save cannot be parsed.",
+    };
+    // An unreadable save must not give way to an older legacy one.
+    if (!stored && this.storage.isUnreadable?.(STORAGE_KEY)) {
+      return this.refuse(unreadable);
+    }
+
     const data = stored ?? this.storage.load<unknown>(LEGACY_STORAGE_KEY);
-    this.legacyPending = !stored && !!data;
     if (!data) {
+      if (this.storage.isUnreadable?.(LEGACY_STORAGE_KEY)) {
+        return this.refuse(unreadable);
+      }
       this.loadResult = { status: "empty" };
       return false;
     }
 
     const read = readCampaign(data);
-    if (!("state" in read)) {
-      Logger.warn(
-        `CampaignManager: Refused campaign save (${read.reason}):`,
-        read.detail,
-      );
-      this.state = null;
-      this.loadResult = { status: "refused", ...read };
-      return false;
-    }
+    if (!("state" in read)) return this.refuse(read);
 
+    this.legacyPending = !stored;
     this.state = read.state;
     this.loadResult = { status: "loaded", migrated: read.migrated };
     return true;
+  }
+
+  private refuse(why: {
+    reason: CampaignRefusalReason;
+    detail: string;
+  }): false {
+    Logger.warn(
+      `CampaignManager: Refused campaign save (${why.reason}):`,
+      why.detail,
+    );
+    this.state = null;
+    this.loadResult = { status: "refused", ...why };
+    return false;
   }
 
   /**
