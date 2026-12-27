@@ -41,7 +41,7 @@ function sendPlaying() {
     discoveredCells: [],
     squadInventory: {},
     settings: { isPaused: false, timeScale: 1, targetTimeScale: 1 },
-  } as Partial<GameState> as GameState);
+  } as unknown as GameState);
 }
 
 describe("voidlock-5ltic: the engagement steps", () => {

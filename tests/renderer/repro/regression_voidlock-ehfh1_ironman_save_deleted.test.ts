@@ -16,6 +16,7 @@ import {
 } from "@tests/renderer/navigation/harness";
 import type { GameApp } from "@src/renderer/app/GameApp";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
+import type { GameRules } from "@src/shared/campaign_types";
 
 let app: GameApp;
 
@@ -26,7 +27,7 @@ afterEach(async () => {
 const saved = () => localStorage.getItem(CAMPAIGN_DEFAULTS.STORAGE_KEY);
 
 /** The debrief of the campaign's last mission. */
-function showDefeatDebrief(difficulty: string) {
+function showDefeatDebrief(difficulty: GameRules["difficulty"]) {
   startCampaign(app);
   campaign(app).rules.difficulty = difficulty;
   campaign(app).status = "Defeat";

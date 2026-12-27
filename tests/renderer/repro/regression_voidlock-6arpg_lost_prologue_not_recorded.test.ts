@@ -32,7 +32,7 @@ function missionState(
 ): GameState {
   const state = status === "Lost" ? UnitState.Dead : UnitState.Extracted;
   const unit: Partial<Unit> = {
-    id: soldierId,
+    id: soldierId as Unit["id"],
     name: soldierId,
     tacticalNumber: 1,
     state,

@@ -23,7 +23,7 @@ import { UnitState } from "@src/shared/types";
 let app: GameApp;
 
 function unit(id: string, state: UnitState, hp = 100): Partial<Unit> {
-  return { id, name: id, tacticalNumber: 1, state, hp, maxHp: 100, kills: 0 };
+  return { id: id as Unit["id"], name: id, tacticalNumber: 1, state, hp, maxHp: 100, kills: 0 };
 }
 
 function missionState(status: "Playing" | "Lost", units: Partial<Unit>[]): GameState {

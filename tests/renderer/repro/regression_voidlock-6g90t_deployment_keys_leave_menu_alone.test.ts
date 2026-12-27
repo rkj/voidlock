@@ -38,7 +38,7 @@ function missionState(status: "Deployment" | "Playing"): GameState {
     discoveredCells: [],
     squadInventory: {},
     settings: { isPaused: status === "Deployment", timeScale: 1, targetTimeScale: 1 },
-  } as Partial<GameState> as GameState;
+  } as unknown as GameState;
 }
 
 function send(status: "Deployment" | "Playing") {
