@@ -599,6 +599,8 @@ export class GameApp {
   }
 
   private onCampaignStart() {
+    // Tutorial progress belongs to the campaign it was made in (voidlock-qn8ch).
+    this.registry.tutorialManager.reset();
     const state = this.registry.campaignManager.getState();
     const firstNode = state?.nodes.find((n) => n.rank === 0);
     const isPrologue = firstNode?.missionType === MissionType.Prologue;
