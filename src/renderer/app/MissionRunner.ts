@@ -28,6 +28,7 @@ export interface MissionRunnerDependencies {
 
 export class MissionRunner {
   private currentGameState: GameState | null = null;
+  private confirmingAbort = false;
   private selectedUnitId: string | null = null;
   private navigationOrchestrator!: NavigationOrchestrator;
   private uiOrchestrator!: UIOrchestrator;
@@ -60,8 +61,9 @@ export class MissionRunner {
   public launchMission() {
     const config = this.deps.missionSetupManager.saveCurrentConfig();
 
+    const isCampaign = !!this.deps.missionSetupManager.currentCampaignNode;
+    if (!this.navigationOrchestrator.switchScreen("mission", isCampaign)) return;
     this.uiOrchestrator.setMissionHUDVisible(true);
-    this.navigationOrchestrator.switchScreen("mission", false, false);
 
     // Handle Prologue Map (ADR 0042)
     let staticMapData = this.deps.missionSetupManager.currentStaticMapData;
@@ -95,11 +97,13 @@ export class MissionRunner {
     );
   }
 
-  public resumeMission() {
+  /** Returns false, having changed nothing, when there is no saved mission. */
+  public resumeMission(): boolean {
+    if (!this.deps.gameClient.loadPersistedMissionState()) return false;
+    this.navigationOrchestrator.switchScreen("mission");
     this.uiOrchestrator.setMissionHUDVisible(true);
-    this.navigationOrchestrator.switchScreen("mission", false, false);
 
-    this.deps.missionCoordinator.resumeMission(
+    return this.deps.missionCoordinator.resumeMission(
       (report) => {
         this.onMissionComplete(report);
         return true;
@@ -114,10 +118,14 @@ export class MissionRunner {
   }
 
   public async abortMission() {
+    if (this.confirmingAbort) return;
+    this.confirmingAbort = true;
     const confirmed = await this.deps.modalService.confirm(
       "Abort Mission and return to menu?",
     );
-    if (!confirmed) return;
+    this.confirmingAbort = false;
+    // The mission may have ended while the dialog was open.
+    if (!confirmed || this.deps.missionCoordinator.isMissionOver()) return;
 
     this.deps.missionCoordinator.abortMission({
       currentGameState: this.currentGameState,

@@ -95,18 +95,23 @@ export class OutcomeModal {
   ) {}
 
   public async show(title: string, text: string) {
+    // The outcome has already been applied, so every way of closing the dialog
+    // (button, Escape, browser Back) has to continue.
+    let confirmed = false;
     return this.modalService.show({
       title,
       message: text,
       zIndex: 1100,
+      onClose: () => {
+        if (confirmed) return;
+        confirmed = true;
+        this.onConfirm();
+      },
       buttons: [
         {
           label: t(I18nKeys.common.continue),
           isPrimary: true,
-          onClick: (modal) => {
-            modal.close();
-            this.onConfirm();
-          },
+          onClick: (modal) => modal.close(),
         },
       ],
     });

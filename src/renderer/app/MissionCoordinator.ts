@@ -66,6 +66,11 @@ export class MissionCoordinator {
     this.onRendererCreated = config.onRendererCreated;
   }
 
+  /** True once the current mission has produced its report. */
+  public isMissionOver(): boolean {
+    return this.debriefShown;
+  }
+
   public launchMission(
     config: {
       seed: number;
@@ -218,9 +223,9 @@ export class MissionCoordinator {
     updateUI: (state: GameState) => void,
     syncSpeedUI: () => void,
     onCampaignNodeResolved: (node: CampaignNode | null) => void,
-  ) {
+  ): boolean {
     const persisted = this.gameClient.loadPersistedMissionState();
-    if (!persisted) return;
+    if (!persisted) return false;
 
     try {
       const { config, commandLog, targetTick } = persisted;
@@ -288,8 +293,10 @@ export class MissionCoordinator {
 
       syncSpeedUI();
       this.screenManager.show("mission", true, !!campaignNode);
+      return true;
     } catch (e) {
       Logger.error("Failed to resume mission", e);
+      return false;
     }
   }
 

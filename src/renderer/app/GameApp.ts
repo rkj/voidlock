@@ -35,7 +35,6 @@ import { SquadBuilder } from "@src/renderer/components/SquadBuilder";
 import { GlobalShortcuts } from "@src/renderer/GlobalShortcuts";
 import { AppServiceRegistry } from "./AppServiceRegistry";
 import type { Renderer } from "@src/renderer/Renderer";
-import { Logger } from "@src/shared/Logger";
 import type { AdvisorOverlay } from "@src/renderer/ui/AdvisorOverlay";
 import { t, applyLocale } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
@@ -198,7 +197,7 @@ export class GameApp {
     const globalShortcuts = new GlobalShortcuts(
       this.registry.inputDispatcher,
       () => this.registry.uiOrchestrator.togglePause(),
-      () => this.registry.screenManager.goBack(),
+      () => this.registry.navigationOrchestrator.goBack(),
     );
     globalShortcuts.init();
 
@@ -226,9 +225,7 @@ export class GameApp {
       containerId: "screen-mission-setup",
       inputDispatcher: this.registry.inputDispatcher,
       missionSetupManager: this.registry.missionSetupManager,
-      onBack: () => {
-        this.registry.screenManager.goBack();
-      },
+      onBack: () => this.registry.navigationOrchestrator.goBack(),
     });
 
     this.campaignScreen = new CampaignScreen({
@@ -250,42 +247,9 @@ export class GameApp {
       themeManager: this.registry.themeManager,
       assetManager: this.registry.assetManager,
       inputDispatcher: this.registry.inputDispatcher,
-      onContinue: () => {
-        Logger.debug("[GameApp] Debrief continue clicked");
-        this.debriefScreen.hide();
-
-        const state = this.registry.campaignManager.getState();
-        Logger.debug("[GameApp] State history length:", state?.history?.length);
-        if (
-          state &&
-          (state.status === "Victory" || state.status === "Defeat")
-        ) {
-          this.registry.navigationOrchestrator.switchScreenWithArgs({ id: "campaign-summary", isCampaign: true, updateHash: true, force: false, showArgs: [state] });
-          return;
-        }
-
-        if (state && state.history?.length === 1) {
-          // Mission 2: Ready Room tutorial flow
-          const nextNode = state.nodes.find((n) => n.status === "Accessible");
-          Logger.debug("[GameApp] Mission 2 tutorial flow, nextNode:", nextNode?.id);
-          if (nextNode) {
-            this.registry.navigationOrchestrator.onCampaignNodeSelect(nextNode);
-            return;
-          }
-        }
-
-        if (this.registry.missionSetupManager.currentCampaignNode) {
-          this.registry.navigationOrchestrator.switchScreen("campaign", true);
-          this.registry.campaignShell.show("campaign", "sector-map");
-        } else {
-          this.registry.campaignShell.hide();
-          this.showMainMenu();
-        }
-      },
-      onReplay: () => {
-        this.debriefScreen.hide();
-        this.registry.missionRunner.launchMission();
-      },
+      onContinue: () =>
+        this.registry.navigationOrchestrator.continueFromDebrief(),
+      onReplay: () => this.registry.missionRunner.launchMission(),
       onExport: () => this.registry.uiOrchestrator.exportReplay(),
     });
 
@@ -364,14 +328,7 @@ export class GameApp {
       inputDispatcher: this.registry.inputDispatcher,
       cloudSync: this.registry.cloudSync,
       modalService: this.registry.modalService,
-      onBack: () => {
-        this.registry.screenManager.goBack();
-        const screen = this.registry.screenManager.getCurrentScreen();
-        this.registry.navigationOrchestrator.handleExternalScreenChange(
-          screen,
-          !!this.registry.campaignManager.getState(),
-        );
-      },
+      onBack: () => this.registry.navigationOrchestrator.goBack(),
       onLocaleChange: () => {
         applyLocale();
         this.registry.campaignShell.refresh();
@@ -382,7 +339,6 @@ export class GameApp {
       "screen-campaign-summary",
       this.registry.inputDispatcher,
       () => {
-        this.campaignSummaryScreen.hide();
         this.gameClient.stop();
         ConfigManager.clearCampaign();
         this.registry.campaignManager.deleteSave();
@@ -411,11 +367,10 @@ export class GameApp {
       onExportReplay: () => this.registry.uiOrchestrator.exportReplay(),
       onShowStatistics: () => {
         this.registry.navigationOrchestrator.switchScreen("statistics", false);
-        this.registry.campaignShell.show("statistics", "stats");
       },
       onEngineeringMenu: () => this.onEngineeringMenu(),
       onSettingsMenu: () => this.onSettingsMenu(),
-      onSetupBack: () => { this.registry.screenManager.goBack(); },
+      onSetupBack: () => this.registry.navigationOrchestrator.goBack(),
       onLaunchMission: () => this.registry.missionRunner.launchMission(),
       onMapGeneratorChange: (type: MapGeneratorType) => {
         if (this.registry.missionSetupManager.currentMapGeneratorType === type) return;
@@ -458,35 +413,17 @@ export class GameApp {
   }
 
   private onCustomMission() {
-    this.registry.missionSetupManager.currentCampaignNode = null;
-    this.registry.missionSetupManager.loadAndApplyConfig(false);
-    this.registry.campaignShell.show("custom", "setup");
-    this.squadBuilder.update(
-      this.registry.missionSetupManager.currentSquad,
-      this.registry.missionSetupManager.currentMissionType,
-      false,
-    );
-    this.registry.navigationOrchestrator.switchScreen("mission-setup", false);
+    this.registry.navigationOrchestrator.handleExternalScreenChange("mission-setup");
   }
 
   private onEngineeringMenu() {
     const state = this.registry.campaignManager.getState();
     this.registry.navigationOrchestrator.switchScreen("engineering", !!state);
-    if (state) {
-      this.registry.campaignShell.show("campaign", "engineering");
-    } else {
-      this.registry.campaignShell.show("statistics", "engineering");
-    }
   }
 
   private onSettingsMenu() {
     const state = this.registry.campaignManager.getState();
     this.registry.navigationOrchestrator.switchScreen("settings", !!state);
-    if (state) {
-      this.registry.campaignShell.show("campaign", "settings");
-    } else {
-      this.registry.campaignShell.show("global", "settings", false);
-    }
   }
 
   private onMissionTypeChange(type: MissionType) {
@@ -615,7 +552,7 @@ export class GameApp {
   public start() {
     const persisted = this.registry.screenManager.loadPersistedState();
     if (persisted) {
-      this.registry.navigationOrchestrator.handleExternalScreenChange(persisted.screenId, persisted.isCampaign);
+      this.registry.navigationOrchestrator.restore(persisted.screenId, persisted.isCampaign);
     } else {
       this.showMainMenu();
     }
@@ -643,11 +580,13 @@ export class GameApp {
     const isPrologue = firstNode?.missionType === MissionType.Prologue;
 
     if (isPrologue && firstNode) {
-      // Direct to Ready Room for Prologue (ADR 0049)
-      this.registry.navigationOrchestrator.onCampaignNodeSelect(firstNode);
+      // Direct to Ready Room for Prologue (ADR 0049). The wizard is used up,
+      // so Back from there goes to where the wizard was opened from.
+      this.registry.navigationOrchestrator.onCampaignNodeSelect(firstNode, {
+        replace: true,
+      });
     } else {
       this.registry.navigationOrchestrator.switchScreen("campaign", true);
-      this.registry.campaignShell.show("campaign", "sector-map");
     }
   }
 

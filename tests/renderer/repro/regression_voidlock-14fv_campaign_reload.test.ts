@@ -208,6 +208,10 @@ describe("Regression voidlock-14fv: Campaign Mission Setup Reload", () => {
     // 4. Simulate reload (re-initialize app)
     app = new GameApp();
     await app.initialize();
+    // The reloaded app has its campaign save.
+    vi.spyOn((app as any).registry.campaignManager, "getState").mockReturnValue(
+      mocks.mockCampaignState,
+    );
     app.start();
 
     // 5. Verify it went straight back to Equipment screen

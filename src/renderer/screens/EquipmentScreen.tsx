@@ -51,6 +51,8 @@ export class EquipmentScreen extends BaseScreen {
   private isStoreLocked: boolean = false;
   private isSquadSelectionLocked: boolean = false;
   private hasNodeSelected: boolean = false;
+  /** Set between show() and hide(): only then does this screen own the squad. */
+  private active: boolean = false;
   private savedScrollTop: { left: number; center: number; right: number } = {
     left: 0,
     center: 0,
@@ -147,14 +149,16 @@ export class EquipmentScreen extends BaseScreen {
   }
 
   public override show() {
+    this.active = true;
     super.show();
     this.render();
   }
 
   public override hide() {
-    if (this.onSave) {
+    if (this.active && this.onSave) {
       this.onSave(this.config);
     }
+    this.active = false;
     super.hide();
   }
 
@@ -180,6 +184,8 @@ export class EquipmentScreen extends BaseScreen {
     if (!this.config.inventory) this.config.inventory = {};
     this.applyDefaults();
     this.selectedSoldierIndex = 0;
+    this.recruitMode = false;
+    this.reviveMode = false;
     this.render();
   }
 

@@ -121,6 +121,8 @@ export class AdvisorOverlay {
   }
 
   private renderBlockingMessage(msg: AdvisorMessage, messageEl: HTMLElement, onDismiss?: () => void) {
+    // A game the player had already paused stays paused after the message.
+    const wasPaused = this.gameClient.getIsPaused();
     this.gameClient.freezeForDialog();
     const backdrop = document.createElement("div");
     backdrop.className = "advisor-modal-backdrop";
@@ -131,7 +133,7 @@ export class AdvisorOverlay {
     const dismiss = () => {
       this.inputDispatcher.popContext(`advisor-${msg.id}`);
       backdrop.remove();
-      this.gameClient.unfreezeAfterDialog();
+      if (!wasPaused) this.gameClient.unfreezeAfterDialog();
       Logger.info(`Advisor message dismissed: ${msg.id}`);
       if (onDismiss) onDismiss();
     };
@@ -142,6 +144,7 @@ export class AdvisorOverlay {
       id: `advisor-${msg.id}`,
       priority: InputPriority.Overlay,
       trapsFocus: true,
+      modal: true,
       container: messageEl,
       handleKeyDown: (e) => {
         if (e.key === "Enter" || e.key === " ") { dismiss(); return true; }

@@ -46,6 +46,15 @@ Main Menu
  └── Settings
 ```
 
+### Going Back
+
+- One Back action serves the on-screen Back control, Escape, Q and the browser's Back button. It returns to the screen the player came from, with the campaign shell and selected tab that screen had.
+- Each key press goes back one level; the repeats of a held key are ignored.
+- Anything on top of a screen (dialog, keyboard help, side drawer) is closed first, and each of these has both a keyboard and a pointer exit. A blocking advisor message is answered with its button, Enter or Space.
+- A mission, its debrief and a finished campaign are never re-entered. Back in a mission asks for confirmation before aborting; Back on the debrief does what its Return button does.
+- Leaving a shop for the sector map, by any route, uses the shop up.
+- Reloading the page restores the current screen, or shows the main menu when the data it needs is gone.
+
 ______________________________________________________________________
 
 ## Shared Components

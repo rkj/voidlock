@@ -6,6 +6,8 @@ import { ScreenManager } from "@src/renderer/ScreenManager";
 
 describe("Regression: voidlock-g50s - Equipment to Main Menu Transition", () => {
   beforeEach(() => {
+    // A fresh browser entry, so no saved screen stack carries over.
+    window.history.pushState(null, "", "/");
     document.body.innerHTML = `
       <div id="screen-main-menu" class="screen"></div>
       <div id="screen-campaign" class="screen" style="display:none"></div>

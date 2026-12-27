@@ -30,6 +30,7 @@ export class GlobalShortcuts implements InputContext {
   public handleKeyDown(e: KeyboardEvent): boolean {
     const target = e.target as HTMLElement;
     if (
+      e.key !== "Escape" &&
       target &&
       (target.tagName === "INPUT" || target.tagName === "TEXTAREA")
     ) {

@@ -11,7 +11,9 @@ Main thread rendering logic and user interface for Voidlock.
 - `InputManager.ts`: Tactical input context — shortcuts, mouse/touch interactions, drag-and-drop deployment (ADR 0038).
 - `MenuController.ts`: Tactical command menu orchestration. Implements **Tutorial Input Gating**, restricting allowed actions based on the current tutorial step in the prologue. Disabled options are automatically dimmed and non-interactive.
 - `Renderer.ts`: Layered rendering compositor (ADR 0018).
-- `ScreenManager.ts`: Screen transitions, history, URL hash sync.
+- `ScreenManager.ts`: Transition checks and the stack of screens come through (ADR 0063).
+- `BrowserHistorySync.ts`: Keeps URL, browser Back/Forward and reload in step with that stack.
+- `app/NavigationOrchestrator.ts`: The only way to move between screens, forward or back (ADR 0063).
 - `jsx.ts` / `jsx-types.d.ts`: Custom JSX factory for Vanilla TSX (ADR 0051). Fully modular; no longer relies on window globals.
 
 ## Subdirectories

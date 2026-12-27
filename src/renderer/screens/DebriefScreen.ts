@@ -64,6 +64,10 @@ export class DebriefScreen extends BaseScreen {
     this.report = report;
   }
 
+  public getReport(): MissionReport | null {
+    return this.report;
+  }
+
   public override show(
     report?: MissionReport,
     unitStyle: UnitStyle = UnitStyle.TacticalIcons,

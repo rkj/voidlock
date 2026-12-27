@@ -213,6 +213,8 @@ export class ModalService {
       id: "ModalService",
       priority: InputPriority.System,
       trapsFocus: true,
+      modal: true,
+      dismiss: () => this.dismiss(),
       container: modal,
       handleKeyDown: (e) => this.handleKeyDown(e),
       getShortcuts: () => [
@@ -246,20 +248,37 @@ export class ModalService {
     }
   }
 
+  /** The same as Escape: cancel if the dialog has a cancel button, else close. */
+  private dismiss(): boolean {
+    if (!this.activeModal) return false;
+    const { options, instance } = this.activeModal;
+    const cancelBtn = options.buttons?.find((b) => b.isCancel);
+    if (cancelBtn) {
+      cancelBtn.onClick(instance);
+    } else {
+      instance.close();
+    }
+    return true;
+  }
+
   private handleKeyDown(e: KeyboardEvent): boolean {
     if (!this.activeModal) return false;
 
     const { options, instance } = this.activeModal;
 
     if (e.key === "Escape") {
-      const cancelBtn = options.buttons?.find((b) => b.isCancel);
-      if (cancelBtn) {
-        cancelBtn.onClick(instance);
-      } else {
-        instance.close();
-      }
-      return true;
+      return this.dismiss();
     } if (e.key === "Enter") {
+      // Enter on a focused non-primary button activates that button.
+      const focused = document.activeElement;
+      if (
+        focused instanceof HTMLButtonElement &&
+        this.activeModal.element.contains(focused) &&
+        !focused.classList.contains("primary-button")
+      ) {
+        focused.click();
+        return true;
+      }
       const primaryBtn = options.buttons?.find((b) => b.isPrimary);
       if (primaryBtn) {
         primaryBtn.onClick(instance);

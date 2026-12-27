@@ -12,6 +12,13 @@ export interface InputContext {
   trapsFocus: boolean; // If true, prevents focus from leaving the associated container
   container?: HTMLElement; // The container to trap focus within
   _order?: number; // Internal: Tracking the order in which contexts were pushed
+  /** Keys this context leaves unhandled never reach the contexts below it. */
+  modal?: boolean;
+  /**
+   * Closes what this context has open, for a Back action that did not come from
+   * the keyboard. Returns false if there was nothing to close.
+   */
+  dismiss?(): boolean;
   handleKeyDown(e: KeyboardEvent): boolean; // returns true if consumed
   handleTouchStart?(e: TouchEvent): boolean;
   handleTouchMove?(e: TouchEvent): boolean;

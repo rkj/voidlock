@@ -8,6 +8,7 @@ export class KeyboardHelpOverlay implements InputContext {
   public id = "KeyboardHelpOverlay";
   public priority = InputPriority.Overlay;
   public trapsFocus = true;
+  public modal = true;
   public container: HTMLElement;
 
   private backdrop: HTMLElement;
@@ -24,6 +25,7 @@ export class KeyboardHelpOverlay implements InputContext {
     this.container.setAttribute("aria-modal", "true");
 
     this.backdrop.appendChild(this.container);
+    this.backdrop.addEventListener("click", () => this.hide());
     document.body.appendChild(this.backdrop);
   }
 
@@ -31,6 +33,15 @@ export class KeyboardHelpOverlay implements InputContext {
     this.render();
     this.backdrop.style.display = "flex";
     this.inputDispatcher.pushContext(this);
+    // Enter and Space must not reach the control focused underneath.
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
+
+  public dismiss(): boolean {
+    this.hide();
+    return true;
   }
 
   public hide() {

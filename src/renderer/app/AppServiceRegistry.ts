@@ -149,6 +149,7 @@ export class AppServiceRegistry {
       gameClient: this.gameClient,
       modalService: this.modalService,
       getCurrentGameState: () => config.getCurrentGameState(),
+      inputDispatcher: this.inputDispatcher,
     });
 
     this.advisorOverlay = new AdvisorOverlay(
@@ -267,13 +268,18 @@ export class AppServiceRegistry {
       squadBuilder,
       screens,
       tutorialManager: this.tutorialManager,
+      inputDispatcher: this.inputDispatcher,
       callbacks: {
         showMainMenu: callbacks.showMainMenu,
         launchMission: () => this.missionRunner.launchMission(),
         resumeMission: () => this.missionRunner.resumeMission(),
+        abortMission: () => {
+          void this.missionRunner.abortMission();
+        },
       },
     });
 
     this.missionRunner.setNavigationOrchestrator(this.navigationOrchestrator);
+    this.screenManager.setNavigationHandler(this.navigationOrchestrator);
   }
 }

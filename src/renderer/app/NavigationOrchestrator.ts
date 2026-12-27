@@ -1,10 +1,15 @@
-import type { ScreenManager, ScreenId } from "@src/renderer/ScreenManager";
+import type {
+  ScreenManager,
+  ScreenId,
+  ScreenEntry,
+  ScreenNavigationHandler,
+} from "@src/renderer/ScreenManager";
 import type { CampaignShell, CampaignTabId, CampaignShellMode } from "@src/renderer/ui/CampaignShell";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
 import type { MissionSetupManager } from "./MissionSetupManager";
 import type { SquadBuilder } from "@src/renderer/components/SquadBuilder";
-import type { CampaignNode } from "@src/shared/campaign_types";
+import type { CampaignNode, CampaignState } from "@src/shared/campaign_types";
 import type { SquadConfig } from "@src/shared/types";
 import { MissionType } from "@src/shared/types";
 import type { MainMenuScreen } from "@src/renderer/screens/MainMenuScreen";
@@ -17,6 +22,7 @@ import type { StatisticsScreen } from "@src/renderer/screens/StatisticsScreen";
 import type { EngineeringScreen } from "@src/renderer/screens/EngineeringScreen";
 import type { SettingsScreen } from "@src/renderer/screens/SettingsScreen";
 import type { ModalService } from "@src/renderer/ui/ModalService";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
 import { EventModal, OutcomeModal } from "@src/renderer/ui/EventModal";
 import { PRNG } from "@src/shared/PRNG";
 import { CampaignEvents } from "@src/content/CampaignEvents";
@@ -41,7 +47,10 @@ export interface NavigationScreens {
 export interface NavigationOrchestratorCallbacks {
   showMainMenu: () => void;
   launchMission: () => void;
-  resumeMission: () => void;
+  /** Returns false when there is no saved mission to resume. */
+  resumeMission: () => boolean;
+  /** Asks the player to confirm, then ends the mission. */
+  abortMission: () => void;
 }
 
 export interface NavigationOrchestratorConfig {
@@ -54,6 +63,7 @@ export interface NavigationOrchestratorConfig {
   squadBuilder: SquadBuilder;
   screens: NavigationScreens;
   tutorialManager: TutorialManager;
+  inputDispatcher: InputDispatcher;
   callbacks: NavigationOrchestratorCallbacks;
 }
 
@@ -65,8 +75,34 @@ export interface SwitchScreenParams {
   showArgs?: unknown[];
 }
 
+interface ShellState {
+  mode: CampaignShellMode;
+  tab: CampaignTabId;
+  missionType?: string | null;
+}
 
-export class NavigationOrchestrator {
+/** What a screen needs besides its own show() call. */
+interface Presentation {
+  /** null hides the campaign shell; left out, the screen's usual shell is used. */
+  shell?: ShellState | null;
+  showArgs?: unknown[];
+  /** Runs once the screen is up, for tutorial messages. */
+  after?: () => void;
+}
+
+interface NavigationRequest extends SwitchScreenParams {
+  replace?: boolean;
+  /** Loads the screen's data, after the previous screen has been left. */
+  prepare?: () => Presentation;
+}
+
+/**
+ * The single entry point for moving between screens. Forward navigation and
+ * Back both go through here, so that the screen left is closed, the screen
+ * entered is loaded and shown, and the campaign shell and its tab match.
+ * ScreenManager holds the stack, the URL and the browser history.
+ */
+export class NavigationOrchestrator implements ScreenNavigationHandler {
   private screenManager: ScreenManager;
   private campaignShell: CampaignShell;
   private campaignManager: CampaignManager;
@@ -76,6 +112,7 @@ export class NavigationOrchestrator {
   private squadBuilder: SquadBuilder;
   private screens: NavigationScreens;
   private tutorialManager: TutorialManager;
+  private inputDispatcher: InputDispatcher;
   private callbacks: NavigationOrchestratorCallbacks;
 
   constructor(config: NavigationOrchestratorConfig) {
@@ -88,42 +125,144 @@ export class NavigationOrchestrator {
     this.squadBuilder = config.squadBuilder;
     this.screens = config.screens;
     this.tutorialManager = config.tutorialManager;
+    this.inputDispatcher = config.inputDispatcher;
     this.callbacks = config.callbacks;
   }
 
-  /**
-   * Centralized screen switcher that ensures all other screens are hidden
-   * (and their input contexts popped) before showing the target screen.
-   */
+  // --- Forward navigation ---
+
+  /** Returns false, having changed nothing, when the transition is not allowed. */
   public switchScreen(
     id: ScreenId,
     isCampaign: boolean = false,
     updateHash: boolean = true,
     force: boolean = false,
-  ) {
-    // 1. Hide ALL screens to clear input contexts and DOM
-    this.allScreens.forEach((s) => s.hide());
+  ): boolean {
+    return this.navigate({ id, isCampaign, updateHash, force });
+  }
 
-    // 2. Hide CampaignShell for non-campaign screens (Main Menu, Mission, etc.)
-    if (id === "main-menu" || id === "mission") {
+  /** Switches to a screen whose show() takes arguments. */
+  public switchScreenWithArgs(params: SwitchScreenParams): boolean {
+    return this.navigate(params);
+  }
 
+  private navigate(request: NavigationRequest): boolean {
+    const {
+      id,
+      isCampaign = false,
+      updateHash = true,
+      force = false,
+      replace = false,
+      showArgs,
+      prepare,
+    } = request;
+
+    // Nothing may be closed before the transition is known to be allowed.
+    if (this.screenManager.canShow(id, force)) this.leaveScreens();
+    if (
+      !this.screenManager.showEx({ id, updateHash, isCampaign, force, replace })
+    ) {
+      return false;
+    }
+    this.present({ showArgs, ...prepare?.() });
+    return true;
+  }
+
+  private leaveScreens() {
+    const current = this.screenManager.getCurrentScreen();
+    if (
+      current === "mission-setup" &&
+      !this.missionSetupManager.currentCampaignNode
+    ) {
+      this.missionSetupManager.saveCurrentConfig();
+    }
+    if (current === "mission") {
+      document
+        .querySelectorAll("#soldier-panel, #right-panel")
+        .forEach((panel) => panel.classList.remove("active"));
+    }
+    // Every screen object, so that no input context outlives its screen.
+    this.allScreens.forEach((screen) => screen.hide());
+  }
+
+  /** Shows the screen ScreenManager has made current. */
+  private present(presentation: Presentation = {}) {
+    const entry = this.screenManager.getEntry();
+    const shell =
+      presentation.shell === undefined
+        ? this.shellFor(entry)
+        : presentation.shell;
+
+    if (shell) {
+      this.campaignShell.show(
+        shell.mode,
+        shell.tab,
+        shell.mode !== "global",
+        shell.missionType ?? null,
+      );
+    } else {
       this.campaignShell.hide();
     }
 
-    // 3. Show target screen object
-    const screenObj = this.getScreenObject(id);
-    if (screenObj) {
-      screenObj.show();
+    this.getScreenObject(entry.id)?.show(...(presentation.showArgs ?? []));
+    this.screenManager.updateCurrent({
+      mode: shell?.mode,
+      nodeId:
+        entry.id === "equipment"
+          ? (this.missionSetupManager.currentCampaignNode?.id ?? null)
+          : undefined,
+    });
+    this.tutorialManager.onScreenShow(entry.id);
+    presentation.after?.();
+    this.applyScreenTransition(entry.id);
+  }
+
+  /** The campaign shell a screen is shown in when nothing else decides it. */
+  private shellFor(entry: ScreenEntry): ShellState | null {
+    const hasState = !!this.campaignManager.getState();
+    const missionType = this.missionSetupManager.currentMissionType;
+
+    switch (entry.id) {
+      case "campaign":
+        return { mode: "campaign", tab: "sector-map", missionType };
+      case "mission-setup":
+        return { mode: "custom", tab: "setup" };
+      case "equipment":
+        return entry.isCampaign
+          ? { mode: "campaign", tab: "ready-room" }
+          : { mode: "custom", tab: "setup" };
+      case "statistics":
+        return this.tabShell(entry.mode ?? "statistics", "stats", "statistics");
+      case "engineering":
+        return this.tabShell(
+          entry.mode ?? (hasState ? "campaign" : "statistics"),
+          "engineering",
+          "statistics",
+        );
+      case "settings":
+        return this.tabShell(
+          entry.mode ?? (hasState ? "campaign" : "global"),
+          "settings",
+          "global",
+        );
+      default:
+        return null;
     }
+  }
 
-    // 4. Update ScreenManager (DOM display and Hash)
-    this.screenManager.showEx({ id, updateHash, isCampaign, force });
-
-    // 5. Trigger tutorial hooks
-    this.tutorialManager.onScreenShow(id);
-
-    // 6. Apply snappy tactical transition (Spec 8.1)
-    this.applyScreenTransition(id);
+  private tabShell(
+    mode: CampaignShellMode,
+    tab: CampaignTabId,
+    withoutCampaign: CampaignShellMode,
+  ): ShellState {
+    if (mode !== "campaign") return { mode, tab };
+    // A campaign that has since been abandoned has no tabs to show.
+    if (!this.campaignManager.getState()) return { mode: withoutCampaign, tab };
+    return {
+      mode,
+      tab,
+      missionType: this.missionSetupManager.currentMissionType,
+    };
   }
 
   private applyScreenTransition(id: ScreenId) {
@@ -136,37 +275,6 @@ export class NavigationOrchestrator {
       // Default to fade-in for a clean, snappy feel (< 200ms)
       el.classList.add("screen-fade-in");
     }
-  }
-
-  /**
-   * Switches to screen and then calls show() with extra args on the screen object.
-   */
-  public switchScreenWithArgs(params: SwitchScreenParams) {
-    const { id, isCampaign = false, updateHash = true, force = false, showArgs = [] } = params;
-
-    // 1. Hide ALL screens to clear input contexts and DOM
-    this.allScreens.forEach((s) => s.hide());
-
-    // 2. Hide CampaignShell for non-campaign screens (Main Menu, Mission, etc.)
-    if (id === "main-menu" || id === "mission") {
-      this.campaignShell.hide();
-    }
-
-    // 3. Show target screen object with args
-    const screenObj = this.getScreenObject(id);
-    if (screenObj) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (screenObj.show as (...args: any[]) => void)(...showArgs);
-    }
-
-    // 4. Update ScreenManager (DOM display and Hash)
-    this.screenManager.showEx({ id, updateHash, isCampaign, force });
-
-    // 5. Trigger tutorial hooks
-    this.tutorialManager.onScreenShow(id);
-
-    // 6. Apply snappy tactical transition (Spec 8.1)
-    this.applyScreenTransition(id);
   }
 
   private get allScreens(): { hide: () => void }[] {
@@ -210,210 +318,201 @@ export class NavigationOrchestrator {
   }
 
   public onShellTabChange(tabId: CampaignTabId) {
-    const hasCampaign = !!this.campaignManager.getState();
+    const state = this.campaignManager.getState();
+    const from = this.screenManager.getEntry().mode;
+    // The flow the player is in decides, not whether a campaign save exists.
     const isCustomFlow =
-      !hasCampaign && this.missionSetupManager.currentCampaignNode === null;
-
-    let mode: CampaignShellMode = hasCampaign ? "campaign" : "statistics";
-    if (
-      isCustomFlow &&
-      (tabId === "setup" || tabId === "settings" || tabId === "stats")
-    ) {
-      mode = "custom";
-    }
-
-    let actualTabId = tabId;
+      from === "custom" ||
+      (from !== "campaign" &&
+        !state &&
+        this.missionSetupManager.currentCampaignNode === null);
+    const stateMode: CampaignShellMode = state ? "campaign" : "statistics";
+    const tabMode: CampaignShellMode = isCustomFlow ? "custom" : stateMode;
 
     switch (tabId) {
       case "setup":
-        if (hasCampaign || !isCustomFlow) {
-          this.setupEquipmentScreen(true);
-          actualTabId = "ready-room";
+        if (isCustomFlow) {
+          this.openMissionSetup();
         } else {
-          this.squadBuilder.update(
-            this.missionSetupManager.currentSquad,
-            this.missionSetupManager.currentMissionType,
-            false,
-          );
-          this.switchScreen("mission-setup", false);
+          this.openEquipment(true);
         }
         break;
       case "sector-map":
-        this.switchScreen("campaign", true);
+        this.openCampaign();
         break;
-      case "ready-room": {
-        const hasCampaignState = !!this.campaignManager.getState();
-        this.setupEquipmentScreen(hasCampaignState);
+      case "ready-room":
+        this.openEquipment(!!state);
         break;
-      }
       case "engineering":
-        this.switchScreen("engineering", hasCampaign);
+        this.openTab("engineering", stateMode);
         break;
       case "stats":
-        this.switchScreen("statistics", false);
+        this.openTab("statistics", tabMode);
         break;
       case "settings":
-        this.switchScreen("settings", hasCampaign || isCustomFlow);
+        this.openTab("settings", tabMode);
+        break;
+      case "main-menu":
+        this.callbacks.showMainMenu();
         break;
     }
-
-    this.campaignShell.show(
-      mode,
-      actualTabId,
-      true,
-      hasCampaign ? this.missionSetupManager.currentMissionType : null,
-    );
   }
 
+  private openTab(
+    id: "statistics" | "engineering" | "settings",
+    mode: CampaignShellMode,
+    force: boolean = false,
+  ) {
+    const tab: CampaignTabId = id === "statistics" ? "stats" : id;
+    this.navigate({
+      id,
+      isCampaign: mode === "campaign" || (id === "settings" && mode === "custom"),
+      force,
+      prepare: () => ({
+        shell: this.tabShell(
+          mode,
+          tab,
+          id === "settings" ? "global" : "statistics",
+        ),
+      }),
+    });
+  }
+
+  /** Forward navigation asked for by a menu button or by a typed URL. */
   public handleExternalScreenChange(
     id: ScreenId,
     isCampaign: boolean = false,
   ) {
     Logger.info(`NavOrch: handleExternalScreenChange(${id}, isCampaign=${isCampaign})`);
+    const state = this.campaignManager.getState();
+    const noNode = this.missionSetupManager.currentCampaignNode === null;
+
     switch (id) {
       case "campaign":
-        this.handleCampaignScreen();
+        this.openCampaign(true);
         break;
       case "campaign-summary":
-        this.handleCampaignSummaryScreen();
+        if (state) {
+          this.openSummary(state, true);
+        } else {
+          this.callbacks.showMainMenu();
+        }
         break;
       case "mission-setup":
-        this.handleMissionSetupScreen(isCampaign);
+        if (isCampaign && this.missionSetupManager.rehydrateCampaignNode()) {
+          this.openEquipment(true);
+        } else {
+          this.openMissionSetup(true);
+        }
         break;
       case "equipment":
-        this.handleEquipmentScreen(isCampaign);
+        if (isCampaign && noNode) {
+          this.missionSetupManager.rehydrateCampaignNode();
+        }
+        this.openEquipment(
+          isCampaign || !!this.missionSetupManager.currentCampaignNode,
+        );
         break;
       case "statistics":
-        this.handleStatisticsScreen(isCampaign);
+        this.openTab(
+          "statistics",
+          !isCampaign && noNode && !state ? "custom" : "statistics",
+          true,
+        );
         break;
       case "engineering":
-        this.handleEngineeringScreen(isCampaign);
+        this.openTab(
+          "engineering",
+          isCampaign || state ? "campaign" : "statistics",
+          true,
+        );
         break;
-      case "settings":
-        this.handleSettingsScreen(isCampaign);
+      case "settings": {
+        const fallback: CampaignShellMode =
+          !isCampaign && noNode ? "custom" : "global";
+        this.openTab("settings", state ? "campaign" : fallback, true);
         break;
+      }
       case "main-menu":
         this.callbacks.showMainMenu();
         break;
       case "mission":
-        this.campaignShell.hide();
-        this.callbacks.resumeMission();
+        if (!this.callbacks.resumeMission()) this.callbacks.showMainMenu();
+        break;
+      case "debrief":
+        // A debrief only exists right after a mission or a replay import.
         break;
     }
   }
 
-  private handleCampaignScreen() {
+  private openCampaign(force: boolean = false) {
+    const state = this.campaignManager.getState();
+    Logger.info(`NavOrch: openCampaign, history=${state?.history?.length}`);
+    if (state && (state.status === "Victory" || state.status === "Defeat")) {
+      this.openSummary(state, true);
+      return;
+    }
+    this.navigate({
+      id: "campaign",
+      isCampaign: true,
+      force,
+      prepare: () => this.prepareCampaign(),
+    });
+  }
+
+  private openSummary(state: CampaignState, force: boolean) {
+    this.navigate({
+      id: "campaign-summary",
+      isCampaign: true,
+      force,
+      showArgs: [state],
+    });
+  }
+
+  private openMissionSetup(force: boolean = false) {
+    this.navigate({
+      id: "mission-setup",
+      force,
+      prepare: () => this.prepareMissionSetup(),
+    });
+  }
+
+  private openEquipment(isCampaign: boolean, replace: boolean = false) {
+    this.navigate({
+      id: "equipment",
+      isCampaign,
+      replace,
+      prepare: () => this.prepareEquipment(isCampaign),
+    });
+  }
+
+  // --- Loading a screen's data ---
+
+  private prepareCampaign(): Presentation {
+    this.resolveShop();
     this.applyCampaignTheme();
     const state = this.campaignManager.getState();
-    Logger.info(`NavOrch: handleExternalScreenChange(campaign), history=${state?.history?.length}`);
-
     if (state && state.history?.length === 2 && !state.rules.skipPrologue) {
-      this.tutorialManager.triggerEvent("sector_map_intro");
+      return {
+        after: () => this.tutorialManager.triggerEvent("sector_map_intro"),
+      };
     }
-
-    if (state && (state.status === "Victory" || state.status === "Defeat")) {
-      this.switchScreenWithArgs({ id: "campaign-summary", isCampaign: true, updateHash: true, force: true, showArgs: [state] });
-    } else {
-      this.switchScreen("campaign", true, true, true);
-      this.campaignShell.show(
-        "campaign",
-        "sector-map",
-        true,
-        this.missionSetupManager.currentMissionType,
-      );
-    }
+    return {};
   }
 
-  private handleCampaignSummaryScreen() {
-    const state = this.campaignManager.getState();
-    if (state) {
-      this.switchScreenWithArgs({ id: "campaign-summary", isCampaign: true, updateHash: true, force: true, showArgs: [state] });
-    } else {
-      this.callbacks.showMainMenu();
-    }
+  private prepareMissionSetup(): Presentation {
+    this.missionSetupManager.currentCampaignNode = null;
+    this.missionSetupManager.loadAndApplyConfig(false);
+    this.squadBuilder.update(
+      this.missionSetupManager.currentSquad,
+      this.missionSetupManager.currentMissionType,
+      false,
+    );
+    return {};
   }
 
-  private handleMissionSetupScreen(isCampaign: boolean) {
-    const rehydrated = isCampaign
-      ? this.missionSetupManager.rehydrateCampaignNode()
-      : false;
-
-    if (rehydrated) {
-      this.setupEquipmentScreen(true);
-    } else {
-      this.missionSetupManager.loadAndApplyConfig(false);
-      this.campaignShell.show("custom", "setup");
-      this.squadBuilder.update(
-        this.missionSetupManager.currentSquad,
-        this.missionSetupManager.currentMissionType,
-        false,
-      );
-      this.switchScreen("mission-setup", false, true, true);
-    }
-  }
-
-  private handleEquipmentScreen(isCampaign: boolean) {
-    if (isCampaign && !this.missionSetupManager.currentCampaignNode) {
-      this.missionSetupManager.rehydrateCampaignNode();
-    }
-    const isCurrentlyCampaign =
-      isCampaign || !!this.missionSetupManager.currentCampaignNode;
-    this.setupEquipmentScreen(isCurrentlyCampaign);
-  }
-
-  private handleStatisticsScreen(isCampaign: boolean) {
-    this.switchScreen("statistics", false, true, true);
-    const isCustomFlow =
-      !isCampaign &&
-      this.missionSetupManager.currentCampaignNode === null &&
-      !this.campaignManager.getState();
-    if (isCustomFlow) {
-      this.campaignShell.show("custom", "stats");
-    } else {
-      this.campaignShell.show(
-        "statistics",
-        "stats",
-        true,
-        this.missionSetupManager.currentMissionType,
-      );
-    }
-  }
-
-  private handleEngineeringScreen(isCampaign: boolean) {
-    const hasCampaign = isCampaign || !!this.campaignManager.getState();
-    this.switchScreen("engineering", hasCampaign, true, true);
-    if (hasCampaign) {
-      this.campaignShell.show(
-        "campaign",
-        "engineering",
-        true,
-        this.missionSetupManager.currentMissionType,
-      );
-    } else {
-      this.campaignShell.show("statistics", "engineering");
-    }
-  }
-
-  private handleSettingsScreen(isCampaign: boolean) {
-    const state = this.campaignManager.getState();
-    const isCustomFlow =
-      !isCampaign && this.missionSetupManager.currentCampaignNode === null;
-    this.switchScreen("settings", isCampaign || !!state || isCustomFlow, true, true);
-    if (state) {
-      this.campaignShell.show(
-        "campaign",
-        "settings",
-        true,
-        this.missionSetupManager.currentMissionType,
-      );
-    } else if (isCustomFlow) {
-      this.campaignShell.show("custom", "settings");
-    } else {
-      this.campaignShell.show("global", "settings", false);
-    }
-  }
-
-  private setupEquipmentScreen(isCampaign: boolean) {
+  private prepareEquipment(isCampaign: boolean): Presentation {
+    this.dropClearedNode();
     this.applyCampaignTheme();
     this.missionSetupManager.loadAndApplyConfig(isCampaign);
     this.screens.equipment.setCampaign(isCampaign);
@@ -426,45 +525,30 @@ export class NavigationOrchestrator {
     );
     const isMission2Tutorial = isCampaign && state?.history?.length === 1 && !state?.rules.skipPrologue;
 
-    this.configureEquipmentScreenLocks(isPrologue, isMission2Tutorial);
-    this.triggerEquipmentTutorials(isCampaign, isMission2Tutorial, state);
-
-    const isShop = node?.type === "Shop";
-    this.screens.equipment.setShop(isShop);
-    this.screens.equipment.setHasNodeSelected(!!node);
-
-    this.screens.equipment.updateConfig(this.missionSetupManager.currentSquad);
-    this.switchScreen("equipment", isCampaign);
-
-    if (isCampaign) {
-      this.campaignShell.show(
-        "campaign",
-        "ready-room",
-        true,
-        (isPrologue || isMission2Tutorial) ? MissionType.Prologue : null,
-      );
-    } else {
-      this.campaignShell.show("custom", "setup");
-    }
-  }
-
-  private configureEquipmentScreenLocks(isPrologue: boolean, isMission2Tutorial: boolean) {
     this.screens.equipment.setPrologue(isPrologue);
     this.screens.equipment.setStoreLocked(isMission2Tutorial || isPrologue);
     this.screens.equipment.setSquadSelectionLocked(isMission2Tutorial || isPrologue);
-  }
+    this.screens.equipment.setShop(node?.type === "Shop");
+    this.screens.equipment.setHasNodeSelected(!!node);
+    this.screens.equipment.updateConfig(this.missionSetupManager.currentSquad);
 
-  private triggerEquipmentTutorials(
-    isCampaign: boolean,
-    isMission2Tutorial: boolean,
-    state: ReturnType<typeof this.campaignManager.getState>,
-  ) {
-    if (isMission2Tutorial) {
-      this.tutorialManager.triggerEvent("ready_room_intro");
-    }
-    if (isCampaign && state?.history?.length === 2 && !state?.rules.skipPrologue) {
-      this.tutorialManager.triggerEvent("squad_selection_intro");
-    }
+    return {
+      shell: isCampaign
+        ? {
+            mode: "campaign",
+            tab: "ready-room",
+            missionType: isPrologue || isMission2Tutorial ? MissionType.Prologue : null,
+          }
+        : { mode: "custom", tab: "setup" },
+      after: () => {
+        if (isMission2Tutorial) {
+          this.tutorialManager.triggerEvent("ready_room_intro");
+        }
+        if (isCampaign && state?.history?.length === 2 && !state?.rules.skipPrologue) {
+          this.tutorialManager.triggerEvent("squad_selection_intro");
+        }
+      },
+    };
   }
 
   public applyCampaignTheme() {
@@ -472,13 +556,211 @@ export class NavigationOrchestrator {
     this.themeManager.setTheme(themeId);
   }
 
-  public onCampaignNodeSelect(node: CampaignNode) {
+  private liveNode(id: string): CampaignNode | undefined {
+    return this.campaignManager.getState()?.nodes?.find((n) => n.id === id);
+  }
+
+  private dropClearedNode() {
+    const node = this.missionSetupManager.currentCampaignNode;
+    if (node && this.liveNode(node.id)?.status === "Cleared") {
+      this.missionSetupManager.currentCampaignNode = null;
+    }
+  }
+
+  /**
+   * A shop is used up once the player leaves it, by any exit. Call only after
+   * the Ready Room has been left, so that what was bought is saved first.
+   */
+  private resolveShop() {
+    const node = this.missionSetupManager.currentCampaignNode;
+    if (node?.type !== "Shop") return;
+    if (this.liveNode(node.id)?.status !== "Cleared") {
+      this.campaignManager.advanceCampaignWithoutMission(node.id, 0, 0);
+    }
+    this.missionSetupManager.currentCampaignNode = null;
+    this.screenManager.dropForward();
+  }
+
+  // --- Back ---
+
+  /**
+   * The one Back action, for the on-screen controls, Escape, Q and browser Back.
+   * It closes whatever is on top of the screen, otherwise leaves the screen.
+   */
+  public goBack() {
+    if (this.inputDispatcher.dismissTopOverlay()) return;
+
+    switch (this.screenManager.getCurrentScreen()) {
+      case "mission":
+        this.callbacks.abortMission();
+        break;
+      case "debrief":
+        this.continueFromDebrief();
+        break;
+      case "campaign-summary":
+        this.callbacks.showMainMenu();
+        break;
+      default:
+        this.popScreens(1);
+    }
+  }
+
+  private popScreens(levels: number) {
+    const leaving = this.screenManager.getCurrentScreen();
+    if (this.screenManager.history.length === 0 && leaving === "main-menu") {
+      // Nothing is below the main menu, so this changes nothing.
+      this.screenManager.goBack();
+      return;
+    }
+
+    this.leaveScreens();
+    if (leaving === "equipment") this.resolveShop();
+    let entry: ScreenEntry | null = null;
+    for (let i = 0; i < levels; i++) {
+      entry =
+        this.screenManager.goBack((candidate) => this.canRestore(candidate)) ??
+        entry;
+    }
+    if (entry) this.reveal(entry);
+  }
+
+  private canRestore(entry: ScreenEntry): boolean {
+    switch (entry.id) {
+      case "mission":
+      case "debrief":
+      case "campaign-summary":
+        return false;
+      case "equipment": {
+        if (!entry.isCampaign) return true;
+        if (!this.campaignManager.getState()) return false;
+        // A Ready Room whose node has been played or passed by is gone.
+        const node = entry.nodeId ? this.liveNode(entry.nodeId) : undefined;
+        return node?.status !== "Cleared" && node?.status !== "Skipped";
+      }
+      default:
+        return true;
+    }
+  }
+
+  /** Reloads and shows a screen the player is returning to. */
+  private reveal(entry: ScreenEntry) {
+    const state = this.campaignManager.getState();
+    switch (entry.id) {
+      case "campaign":
+        if (state && (state.status === "Victory" || state.status === "Defeat")) {
+          this.openSummary(state, true);
+        } else {
+          this.present(this.prepareCampaign());
+        }
+        break;
+      case "mission-setup":
+        this.present(this.prepareMissionSetup());
+        break;
+      case "equipment":
+        this.restoreNode(entry);
+        this.present(this.prepareEquipment(entry.isCampaign));
+        break;
+      case "campaign-summary":
+        this.present({ showArgs: [state] });
+        break;
+      default:
+        this.present();
+    }
+  }
+
+  private restoreNode(entry: ScreenEntry) {
+    if (!entry.isCampaign || entry.nodeId === null) {
+      this.missionSetupManager.currentCampaignNode = null;
+    } else if (entry.nodeId !== undefined) {
+      this.missionSetupManager.currentCampaignNode =
+        this.liveNode(entry.nodeId) ?? null;
+    } else if (!this.missionSetupManager.currentCampaignNode) {
+      this.missionSetupManager.rehydrateCampaignNode();
+    }
+  }
+
+  /** Puts a screen back after a page load, or falls back to the main menu. */
+  public restore(id: ScreenId, isCampaign: boolean) {
+    const entry = this.screenManager.getEntry();
+    const state = this.campaignManager.getState();
+    const finished = state?.status === "Victory" || state?.status === "Defeat";
+
+    if (
+      id === "main-menu" ||
+      id === "debrief" ||
+      (id === "campaign-summary" && !finished) ||
+      (id === "equipment" && isCampaign && !state)
+    ) {
+      this.callbacks.showMainMenu();
+    } else if (entry.id === id && entry.mode !== undefined && id !== "mission") {
+      this.reveal(entry);
+    } else {
+      this.handleExternalScreenChange(id, isCampaign);
+    }
+  }
+
+  // --- Browser history ---
+
+  public back(levels: number) {
+    const current = this.screenManager.getCurrentScreen();
+    if (
+      levels === 1 ||
+      current === "mission" ||
+      current === "debrief" ||
+      current === "campaign-summary"
+    ) {
+      this.goBack();
+    } else if (!this.inputDispatcher.dismissTopOverlay()) {
+      this.popScreens(levels);
+    }
+  }
+
+  public forward(stack: ScreenEntry[]) {
+    const current = this.screenManager.getCurrentScreen();
+    const target = stack[stack.length - 1];
+    if (
+      current === "mission" ||
+      current === "debrief" ||
+      !this.canRestore(target) ||
+      this.inputDispatcher.dismissTopOverlay()
+    ) {
+      return;
+    }
+    this.leaveScreens();
+    this.screenManager.restoreStack(stack);
+    this.reveal(target);
+  }
+
+  public urlChanged(id: ScreenId, isCampaign: boolean) {
+    const current = this.screenManager.getCurrentScreen();
+    if (id === current) return;
+    if (current === "mission" || current === "debrief") {
+      this.goBack();
+      return;
+    }
+    if (this.inputDispatcher.dismissTopOverlay()) return;
+
+    const history = this.screenManager.history;
+    const index = history.map((entry) => entry.id).lastIndexOf(id);
+    if (index !== -1) {
+      this.popScreens(history.length - index);
+    } else if (this.screenManager.canShow(id)) {
+      this.handleExternalScreenChange(id, isCampaign);
+    }
+  }
+
+  // --- Flow ---
+
+  public onCampaignNodeSelect(
+    node: CampaignNode,
+    options: { replace?: boolean } = {},
+  ) {
     // Ensure the engine's state reflects the selected node (Fixes voidlock-fxlcc)
     this.campaignManager.selectNode(node.id);
 
     if (node.type === "Shop") {
       this.missionSetupManager.currentCampaignNode = node;
-      this.setupEquipmentScreen(true);
+      this.openEquipment(true, options.replace);
       return;
     }
 
@@ -500,8 +782,7 @@ export class NavigationOrchestrator {
             // The node type has been updated to Combat in the campaign state
             this.onCampaignNodeSelect(node);
           } else {
-            this.switchScreen("campaign", true);
-            this.campaignShell.show("campaign", "sector-map");
+            this.openCampaign();
           }
         });
         void outcomeModal.show(event.title, outcome.text);
@@ -517,7 +798,41 @@ export class NavigationOrchestrator {
     this.missionSetupManager.currentStaticMapData = undefined;
 
     this.missionSetupManager.saveCurrentConfig();
-    this.setupEquipmentScreen(true);
+    this.openEquipment(true, options.replace);
+  }
+
+  /** The debrief's Return button, and Back on the debrief. */
+  public continueFromDebrief() {
+    if (this.screenManager.getCurrentScreen() !== "debrief") return;
+
+    const report = this.screens.debrief.getReport();
+    const wasCampaign = report
+      ? report.nodeId !== "custom"
+      : !!this.missionSetupManager.currentCampaignNode;
+    const state = this.campaignManager.getState();
+    if (!wasCampaign || !state) {
+      this.callbacks.showMainMenu();
+      return;
+    }
+
+    if (state.status === "Victory" || state.status === "Defeat") {
+      this.openSummary(state, false);
+      return;
+    }
+
+    if (state.history?.length === 1) {
+      // Mission 2: Ready Room tutorial flow
+      const nextNode = state.nodes.find((n) => n.status === "Accessible");
+      Logger.debug("[NavOrch] Mission 2 tutorial flow, nextNode:", nextNode?.id);
+      if (nextNode) {
+        // An event is a dialog over the sector map, not over the debrief.
+        if (nextNode.type === "Event") this.openCampaign();
+        this.onCampaignNodeSelect(nextNode);
+        return;
+      }
+    }
+
+    this.openCampaign();
   }
 
   private persistEquipment(config: SquadConfig) {
@@ -535,28 +850,10 @@ export class NavigationOrchestrator {
     this.missionSetupManager.saveCurrentConfig();
   }
 
+  /** The Ready Room's Back button and Escape. */
   public onEquipmentBack(config: SquadConfig) {
-    const node = this.missionSetupManager.currentCampaignNode;
     this.persistEquipment(config);
-
-    if (node) {
-      if (node.type === "Shop") {
-        // Clear the node upon exit
-        this.campaignManager.advanceCampaignWithoutMission(node.id, 0, 0);
-      }
-
-      this.switchScreen("campaign", true);
-      this.campaignShell.show("campaign", "sector-map");
-    } else {
-      this.missionSetupManager.loadAndApplyConfig(false);
-      this.squadBuilder.update(
-        this.missionSetupManager.currentSquad,
-        this.missionSetupManager.currentMissionType,
-        false,
-      );
-      this.switchScreen("mission-setup", false);
-      this.campaignShell.show("custom", "setup");
-    }
+    this.goBack();
   }
 
   public onLaunchMission(config: SquadConfig) {
@@ -570,8 +867,6 @@ export class NavigationOrchestrator {
 
   public onShowSummary() {
     const state = this.campaignManager.getState();
-    if (state) {
-      this.switchScreenWithArgs({ id: "campaign-summary", isCampaign: true, updateHash: true, force: false, showArgs: [state] });
-    }
+    if (state) this.openSummary(state, false);
   }
 }

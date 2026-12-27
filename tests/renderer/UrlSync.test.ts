@@ -41,12 +41,13 @@ describe("ScreenManager URL Sync", () => {
     expect(window.location.hash).toBe("#campaign");
   });
 
-  it("should handle empty hash as main-menu", () => {
+  it("should handle empty hash as main-menu", async () => {
     screenManager.show("campaign");
     expect(window.location.hash).toBe("#campaign");
 
     screenManager.show("main-menu");
-    expect(window.location.hash).toBe("");
+    // Going down the browser history is asynchronous.
+    await vi.waitFor(() => expect(window.location.hash).toBe(""));
   });
 
   it("should sync screen when hash changes", async () => {
@@ -74,13 +75,13 @@ describe("ScreenManager URL Sync", () => {
     expect(sm.getCurrentScreen()).toBe("statistics");
   });
 
-  it("should update URL when goBack is called", () => {
+  it("should update URL when goBack is called", async () => {
     screenManager.show("statistics");
     expect(window.location.hash).toBe("#statistics");
 
     screenManager.goBack();
-    expect(window.location.hash).toBe("");
     expect(screenManager.getCurrentScreen()).toBe("main-menu");
+    await vi.waitFor(() => expect(window.location.hash).toBe(""));
   });
 
   it("should propagate the correct isCampaign flag on back/forward hash changes (voidlock-4rj05)", () => {

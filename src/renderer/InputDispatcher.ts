@@ -104,6 +104,29 @@ export class InputDispatcher {
     }
   }
 
+  /**
+   * Lets a Back action act on what is on top of the screen. Returns true if
+   * something was closed, or if a modal layer is open and has to be answered.
+   */
+  public dismissTopOverlay(): boolean {
+    for (const context of this.contextStack) {
+      if (context.dismiss?.()) return true;
+      if (context.modal) return true;
+    }
+    return false;
+  }
+
+  private isHeldBackKey(e: KeyboardEvent): boolean {
+    if (!e.repeat) return false;
+    if (e.key === "Escape") return true;
+    if (e.key.toLowerCase() !== "q") return false;
+    const target = e.target;
+    return !(
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement
+    );
+  }
+
   public getActiveShortcuts(): ShortcutInfo[] {
     const shortcuts: ShortcutInfo[] = [];
     const seen = new Set<string>();
@@ -131,12 +154,19 @@ export class InputDispatcher {
       if (e.defaultPrevented) return;
     }
 
+    // One press goes back one level: a held key does not walk the whole stack.
+    if (this.isHeldBackKey(e)) {
+      e.preventDefault();
+      return;
+    }
+
     for (const context of this.contextStack) {
       if (context.handleKeyDown(e)) {
         e.preventDefault();
         e.stopPropagation();
         return;
       }
+      if (context.modal) return;
     }
   }
 

@@ -41,8 +41,22 @@ export const VALID_TRANSITIONS: Record<ScreenId, ScreenId[]> = {
   mission: ["main-menu", "campaign", "debrief", "campaign-summary", "equipment"],
   debrief: ["main-menu", "campaign", "campaign-summary", "mission", "equipment"],
   "campaign-summary": ["main-menu"],
-  statistics: ["main-menu", "campaign", "engineering", "settings"],
-  engineering: ["main-menu", "campaign", "statistics", "settings"],
+  statistics: [
+    "main-menu",
+    "campaign",
+    "engineering",
+    "settings",
+    // The Ready Room and Setup tabs sit beside this one in the shell.
+    "equipment",
+    "mission-setup",
+  ],
+  engineering: [
+    "main-menu",
+    "campaign",
+    "statistics",
+    "settings",
+    "equipment",
+  ],
   settings: [
     "main-menu",
     "campaign",

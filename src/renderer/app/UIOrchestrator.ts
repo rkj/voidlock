@@ -6,18 +6,44 @@ import { TimeUtility } from "@src/renderer/TimeUtility";
 import { DebugUtility } from "@src/renderer/DebugUtility";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import { t } from "@src/renderer/i18n";
+import type { InputDispatcher } from "@src/renderer/InputDispatcher";
+import { InputPriority } from "@src/renderer/types/input";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export interface UIOrchestratorDependencies {
   gameClient: GameClient;
   modalService: ModalService;
   getCurrentGameState: () => GameState | null;
+  inputDispatcher?: InputDispatcher;
 }
 
 export class UIOrchestrator {
   constructor(private deps: UIOrchestratorDependencies) {}
 
+  private closeDrawers(): boolean {
+    let closed = false;
+    document
+      .querySelectorAll("#soldier-panel.active, #right-panel.active")
+      .forEach((panel) => {
+        panel.classList.remove("active");
+        closed = true;
+      });
+    return closed;
+  }
+
   public setupResponsiveDrawers() {
+    // An open drawer is closed by Escape, Q or browser Back before anything else.
+    this.deps.inputDispatcher?.pushContext({
+      id: "drawers",
+      priority: InputPriority.Game + 1,
+      trapsFocus: false,
+      handleKeyDown: (e) =>
+        (e.key === "Escape" || e.key.toLowerCase() === "q") &&
+        this.closeDrawers(),
+      dismiss: () => this.closeDrawers(),
+      getShortcuts: () => [],
+    });
+
     // Use delegated event listeners at the body level because these toggles
     // are injected/replaced dynamically by HUDManager (ADR 0052).
     document.body.addEventListener("click", (e) => {
@@ -44,12 +70,7 @@ export class UIOrchestrator {
     const gameContainer = document.getElementById("game-container");
     if (gameContainer) {
       gameContainer.addEventListener("click", () => {
-        if (window.innerWidth < 768) {
-          const soldierPanel = document.getElementById("soldier-panel");
-          const rightPanel = document.getElementById("right-panel");
-          if (soldierPanel) soldierPanel.classList.remove("active");
-          if (rightPanel) rightPanel.classList.remove("active");
-        }
+        if (window.innerWidth < 768) this.closeDrawers();
       });
     }
   }
