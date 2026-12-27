@@ -10,7 +10,7 @@ describe("DenseShipGenerator Golden", () => {
   const height = 12;
 
   it("should match the golden snapshot for Seed 1766364915449", () => {
-    const generator = new DenseShipGenerator(seed, width, height);
+    const generator = new DenseShipGenerator(seed, width, height, 1);
     const map = generator.generate();
     const ascii = MapGenerator.toAscii(map);
     const debug = generator.toDetailedDebugString();

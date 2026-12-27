@@ -18,7 +18,7 @@ import { GameGrid } from "@src/engine/GameGrid";
 import { Pathfinder } from "@src/engine/Pathfinder";
 import { LineOfSight } from "@src/engine/LineOfSight";
 import { Logger, LogLevel } from "@src/shared/Logger";
-import { PRNG } from "@src/shared/PRNG";
+import { PRNG, PRNG_VERSION } from "@src/shared/PRNG";
 import { AI, ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
 import { findAnchor } from "@src/engine/ai/carryDuty";
 import {
@@ -123,6 +123,8 @@ export interface AuditCase {
   player: PlayerKind;
   /** An enemy type the audit adds by hand, whether or not the Director would. */
   force?: EnemyType;
+  /** PRNG stream the case runs on; see PRNG_VERSION. */
+  prng?: number;
 }
 
 export interface Violation {
@@ -166,7 +168,8 @@ export interface AuditSummary {
 
 export function formatCase(c: AuditCase): string {
   const force = c.force ? `,force=${c.force}` : "";
-  return `mission=${c.mission},node=${c.node},gen=${c.generator},size=${c.size},squad=${c.squad},seed=${c.seed},player=${c.player}${force}`;
+  const prng = (c.prng ?? 1) > 1 ? `,prng=${c.prng}` : "";
+  return `mission=${c.mission},node=${c.node},gen=${c.generator},size=${c.size},squad=${c.squad},seed=${c.seed},player=${c.player}${force}${prng}`;
 }
 
 export function parseCase(text: string): AuditCase {
@@ -199,6 +202,8 @@ export function parseCase(text: string): AuditCase {
     squad: int("squad"),
     seed: int("seed"),
     player: pick("player", ["ai", "orders"] as const),
+    // Like a save, a case recorded without a version ran on the first stream
+    prng: fields.has("prng") ? int("prng") : 1,
     ...(fields.has("force")
       ? { force: pick("force", Object.values(EnemyType)) }
       : {}),
@@ -227,6 +232,7 @@ export function buildMap(c: AuditCase): MapDefinition {
     seed: c.seed,
     spawnPointCount: 1 + Math.max(0, Math.floor((c.size - 6) / 2)),
     bonusLootCount: c.seed % 3,
+    prngVersion: c.prng,
   });
 }
 
@@ -237,6 +243,7 @@ export function buildEngineConfig(
   return {
     map,
     seed: c.seed,
+    prngVersion: c.prng,
     squadConfig: buildSquad(c.squad),
     agentControlEnabled: true,
     debugOverlayEnabled: false,
@@ -255,8 +262,8 @@ export class OrderPlayer {
   private prng: PRNG;
   private nextAt: number;
 
-  constructor(seed: number) {
-    this.prng = new PRNG(seed * 7919 + 17);
+  constructor(seed: number, prngVersion?: number) {
+    this.prng = new PRNG(seed * 7919 + 17, prngVersion);
     this.nextAt = 3000;
   }
 
@@ -1168,7 +1175,7 @@ export function runCase(c: AuditCase, options: RunCaseOptions = {}): CaseResult 
   }
 
   const monitor = new Monitor(replay, map);
-  const player = c.player === "orders" ? new OrderPlayer(c.seed) : null;
+  const player = c.player === "orders" ? new OrderPlayer(c.seed, c.prng) : null;
   let engineError: unknown;
   const originalError = Logger.error.bind(Logger);
   Logger.error = (message: string, ...args: unknown[]) => {
@@ -1296,7 +1303,7 @@ export function sweepCases(options: SweepOptions): AuditCase[] {
             for (let i = 0; i < options.seeds; i++) {
               // Distinct maps across the matrix, stable for a given base seed.
               const seed = options.seed + index * 101 + i;
-              cases.push({ mission, node, generator, size, squad, seed, player });
+              cases.push({ mission, node, generator, size, squad, seed, player, prng: PRNG_VERSION });
             }
           }
           index++;
@@ -1314,6 +1321,7 @@ export function sweepCases(options: SweepOptions): AuditCase[] {
       squad: 1,
       seed: options.seed + i,
       player: "ai",
+      prng: PRNG_VERSION,
     });
   }
   return cases;

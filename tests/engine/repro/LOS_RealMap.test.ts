@@ -14,6 +14,7 @@ describe("LOS Bug Repro - Seed 1766364915449", () => {
 
     const mapGen = new MapGenerator({
       seed,
+      prngVersion: 1,
       width,
       height,
       type: MapGeneratorType.DenseShip,

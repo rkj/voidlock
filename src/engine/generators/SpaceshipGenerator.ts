@@ -26,9 +26,14 @@ interface Edge {
 export class SpaceshipGenerator extends GridShipGeneratorBase {
   private prng: PRNG;
 
-  constructor(seed: number, width: number, height: number) {
+  constructor(
+    seed: number,
+    width: number,
+    height: number,
+    prngVersion?: number,
+  ) {
     super(width, height);
-    this.prng = new PRNG(seed);
+    this.prng = new PRNG(seed, prngVersion);
   }
 
   public generate(

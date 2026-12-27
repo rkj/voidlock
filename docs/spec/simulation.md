@@ -35,6 +35,7 @@ The engine `update(scaledDt, realDt)` method accepts two deltas:
 
 - **PRNG:** The engine owns a seeded Pseudo-Random Number Generator. `Math.random()` is forbidden.
 - **Replayability:** A run is fully defined by `{ Seed, ContentPack, Config, CommandLog }`.
+- **Seed stream:** The seed is scrambled before use, so neighbouring seeds are unrelated. A saved mission and a replay record the stream version they were played with; one without a record is version 1 (the unscrambled seed). Audit case strings follow the same rule (`prng=2`).
 
 ### 2.3 Door Mechanics
 

@@ -43,27 +43,28 @@ export class MapFactory {
   public static generate(config: MapGenerationConfig): MapDefinition {
     const { width, height, type, seed, spawnPointCount, bonusLootCount } =
       config;
+    const { prngVersion } = config;
     const spCount = spawnPointCount ?? 1;
     let map: MapDefinition;
 
     switch (type) {
       case MapGeneratorType.TreeShip:
-        map = new TreeShipGenerator(seed, width, height).generate(
+        map = new TreeShipGenerator(seed, width, height, prngVersion).generate(
           spCount,
         );
         break;
       case MapGeneratorType.Procedural:
-        map = new SpaceshipGenerator(seed, width, height).generate(
+        map = new SpaceshipGenerator(seed, width, height, prngVersion).generate(
           spCount,
         );
         break;
       case MapGeneratorType.DenseShip:
-        map = new DenseShipGenerator(seed, width, height).generate(
+        map = new DenseShipGenerator(seed, width, height, prngVersion).generate(
           spCount,
         );
         break;
       default:
-        map = new SpaceshipGenerator(seed, width, height).generate(
+        map = new SpaceshipGenerator(seed, width, height, prngVersion).generate(
           spCount,
         );
     }
@@ -71,7 +72,7 @@ export class MapFactory {
     map.generatorName = type;
 
     if (bonusLootCount && bonusLootCount > 0) {
-      this.placeBonusLoot(map, bonusLootCount, seed);
+      this.placeBonusLoot(map, bonusLootCount, seed, prngVersion);
     }
 
     // Auto-sanitize after generation
@@ -90,8 +91,10 @@ export class MapFactory {
     map: MapDefinition,
     count: number,
     seed: number,
+    prngVersion?: number,
   ) {
-    const prng = new PRNG(seed + 999); // Offset seed to avoid correlation with map structure
+    // Offset seed to avoid correlation with map structure
+    const prng = new PRNG(seed + 999, prngVersion);
     const validator = PlacementValidator.fromMap(map);
 
     // We only want to place loot in rooms (cells that have a roomId)

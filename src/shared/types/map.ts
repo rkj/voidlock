@@ -56,6 +56,7 @@ export interface MapGenerationConfig {
   type: MapGeneratorType;
   spawnPointCount?: number; // Optional, defaults to 1
   bonusLootCount?: number; // Optional, defaults to 0
+  prngVersion?: number; // Optional, defaults to the current PRNG_VERSION
 }
 
 import { MapDefinitionSchema } from "@src/shared/schemas/map";

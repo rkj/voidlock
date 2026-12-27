@@ -10,7 +10,7 @@ import { MapSanitizer } from "@src/engine/map/MapSanitizer";
 describe("TreeShipGenerator Nested Room Specific", () => {
   it("should match snapshots for seed 1766029929040", async () => {
     const seed = 1766029929040;
-    const generator = new TreeShipGenerator(seed, 8, 8);
+    const generator = new TreeShipGenerator(seed, 8, 8, 1);
     const map = generator.generate();
     MapSanitizer.sanitize(map);
     const graph = new Graph(map);

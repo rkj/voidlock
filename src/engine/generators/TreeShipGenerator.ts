@@ -37,9 +37,14 @@ export class TreeShipGenerator extends GridShipGeneratorBase {
     dir: Direction;
   }[] = [];
 
-  constructor(seed: number, width: number, height: number) {
+  constructor(
+    seed: number,
+    width: number,
+    height: number,
+    prngVersion?: number,
+  ) {
     super(width, height);
-    this.prng = new PRNG(seed);
+    this.prng = new PRNG(seed, prngVersion);
   }
 
   private seedFrontierFromSpine(spineCells: { x: number; y: number }[]): void {

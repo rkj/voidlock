@@ -21,6 +21,8 @@ export type RecordedCommand = {
 
 export type ReplayData = {
   seed: number;
+  /** Absent in replays recorded before the seed was scrambled (version 1). */
+  prngVersion?: number;
   missionType: MissionType;
   map: MapDefinition;
   squadConfig: SquadConfig;
@@ -124,6 +126,7 @@ export type GameState = {
 export interface CoreEngineConfig {
   map: MapDefinition;
   seed: number;
+  prngVersion?: number;
   width?: number;
   height?: number;
   spawnPointCount?: number;

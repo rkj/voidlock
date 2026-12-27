@@ -294,6 +294,7 @@ export class MissionCoordinator {
 
       this.gameClient.init({
         seed: config.seed,
+        prngVersion: config.prngVersion,
         mapGeneratorType: config.mapGeneratorType,
         mapData: config.mapData,
         fogOfWarEnabled: config.fogOfWarEnabled,

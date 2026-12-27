@@ -5,7 +5,7 @@ import { calculateFillRate } from "@tests/helpers/GraphUtils";
 
 describe("TreeShipGenerator 9x9", () => {
   it("should generate a 9x9 map (Seed 42) with sparse fill", async () => {
-    const generator = new TreeShipGenerator(42, 9, 9);
+    const generator = new TreeShipGenerator(42, 9, 9, 1);
     const map = generator.generate();
 
     const ascii = MapGenerator.toAscii(map);

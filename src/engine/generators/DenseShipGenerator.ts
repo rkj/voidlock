@@ -19,9 +19,14 @@ export class DenseShipGenerator extends GridShipGeneratorBase {
   private genMap: GenCellType[];
   private roomIds: string[];
 
-  constructor(seed: number, width: number, height: number) {
+  constructor(
+    seed: number,
+    width: number,
+    height: number,
+    prngVersion?: number,
+  ) {
     super(width, height);
-    this.prng = new PRNG(seed);
+    this.prng = new PRNG(seed, prngVersion);
     this.genMap = new Array(width * height).fill("Void");
     this.roomIds = new Array(width * height).fill("");
   }

@@ -7,7 +7,7 @@ import * as path from "path";
 
 describe("DenseShipGenerator Strict", () => {
   it("should generate a valid starship layout for Seed 1766029929040", () => {
-    const generator = new DenseShipGenerator(1766029929040, 12, 12);
+    const generator = new DenseShipGenerator(1766029929040, 12, 12, 1);
     const map = generator.generate();
 
     const ascii = MapGenerator.toAscii(map);

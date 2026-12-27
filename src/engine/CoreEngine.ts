@@ -74,7 +74,7 @@ export class CoreEngine {
   constructor(cfg: CoreEngineConfig) {
     const p = CoreEngine.applyDefaults(cfg);
 
-    this.prng = new PRNG(p.seed);
+    this.prng = new PRNG(p.seed, p.prngVersion);
     this.gameGrid = new GameGrid(p.map);
     this.doorManager = new DoorManager(p.map.doors ?? [], this.gameGrid);
     this.pathfinder = new Pathfinder(this.gameGrid.getGraph(), this.doorManager.getDoors());
@@ -113,6 +113,7 @@ export class CoreEngine {
     return {
       map: cfg.map,
       seed: cfg.seed,
+      prngVersion: cfg.prngVersion,
       squadConfig: cfg.squadConfig,
       agentControlEnabled: cfg.agentControlEnabled ?? true,
       debugOverlayEnabled: cfg.debugOverlayEnabled ?? false,

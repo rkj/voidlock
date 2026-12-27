@@ -20,6 +20,7 @@ import {
 } from "@src/shared/types";
 import type { MapFactory } from "@src/engine/map/MapFactory";
 import { Logger } from "@src/shared/Logger";
+import { PRNG_VERSION } from "@src/shared/PRNG";
 import type { StorageProvider } from "@src/engine/persistence/StorageProvider";
 import { LocalStorageProvider } from "@src/engine/persistence/LocalStorageProvider";
 import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
@@ -35,6 +36,8 @@ export const MISSION_TICK_KEY = "voidlock_mission_tick";
 
 export interface GameClientInitConfig {
   seed: number;
+  /** Set from a save or replay; a new mission takes the current one. */
+  prngVersion?: number;
   mapGeneratorType: MapGeneratorType;
   mapData?: MapDefinition;
   fogOfWarEnabled?: boolean;
@@ -72,6 +75,7 @@ export interface GameClientInitConfig {
 
 export interface MissionConfig {
   seed: number;
+  prngVersion?: number;
   mapGeneratorType: MapGeneratorType;
   mapData?: MapDefinition;
   fogOfWarEnabled: boolean;
@@ -138,6 +142,7 @@ export class GameClient {
 
   // Replay State
   private initialSeed: number = 0;
+  private initialPrngVersion: number = PRNG_VERSION;
   private initialMap: MapDefinition | null = null;
   private initialSquadConfig: SquadConfig | null = null;
   private initialMissionType: MissionType = MissionType.Default;
@@ -274,7 +279,7 @@ export class GameClient {
     if (p.mode === EngineMode.Simulation) this.snapshots = [];
 
     const effectiveAllowTacticalPause = p.mode === EngineMode.Replay ? false : p.allowTacticalPause;
-    const map = this.generateOrLoadMap({ seed: p.seed, width: p.width, height: p.height, mapGeneratorType: p.mapGeneratorType, spawnPointCount: p.spawnPointCount, bonusLootCount: p.bonusLootCount, mapData: p.mapData });
+    const map = this.generateOrLoadMap({ seed: p.seed, prngVersion: p.prngVersion, width: p.width, height: p.height, mapGeneratorType: p.mapGeneratorType, spawnPointCount: p.spawnPointCount, bonusLootCount: p.bonusLootCount, mapData: p.mapData });
 
     this.initialMap = map;
     this.initCommandStream(p.commandLog);
@@ -293,7 +298,7 @@ export class GameClient {
 
     if (p.mode === EngineMode.Simulation) {
       this.persistSimulationConfig({
-        seed: p.seed, mapGeneratorType: p.mapGeneratorType, mapData: p.mapData,
+        seed: p.seed, prngVersion: p.prngVersion, mapGeneratorType: p.mapGeneratorType, mapData: p.mapData,
         fogOfWarEnabled: p.fogOfWarEnabled, debugOverlayEnabled: p.debugOverlayEnabled,
         agentControlEnabled: p.agentControlEnabled, squadConfig: p.squadConfig,
         missionType: p.missionType, width: p.width, height: p.height,
@@ -314,6 +319,7 @@ export class GameClient {
 
     return {
       seed: cfg.seed,
+      prngVersion: cfg.prngVersion ?? PRNG_VERSION,
       mapGeneratorType: cfg.mapGeneratorType,
       mapData: cfg.mapData,
       fogOfWarEnabled: cfg.fogOfWarEnabled ?? true,
@@ -350,6 +356,7 @@ export class GameClient {
 
   private storeInitialParams(p: {
     seed: number;
+    prngVersion: number;
     squadConfig: SquadConfig;
     missionType: MissionType;
     nodeType?: CampaignNodeType;
@@ -367,6 +374,7 @@ export class GameClient {
     themeId: string;
   }): void {
     this.initialSeed = p.seed;
+    this.initialPrngVersion = p.prngVersion;
     this.initialSquadConfig = p.squadConfig;
     this.initialMissionType = p.missionType;
     this.initialNodeType = p.nodeType;
@@ -386,6 +394,7 @@ export class GameClient {
 
   private generateOrLoadMap(p: {
     seed: number;
+    prngVersion: number;
     width: number;
     height: number;
     mapGeneratorType: MapGeneratorType;
@@ -395,6 +404,7 @@ export class GameClient {
   }): MapDefinition {
     const config: MapGenerationConfig = {
       seed: p.seed,
+      prngVersion: p.prngVersion,
       width: p.width,
       height: p.height,
       type: p.mapGeneratorType,
@@ -469,7 +479,12 @@ export class GameClient {
       Logger.warn("GameClient: the saved mission is damaged and not resumed");
       return null;
     }
-    return { config, commandLog, targetTick: targetTick as number };
+    // A save without a version was played on the first seed stream
+    return {
+      config: { ...config, prngVersion: config.prngVersion ?? 1 },
+      commandLog,
+      targetTick: targetTick as number,
+    };
   }
 
   public clearMissionData() {
@@ -606,6 +621,7 @@ export class GameClient {
     if (!this.initialMap || !this.initialSquadConfig) return null;
     return {
       seed: this.initialSeed,
+      prngVersion: this.initialPrngVersion,
       missionType: this.initialMissionType,
       map: this.initialMap,
       squadConfig: this.initialSquadConfig,
@@ -640,6 +656,7 @@ export class GameClient {
 
     return {
       seed: data.seed,
+      prngVersion: data.prngVersion ?? 1,
       mapGeneratorType: MapGeneratorType.Static,
       mapData: data.map,
       fogOfWarEnabled: true,

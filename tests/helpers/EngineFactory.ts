@@ -10,6 +10,8 @@ export function makeEngine(overrides: Partial<CoreEngineConfig> = {}): CoreEngin
   return new CoreEngine({
     map: makeFloorMap(),
     seed: 123,
+    // Seeded scenarios in the tests were written against the first stream
+    prngVersion: 1,
     squadConfig: { soldiers: [], inventory: {} },
     agentControlEnabled: true,
     debugOverlayEnabled: false,

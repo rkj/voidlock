@@ -6,7 +6,7 @@ import { MapSanitizer } from "@src/engine/map/MapSanitizer";
 
 describe("TreeShipGenerator 7x7", () => {
   it("should generate a 7x7 map (Seed 42) with sparse fill", async () => {
-    const generator = new TreeShipGenerator(42, 7, 7);
+    const generator = new TreeShipGenerator(42, 7, 7, 1);
     const map = generator.generate();
     MapSanitizer.sanitize(map);
 

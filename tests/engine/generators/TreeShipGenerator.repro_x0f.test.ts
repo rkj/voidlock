@@ -9,7 +9,7 @@ import * as path from "path";
 describe("TreeShipGenerator Repro Seed 1766029929040", () => {
   it("should generate fully open 2x2 rooms", () => {
     const seed = 1766029929040;
-    const generator = new TreeShipGenerator(seed, 16, 16);
+    const generator = new TreeShipGenerator(seed, 16, 16, 1);
     const map = generator.generate();
     const graph = new Graph(map);
 

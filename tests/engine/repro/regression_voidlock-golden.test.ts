@@ -10,7 +10,7 @@ describe("TreeShipGenerator Golden Regression", () => {
     const seed = 785411;
     const width = 16;
     const height = 16;
-    const generator = new TreeShipGenerator(seed, width, height);
+    const generator = new TreeShipGenerator(seed, width, height, 1);
     const generatedMap = generator.generate(4);
     MapSanitizer.sanitize(generatedMap);
 
