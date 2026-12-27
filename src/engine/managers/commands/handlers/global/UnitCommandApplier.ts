@@ -2,6 +2,7 @@ import type { GameState, Command } from "@src/shared/types";
 import type { IGlobalCommandHandler } from "@src/engine/managers/commands/IGlobalCommandHandler";
 import type { UnitManager } from "@src/engine/managers/UnitManager";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
+import { isOnMission } from "./isOnMission";
 
 export class UnitCommandApplier implements IGlobalCommandHandler<Command> {
   constructor(
@@ -13,7 +14,7 @@ export class UnitCommandApplier implements IGlobalCommandHandler<Command> {
   public handle(state: GameState, cmd: Command): void {
     if ("unitIds" in cmd) {
       state.units = state.units.map((unit) => {
-        if (cmd.unitIds.includes(unit.id)) {
+        if (cmd.unitIds.includes(unit.id) && isOnMission(unit)) {
           if (cmd.queue) {
             return { ...unit, commandQueue: unit.commandQueue.concat(cmd) };
           } 

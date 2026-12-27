@@ -142,6 +142,10 @@ export class SpaceshipGenerator extends GridShipGeneratorBase {
     const enemySpawnNodes: Node[] = [];
     const avoidForEnemy = [...squadNodes, extractionNode, objectiveNode];
     for (let i = 0; i < spawnPointCount; i++) {
+      // A small ship runs out of free rooms: the extra spawn points are left
+      // out (voidlock-spawn-crash-wp9pn)
+      const taken = [...avoidForEnemy, ...enemySpawnNodes];
+      if (nodes.every((node) => taken.some((t) => t.id === node.id))) break;
       const n = this.pickNodeInQuad({ nodes, cols, rows, qx: enemyQuad.qx, qy: enemyQuad.qy, avoid: [...avoidForEnemy, ...enemySpawnNodes] });
       enemySpawnNodes.push(n);
     }

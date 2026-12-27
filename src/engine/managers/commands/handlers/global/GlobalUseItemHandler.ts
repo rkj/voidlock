@@ -8,6 +8,7 @@ import {
 import type { IGlobalCommandHandler } from "@src/engine/managers/commands/IGlobalCommandHandler";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 import type { UnitManager } from "@src/engine/managers/UnitManager";
+import { isOnMission } from "./isOnMission";
 
 export class GlobalUseItemHandler implements IGlobalCommandHandler<UseItemCommand> {
   public readonly type = CommandType.USE_ITEM;
@@ -37,7 +38,7 @@ export class GlobalUseItemHandler implements IGlobalCommandHandler<UseItemComman
     const count = state.squadInventory[useItemCmd.itemId] || 0;
     if (count > 0) {
       state.units = state.units.map((unit) => {
-        if (useItemCmd.unitIds.includes(unit.id)) {
+        if (useItemCmd.unitIds.includes(unit.id) && isOnMission(unit)) {
           if (useItemCmd.queue) {
             return { ...unit, commandQueue: unit.commandQueue.concat(useItemCmd) };
           } 

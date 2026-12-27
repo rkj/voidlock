@@ -28,6 +28,7 @@ export type ReplayData = {
   snapshots?: GameState[];
   // Mission Scaling Parameters (ADR 0032)
   nodeType?: CampaignNodeType;
+  campaignNodeId?: string;
   missionDepth?: number;
   baseEnemyCount?: number;
   enemyGrowthPerMission?: number;

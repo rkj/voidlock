@@ -97,6 +97,34 @@ export interface MissionConfig {
   debugSnapshotInterval?: number;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+/** Checks the parts of a saved config that the mission cannot start without. */
+function isMissionConfig(value: unknown): value is MissionConfig {
+  return (
+    isRecord(value) &&
+    Number.isFinite(value.seed) &&
+    typeof value.mapGeneratorType === "string" &&
+    isRecord(value.squadConfig) &&
+    Array.isArray(value.squadConfig.soldiers)
+  );
+}
+
+function isCommandLog(value: unknown): value is CommandLogEntry[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (entry) =>
+        isRecord(entry) &&
+        Number.isFinite(entry.tick) &&
+        isRecord(entry.command) &&
+        typeof entry.command.type === "string",
+    )
+  );
+}
+
 export class GameClient {
   private worker: Worker;
   private mainListener: ((state: GameState) => void) | null = null;
@@ -112,6 +140,7 @@ export class GameClient {
   private initialSquadConfig: SquadConfig | null = null;
   private initialMissionType: MissionType = MissionType.Default;
   private initialNodeType?: CampaignNodeType;
+  private initialCampaignNodeId?: string;
   private initialMissionDepth: number = 0;
   private initialBaseEnemyCount: number = 3;
   private initialEnemyGrowthPerMission: number = 1;
@@ -212,6 +241,8 @@ export class GameClient {
     this.isStopped = false;
     this.currentSessionId = Math.random().toString(36).substring(2, 15);
     this.storeInitialParams(p);
+    // Replays keep the snapshots they seek from; a new mission has none yet
+    if (p.mode === EngineMode.Simulation) this.snapshots = [];
 
     const effectiveAllowTacticalPause = p.mode === EngineMode.Replay ? false : p.allowTacticalPause;
     const map = this.generateOrLoadMap({ seed: p.seed, width: p.width, height: p.height, mapGeneratorType: p.mapGeneratorType, spawnPointCount: p.spawnPointCount, bonusLootCount: p.bonusLootCount, mapData: p.mapData });
@@ -293,6 +324,7 @@ export class GameClient {
     squadConfig: SquadConfig;
     missionType: MissionType;
     nodeType?: CampaignNodeType;
+    campaignNodeId?: string;
     missionDepth: number;
     baseEnemyCount: number;
     enemyGrowthPerMission: number;
@@ -309,6 +341,7 @@ export class GameClient {
     this.initialSquadConfig = p.squadConfig;
     this.initialMissionType = p.missionType;
     this.initialNodeType = p.nodeType;
+    this.initialCampaignNodeId = p.campaignNodeId;
     this.initialMissionDepth = p.missionDepth;
     this.initialBaseEnemyCount = p.baseEnemyCount;
     this.initialEnemyGrowthPerMission = p.enemyGrowthPerMission;
@@ -379,6 +412,9 @@ export class GameClient {
     this.storage.save(MISSION_LOG_KEY, commandLog);
     if (targetTick > 0) {
       this.storage.save(MISSION_TICK_KEY, targetTick);
+    } else {
+      // The last mission's tick would fast-forward this one
+      this.storage.remove(MISSION_TICK_KEY);
     }
   }
 
@@ -391,12 +427,19 @@ export class GameClient {
     commandLog: CommandLogEntry[];
     targetTick: number;
   } | null {
-    const config = this.storage.load<MissionConfig>(MISSION_CONFIG_KEY);
+    const config = this.storage.load<unknown>(MISSION_CONFIG_KEY);
     if (!config) return null;
-    const commandLog =
-      this.storage.load<CommandLogEntry[]>(MISSION_LOG_KEY) ?? [];
-    const targetTick = this.storage.load<number>(MISSION_TICK_KEY) ?? 0;
-    return { config, commandLog, targetTick };
+    const commandLog = this.storage.load<unknown>(MISSION_LOG_KEY) ?? [];
+    const targetTick = this.storage.load<unknown>(MISSION_TICK_KEY) ?? 0;
+    if (
+      !isMissionConfig(config) ||
+      !isCommandLog(commandLog) ||
+      !Number.isFinite(targetTick)
+    ) {
+      Logger.warn("GameClient: the saved mission is damaged and not resumed");
+      return null;
+    }
+    return { config, commandLog, targetTick: targetTick as number };
   }
 
   public clearMissionData() {
@@ -539,6 +582,7 @@ export class GameClient {
       commands: [...this.commandStream],
       snapshots: [...this.snapshots],
       nodeType: this.initialNodeType,
+      campaignNodeId: this.initialCampaignNodeId,
       missionDepth: this.initialMissionDepth,
       baseEnemyCount: this.initialBaseEnemyCount,
       enemyGrowthPerMission: this.initialEnemyGrowthPerMission,
@@ -585,7 +629,7 @@ export class GameClient {
       allowTacticalPause: data.allowTacticalPause ?? true,
       mode: EngineMode.Replay,
       commandLog,
-      campaignNodeId: undefined,
+      campaignNodeId: data.campaignNodeId,
       targetTick,
       baseEnemyCount: data.baseEnemyCount ?? 3,
       enemyGrowthPerMission: data.enemyGrowthPerMission ?? 1,
@@ -601,9 +645,7 @@ export class GameClient {
   }
 
   public loadReplay(data: ReplayData) {
-    if (data.snapshots) {
-      this.snapshots = data.snapshots;
-    }
+    this.snapshots = data.snapshots ?? [];
     const cfg = this.buildReplayInitConfig(data, 0, false, 1.0);
     this.init(cfg);
   }
