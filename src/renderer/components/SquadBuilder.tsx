@@ -360,7 +360,7 @@ export class SquadBuilder {
     );
 
     let recruitButton = null;
-    if (state.roster.length < CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE) {
+    if (this.manager.hasRosterSpace()) {
       const canAffordRecruit = typeof this.manager.canAffordRecruit === "function"
         ? this.manager.canAffordRecruit()
         : state.scrap >= CAMPAIGN_DEFAULTS.RECRUIT_COST;

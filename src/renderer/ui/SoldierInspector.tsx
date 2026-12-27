@@ -155,7 +155,7 @@ export class SoldierInspector {
         </div>
         {state && !this.isLocked && (
           <div class="inspector-recruit-options flex-col gap-10 w-full">
-            {state.roster.length < CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE && (
+            {this.manager.hasRosterSpace() && (
               <button
                 class="menu-button w-full recruit-btn-large"
                 data-focus-id="recruit-btn-large"
@@ -300,6 +300,7 @@ export class SoldierInspector {
                 isDead={this.isDead()}
                 isCurrentlyEquipped={this.getEquipment(soldier).rightHand === item.id || this.getEquipment(soldier).leftHand === item.id || this.getEquipment(soldier).body === item.id || this.getEquipment(soldier).feet === item.id}
                 isOwned={this.isEquippedInRoster(soldier.id, cat.slot, item.id)}
+                canSpend={(cost) => this.manager.canSpend(cost)}
                 onSelect={() => cat.onSelect(item)}
               />
             ))}
@@ -455,7 +456,7 @@ export class SoldierInspector {
 
     let cost = item.cost;
     if (this.isShop && economyMode === "Open") cost = Math.floor(cost * 0.5);
-    if (state && state.scrap < cost) return false;
+    if (state && !this.manager.canSpend(cost)) return false;
     if (state) this.manager.spendScrap(cost);
     return true;
   }
@@ -557,6 +558,7 @@ interface ArmoryItemProps {
   isDead: boolean;
   isCurrentlyEquipped: boolean;
   isOwned: boolean;
+  canSpend: (cost: number) => boolean;
   onSelect: () => void;
 }
 
@@ -577,13 +579,16 @@ function isArmoryItemDisabled(params: {
 }
 
 function ArmoryItem({
-  item, state, isShop, isLocked, isDead, isCurrentlyEquipped, isOwned, onSelect
+  item, state, isShop, isLocked, isDead, isCurrentlyEquipped, isOwned, canSpend, onSelect
 }: ArmoryItemProps) {
   const economyMode = state?.rules?.economyMode || "Open";
   if (economyMode === "Limited" && !isShop && !isOwned && !isCurrentlyEquipped) return null;
 
   const cost = calcArmoryItemCost(item, isShop, economyMode);
-  const canAfford = !state || state.scrap >= cost;
+  const canAfford = !state || canSpend(cost);
+  // Enough Credits, but they are all that can still field a soldier.
+  const isReserved =
+    !canAfford && state.scrap >= cost && !isOwned && !isCurrentlyEquipped;
   const isDisabled = isArmoryItemDisabled({ isDead, isLocked, isCurrentlyEquipped, isOwned, canAfford });
 
   const { html: statsHtml, text: fullStats } = "damage" in item
@@ -593,10 +598,14 @@ function ArmoryItem({
   const priceText = isOwned || isCurrentlyEquipped ? t(I18nKeys.screen.inspector.owned) : t(I18nKeys.common.cost_credits, { cost });
   const priceClass = isOwned || isCurrentlyEquipped ? "price-owned" : "price-cost";
 
+  const reservedText = isReserved
+    ? `\n\n${t(I18nKeys.screen.equipment.credits_reserved_tooltip)}`
+    : "";
+
   return (
     <div
       class={`menu-item clickable armory-item ${isCurrentlyEquipped ? "active" : ""} ${isDisabled ? "disabled" : ""}`}
-      title={`${t("units.item." + item.id)}\n${t("units.item.desc." + item.id) || ""}${fullStats ? `\n\n${  fullStats}` : ""}`}
+      title={`${t("units.item." + item.id)}\n${t("units.item.desc." + item.id) || ""}${fullStats ? `\n\n${  fullStats}` : ""}${reservedText}`}
       data-focus-id={`armory-item-${item.id}`}
       tabindex="0"
       onClick={() => !isDisabled && onSelect()}

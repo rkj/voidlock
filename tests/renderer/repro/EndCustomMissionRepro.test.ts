@@ -79,8 +79,16 @@ vi.mock("@src/renderer/visuals/AssetManager", () => {
 // Mock CampaignManager
 vi.mock("@src/renderer/campaign/CampaignManager", () => {
   const mockInstance = {
+    canSpend: vi.fn(function (this: { getState(): { scrap: number } }, amount: number) {
+      return this.getState().scrap >= amount;
+    }),
+    hasRosterSpace: vi.fn(function (this: { getState(): { roster: { status: string }[] } }) {
+      return this.getState().roster.filter((s) => s.status !== "Dead").length < 12;
+    }),
+    getLoadResult: vi.fn(() => ({ status: "empty" })),
     getState: vi.fn().mockReturnValue(null),
-    selectNode: vi.fn(), // No active campaign
+    selectNode: vi.fn(() => true), // No active campaign
+    canEnterNode: vi.fn(() => true),
     getStorage: vi.fn().mockReturnValue({
         getCloudSync: vi.fn().mockReturnValue({
             initialize: vi.fn().mockResolvedValue(undefined),

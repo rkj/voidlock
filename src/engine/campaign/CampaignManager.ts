@@ -172,6 +172,7 @@ export class CampaignManager {
    */
   public deleteSave(): void {
     this.state = null;
+    this.loadResult = { status: "empty" };
     this.storage.remove(STORAGE_KEY);
     this.storage.remove(LEGACY_STORAGE_KEY);
   }
@@ -264,6 +265,7 @@ export class CampaignManager {
       unlockedArchetypes: metaStats.unlockedArchetypes ?? [],
       unlockedItems: [],
     };
+    this.loadResult = { status: "loaded", migrated: false };
 
     this.save();
   }

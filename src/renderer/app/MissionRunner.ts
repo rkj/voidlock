@@ -13,8 +13,8 @@ import { Logger } from "@src/shared/Logger";
 import type { ModalService } from "@src/renderer/ui/ModalService";
 import { MapSchemaValidator } from "@src/shared/validation/MapSchemaValidator";
 import prologueMap from "@src/content/maps/prologue.json";
-import { t } from "../i18n";
-import { I18nKeys } from "../i18n/keys";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export interface MissionRunnerDependencies {
   missionCoordinator: MissionCoordinator;
@@ -61,6 +61,14 @@ export class MissionRunner {
   }
 
   public launchMission() {
+    // A spent, passed or hidden node takes no mission (voidlock-kar9d).
+    const node = this.deps.missionSetupManager.currentCampaignNode;
+    if (node && !this.deps.campaignManager.canEnterNode(node.id)) {
+      this.deps.missionSetupManager.currentCampaignNode = null;
+      this.navigationOrchestrator.handleExternalScreenChange("campaign", true);
+      return;
+    }
+
     const config = this.deps.missionSetupManager.saveCurrentConfig();
 
     const isCampaign = !!this.deps.missionSetupManager.currentCampaignNode;
@@ -159,15 +167,16 @@ export class MissionRunner {
 
     // Update campaign state via manager
     if (report.nodeId !== "custom") {
-      this.deps.campaignManager.processMissionResult(report);
+      const outcome = this.deps.campaignManager.processMissionResult(report);
 
-      // Remove dead soldiers from active squad config (voidlock-1c0qz)
+      // Remove dead soldiers from active squad config (voidlock-1c0qz). A
+      // retried mission changes nothing, so it loses nobody (voidlock-crz6t).
       const deadIds = new Set(
         report.soldierResults
           .filter((r) => r.status === "Dead")
           .map((r) => r.soldierId),
       );
-      if (deadIds.size > 0) {
+      if (outcome !== "Retry" && deadIds.size > 0) {
         this.deps.missionSetupManager.currentSquad.soldiers =
           this.deps.missionSetupManager.currentSquad.soldiers.filter(
             (s) => !s?.id || !deadIds.has(s.id),

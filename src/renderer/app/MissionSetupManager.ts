@@ -76,7 +76,7 @@ export class MissionSetupManager {
       const state = this.campaignManager.getState();
       if (state) {
         const node = state.nodes.find((n) => n.id === config.campaignNodeId);
-        if (node) {
+        if (node && this.campaignManager.canEnterNode(node.id)) {
           this.currentCampaignNode = node;
           return true;
         }

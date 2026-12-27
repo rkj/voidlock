@@ -13,6 +13,8 @@ export interface NewCampaignWizardOptions {
   ) => void;
   onBack: () => void;
   metaStats: MetaStats;
+  /** Something the player has to know before starting. */
+  notice?: string;
 }
 
 interface WizardFormElements {
@@ -69,6 +71,14 @@ export class NewCampaignWizard {
     h1.style.letterSpacing = "4px";
     h1.style.color = "var(--color-primary)";
     content.appendChild(h1);
+
+    if (this.options.notice) {
+      const notice = document.createElement("div");
+      notice.className = "dead-warning campaign-load-notice";
+      notice.setAttribute("role", "alert");
+      notice.textContent = this.options.notice;
+      content.appendChild(notice);
+    }
 
     const { form, ...formElements } = this.buildForm();
 

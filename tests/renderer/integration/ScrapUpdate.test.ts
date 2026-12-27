@@ -85,8 +85,16 @@ let changeListeners: Set<() => void> = new Set();
 
 vi.mock("@src/renderer/campaign/CampaignManager", () => {
   const mockInstance = {
+    canSpend: vi.fn(function (this: { getState(): { scrap: number } }, amount: number) {
+      return this.getState().scrap >= amount;
+    }),
+    hasRosterSpace: vi.fn(function (this: { getState(): { roster: { status: string }[] } }) {
+      return this.getState().roster.filter((s) => s.status !== "Dead").length < 12;
+    }),
+    getLoadResult: vi.fn(() => ({ status: "empty" })),
     getState: vi.fn(() => mockCampaignState),
-    selectNode: vi.fn(),
+    selectNode: vi.fn(() => true),
+    canEnterNode: vi.fn(() => true),
     getStorage: vi.fn().mockReturnValue({
         getCloudSync: vi.fn().mockReturnValue({
             initialize: vi.fn().mockResolvedValue(undefined),

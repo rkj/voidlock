@@ -117,6 +117,13 @@ vi.mock("@src/engine/campaign/MetaManager", () => {
 
 vi.mock("@src/renderer/campaign/CampaignManager", () => {
   const mockInstance = {
+    canSpend: vi.fn(function (this: { getState(): { scrap: number } }, amount: number) {
+      return this.getState().scrap >= amount;
+    }),
+    hasRosterSpace: vi.fn(function (this: { getState(): { roster: { status: string }[] } }) {
+      return this.getState().roster.filter((s) => s.status !== "Dead").length < 12;
+    }),
+    getLoadResult: vi.fn(() => ({ status: "empty" })),
     getState: vi.fn().mockImplementation(() => mocks.mockCampaignState),
     load: vi.fn().mockReturnValue(true),
     save: vi.fn(),
@@ -128,7 +135,8 @@ vi.mock("@src/renderer/campaign/CampaignManager", () => {
     deleteSave: vi.fn(),
     addChangeListener: vi.fn(),
     removeChangeListener: vi.fn(),
-    selectNode: vi.fn(),
+    selectNode: vi.fn(() => true),
+    canEnterNode: vi.fn(() => true),
     assignEquipment: vi.fn(),
     getSyncStatus: vi.fn().mockReturnValue("local-only"),
   };

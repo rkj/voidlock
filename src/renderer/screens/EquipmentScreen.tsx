@@ -436,7 +436,7 @@ export class EquipmentScreen extends BaseScreen {
     if (!state?.roster) return null;
 
     // Persistent Recruit button to allow recruiting even when squad is full (regression_tkzi)
-    if (state.roster.length < CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE) {
+    if (this.manager.hasRosterSpace()) {
       return (
         <div class="roster-actions" style={{ padding: "10px", borderTop: "1px solid var(--color-border-strong)", backgroundColor: "var(--color-surface-elevated)" }}>
           <button
@@ -688,6 +688,14 @@ export class EquipmentScreen extends BaseScreen {
 
     Object.values(ItemLibrary).filter((i) => i.action && isUnlocked(i.id)).forEach((item) => {
       const count = this.config.inventory?.[item.id] || 0;
+      const unspendable = !!state && !this.manager.canSpend(item.cost);
+      const reserved = unspendable && state.scrap >= item.cost;
+      const plusTitle =
+        count >= 2
+          ? t(I18nKeys.screen.equipment.max_reached_tooltip)
+          : reserved
+            ? t(I18nKeys.screen.equipment.credits_reserved_tooltip)
+            : "";
       items.push(
         <div class="flex-row justify-between align-center card item-card w-full" data-id={item.id} style={{ marginBottom: "4px", padding: "6px 10px", gap: "8px" }} title={`${t("units.item." + item.id)}\n${t("units.item.desc." + item.id) || ""}`}>
           <div class="flex-col" style={{ flexGrow: "1" }}>
@@ -716,13 +724,13 @@ export class EquipmentScreen extends BaseScreen {
             <button
               data-focus-id={`supply-plus-${item.id}`}
               style={{ padding: "2px 8px" }}
-              disabled={count >= 2}
-              title={count >= 2 ? t(I18nKeys.screen.equipment.max_reached_tooltip) : ""}
+              disabled={count >= 2 || unspendable}
+              title={plusTitle}
               onClick={() => {
                 const current = this.config.inventory?.[item.id] || 0;
                 if (current < 2) {
                   const s = this.isCampaign ? this.manager.getState() : null;
-                  if (s && s.scrap < item.cost) return;
+                  if (s && !this.manager.canSpend(item.cost)) return;
                   if (s) this.manager.spendScrap(item.cost);
                   this.config.inventory[item.id] = current + 1;
                   this.render();

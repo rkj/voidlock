@@ -32,6 +32,13 @@ describe("Regression voidlock-dw4z1: Terminal Offline text truncated", () => {
     };
 
     mockManager = {
+      canSpend: vi.fn(function (this: { getState(): { scrap: number } }, amount: number) {
+        return this.getState().scrap >= amount;
+      }),
+      hasRosterSpace: vi.fn(function (this: { getState(): { roster: { status: string }[] } }) {
+        return this.getState().roster.filter((s) => s.status !== "Dead").length < 12;
+      }),
+      getLoadResult: vi.fn(() => ({ status: "empty" })),
       getState: vi.fn().mockReturnValue({
         unlockedItems: [],
         roster: [{ id: "s1", name: "Soldier 1", archetypeId: "assault", status: "Healthy", equipment: {} }],

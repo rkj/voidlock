@@ -77,8 +77,16 @@ vi.mock("@src/renderer/visuals/AssetManager", () => {
 let currentCampaignState: any = null;
 vi.mock("@src/renderer/campaign/CampaignManager", () => {
   const mockInstance = {
+    canSpend: vi.fn(function (this: { getState(): { scrap: number } }, amount: number) {
+      return this.getState().scrap >= amount;
+    }),
+    hasRosterSpace: vi.fn(function (this: { getState(): { roster: { status: string }[] } }) {
+      return this.getState().roster.filter((s) => s.status !== "Dead").length < 12;
+    }),
+    getLoadResult: vi.fn(() => ({ status: "empty" })),
     getState: vi.fn(() => currentCampaignState),
-    selectNode: vi.fn(),
+    selectNode: vi.fn(() => true),
+    canEnterNode: vi.fn(() => true),
     load: vi.fn(),
     addChangeListener: vi.fn(),
     removeChangeListener: vi.fn(),

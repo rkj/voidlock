@@ -32,6 +32,7 @@ import { Logger } from "@src/shared/Logger";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { t } from "@src/renderer/i18n";
 import { isReadyRoomTutorial } from "@src/renderer/controllers/tutorialStage";
+import { ConfigManager } from "@src/renderer/ConfigManager";
 
 export interface NavigationScreens {
   mainMenu: MainMenuScreen;
@@ -462,12 +463,22 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
   }
 
   private openSummary(state: CampaignState, force: boolean) {
-    this.navigate({
+    const shown = this.navigate({
       id: "campaign-summary",
       isCampaign: true,
       force,
       showArgs: [state],
     });
+    // An Ironman defeat ends the save, cloud copy included, once the summary
+    // is up; the screen keeps its own reference to the state (voidlock-ehfh1).
+    if (
+      shown &&
+      state.status === "Defeat" &&
+      state.rules.difficulty === "Ironman"
+    ) {
+      ConfigManager.clearCampaign();
+      this.campaignManager.deleteSave();
+    }
   }
 
   private openMissionSetup(force: boolean = false) {
@@ -757,7 +768,11 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     options: { replace?: boolean } = {},
   ) {
     // Ensure the engine's state reflects the selected node (Fixes voidlock-fxlcc)
-    this.campaignManager.selectNode(node.id);
+    if (!this.campaignManager.selectNode(node.id)) {
+      // Refused: the node is spent, or the campaign is over (voidlock-kar9d).
+      this.openCampaign();
+      return;
+    }
 
     if (node.type === "Shop") {
       this.missionSetupManager.currentCampaignNode = node;

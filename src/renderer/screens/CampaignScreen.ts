@@ -2,6 +2,7 @@ import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { CampaignNode, CampaignState } from "@src/shared/campaign_types";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
 import type { ModalService } from "@src/renderer/ui/ModalService";
+import type { CampaignRefusalReason } from "@src/engine/campaign/CampaignLoader";
 import { NewCampaignWizard } from "./campaign/NewCampaignWizard";
 import type { InputDispatcher } from "@src/renderer/InputDispatcher";
 import { t } from "@src/renderer/i18n";
@@ -19,6 +20,19 @@ export interface CampaignScreenConfig {
   onMainMenu: () => void;
   onCampaignStart?: () => void;
   onShowSummary?: () => void;
+}
+
+/** Why the stored campaign was not loaded, in the player's words. */
+function refusalNotice(reason: CampaignRefusalReason): string {
+  const reasons: Record<CampaignRefusalReason, string> = {
+    unreadable: I18nKeys.screen.campaign.refused.unreadable,
+    "not-a-campaign": I18nKeys.screen.campaign.refused.not_a_campaign,
+    "unsupported-version": I18nKeys.screen.campaign.refused.unsupported_version,
+    invalid: I18nKeys.screen.campaign.refused.invalid,
+    "no-route": I18nKeys.screen.campaign.refused.no_route,
+    "no-soldiers": I18nKeys.screen.campaign.refused.no_soldiers,
+  };
+  return `${t(I18nKeys.screen.campaign.refused.title)} ${t(reasons[reason])}`;
 }
 
 export class CampaignScreen extends BaseScreen {
@@ -161,12 +175,27 @@ export class CampaignScreen extends BaseScreen {
   }
 
   private renderNoCampaign() {
+    const load = this.manager.getLoadResult();
+    const refused = load.status === "refused" ? load.reason : null;
     this.wizard = new NewCampaignWizard(this.container, {
       metaStats: this.metaManager.getStats(),
+      notice: refused ? refusalNotice(refused) : undefined,
       onStartCampaign: (seed, difficulty, overrides) => {
-        this.manager.startNewCampaign({ seed, difficulty, overrides });
-        if (this.onCampaignStart) this.onCampaignStart();
-        this.render();
+        const start = () => {
+          this.manager.startNewCampaign({ seed, difficulty, overrides });
+          if (this.onCampaignStart) this.onCampaignStart();
+          this.render();
+        };
+        if (!refused) {
+          start();
+          return;
+        }
+        // Starting replaces the save that was refused (voidlock-ph82z).
+        void this.modalService
+          .confirm(t(I18nKeys.screen.campaign.refused.replace_confirm))
+          .then((confirmed) => {
+            if (confirmed) start();
+          });
       },
       onBack: () => this.onMainMenu(),
     });
