@@ -73,6 +73,15 @@ const IDLE_LIMIT_MS = ITEMS.BASE_EXTRACT_TIME;
 const LOOP_WINDOW_MS = 2 * DIRECTOR.TURN_DURATION_MS;
 const LOOP_MAX_CELLS = 3;
 /**
+ * Backing off this often from about the same spot, with nothing new seen in
+ * between, is a soldier walking to and fro (voidlock-r5vq0). Kills do not
+ * count as progress: fresh aliens keep such a loop fed.
+ */
+const BACK_OFF_LOOP_COUNT = 4;
+const BACK_OFF_LOOP_WINDOW_MS = 3 * DIRECTOR.TURN_DURATION_MS;
+/** Back-offs closer together than this count once: several aliens arriving. */
+const BACK_OFF_GAP_MS = 2 * DOOR_OPEN_MS;
+/**
  * No new cell discovered, no objective change, no extraction, no kill and no
  * damage for this long means the mission is stalled.
  */
@@ -374,6 +383,14 @@ interface EntityTrack {
   windowStart: number;
   windowCells: Set<string>;
   windowBusy: boolean;
+  backingOff: boolean;
+  backOffs: { t: number; cell: Vector2; seen: number }[];
+}
+
+function discoveredCount(state: GameState): number {
+  let count = 0;
+  for (const bits of state.gridState) if (bits & 2) count++;
+  return count;
 }
 
 function unitSummary(u: Unit) {
@@ -572,6 +589,8 @@ class Monitor {
         windowStart: t,
         windowCells: new Set(),
         windowBusy: false,
+        backingOff: false,
+        backOffs: [],
       };
       this.tracks.set(id, track);
     }
@@ -742,9 +761,43 @@ class Monitor {
     track.windowBusy = false;
   }
 
+  private checkBackAndForth(
+    unit: Unit,
+    p: { state: GameState; track: EntityTrack },
+  ): void {
+    const { state, track } = p;
+    const cmd = unit.activeCommand;
+    const backingOff =
+      cmd?.type === CommandType.MOVE_TO && cmd.label === "Retreating";
+    const started = backingOff && !track.backingOff;
+    track.backingOff = backingOff;
+    const last = track.backOffs[track.backOffs.length - 1];
+    if (!started || (last && state.t - last.t < BACK_OFF_GAP_MS)) return;
+
+    const seen = discoveredCount(state);
+    const cell = MathUtils.toCellCoord(unit.pos);
+    track.backOffs = track.backOffs.filter(
+      (b) =>
+        state.t - b.t <= BACK_OFF_LOOP_WINDOW_MS &&
+        b.seen === seen &&
+        Math.abs(b.cell.x - cell.x) <= LOOP_MAX_CELLS &&
+        Math.abs(b.cell.y - cell.y) <= LOOP_MAX_CELLS,
+    );
+    track.backOffs.push({ t: state.t, cell, seen });
+    if (track.backOffs.length < BACK_OFF_LOOP_COUNT) return;
+
+    this.report({
+      kind: "movement_loop",
+      t: state.t,
+      entity: unit.id,
+      detail: `backed off ${track.backOffs.length} times in ${state.t - track.backOffs[0].t} ms around cell ${cell.x},${cell.y} with nothing new seen`,
+      state: unitSummary(unit),
+    });
+    track.backOffs = [];
+  }
+
   private checkStall(state: GameState): void {
-    let discovered = 0;
-    for (const bits of state.gridState) if (bits & 2) discovered++;
+    const discovered = discoveredCount(state);
     const hp = state.enemies.reduce((sum, e) => sum + e.hp, 0);
     const key = [
       discovered,
@@ -974,6 +1027,7 @@ class Monitor {
         summary,
       });
       this.checkIdle(unit, { state, track, enemyVisible });
+      this.checkBackAndForth(unit, { state, track });
       this.checkLoop(unit, {
         t: state.t,
         track,

@@ -45,6 +45,7 @@ Units operate on committed plans, not per-tick decisions. A plan is a behavior +
   - **Behavior:** If a unit has no active orders and detects a threat, it retreats to maintain distance.
   - **Retreat Planning:** The unit MUST pathfind to a retreat waypoint (a discovered cell >= N tiles from all visible threats), not hop cell-by-cell. The full retreat path is committed and followed without per-cell re-evaluation.
   - **LOS Constraint:** The unit MUST prioritize retreat waypoints that maintain Line of Sight with the enemy (e.g., backing down a corridor). It MUST NOT hide in already explored rooms unless cornered.
+  - **Once per alien:** A soldier backs away from each alien once. That back-off ends when the alien is out of sight or the soldier sets off on something else; afterwards only contact (1 cell) makes them step back from it again. Without this a soldier backs off, loses sight, walks on and backs off again for ever.
   - **VIP Exception:** VIP units ignore LOS constraints and flee directly toward the extraction zone or the nearest safe room.
 
 **2.2 Shoot or Run Model:**

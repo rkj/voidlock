@@ -93,6 +93,11 @@ export type Unit = Entity & EquipmentState & {
   explorationTarget?: Vector2;
   activePlan?: AIPlan | null;
   positionHistory: Vector2[];
+  /**
+   * Enemies this unit has backed away from, by id: true once that back-off is
+   * over.
+   */
+  backedOff?: Record<string, boolean>;
   aiEnabled?: boolean;
   /** Set on a VIP until a soldier reaches it. */
   awaitingRescue?: boolean;

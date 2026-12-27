@@ -128,6 +128,9 @@ export const GAMEPLAY_CONSTANTS = {
     // enemies that close within MELEE_KITE_RADIUS instead of brawling —
     // guns outrange claws (voidlock-mlv6o).
     MELEE_KITE_RADIUS: 2,
+    // A soldier backs away from each enemy once. After that only contact this
+    // close moves them (voidlock-r5vq0).
+    BACK_OFF_AGAIN_RADIUS: 1,
     MELEE_KITE_MIN_RANGE: 4,
     VIP_FLEE_DISTANCE: 5,
     VIP_FOLLOW_DISTANCE: 2,

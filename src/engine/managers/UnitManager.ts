@@ -105,6 +105,23 @@ interface SingleUnitUpdateContext {
   invalidationCtx: InvalidationContext;
 }
 
+/**
+ * Ends this unit's back-off from the enemies that are now out of sight, or
+ * from all of them once it has set off on something else (voidlock-r5vq0).
+ */
+function endBackOffs(unit: Unit, visibleEnemyIds: Set<string>): Unit {
+  const cmd = unit.activeCommand;
+  const movedOn =
+    !!cmd && !(cmd.type === CommandType.MOVE_TO && cmd.label === "Retreating");
+  const over = Object.entries(unit.backedOff ?? {}).filter(
+    ([id, done]) => !done && (movedOn || !visibleEnemyIds.has(id)),
+  );
+  if (over.length === 0) return unit;
+  const backedOff = { ...unit.backedOff };
+  for (const [id] of over) backedOff[id] = true;
+  return { ...unit, backedOff };
+}
+
 export class UnitManager {
   private gameGrid: GameGrid;
   private pathfinder: Pathfinder;
@@ -291,7 +308,9 @@ export class UnitManager {
       escortData,
       invalidationCtx: { hasNewEnemy, allVisibleEnemiesGone, areaRevealed, objectiveChanged },
     };
-    const updatedUnits = state.units.map((unit) => this.updateSingleUnit(unit, unitUpdateCtx));
+    const updatedUnits = state.units.map((unit) =>
+      this.updateSingleUnit(endBackOffs(unit, currentVisibleIds), unitUpdateCtx),
+    );
 
     state.units = updatedUnits;
     this.lastVisibleEnemyIds = currentVisibleIds;

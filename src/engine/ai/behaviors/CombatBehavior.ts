@@ -164,6 +164,24 @@ function handleRetreatProfile(params: ProfileHandlerParams): BehaviorResult | nu
   return moveTowardsTargetCell(params, targetCell, "Retreating");
 }
 
+// Backing away from an enemy loses sight of it or leaves its distance, and
+// walking on brings it back: without a memory the two repeat for ever
+// (voidlock-r5vq0).
+function handleBackOff(params: ProfileHandlerParams): BehaviorResult | null {
+  const { currentUnit, primaryThreat, dist } = params;
+  const done = currentUnit.backedOff?.[primaryThreat.id];
+  if (done && dist > AI.BACK_OFF_AGAIN_RADIUS) return null;
+
+  const result = handleRetreatProfile(params);
+  if (result && !done) {
+    result.unit = {
+      ...result.unit,
+      backedOff: { ...result.unit.backedOff, [primaryThreat.id]: false },
+    };
+  }
+  return result;
+}
+
 function handleDefaultEngageProfile(params: ProfileHandlerParams): BehaviorResult | null {
   const { currentUnit, dist } = params;
   if (dist <= currentUnit.stats.attackRange) return null;
@@ -255,14 +273,14 @@ export class CombatBehavior implements Behavior<BehaviorContext> {
       dist < AI.MELEE_KITE_RADIUS &&
       currentUnit.stats.attackRange >= AI.MELEE_KITE_MIN_RANGE
     ) {
-      result = handleRetreatProfile(handlerParams);
+      result = handleBackOff(handlerParams);
       if (result) return result;
     }
 
     if (currentUnit.aiProfile === "RUSH") {
       result = handleRushProfile(handlerParams);
     } else if (currentUnit.aiProfile === "RETREAT") {
-      result = handleRetreatProfile(handlerParams);
+      result = handleBackOff(handlerParams);
     } else {
       result = handleDefaultEngageProfile(handlerParams);
     }
