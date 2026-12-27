@@ -32,7 +32,9 @@ describe("Tutorial Input Gating E2E", () => {
         const btn = document.querySelector(".advisor-btn[data-id='dismiss']") as HTMLElement;
         if (btn) btn.click();
     });
-    await page.waitForSelector(".advisor-message", { hidden: true });
+    // The mission's first message can appear before this poll, so wait for the
+    // intro itself to go.
+    await page.waitForSelector('[data-msg-id="prologue_intro"]', { hidden: true });
     await new Promise(r => setTimeout(r, 500));
 
     // Dismiss start message

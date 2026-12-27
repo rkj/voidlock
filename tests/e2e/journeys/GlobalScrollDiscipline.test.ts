@@ -196,9 +196,10 @@ describe("Global Scroll Discipline", () => {
 
     // Use goto with hash and wait for it to be ready
     console.log("Navigating to #campaign-summary");
-    // Force navigation and reload with hash to ensure app initializes with correct state
+    // Put the hash in the address without navigating, then load that address, so
+    // the app initializes with the saved state.
     await page.evaluate(() => {
-        window.location.href = window.location.origin + "/#campaign-summary";
+        window.history.replaceState(null, "", "/#campaign-summary");
         window.location.reload();
     });
     
