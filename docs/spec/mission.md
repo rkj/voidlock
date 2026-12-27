@@ -45,6 +45,7 @@
   - Physical relics that must be carried by a soldier.
   - **Indestructible:** Cannot be destroyed.
   - **Recovery:** If the carrier falls, the Artifact is dropped and can be picked up by survivors.
+  - **Quantity:** A mission starts with no more carried Artifacts than soldiers deployed (VIPs do not count), and always with at least one. A soldier carries one Artifact and cannot return after extracting, so a mission must be winnable by the squad that starts it. Deaths during play may still make it unwinnable.
 - **Data Disks:**
   - Stationary terminals or drives.
   - **Quantity:** Each mission contains a maximum of **3** Data Disks.

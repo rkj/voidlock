@@ -68,9 +68,26 @@ export class MissionManager {
     }
 
     const hasVipInSquad = squadConfig?.soldiers?.some((s) => s.archetypeId === "vip") ?? false;
-    state.objectives = this.buildObjectives(objectives, hasVipInSquad, ctx);
+    state.objectives = this.limitCarriedObjectives(
+      this.buildObjectives(objectives, hasVipInSquad, ctx),
+      squadConfig,
+    );
 
     this.setupDestroyHiveMission(ctx);
+  }
+
+  /**
+   * A soldier carries one objective and cannot return after extracting, so the
+   * mission starts with no more carried objectives than deployed soldiers
+   * (VIPs do not carry), and always with at least one.
+   */
+  private limitCarriedObjectives(
+    objectives: Objective[],
+    squadConfig: SquadConfig | undefined,
+  ): Objective[] {
+    if (!squadConfig) return objectives;
+    let room = Math.max(1, squadConfig.soldiers.filter((s) => s.archetypeId !== "vip").length);
+    return objectives.filter((o) => !o.carryRequired || room-- > 0);
   }
 
   private isRecoverMission(
