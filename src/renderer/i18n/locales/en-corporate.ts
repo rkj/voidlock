@@ -102,6 +102,8 @@ export const enCorporate = {
   [I18nKeys.screen.debrief.subheader_unknown]: "The file does not say how the operation ended.",
   [I18nKeys.screen.debrief.subheader_success]: "All operational objectives finalized.",
   [I18nKeys.screen.debrief.subheader_failed]: "Roster wiped or contract prematurely terminated.",
+  [I18nKeys.screen.debrief.header_partial]: "MISSION FAILED",
+  [I18nKeys.screen.debrief.subheader_partial]: "Assets extracted before closure: {count}.",
   [I18nKeys.screen.debrief.biologicals_neutralized]: "Biological Neutralizations:",
   [I18nKeys.screen.debrief.operational_time]: "Total Operation Time:",
   [I18nKeys.screen.debrief.credits_recovered]: "Credits Recovered:",

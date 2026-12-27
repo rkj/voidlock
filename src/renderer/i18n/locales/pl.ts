@@ -102,6 +102,8 @@ export const pl = {
   [I18nKeys.screen.debrief.subheader_unknown]: "Plik nie mówi, jak zakończyła się misja.",
   [I18nKeys.screen.debrief.subheader_success]: "Wszystkie cele zrealizowane.",
   [I18nKeys.screen.debrief.subheader_failed]: "Drużyna zniszczona lub misja przerwana.",
+  [I18nKeys.screen.debrief.header_partial]: "MISJA NIEUDANA",
+  [I18nKeys.screen.debrief.subheader_partial]: "Żołnierze, którzy się ewakuowali: {count}.",
   [I18nKeys.screen.debrief.biologicals_neutralized]: "Wrogowie Zneutralizowani:",
   [I18nKeys.screen.debrief.operational_time]: "Całkowity Czas:",
   [I18nKeys.screen.debrief.credits_recovered]: "Kredyty Odzyskane:",

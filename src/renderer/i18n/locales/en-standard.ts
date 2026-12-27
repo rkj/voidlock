@@ -102,6 +102,8 @@ export const enStandard = {
   [I18nKeys.screen.debrief.subheader_unknown]: "The file does not say how the mission ended.",
   [I18nKeys.screen.debrief.subheader_success]: "All objectives completed.",
   [I18nKeys.screen.debrief.subheader_failed]: "Squad wiped or mission aborted.",
+  [I18nKeys.screen.debrief.header_partial]: "MISSION FAILED",
+  [I18nKeys.screen.debrief.subheader_partial]: "Soldiers who got out: {count}.",
   [I18nKeys.screen.debrief.biologicals_neutralized]: "Enemies Killed:",
   [I18nKeys.screen.debrief.operational_time]: "Total Time:",
   [I18nKeys.screen.debrief.credits_recovered]: "Credits Recovered:",

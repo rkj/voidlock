@@ -151,8 +151,14 @@ export class DebriefScreen extends BaseScreen {
     const headerSection = document.createElement("div");
     headerSection.className = "flex-col flex-shrink-0";
     
+    // A loss someone came out of is no total loss (voidlock-pynjh).
+    const someoneLeft = this.report.soldierResults.some((r) => r.extracted || r.status !== "Dead");
+    const gotOut = this.report.soldierResults.filter((r) => r.extracted).length;
+
     const header = document.createElement("h1");
-    header.textContent = isWon ? t(I18nKeys.screen.debrief.header_success) : t(I18nKeys.screen.debrief.header_failed);
+    header.textContent = isWon
+      ? t(I18nKeys.screen.debrief.header_success)
+      : t(someoneLeft ? I18nKeys.screen.debrief.header_partial : I18nKeys.screen.debrief.header_failed);
     header.className = `debrief-header ${isWon ? "success" : "failed"}`;
     if (!this.outcomeRecorded) {
       header.textContent = t(I18nKeys.screen.debrief.header_unknown);
@@ -163,7 +169,9 @@ export class DebriefScreen extends BaseScreen {
     const subHeader = document.createElement("div");
     subHeader.textContent = isWon
       ? t(I18nKeys.screen.debrief.subheader_success)
-      : t(I18nKeys.screen.debrief.subheader_failed);
+      : someoneLeft
+        ? t(I18nKeys.screen.debrief.subheader_partial, { count: gotOut })
+        : t(I18nKeys.screen.debrief.subheader_failed);
     if (!this.outcomeRecorded) {
       subHeader.textContent = t(I18nKeys.screen.debrief.subheader_unknown);
     }

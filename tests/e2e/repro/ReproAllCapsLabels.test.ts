@@ -123,7 +123,8 @@ describe("Reproduction: Title Case labels in UI (voidlock-8ai79)", () => {
     await page.waitForSelector(".debrief-footer .debrief-button", { visible: true });
 
     // Debrief Header
-    await checkIsTitleCase("#screen-debrief h1", "OPERATION CLOSED — Total Asset Loss");
+    // A forced loss kills nobody, so it is no total loss (voidlock-pynjh)
+    await checkIsTitleCase("#screen-debrief h1", "MISSION FAILED");
     
     // Return to Operational Terminal button
     await checkIsTitleCase(".debrief-footer .debrief-button", "Return to Operational Terminal");

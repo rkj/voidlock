@@ -104,7 +104,12 @@ describe("DebriefScreen", () => {
   });
 
   it("should render failure report correctly", () => {
-    const failReport: MissionReport = { ...mockReport, result: "Lost" };
+    // Nobody survived; a loss with survivors is headed differently (voidlock-pynjh)
+    const failReport: MissionReport = {
+      ...mockReport,
+      result: "Lost",
+      soldierResults: mockReport.soldierResults.map((r) => ({ ...r, status: "Dead" })),
+    };
     screen.show(failReport);
 
     expect(container.innerHTML).toContain(t(I18nKeys.screen.debrief.header_failed));

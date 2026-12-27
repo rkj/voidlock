@@ -102,6 +102,8 @@ export const plCorporate = {
   [I18nKeys.screen.debrief.subheader_unknown]: "Plik nie mówi, jak zakończyła się operacja.",
   [I18nKeys.screen.debrief.subheader_success]: "Wszystkie cele operacyjne sfinalizowane.",
   [I18nKeys.screen.debrief.subheader_failed]: "Zasoby oddziału zneutralizowane lub operacja przerwana.",
+  [I18nKeys.screen.debrief.header_partial]: "MISJA NIEUDANA",
+  [I18nKeys.screen.debrief.subheader_partial]: "Zasoby ewakuowane przed zamknięciem: {count}.",
   [I18nKeys.screen.debrief.biologicals_neutralized]: "Formy Biologiczne Zneutralizowane:",
   [I18nKeys.screen.debrief.operational_time]: "Czas Operacyjny:",
   [I18nKeys.screen.debrief.credits_recovered]: "Pozyskane Kredyty:",

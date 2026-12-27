@@ -454,8 +454,11 @@ export class GameOverPanel {
     container.innerHTML = "";
     const summaryDiv = document.createElement("div");
     summaryDiv.className = `game-over-summary${  state.status === "Won" ? "" : " lost"}`;
+    const lossHeading = state.units.some((u) => u.state === UnitState.Extracted)
+      ? I18nKeys.screen.debrief.header_partial
+      : I18nKeys.screen.debrief.header_failed;
     summaryDiv.innerHTML = `
-      <h2 class="game-over-title">${state.status === "Won" ? t(I18nKeys.screen.debrief.header_success) : t(I18nKeys.screen.debrief.header_failed)}</h2>
+      <h2 class="game-over-title">${t(state.status === "Won" ? I18nKeys.screen.debrief.header_success : lossHeading)}</h2>
       <div class="game-over-objectives"><h3 class="game-over-panel-title">${t(I18nKeys.hud.objectives_title)}</h3>${this.callbacks.objectivesPanel.renderObjectivesList(state)}</div>
       <div class="game-over-stats">
         <p><strong>${t(I18nKeys.hud.operational_time)}</strong> ${(state.t / 1000).toFixed(1)}s</p>

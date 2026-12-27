@@ -108,6 +108,8 @@ export const I18nKeys = {
       loop_off: "screen.debrief.loop_off",
       header_success: "screen.debrief.header_success",
       header_failed: "screen.debrief.header_failed",
+      header_partial: "screen.debrief.header_partial",
+      subheader_partial: "screen.debrief.subheader_partial",
       header_unknown: "screen.debrief.header_unknown",
       subheader_unknown: "screen.debrief.subheader_unknown",
       subheader_success: "screen.debrief.subheader_success",
