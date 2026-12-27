@@ -40,7 +40,7 @@ Units operate on committed plans, not per-tick decisions. A plan is a behavior +
   - **Priority:** Neutralize threats before resuming orders.
 - **IGNORE:**
   - **Behavior:** Unit continues its primary order (Explore, Move, Pickup) without stopping.
-  - **Suppressive Fire:** The unit MUST continue to fire at any visible hostiles within range **while moving**. It does not break its path to fight.
+  - **Hold Fire:** The unit does not fire, except when locked in melee or under `OVERWATCH_POINT` (see [commands.md](commands.md)).
 - **AVOID (Tactical Kiting):**
   - **Behavior:** If a unit has no active orders and detects a threat, it retreats to maintain distance.
   - **Retreat Planning:** The unit MUST pathfind to a retreat waypoint (a discovered cell >= N tiles from all visible threats), not hop cell-by-cell. The full retreat path is committed and followed without per-cell re-evaluation.

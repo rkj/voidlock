@@ -17,7 +17,6 @@ export class SetEngagementHandler implements IUnitCommandHandler {
 
     currentUnit.engagementPolicy = engagementCmd.mode;
     currentUnit.engagementPolicySource = "Manual";
-    currentUnit.activeCommand = undefined;
 
     return currentUnit;
   }

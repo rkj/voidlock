@@ -1,4 +1,5 @@
 import type { GameState, Command } from "@src/shared/types";
+import { CommandType } from "@src/shared/types";
 import type { IGlobalCommandHandler } from "@src/engine/managers/commands/IGlobalCommandHandler";
 import type { UnitManager } from "@src/engine/managers/UnitManager";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
@@ -18,7 +19,11 @@ export class UnitCommandApplier implements IGlobalCommandHandler<Command> {
           if (cmd.queue) {
             return { ...unit, commandQueue: unit.commandQueue.concat(cmd) };
           } 
-            const unitWithEmptyQueue = { ...unit, commandQueue: [] };
+            // A new order replaces the queued ones; a policy change is no order
+            const unitWithEmptyQueue =
+              cmd.type === CommandType.SET_ENGAGEMENT
+                ? unit
+                : { ...unit, commandQueue: [] };
             return this.unitManager.executeCommand({
               unit: unitWithEmptyQueue,
               cmd,

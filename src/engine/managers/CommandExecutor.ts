@@ -69,9 +69,14 @@ export class CommandExecutor {
     isManual = true,
     director,
   }: ExecuteCommandParams): Unit {
-    const currentUnit: Unit = { ...unit, activeCommand: cmd };
+    // A policy change leaves the order under way and its plan alone
+    // (voidlock-u4t8i)
+    const isPolicy = POLICY_COMMAND_TYPES.has(cmd.type);
+    const currentUnit: Unit = isPolicy
+      ? { ...unit }
+      : { ...unit, activeCommand: cmd };
 
-    if (isManual) {
+    if (isManual && !isPolicy) {
       currentUnit.activePlan = undefined;
       currentUnit.explorationTarget = undefined;
     }
@@ -80,7 +85,7 @@ export class CommandExecutor {
       isManual &&
       cmd.type !== CommandType.EXPLORE &&
       cmd.type !== CommandType.RESUME_AI &&
-      !POLICY_COMMAND_TYPES.has(cmd.type)
+      !isPolicy
     ) {
       // Finite manual actions hand control back to the AI once they finish
       // (via a queued RESUME_AI). Without this, a single manual order left
