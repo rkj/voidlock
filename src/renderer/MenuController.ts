@@ -109,6 +109,9 @@ export class MenuController {
 
   public handleMenuInput(key: string, gameState: GameState, shiftHeld: boolean = false): void {
     this.lastState = gameState;
+    // The menu is not on screen while deploying, so keys must not move it
+    // (voidlock-6g90t).
+    if (gameState.status === "Deployment") return;
     this.selection.isShiftHeld = shiftHeld;
 
     // Every advertised Back key pops one level. It is never gated, so a
