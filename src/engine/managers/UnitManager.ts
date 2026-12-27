@@ -503,9 +503,13 @@ export class UnitManager {
     if (!eData) return unit;
 
     if (eData.stopEscorting) {
+      // Nobody left to escort: stop where we are and let the AI take over
       return {
         ...unit,
         activeCommand: undefined,
+        path: undefined,
+        targetPos: undefined,
+        aiEnabled: true,
         state: UnitState.Idle,
       };
     }

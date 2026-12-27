@@ -1,6 +1,19 @@
 import type { Unit, Vector2 } from "@src/shared/types";
 import type { GameGrid } from "@src/engine/GameGrid";
+import { Pathfinder } from "@src/engine/Pathfinder";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+
+/** True when `slot` is at most a short detour away from `home` on foot. */
+function isBeside(gameGrid: GameGrid, home: Vector2, slot: Vector2): boolean {
+  if (!gameGrid.isWalkable(slot.x, slot.y)) return false;
+  const path = new Pathfinder(gameGrid.getGraph(), new Map()).findPath(
+    home,
+    slot,
+    true,
+    true,
+  );
+  return !!path && path.length <= MathUtils.getManhattanDistance(home, slot) + 2;
+}
 
 export interface EscortSlot {
   targetCell: Vector2;
@@ -91,11 +104,12 @@ export class FormationManager {
         y: Math.floor(targetUnit.pos.y) + formationOffset.y,
       };
 
-      // Validate target cell
-      if (!gameGrid.isWalkable(targetCell.x, targetCell.y)) {
-        // Fallback to target's cell if formation slot is blocked
-        targetCell.x = Math.floor(targetUnit.pos.x);
-        targetCell.y = Math.floor(targetUnit.pos.y);
+      // A slot that is not floor, or lies behind a wall from the principal,
+      // falls back to the principal's cell (voidlock-mssy0)
+      const home = MathUtils.toCellCoord(targetUnit.pos);
+      if (!isBeside(gameGrid, home, targetCell)) {
+        targetCell.x = home.x;
+        targetCell.y = home.y;
       }
 
       let matchedSpeed: number | undefined = undefined;
