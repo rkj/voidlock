@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { XP_REWARDS } from "@src/engine/config/GameConstants";
 import { firstAccessible, newCampaign, report } from "./helpers";
 
 describe("voidlock-gzmwc [A44]: what a lost mission does", () => {
@@ -37,30 +38,85 @@ describe("voidlock-gzmwc [A44]: what a lost mission does", () => {
   });
 
   it.each(["Clone", "Standard"])(
-    "%s spends the node, advances and wipes the squad",
+    "%s keeps the soldiers who extracted and loses the ones left behind",
     (difficulty) => {
       const { manager, state } = newCampaign(difficulty);
       const node = firstAccessible(state);
       manager.selectNode(node.id);
-      // The mission was failed with the squad still standing.
+      const equipment = structuredClone(state.roster.map((s) => s.equipment));
+      // Two soldiers got out, two were still on the map when it was lost.
       const lost = report(state, node.id, "Lost", "Healthy");
+      lost.soldierResults.forEach((r, i) => (r.extracted = i < 2));
+      lost.soldierResults[1].status = "Wounded";
 
       manager.processMissionResult(lost);
 
+      const statuses = ["Healthy", "Wounded", "Dead", "Dead"];
+      expect(state.roster.map((s) => s.status)).toEqual(statuses);
+      expect(lost.soldierResults.map((r) => r.status)).toEqual(statuses);
+      const xp =
+        XP_REWARDS.MISSION_LOSS + XP_REWARDS.SURVIVAL_BONUS + XP_REWARDS.KILL;
+      expect(state.roster.map((s) => s.xp)).toEqual([xp, xp, 0, 0]);
+      expect(state.roster.map((s) => s.equipment)).toEqual(equipment);
       expect(node.status).toBe("Cleared");
       expect(state.history).toHaveLength(1);
       expect(state.nodes.some((n) => n.status === "Accessible")).toBe(true);
-      expect(state.roster.map((s) => s.status)).toEqual([
-        "Dead",
-        "Dead",
-        "Dead",
-        "Dead",
-      ]);
-      expect(lost.soldierResults.every((r) => r.status === "Dead")).toBe(true);
-      expect(state.roster.every((s) => s.xp === 0)).toBe(true);
       expect(state.status).toBe("Active");
     },
   );
+
+  it.each([
+    ["Clone", true],
+    ["Standard", false],
+  ])(
+    "%s: a loss with nobody extracted wipes the squad (revivable: %s)",
+    (difficulty, revivable) => {
+      const { manager, state } = newCampaign(difficulty);
+      const node = firstAccessible(state);
+      manager.selectNode(node.id);
+      const lost = report(state, node.id, "Lost", "Healthy");
+      lost.soldierResults.forEach((r) => (r.extracted = false));
+
+      manager.processMissionResult(lost);
+
+      expect(state.roster.every((s) => s.status === "Dead")).toBe(true);
+      expect(state.roster.every((s) => s.xp === 0)).toBe(true);
+      expect(state.status).toBe("Active");
+      expect(manager.reviveSoldier(state.roster[0].id)).toBe(revivable);
+    },
+  );
+
+  it("takes a report without extraction data at its word", () => {
+    const { manager, state } = newCampaign("Standard");
+    const node = firstAccessible(state);
+    manager.selectNode(node.id);
+    const lost = report(state, node.id, "Lost", "Healthy");
+    lost.soldierResults[0].status = "Dead";
+
+    manager.processMissionResult(lost);
+
+    expect(state.roster.map((s) => s.status)).toEqual([
+      "Dead",
+      "Healthy",
+      "Healthy",
+      "Healthy",
+    ]);
+  });
+
+  it("remembers who extracted after the campaign is reloaded", () => {
+    const { manager, state } = newCampaign("Clone");
+    const node = firstAccessible(state);
+    manager.selectNode(node.id);
+    const lost = report(state, node.id, "Lost", "Healthy");
+    lost.soldierResults.forEach((r, i) => (r.extracted = i === 0));
+    manager.processMissionResult(lost);
+
+    expect(manager.load()).toBe(true);
+
+    expect(
+      manager.getState()?.history[0].soldierResults.map((r) => r.extracted),
+    ).toEqual([true, false, false, false]);
+  });
 
   it.each([
     ["Clone", "Defeat"],

@@ -37,10 +37,13 @@ describe("CampaignManager Bankruptcy", () => {
     expect(state.status).toBe("Active");
   });
 
-  it("should trigger bankruptcy if there are only wounded soldiers and scrap < 100", () => {
+  it("should trigger bankruptcy if there are only wounded soldiers and scrap < 50", () => {
     manager.startNewCampaign(12345, "Standard");
     const state = manager.getState()!;
-    state.scrap = 50;
+    state.scrap = 49;
+    state.nodes.forEach((n) => {
+      if (n.type !== "Boss") n.type = "Combat";
+    });
     state.roster.forEach((s) => (s.status = "Wounded"));
 
     const nodeId = state.nodes.filter((n) => n.status === "Accessible")[0].id;
@@ -65,6 +68,9 @@ describe("CampaignManager Bankruptcy", () => {
     manager.startNewCampaign(12345, "Standard");
     const state = manager.getState()!;
     state.scrap = 50;
+    state.nodes.forEach((n) => {
+      if (n.type !== "Boss") n.type = "Combat";
+    });
 
     // Mark all soldiers as dead in the state
     state.roster.forEach((s) => (s.status = "Dead"));

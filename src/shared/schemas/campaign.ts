@@ -100,6 +100,8 @@ export const SoldierMissionResultSchema = z.object({
   newLevel: z.number().optional(),
   status: z.enum(["Healthy", "Wounded", "Dead"]),
   recoveryTime: z.number().optional(),
+  // Left the map alive. On a lost mission, a soldier with `false` here is dead.
+  extracted: z.boolean().optional(),
 });
 
 export const MissionReportSchema = z.object({

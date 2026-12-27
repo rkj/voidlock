@@ -58,6 +58,9 @@ describe("Regression: voidlock-4wae - Campaign Lost Screen Not Appearing", () =>
       s.recoveryTime = 2;
     });
     state.scrap = 0;
+    state.nodes.forEach((n) => {
+      if (n.type !== "Boss") n.type = "Combat";
+    });
 
     const availableNodes = manager.getAvailableNodes();
     const targetNode = availableNodes[0];

@@ -25,7 +25,7 @@ describe("EquipmentScreen Refund and Tab-Switch (voidlock-zwxjl)", () => {
     useStandardLocale();
     storage = new MockStorageProvider();
     manager = new CampaignManager(storage, new MetaManager(storage));
-    manager.startNewCampaign(12345, "Standard"); // Starts with 500 scrap (Standard)
+    manager.startNewCampaign(12345, "Clone"); // Starts with 600 scrap (Clone)
     
     inputDispatcher = new InputDispatcher();
     // @ts-ignore

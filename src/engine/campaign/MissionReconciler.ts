@@ -31,7 +31,7 @@ export type MissionOutcome =
 export class MissionReconciler {
   /**
    * Reconciles the campaign state with the result of a completed mission.
-   * The report is annotated with what the campaign made of it (XP, wipe),
+   * The report is annotated with what the campaign made of it (XP, deaths),
    * so that the debrief shows what the player keeps.
    */
   public static reconcile(
@@ -75,10 +75,11 @@ export class MissionReconciler {
 
     // 3. Update soldiers
     NodeProgression.restWounded(state);
-    // A failed mission loses the whole deployed squad.
-    const wiped = !won && !simulation;
     report.soldierResults?.forEach((res) => {
-      MissionReconciler.applySoldierResult(state, res, won, wiped);
+      // A failed or aborted mission loses everyone who did not get out. A
+      // report without extraction data is taken at its word.
+      if (!won && res.extracted === false) res.status = "Dead";
+      MissionReconciler.applySoldierResult(state, res, won);
     });
 
     // 4. Record history
@@ -115,12 +116,9 @@ export class MissionReconciler {
     state: CampaignState,
     res: SoldierMissionResult,
     won: boolean,
-    wiped: boolean,
   ): void {
     const soldier = state.roster.find((s) => s.id === res.soldierId);
     if (!soldier) return;
-
-    if (wiped) res.status = "Dead";
 
     res.xpBefore = soldier.xp;
     const oldLevel = soldier.level;

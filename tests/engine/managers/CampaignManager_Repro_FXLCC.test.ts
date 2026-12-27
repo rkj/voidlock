@@ -15,7 +15,7 @@ describe("CampaignManager Regression voidlock-fxlcc", () => {
   });
 
   it("reconcileMission should update state even if currentNodeId is null but result.nodeId is present", () => {
-    manager.startNewCampaign(12345, "Standard");
+    manager.startNewCampaign(12345, "Clone");
     const state = manager.getState()!;
     const availableNodes = manager.getAvailableNodes();
     const targetNodeId = availableNodes[0].id;

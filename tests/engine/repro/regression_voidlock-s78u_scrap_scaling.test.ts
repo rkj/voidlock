@@ -17,8 +17,8 @@ describe("Scrap Scaling Regression (voidlock-s78u)", () => {
     expect(manager.getState()?.scrap).toBe(1000);
   });
 
-  it("should start with 600 scrap on Standard difficulty (default)", () => {
-    manager.startNewCampaign(1, "Standard");
+  it("should start with 600 scrap on Clone difficulty", () => {
+    manager.startNewCampaign(1, "Clone");
     expect(manager.getState()?.scrap).toBe(600);
   });
 

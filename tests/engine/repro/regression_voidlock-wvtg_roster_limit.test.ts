@@ -51,7 +51,7 @@ describe("RosterManager Regression: Roster Limit (voidlock-wvtg)", () => {
     );
   });
 
-  it("should not count dead soldiers differently for the limit", () => {
+  it("should not count dead soldiers towards the limit", () => {
     // Fill roster with 11 healthy soldiers
     for (let i = 0; i < CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE - 1; i++) {
       RosterManager.recruitSoldier(state, "assault", new PRNG(42 + state.roster.length));
@@ -78,7 +78,8 @@ describe("RosterManager Regression: Roster Limit (voidlock-wvtg)", () => {
 
     expect(state.roster.length).toBe(CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE);
 
-    // Try to recruit one more
+    // The dead soldier leaves room for a twelfth living one, and no more
+    RosterManager.recruitSoldier(state, "assault", new PRNG(42 + state.roster.length));
     expect(() => RosterManager.recruitSoldier(state, "assault", new PRNG(42 + state.roster.length))).toThrow(
       `Roster is full (max ${CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE} soldiers).`,
     );

@@ -17,7 +17,7 @@ describe("CampaignManager", () => {
   });
 
   it("should start a new campaign with correct initial state", () => {
-    manager.startNewCampaign(12345, "Standard");
+    manager.startNewCampaign(12345, "Clone");
     const state = manager.getState();
 
     expect(state).not.toBeNull();
@@ -54,7 +54,7 @@ describe("CampaignManager", () => {
   });
 
   it("should save and load campaign state using StorageProvider", async () => {
-    manager.startNewCampaign(12345, "Standard");
+    manager.startNewCampaign(12345, "Clone");
     const originalState = JSON.parse(JSON.stringify(manager.getState()));
 
     // Create a new instance with the same storage
@@ -68,7 +68,7 @@ describe("CampaignManager", () => {
   });
 
   it("should process mission results and update state", () => {
-    manager.startNewCampaign(12345, "Standard");
+    manager.startNewCampaign(12345, "Clone");
     const availableNodes = manager.getAvailableNodes();
     const targetNodeId = availableNodes[0].id;
 
@@ -111,7 +111,7 @@ describe("CampaignManager", () => {
   });
 
   it("should clear node and record history after mission win", () => {
-    manager.startNewCampaign(12345, "Standard");
+    manager.startNewCampaign(12345, "Clone");
     const startNode = manager.getAvailableNodes()[0];
 
     manager.selectNode(startNode.id);
@@ -136,7 +136,7 @@ describe("CampaignManager", () => {
   });
 
   it("should advance campaign without mission (Shop/Event) via MissionReconciler", () => {
-    manager.startNewCampaign(12345, "Standard");
+    manager.startNewCampaign(12345, "Clone");
     const state = manager.getState()!;
     const startNode = manager.getAvailableNodes()[0];
 
@@ -162,7 +162,7 @@ describe("CampaignManager", () => {
   });
 
   it("should reset the campaign state", () => {
-    manager.startNewCampaign(12345, "Standard");
+    manager.startNewCampaign(12345, "Clone");
     expect(manager.getState()).not.toBeNull();
 
     manager.reset();
@@ -194,7 +194,7 @@ describe("CampaignManager", () => {
   });
 
   it("should mark campaign as Victory when Boss mission is won", () => {
-    manager.startNewCampaign(12345, "Standard");
+    manager.startNewCampaign(12345, "Clone");
     const state = manager.getState()!;
     // Find a boss node or force one
     let bossNode = state.nodes.find((n) => n.type === "Boss");
@@ -229,7 +229,7 @@ describe("CampaignManager", () => {
 
   describe("Roster Management", () => {
     beforeEach(() => {
-      manager.startNewCampaign(12345, "Standard"); // deathRule: Clone, scrap: 600
+      manager.startNewCampaign(12345, "Clone"); // deathRule: Clone, scrap: 600
     });
 
     it("should recruit a new soldier", () => {
@@ -244,7 +244,7 @@ describe("CampaignManager", () => {
     });
 
     it("should return null when recruiting with insufficient scrap", () => {
-      manager.startNewCampaign(12345, "Standard");
+      manager.startNewCampaign(12345, "Clone");
       // Spend all scrap
       const state = manager.getState()!;
       state.scrap = 50;

@@ -24,8 +24,8 @@ When starting a new campaign, the player configures the following:
 
 - **Difficulty Levels:**
   - **Simulation (Easy):** Mission Failure allows Retry. Dead soldiers are recovered on retry.
-  - **Clone Protocol (Normal):** Mission Failure wipes the squad. Bodies can be cloned (Revived) for Scrap.
-  - **Standard (Hard):** Mission Failure wipes the squad. Death is permanent.
+  - **Clone Protocol (Normal):** Mission Failure kills the soldiers who did not extract. Bodies can be cloned (Revived) for Scrap.
+  - **Standard (Hard):** Mission Failure kills the soldiers who did not extract. Death is permanent.
   - **Ironman (Extreme):** Mission Failure deletes the save file.
 - **Starting Values** (before custom overrides):
 
@@ -121,7 +121,7 @@ The campaign follows these fixed progression rules based on **Rank** (the column
 ### 3.6 Losing a Mission
 
 - **Simulation:** The node stays open with the same map seed. Squad, inventory and resources are as they were before the mission. The attempt earns nothing and leaves no entry in the campaign history.
-- **Clone Protocol and Standard:** The node is spent and the campaign advances. Every deployed soldier dies. Only Clone Protocol can revive them.
+- **Clone Protocol and Standard:** The node is spent and the campaign advances. A soldier who extracted alive survives, keeps their equipment and earns the XP of a lost mission. A soldier who did not extract is dead: Clone Protocol can revive them, Standard cannot. A loss with nobody extracted wipes the squad.
 - **Ironman:** The campaign ends.
 - **Boss node:** The campaign ends on every difficulty except Simulation.
 
@@ -153,7 +153,7 @@ At most 12 soldiers can be living (healthy or wounded). The dead take no place, 
 
 ### 4.3 Mission Abort
 
-- **Outcome:** Treated as a lost mission (see 3.6). Returns to Campaign Hub or Game Over screen.
+- **Outcome:** Treated as a lost mission (see 3.6). Every soldier not yet extracted counts as lost. Returns to Campaign Hub or Game Over screen.
 
 ### 4.4 Loading a Saved Campaign
 
