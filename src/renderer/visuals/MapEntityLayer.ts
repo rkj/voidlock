@@ -326,7 +326,10 @@ export class MapEntityLayer implements RenderLayer {
         obj.targetCell &&
         (obj.visible || state.settings.debugOverlayEnabled)
       ) {
+        // The escort's goal is the extraction marker itself. Anything else
+        // lying there still needs its own.
         if (
+          obj.kind === "Escort" &&
           obj.targetCell.x === state.map.extraction?.x &&
           obj.targetCell.y === state.map.extraction.y
         )
