@@ -39,9 +39,14 @@ describe("voidlock-g8m4a: purchases check canSpend", () => {
   it("disables the supply button and says why", async () => {
     const price = ItemLibrary.frag_grenade.cost;
     const state = await lastCredits(price);
-    app.registry.missionSetupManager.currentSquad.inventory = {};
     nav(app).onCampaignNodeSelect(openNode(app));
     await expectOn(app, "equipment");
+    // The supplies panel shows beside a filled slot.
+    const [soldier] = state.roster;
+    Reflect.get(app, "equipmentScreen").updateConfig({
+      soldiers: [{ id: soldier.id, name: soldier.name, archetypeId: soldier.archetypeId }],
+      inventory: {},
+    });
 
     const plus = document.querySelector<HTMLButtonElement>("[data-focus-id='supply-plus-frag_grenade']");
     expect(plus?.disabled).toBe(true);

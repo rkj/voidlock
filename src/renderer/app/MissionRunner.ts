@@ -88,6 +88,7 @@ export class MissionRunner {
       mapGeneratorType = MapGeneratorType.Static;
     }
 
+    this.currentGameState = null;
     this.deps.missionCoordinator.launchMission(
       {
         ...config,
@@ -98,8 +99,8 @@ export class MissionRunner {
         skipDeployment: !this.deps.missionSetupManager.manualDeployment || config.missionType === MissionType.Prologue,
         debugSnapshotInterval: config.debugSnapshotInterval || 0,
       },
-      (report) => {
-        this.onMissionComplete(report);
+      (report, state) => {
+        this.onMissionComplete(report, state.squadInventory);
         return true;
       },
       (state) => this.updateUI(state),
@@ -113,16 +114,21 @@ export class MissionRunner {
     this.navigationOrchestrator.switchScreen("mission");
     this.uiOrchestrator.setMissionHUDVisible(true);
 
+    this.currentGameState = null;
     return this.deps.missionCoordinator.resumeMission(
-      (report) => {
-        this.onMissionComplete(report);
+      (report, state) => {
+        this.onMissionComplete(report, state.squadInventory);
         return true;
       },
       (state) => this.updateUI(state),
       () => this.syncSpeedUI(),
       (node) => {
         this.deps.missionSetupManager.currentCampaignNode = node;
-        if (node) this.navigationOrchestrator.applyCampaignTheme();
+        if (node) {
+          // The squad and its supplies, to be written back when this ends.
+          this.deps.missionSetupManager.loadAndApplyConfig(true);
+          this.navigationOrchestrator.applyCampaignTheme();
+        }
       },
     );
   }
@@ -147,7 +153,7 @@ export class MissionRunner {
       currentSeed: this.deps.missionSetupManager.currentSeed,
       currentSquad: this.deps.missionSetupManager.currentSquad,
       onAbortResolved: (report) => {
-        this.onMissionComplete(report);
+        this.onMissionComplete(report, this.currentGameState?.squadInventory);
       },
     });
   }
@@ -159,7 +165,32 @@ export class MissionRunner {
     return rules?.deathRule === "Simulation" && rules.difficulty !== "Ironman";
   }
 
-  private onMissionComplete(report: MissionReport) {
+  /** Takes the casualties and used supplies out of the next squad. */
+  private carryOverSquad(
+    report: MissionReport,
+    suppliesLeft?: GameState["squadInventory"],
+  ) {
+    const setup = this.deps.missionSetupManager;
+    // Remove dead soldiers from active squad config (voidlock-1c0qz)
+    const deadIds = new Set(
+      report.soldierResults
+        .filter((r) => r.status === "Dead")
+        .map((r) => r.soldierId),
+    );
+    if (deadIds.size > 0) {
+      setup.currentSquad.soldiers = setup.currentSquad.soldiers.filter(
+        (s) => !s?.id || !deadIds.has(s.id),
+      );
+    }
+    // What was used stays used, and cannot be refunded (voidlock-lhan4).
+    if (suppliesLeft) setup.currentSquad.inventory = { ...suppliesLeft };
+    if (deadIds.size > 0 || suppliesLeft) setup.saveCurrentConfig();
+  }
+
+  private onMissionComplete(
+    report: MissionReport,
+    suppliesLeft?: GameState["squadInventory"],
+  ) {
     Logger.info("Mission Complete!", report);
 
     // Clear tactical session state (ADR 0004)
@@ -169,20 +200,9 @@ export class MissionRunner {
     if (report.nodeId !== "custom") {
       const outcome = this.deps.campaignManager.processMissionResult(report);
 
-      // Remove dead soldiers from active squad config (voidlock-1c0qz). A
-      // retried mission changes nothing, so it loses nobody (voidlock-crz6t).
-      const deadIds = new Set(
-        report.soldierResults
-          .filter((r) => r.status === "Dead")
-          .map((r) => r.soldierId),
-      );
-      if (outcome !== "Retry" && deadIds.size > 0) {
-        this.deps.missionSetupManager.currentSquad.soldiers =
-          this.deps.missionSetupManager.currentSquad.soldiers.filter(
-            (s) => !s?.id || !deadIds.has(s.id),
-          );
-        this.deps.missionSetupManager.saveCurrentConfig();
-      }
+      // A retried mission changes nothing: nobody is lost (voidlock-crz6t) and
+      // nothing is used up.
+      if (outcome !== "Retry") this.carryOverSquad(report, suppliesLeft);
     }
 
     const replayData = this.deps.gameClient.getReplayData();

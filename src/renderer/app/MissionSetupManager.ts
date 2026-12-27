@@ -336,9 +336,11 @@ export class MissionSetupManager {
   private syncCampaignSquad(state: CampaignState) {
     const isPrologue = this.currentMissionType === MissionType.Prologue;
     const hasNonCampaignSoldiers = this.currentSquad.soldiers.some((s) => s && !s.id);
+    if (!hasNonCampaignSoldiers) this.refreshCampaignSquad(state);
     if (this.currentSquad.soldiers.length === 0 || hasNonCampaignSoldiers || isPrologue) {
+      // Only the healthy can be deployed (voidlock-npslx).
       const active = state.roster
-        .filter((s) => s.status === "Healthy" || s.status === "Wounded")
+        .filter((s) => s.status === "Healthy")
         .slice(0, isPrologue ? 1 : 4);
       this.currentSquad.soldiers = active.map((s) => ({
         id: s.id,
@@ -353,23 +355,26 @@ export class MissionSetupManager {
         feet: s.equipment.feet,
         status: s.status,
       }));
-    } else {
-      this.currentSquad.soldiers = this.currentSquad.soldiers.filter((s) => {
-        if (!s?.id) return true;
-        const rs = state.roster.find((r) => r.id === s.id);
-        if (!rs) return false;
-        s.name = rs.name;
-        s.status = rs.status;
-        s.hp = rs.hp;
-        s.maxHp = rs.maxHp;
-        s.soldierAim = rs.soldierAim;
-        s.rightHand = rs.equipment.rightHand;
-        s.leftHand = rs.equipment.leftHand;
-        s.body = rs.equipment.body;
-        s.feet = rs.equipment.feet;
-        return true;
-      });
     }
+  }
+
+  /** Brings the chosen soldiers up to date and drops those who cannot fight. */
+  private refreshCampaignSquad(state: CampaignState) {
+    this.currentSquad.soldiers = this.currentSquad.soldiers.filter((s) => {
+      if (!s?.id) return true;
+      const rs = state.roster.find((r) => r.id === s.id);
+      if (rs?.status !== "Healthy") return false;
+      s.name = rs.name;
+      s.status = rs.status;
+      s.hp = rs.hp;
+      s.maxHp = rs.maxHp;
+      s.soldierAim = rs.soldierAim;
+      s.rightHand = rs.equipment.rightHand;
+      s.leftHand = rs.equipment.leftHand;
+      s.body = rs.equipment.body;
+      s.feet = rs.equipment.feet;
+      return true;
+    });
   }
 
   private hydrateCustomSoldiers() {

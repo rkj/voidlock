@@ -1,3 +1,4 @@
+import type { CampaignSoldier } from "@src/shared/campaign_types";
 import { createElement, Fragment } from "@src/renderer/jsx";
 import type { SquadConfig } from "@src/shared/types";
 import type { ShortcutInfo } from "@src/renderer/types/input";
@@ -494,6 +495,8 @@ export class EquipmentScreen extends BaseScreen {
       return item;
     });
 
+    items.push(...this.renderWoundedItems(state.roster.filter((s) => s.status === "Wounded")));
+
     if (deadSoldiers.length > 0 && state.rules.deathRule === "Clone") {
         const cost = CAMPAIGN_DEFAULTS.REVIVE_COST;
         const canAfford = typeof this.manager.canAffordRevive === "function"
@@ -529,6 +532,32 @@ export class EquipmentScreen extends BaseScreen {
     }
 
     return <Fragment>{items}</Fragment>;
+  }
+
+  private renderWoundedItems(wounded: CampaignSoldier[]): HTMLElement[] {
+    const cost = CAMPAIGN_DEFAULTS.HEAL_COST;
+    return wounded.map((soldier) => {
+      const card = SoldierWidget.render(soldier, { context: "roster" });
+      card.classList.add("disabled");
+      card.removeAttribute("tabindex");
+      return (
+        <div class="flex-col wounded-soldier">
+          {card}
+          <button
+            class="menu-button w-full"
+            data-focus-id={`heal-${soldier.id}`}
+            disabled={!this.manager.canAffordHeal()}
+            onClick={() => {
+              this.manager.healSoldier(soldier.id, cost);
+              this.render();
+            }}
+          >
+            <div class="btn-label">{t(I18nKeys.screen.inspector.restore_integrity)}</div>
+            <div class="btn-sub">{t(I18nKeys.common.cost_credits, { cost })}</div>
+          </button>
+        </div>
+      ) as HTMLElement;
+    });
   }
 
   private renderRecruitmentItems() {

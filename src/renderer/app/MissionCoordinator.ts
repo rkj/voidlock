@@ -93,7 +93,7 @@ export class MissionCoordinator {
       skipDeployment: boolean;
       debugSnapshotInterval: number;
     },
-    setupCallbacks: (report: MissionReport) => void,
+    setupCallbacks: (report: MissionReport, state: GameState) => void,
     updateUI: (state: GameState) => void,
     syncSpeedUI: () => void,
   ) {
@@ -151,7 +151,7 @@ export class MissionCoordinator {
 
   public setupGameClientCallbacks(
     config: { campaignNode?: CampaignNode },
-    onMissionEnd: (report: MissionReport) => boolean | void,
+    onMissionEnd: (report: MissionReport, state: GameState) => boolean | void,
     updateUI: (state: GameState) => void,
   ) {
     if (this.renderer) {
@@ -208,7 +208,7 @@ export class MissionCoordinator {
           config.campaignNode ?? null,
           state.seed,
         );
-        onMissionEnd(report);
+        onMissionEnd(report, state);
         if (this.renderer) {
           this.renderer.destroy();
           this.renderer = null;
@@ -219,7 +219,7 @@ export class MissionCoordinator {
   }
 
   public resumeMission(
-    setupCallbacks: (report: MissionReport) => void,
+    setupCallbacks: (report: MissionReport, state: GameState) => void,
     updateUI: (state: GameState) => void,
     syncSpeedUI: () => void,
     onCampaignNodeResolved: (node: CampaignNode | null) => void,

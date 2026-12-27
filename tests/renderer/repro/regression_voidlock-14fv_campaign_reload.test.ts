@@ -197,7 +197,8 @@ describe("Regression voidlock-14fv: Campaign Mission Setup Reload", () => {
     const campaignBtn = document.getElementById("btn-menu-campaign");
     campaignBtn?.click();
 
-    // 2. Select node
+    // 2. Select node. The campaign is faked, so it is told to allow it.
+    vi.spyOn((app as any).registry.campaignManager, "selectNode").mockReturnValue(true);
     const combatNode = mocks.mockCampaignState.nodes.find((n: any) => n.type === "Combat");
     (app as any).registry.navigationOrchestrator.onCampaignNodeSelect(combatNode);
 
@@ -212,6 +213,7 @@ describe("Regression voidlock-14fv: Campaign Mission Setup Reload", () => {
     vi.spyOn((app as any).registry.campaignManager, "getState").mockReturnValue(
       mocks.mockCampaignState,
     );
+    vi.spyOn((app as any).registry.campaignManager, "canEnterNode").mockReturnValue(true);
     app.start();
 
     // 5. Verify it went straight back to Equipment screen
