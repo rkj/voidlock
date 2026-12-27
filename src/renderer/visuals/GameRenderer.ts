@@ -12,6 +12,7 @@ import type { RenderLayer } from "./RenderLayer";
 import { SharedRendererState } from "./SharedRendererState";
 import { MapLayer } from "./MapLayer";
 import { MapEntityLayer } from "./MapEntityLayer";
+import { EnemyCueLayer } from "./EnemyCueLayer";
 import { UnitLayer } from "./UnitLayer";
 import { EffectLayer } from "./EffectLayer";
 import { OverlayLayer } from "./OverlayLayer";
@@ -49,6 +50,7 @@ export class GameRenderer {
     this.layers = [
       new MapLayer(this.sharedState),
       new MapEntityLayer(this.sharedState),
+      new EnemyCueLayer(this.sharedState),
       new UnitLayer(this.sharedState),
       new EffectLayer(this.sharedState),
       new OverlayLayer(this.sharedState),

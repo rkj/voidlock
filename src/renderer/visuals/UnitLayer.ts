@@ -5,11 +5,32 @@ import type {
   Vector2,
   Unit} from "@src/shared/types";
 import {
+  EnemyType,
   UnitState,
   UnitStyle
 } from "@src/shared/types";
 import { isCellVisible } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+
+/**
+ * Outlines of the newer enemies, in multiples of the icon size. Each has to
+ * read apart from the others when a cell is only a few pixels wide: claws for
+ * the Lurker, a dart for the Marksman, a medic's cross for the Tender.
+ */
+const ENEMY_OUTLINES: Partial<Record<string, readonly (readonly [number, number])[]>> = {
+  [EnemyType.Lurker]: [
+    [1.3, 1.3], [0, 0.6], [-1.3, 1.3], [-0.6, 0],
+    [-1.3, -1.3], [0, -0.6], [1.3, -1.3], [0.6, 0],
+  ],
+  [EnemyType.AcidMarksman]: [
+    [0, 1.7], [-1.4, -1.2], [0, -0.5], [1.4, -1.2],
+  ],
+  [EnemyType.BroodTender]: [
+    [-0.55, -1.5], [0.55, -1.5], [0.55, -0.55], [1.5, -0.55],
+    [1.5, 0.55], [0.55, 0.55], [0.55, 1.5], [-0.55, 1.5],
+    [-0.55, 0.55], [-1.5, 0.55], [-1.5, -0.55], [-0.55, -0.55],
+  ],
+};
 
 export class UnitLayer implements RenderLayer {
   private get theme() {
@@ -227,7 +248,13 @@ export class UnitLayer implements RenderLayer {
     params: { x: number; y: number; size: number; type: string },
   ): void {
     const { x, y, size, type } = params;
-    if (type === "xeno-mite") {
+    const outline = ENEMY_OUTLINES[type];
+    if (outline) {
+      outline.forEach(([dx, dy], i) => {
+        if (i === 0) ctx.moveTo(x + dx * size, y + dy * size);
+        else ctx.lineTo(x + dx * size, y + dy * size);
+      });
+    } else if (type === "xeno-mite") {
       ctx.moveTo(x, y - size);
       ctx.lineTo(x + size, y + size);
       ctx.lineTo(x - size, y + size);
