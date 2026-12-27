@@ -624,17 +624,25 @@ class Monitor {
     // The prologue has scripted objectives; its squad waits for orders.
     const scripted = state.missionType === MissionType.Prologue;
     // Nothing left for this unit: the map is explored and every open
-    // objective already has somebody on it.
+    // objective has somebody on it, or needs free hands this unit lacks and
+    // another soldier has.
     const open = state.objectives.filter(
       (o) =>
         o.kind !== "Escort" &&
         o.state === "Pending" &&
         o.id !== unit.carriedObjectiveId,
     );
+    const freeHands = state.units.some(
+      (u) => isAlive(u) && u.archetypeId !== "vip" && !u.carriedObjectiveId,
+    );
     const othersHaveIt =
       open.length > 0 &&
       this.mapExplored(state) &&
-      open.every((o) => this.isPursued(state, o, unit.id));
+      open.every(
+        (o) =>
+          this.isPursued(state, o, unit.id) ||
+          (!!unit.carriedObjectiveId && !!o.carryRequired && freeHands),
+      );
     const explained =
       unit.state !== UnitState.Idle ||
       waitingOrdered ||

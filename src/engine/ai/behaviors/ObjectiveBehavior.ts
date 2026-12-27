@@ -244,7 +244,14 @@ function handleObjectivePursuit(ctx: ActionContext): boolean {
 
     if (obj.kind === "Kill" && obj.targetEnemyId) {
       const enemyCell = MathUtils.toCellCoord(targetPos);
-      if (!isCellVisible(state, enemyCell.x, enemyCell.y)) continue;
+      // Once there is nothing left to explore, walk back to a hive seen
+      // earlier rather than wait for it to come into view
+      // (voidlock-known-hive-7vp6l)
+      const known =
+        isCellVisible(state, enemyCell.x, enemyCell.y) ||
+        (context.isMapFullyDiscovered &&
+          isCellDiscovered(state, enemyCell.x, enemyCell.y));
+      if (!known) continue;
     }
 
     const dist = MathUtils.getDistance(unit.pos, targetPos);
