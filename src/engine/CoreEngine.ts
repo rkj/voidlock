@@ -80,7 +80,7 @@ export class CoreEngine {
     this.pathfinder = new Pathfinder(this.gameGrid.getGraph(), this.doorManager.getDoors());
     this.los = new LineOfSight(this.gameGrid.getGraph(), this.doorManager.getDoors());
 
-    this.movementManager = new MovementManager(this.gameGrid);
+    this.movementManager = new MovementManager(this.gameGrid, this.pathfinder);
     this.enemyManager = new EnemyManager(this.movementManager);
     this.unitManager = new UnitManager({ gameGrid: this.gameGrid, pathfinder: this.pathfinder, movementManager: this.movementManager, los: this.los, agentControlEnabled: p.agentControlEnabled });
     this.turretManager = new TurretManager(this.los);
@@ -210,7 +210,8 @@ export class CoreEngine {
         allowTacticalPause: p.allowTacticalPause,
         sessionId: p.sessionId,
       },
-      squadInventory: p.squadConfig.inventory || {},
+      // A copy: the engine spends from it and the caller may reuse its config
+      squadInventory: { ...(p.squadConfig.inventory || {}) },
       entityIdCounter: 0,
     };
   }
@@ -295,7 +296,12 @@ export class CoreEngine {
       finalCatchupTick = Math.max(lastCommandTick, p.targetTick);
     }
 
-    if (finalCatchupTick <= 0) return;
+    // Orders given before the first tick are stamped 0, so a log alone is a
+    // reason to catch up (voidlock-3xa9z)
+    const isSimulation = p.mode === EngineMode.Simulation;
+    if (finalCatchupTick <= 0 && !(isSimulation && this.commandLog.length > 0)) {
+      return;
+    }
 
     if (p.initialSnapshots && p.initialSnapshots.length > 0) {
       const bestSnapshot = p.initialSnapshots
@@ -311,17 +317,57 @@ export class CoreEngine {
     }
 
     this.isCatchingUp = true;
-    while (this.state.t + 16 <= finalCatchupTick) {
+    // A failed step does not advance the clock (voidlock-gp668)
+    while (
+      this.state.status !== "Error" &&
+      this.state.t + 16 <= finalCatchupTick
+    ) {
       this.state.attackEvents = [];
       this.simulationStep(16);
     }
+    // Orders given at the last recorded tick have no later step to apply them
+    if (isSimulation && this.state.status !== "Error") {
+      try {
+        this.applyRecordedCommands();
+      } catch (error) {
+        this.fail(error);
+      }
+    }
     this.isCatchingUp = false;
+  }
+
+  private applyRecordedCommands() {
+    while (
+      this.replayIndex < this.commandLog.length &&
+      this.commandLog[this.replayIndex].tick <= this.state.t
+    ) {
+      this.commandHandler.applyCommand(
+        this.state,
+        this.commandLog[this.replayIndex].command,
+      );
+      this.replayIndex++;
+    }
+  }
+
+  private fail(error: unknown) {
+    Logger.error("CRITICAL: Error during simulationStep", error);
+    this.state = {
+      ...this.state,
+      status: "Error",
+    };
   }
 
   private hydrateFromSnapshot(snapshot: GameState) {
     const originalMap = this.state.map;
     this.state = {
       ...snapshot,
+      // The session, mode and speed belong to this engine, not to the one that
+      // took the snapshot (voidlock-2ilkl)
+      settings: {
+        ...this.state.settings,
+        debugOverlayEnabled: snapshot.settings.debugOverlayEnabled,
+        losOverlayEnabled: snapshot.settings.losOverlayEnabled,
+      },
       units: snapshot.units.map((u) => ({ ...u })),
       enemies: snapshot.enemies.map((e) => ({ ...e })),
       loot: snapshot.loot.map((l) => ({ ...l })),
@@ -363,11 +409,12 @@ export class CoreEngine {
       this.doorManager.setDoors(snapshot.map.doors);
     }
 
-    // Advance replayIndex to the correct position for the snapshot time
+    // Advance replayIndex to the correct position for the snapshot time. Orders
+    // stamped with that time were given after the snapshot was taken.
     this.replayIndex = 0;
     while (
       this.replayIndex < this.commandLog.length &&
-      this.commandLog[this.replayIndex].tick <= this.state.t
+      this.commandLog[this.replayIndex].tick < this.state.t
     ) {
       this.replayIndex++;
     }
@@ -492,10 +539,13 @@ export class CoreEngine {
 
   public applyCommand(cmd: Command) {
     if (this.state.settings.mode === EngineMode.Simulation) {
-      if (!this.isCatchingUp) {
-        this.commandLog.push({ tick: this.state.t, command: cmd });
-      }
+      const tick = this.state.t;
       this.commandHandler.applyCommand(this.state, cmd);
+      // Recorded only once handled: a command that throws must not come back
+      // when the mission is resumed (voidlock-wvm8f)
+      if (!this.isCatchingUp) {
+        this.commandLog.push({ tick, command: cmd });
+      }
 
       if (cmd.type === CommandType.START_MISSION) {
         this.autoAssignExploration();
@@ -567,16 +617,7 @@ export class CoreEngine {
     try {
       // Command Playback in Replay Mode or Catch-up Phase
       if (this.state.settings.mode === EngineMode.Replay || this.isCatchingUp) {
-        while (
-          this.replayIndex < this.commandLog.length &&
-          this.commandLog[this.replayIndex].tick <= this.state.t
-        ) {
-          this.commandHandler.applyCommand(
-            this.state,
-            this.commandLog[this.replayIndex].command,
-          );
-          this.replayIndex++;
-        }
+        this.applyRecordedCommands();
       }
 
       // Use a fresh reference for the tick update
@@ -639,7 +680,9 @@ export class CoreEngine {
       // 8. Cleanup Death (Must be after both Unit and Enemy updates)
       this.unitManager.cleanupDeaths(this.state, this.lootManager);
 
-      // 8. Win/Loss
+      // 8. Win/Loss. Objectives are settled again first, so that this tick's
+      // kills, uploads and extractions count and are rewarded (voidlock-jb45s)
+      this.missionManager.updateObjectives(this.state);
       this.missionManager.checkWinLoss(this.state);
 
       // 9. Debug Snapshots
@@ -659,11 +702,7 @@ export class CoreEngine {
         }
       }
     } catch (error) {
-      Logger.error("CRITICAL: Error during simulationStep", error);
-      this.state = {
-        ...this.state,
-        status: "Error",
-      };
+      this.fail(error);
     }
   }
 

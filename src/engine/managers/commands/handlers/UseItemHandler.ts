@@ -36,7 +36,10 @@ export class UseItemHandler implements IUnitCommandHandler {
     }
 
     const item = ItemLibrary[useItemCmd.itemId];
-    if (!item) return currentUnit;
+    if (!item) {
+      currentUnit.activeCommand = undefined;
+      return currentUnit;
+    }
 
     let targetLocation: Vector2 | undefined = useItemCmd.target;
     let targetUnitId: string | undefined = useItemCmd.targetUnitId;
@@ -78,7 +81,14 @@ export class UseItemHandler implements IUnitCommandHandler {
           isManual,
           director,
         });
-        currentUnit.activeCommand = useItemCmd; // Re-set active command to USE_ITEM so it resumes after move
+        // Re-set USE_ITEM so it resumes after the move. An unreachable target
+        // ends the order instead (voidlock-irq89).
+        if (
+          currentUnit.state === UnitState.Moving ||
+          MathUtils.sameCellPosition(currentUnit.pos, targetLocation)
+        ) {
+          currentUnit.activeCommand = useItemCmd;
+        }
         return currentUnit;
       }
     }

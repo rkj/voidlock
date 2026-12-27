@@ -42,7 +42,7 @@ describe("UnitManager Combat (15hj)", () => {
     grid = new GameGrid(map);
     pathfinder = new Pathfinder(grid.getGraph(), doors);
     los = new LineOfSight(grid.getGraph(), doors);
-    const movementManager = new MovementManager(grid);
+    const movementManager = new MovementManager(grid, pathfinder);
     unitManager = new UnitManager({
       gameGrid: grid,
       pathfinder,
@@ -87,7 +87,7 @@ describe("UnitManager Combat (15hj)", () => {
     grid = new GameGrid(map);
     pathfinder = new Pathfinder(grid.getGraph(), doors);
     los = new LineOfSight(grid.getGraph(), doors);
-    const movementManager = new MovementManager(grid);
+    const movementManager = new MovementManager(grid, pathfinder);
     unitManager = new UnitManager({
       gameGrid: grid,
       pathfinder,

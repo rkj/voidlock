@@ -104,7 +104,10 @@ export class EnemyManager {
       EnemyArchetypeLibrary[EnemyType.SwarmMelee];
     const ai = arch.ai === "Ranged" ? this.rangedAI : this.meleeAI;
 
-    ai.think({ enemy: currentEnemy, state, grid: gameGrid, pathfinder, los, prng });
+    // A hive never moves, so it has nowhere to plan to (voidlock-g38yc)
+    if (currentEnemy.type !== EnemyType.Hive) {
+      ai.think({ enemy: currentEnemy, state, grid: gameGrid, pathfinder, los, prng });
+    }
 
     const unitsInRange = state.units.filter(
       (unit) =>

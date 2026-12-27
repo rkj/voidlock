@@ -4,12 +4,14 @@ import type {
   Objective} from "@src/shared/types";
 import {
   UnitState,
+  CommandType,
 } from "@src/shared/types";
 import { SpatialGrid } from "@src/shared/utils/SpatialGrid";
 import { getVisibleCellKeys } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import type { VisibleItem } from "@src/engine/interfaces/AIContext";
+import { canCollect } from "@src/engine/ai/behaviors/BehaviorUtils";
 
 /**
  * Handles opportunistic pickup logic and item assignments to units.
@@ -51,28 +53,44 @@ export class ItemDistributionService {
       if (u.archetypeId === "vip") return false;
       if (u.aiEnabled === false) return false;
       if (u.commandQueue.length > 0) return false;
+      // Already collecting something
+      if (u.activeCommand?.type === CommandType.PICKUP) return false;
+      if (u.state === UnitState.Channeling) return false;
 
       return true;
     });
 
-    // 4. Assign closest capable units to visible items
-    if (capableUnits.length > 0) {
-      for (const item of allVisibleItems) {
-        // Skip items that are already being pursued or channeled by others
-        if (claimedObjectives.has(item.id)) continue;
+    // 4. Pair units with visible items, closest pair first, one item per unit:
+    // a unit can only walk to one, and items held for it are closed to the
+    // others (voidlock-izhj9).
+    const pairs: { itemId: string; unitId: string; dist: number }[] = [];
+    for (const item of allVisibleItems) {
+      // Skip items that are already being pursued or channeled by others
+      if (claimedObjectives.has(item.id)) continue;
+      const isCollected =
+        item.type === "loot" ||
+        state.objectives.some(
+          (o) => o.id === item.id && o.kind === "Recover",
+        );
 
-        // Find closest unit by Euclidean distance
-        let closestUnit = capableUnits[0];
-        let minDist = MathUtils.getDistance(closestUnit.pos, item.pos);
-        for (let i = 1; i < capableUnits.length; i++) {
-          const d = MathUtils.getDistance(capableUnits[i].pos, item.pos);
-          if (d < minDist) {
-            minDist = d;
-            closestUnit = capableUnits[i];
-          }
-        }
-        itemAssignments.set(item.id, closestUnit.id);
+      for (const unit of capableUnits) {
+        if (isCollected && !canCollect(unit, item.id, state)) continue;
+        pairs.push({
+          itemId: item.id,
+          unitId: unit.id,
+          dist: MathUtils.getDistance(unit.pos, item.pos),
+        });
       }
+    }
+
+    // The sort is stable, so ties keep item and squad order
+    pairs.sort((a, b) => a.dist - b.dist);
+
+    const busyUnits = new Set<string>();
+    for (const { itemId, unitId } of pairs) {
+      if (itemAssignments.has(itemId) || busyUnits.has(unitId)) continue;
+      itemAssignments.set(itemId, unitId);
+      busyUnits.add(unitId);
     }
 
     return itemAssignments;

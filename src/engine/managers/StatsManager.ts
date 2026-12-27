@@ -4,7 +4,10 @@ import {
   ItemLibrary,
   WeaponLibrary,
 } from "@src/shared/types";
-import { SPEED_NORMALIZATION_CONST } from "@src/engine/config/GameConstants";
+import {
+  SPEED_NORMALIZATION_CONST,
+  MIN_UNIT_SPEED,
+} from "@src/engine/config/GameConstants";
 
 export class StatsManager {
   public static normalizeFireRate(baseFireRate: number, speed: number): number {
@@ -56,7 +59,7 @@ export class StatsManager {
 
     const nextStats: UnitStats = {
       ...unit.stats,
-      speed: arch.speed + speedBonus,
+      speed: Math.max(MIN_UNIT_SPEED, arch.speed + speedBonus),
       equipmentAccuracyBonus,
     };
 

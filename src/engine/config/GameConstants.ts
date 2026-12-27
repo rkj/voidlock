@@ -93,6 +93,10 @@ export const GAMEPLAY_CONSTANTS = {
   // Engine
   ENGINE: {
     SPEED_NORMALIZATION_CONST: 30,
+    // Floor for a soldier's derived speed: equipment and burden penalties can
+    // otherwise add up to zero, which stops movement and makes timed actions
+    // infinite (voidlock-8n35c).
+    MIN_UNIT_SPEED: 3,
     UNIT_RADIUS: 0.3,
   },
 
@@ -149,6 +153,7 @@ export const COMBAT = GAMEPLAY_CONSTANTS.COMBAT;
 export const MOVEMENT = GAMEPLAY_CONSTANTS.MOVEMENT;
 export const MISSION_SCALING = GAMEPLAY_CONSTANTS.MISSION_SCALING;
 export const AI = GAMEPLAY_CONSTANTS.AI;
+export const MIN_UNIT_SPEED = GAMEPLAY_CONSTANTS.ENGINE.MIN_UNIT_SPEED;
 export const SPEED_NORMALIZATION_CONST =
   GAMEPLAY_CONSTANTS.ENGINE.SPEED_NORMALIZATION_CONST;
 export const UNIT_RADIUS = GAMEPLAY_CONSTANTS.ENGINE.UNIT_RADIUS;

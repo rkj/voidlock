@@ -45,6 +45,7 @@ export class GameGrid implements Grid {
       toY,
       doors,
       allowClosedDoors = false,
+      canUnlock = false,
     } = params;
 
     if (!this.isWalkable(fromX, fromY) || !this.isWalkable(toX, toY)) {
@@ -71,8 +72,8 @@ export class GameGrid implements Grid {
       if (door) {
         if (allowClosedDoors) {
           // Pathfinding treats Closed, Open, and Destroyed doors as passable.
-          // Locked doors should still block pathfinding.
-          return door.state !== "Locked";
+          // Locked doors block it unless the mover can unlock them.
+          return canUnlock || door.state !== "Locked";
         }
         // Allow movement if door is Open or Destroyed
         return door.state === "Open" || door.state === "Destroyed";

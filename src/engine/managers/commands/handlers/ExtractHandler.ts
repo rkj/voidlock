@@ -5,6 +5,7 @@ import {
   UnitState,
 } from "@src/shared/types";
 import type { IUnitCommandHandler, CommandExecParams } from "@src/engine/managers/commands/IUnitCommandHandler";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export class ExtractHandler implements IUnitCommandHandler {
   public type = CommandType.EXTRACT;
@@ -29,7 +30,14 @@ export class ExtractHandler implements IUnitCommandHandler {
           isManual,
           director,
         });
-        currentUnit.activeCommand = cmd;
+        // MOVE_TO drops an unreachable order; keep this one only if the unit
+        // is on its way or already there (voidlock-irq89).
+        if (
+          currentUnit.state === UnitState.Moving ||
+          MathUtils.sameCellPosition(currentUnit.pos, state.map.extraction)
+        ) {
+          currentUnit.activeCommand = cmd;
+        }
       }
     }
 

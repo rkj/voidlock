@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
+import { Pathfinder } from "@src/engine/Pathfinder";
 import { MovementManager } from "../../../src/engine/managers/MovementManager";
 import { GameGrid } from "../../../src/engine/GameGrid";
 import {
@@ -44,7 +45,10 @@ describe("MovementManager", () => {
 
   beforeEach(() => {
     gameGrid = new GameGrid(map);
-    movementManager = new MovementManager(gameGrid);
+    movementManager = new MovementManager(
+      gameGrid,
+      new Pathfinder(gameGrid.getGraph(), doors),
+    );
     doors.clear();
     if (map.doors) {
       map.doors.forEach((d) => doors.set(d.id, d));

@@ -23,7 +23,11 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import { Logger } from "@src/shared/Logger";
 import type { GameGrid } from "@src/engine/GameGrid";
-import { allObjectivesReady } from "./BehaviorUtils";
+import {
+  allObjectivesReady,
+  canCollect,
+  isAwaitingRescue,
+} from "./BehaviorUtils";
 
 type ObjContext = BehaviorContext & ObjectiveContext;
 
@@ -129,26 +133,18 @@ function handleLootCollection(ctx: ActionContext): boolean {
 
   const visibleItemsFromGrid = getVisibleItemsFromGrid(ctx);
 
-  const visibleLoot = visibleItemsFromGrid.filter((item) => {
-    if (item.type !== "loot") return false;
+  // canCollect leaves out what this unit cannot take: Kill and Escort
+  // objectives, objectives already carried (the carrier itself would loop on
+  // its own cargo, voidlock-sfdxw) and a second load for a carrier.
+  const collectable = visibleItemsFromGrid.filter((item) => {
+    if (!canCollect(unit, item.id, state)) return false;
     const claimer = context.claimedObjectives.get(item.id);
     return !claimer || claimer === unit.id;
   });
-  // Objectives already carried stay Pending until delivery — they must not
-  // be re-collected (the carrier itself would loop on its own cargo and
-  // never move on, voidlock-sfdxw).
-  const carriedIds = new Set(
-    state.units
-      .filter((u) => u.state !== UnitState.Dead)
-      .map((u) => u.carriedObjectiveId)
-      .filter((id): id is string => !!id),
+  const visibleLoot = collectable.filter((item) => item.type === "loot");
+  const visibleObjectives = collectable.filter(
+    (item) => item.type === "objective",
   );
-  const visibleObjectives = visibleItemsFromGrid.filter((item) => {
-    if (item.type !== "objective") return false;
-    if (carriedIds.has(item.id)) return false;
-    const claimer = context.claimedObjectives.get(item.id);
-    return !claimer || claimer === unit.id;
-  });
 
   if (visibleLoot.length === 0 && visibleObjectives.length === 0) return false;
 
@@ -184,10 +180,6 @@ function handleLootCollection(ctx: ActionContext): boolean {
     return currDistSq < prevDistSq ? curr : prev;
   });
 
-  if (closest.type === "objective") {
-    context.claimedObjectives.set(closest.id, unit.id);
-  }
-
   const label = closest.type === "objective" ? "Recovering" : "Picking up";
 
   const isAlreadyTargeting =
@@ -198,11 +190,17 @@ function handleLootCollection(ctx: ActionContext): boolean {
     Logger.debug(`ObjectiveBehavior: unit ${unit.id} picking up ${closest.id} (${label})`);
     const updated = issuePickup({ ...ctx, unit }, closest.id, label);
     ctx.unit = updated;
+    // The order was dropped (no way there): let another goal have the unit
+    if (!updated.activeCommand) return false;
     if (updated.state === UnitState.Moving && label === "Recovering") {
       setActivePlanIfMoving(updated, closest.pos, label, state);
     }
   } else if (label === "Recovering") {
     refreshPlan(ctx.unit, state);
+  }
+
+  if (closest.type === "objective") {
+    context.claimedObjectives.set(closest.id, unit.id);
   }
 
   return true;
@@ -212,6 +210,9 @@ function handleObjectivePursuit(ctx: ActionContext): boolean {
   const { unit, state, context } = ctx;
   if (!state.objectives) return false;
 
+  // A VIP nobody has reached yet is what an Escort objective asks for first
+  const strandedVip = state.units.find(isAwaitingRescue);
+
   const pendingObjectives = state.objectives.filter((o) => {
     const assignedUnitId = context.itemAssignments.get(o.id);
     const claimer = context.claimedObjectives.get(o.id);
@@ -219,10 +220,12 @@ function handleObjectivePursuit(ctx: ActionContext): boolean {
     // A carried objective stays Pending until delivery — pursuing it again
     // (including by its own carrier standing on the pickup cell) loops the
     // AI forever and blocks extraction (voidlock-sfdxw).
-    if (state.units.some((u) => u.state !== UnitState.Dead && u.carriedObjectiveId === o.id)) {
-      return false;
-    }
+    if (o.kind === "Recover" && !canCollect(unit, o.id, state)) return false;
     if (claimer && claimer !== unit.id) return false;
+    if (o.kind === "Escort" && strandedVip) {
+      const cell = MathUtils.toCellCoord(strandedVip.pos);
+      return isCellDiscovered(state, cell.x, cell.y);
+    }
     if (!o.visible) return false;
     if (assignedUnitId && assignedUnitId !== unit.id) return false;
     return true;
@@ -233,7 +236,10 @@ function handleObjectivePursuit(ctx: ActionContext): boolean {
   let bestObj: { obj: Objective; dist: number; targetPos: Vector2 } | null = null;
 
   for (const obj of pendingObjectives) {
-    const targetPos = MapUtils.resolveObjectivePosition(obj, state.enemies);
+    const targetPos =
+      obj.kind === "Escort" && strandedVip
+        ? strandedVip.pos
+        : MapUtils.resolveObjectivePosition(obj, state.enemies);
     if (!targetPos) continue;
 
     if (obj.kind === "Kill" && obj.targetEnemyId) {
@@ -280,6 +286,7 @@ function handleObjectiveMoveToTarget(
     Logger.debug(`ObjectiveBehavior: unit ${unit.id} moving to ${target.x},${target.y} (${label})`);
     const updated = issueMoveTo(ctx, target, label);
     ctx.unit = updated;
+    if (updated.state !== UnitState.Moving) return false;
     if (label === "Recovering" || label === "Hunting") {
       setActivePlanIfMoving(updated, { x: target.x + 0.5, y: target.y + 0.5 }, label, state);
     }

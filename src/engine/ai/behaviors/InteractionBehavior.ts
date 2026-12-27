@@ -10,7 +10,7 @@ import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import { SPEED_NORMALIZATION_CONST, ITEMS, AI } from "@src/engine/config/GameConstants";
 import { Logger } from "@src/shared/Logger";
 import type { GameGrid } from "@src/engine/GameGrid";
-import { allObjectivesReady } from "./BehaviorUtils";
+import { allObjectivesReady, canCollect } from "./BehaviorUtils";
 
 function calcChannelDuration(unit: Unit, baseTime: number): number {
   return baseTime * (SPEED_NORMALIZATION_CONST / unit.stats.speed);
@@ -40,19 +40,19 @@ function startChanneling(
 function handleLootInteraction(unit: Unit, state: GameState): BehaviorResult | null {
   if (!state.loot) return null;
 
+  const cmd = unit.activeCommand;
+  if (cmd?.type !== CommandType.PICKUP) return null;
+
+  // Match the ordered item, not the first one in reach: a dropped artifact
+  // can lie on top of a crate.
   const loot = state.loot.find(
     (l) =>
+      l.id === cmd.lootId &&
       Math.abs(unit.pos.x - l.pos.x) < ITEMS.INTERACTION_RADIUS &&
       Math.abs(unit.pos.y - l.pos.y) < ITEMS.INTERACTION_RADIUS,
   );
 
-  if (
-    !loot ||
-    unit.activeCommand?.type !== CommandType.PICKUP ||
-    (unit.activeCommand).lootId !== loot.id
-  ) {
-    return null;
-  }
+  if (!loot || !canCollect(unit, loot.id, state)) return null;
 
   const duration = calcChannelDuration(unit, ITEMS.BASE_PICKUP_TIME);
   const updated = startChanneling(unit, "Pickup", duration, loot.id);
@@ -93,10 +93,12 @@ function handleObjectiveInteraction(
   state: GameState,
   context: BehaviorContext,
 ): BehaviorResult | null {
-  if (unit.archetypeId === "vip" || unit.carriedObjectiveId || !state.objectives) return null;
+  if (unit.archetypeId === "vip" || !state.objectives) return null;
 
   for (const obj of state.objectives) {
-    if (obj.state !== "Pending") continue;
+    // Only Recover objectives are collected: an Escort objective marks the
+    // extraction cell and only the VIP completes it (voidlock-5oj4c)
+    if (!canCollect(unit, obj.id, state)) continue;
 
     const hasExplicitPickup =
       unit.activeCommand?.type === CommandType.PICKUP &&

@@ -122,15 +122,7 @@ describe("Escort VIP Mission", () => {
     assault.hp = 0;
     engine.update(100);
 
-    const state = engine.getState();
-    // Per ADR 0032, mission ends only when everyone is off map. 
-    // Since VIP is still alive and on map, it should still be Playing.
-    expect(state.status).toBe("Playing");
-
-    // Now kill VIP to end mission
-    const vip = engine.getRawState().units.find((u: any) => u.id.startsWith("vip-"));
-    vip.hp = 0;
-    engine.update(100);
+    // Nobody is left to rescue the VIP, so the mission is over (voidlock-ncgne)
     expect(engine.getState().status).toBe("Lost");
   });
 });

@@ -27,7 +27,10 @@ import { isCellVisible, countDiscoveredCells } from "@src/shared/VisibilityUtils
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import { MOVEMENT } from "@src/engine/config/GameConstants";
-import { isMapFullyDiscovered } from "@src/engine/ai/behaviors/BehaviorUtils";
+import {
+  isMapFullyDiscovered,
+  canCollect,
+} from "@src/engine/ai/behaviors/BehaviorUtils";
 
 const PERSISTENT_COMMAND_TYPES = new Set([
   CommandType.PICKUP,
@@ -35,6 +38,13 @@ const PERSISTENT_COMMAND_TYPES = new Set([
   CommandType.EXPLORE,
   CommandType.OVERWATCH_POINT,
   CommandType.USE_ITEM,
+  CommandType.EXTRACT,
+]);
+
+// Orders that only make progress while the unit walks to their target
+const MOVEMENT_COMMAND_TYPES = new Set([
+  CommandType.MOVE_TO,
+  CommandType.PICKUP,
   CommandType.EXTRACT,
 ]);
 
@@ -165,6 +175,15 @@ export class UnitManager {
           targetPos: undefined,
           path: undefined,
         };
+        // The AI's own order goes with its path, so that it can issue it
+        // again: an order without movement is never completed (voidlock-96drc)
+        if (
+          unit.aiEnabled !== false &&
+          unit.activeCommand &&
+          MOVEMENT_COMMAND_TYPES.has(unit.activeCommand.type)
+        ) {
+          updatedUnit = { ...updatedUnit, activeCommand: undefined };
+        }
       }
 
       return updatedUnit;
@@ -269,6 +288,7 @@ export class UnitManager {
     if (unit.state === UnitState.Extracted || unit.hp <= 0) return unit;
 
     let currentUnit = this.statsManager.recalculateStats(unit);
+    currentUnit = this.dropStalePickup(currentUnit, state);
 
     // A. COMMAND QUEUE (Execute next pending command)
     currentUnit = this.unitStateManager.processCommandQueue(currentUnit, state, director);
@@ -313,6 +333,25 @@ export class UnitManager {
     });
 
     return currentUnit;
+  }
+
+  /**
+   * Ends a pickup whose target was collected, carried off or never existed,
+   * so that the next queued order can run (voidlock-vo6x4).
+   */
+  private dropStalePickup(unit: Unit, state: GameState): Unit {
+    const cmd = unit.activeCommand;
+    if (cmd?.type !== CommandType.PICKUP) return unit;
+    if (canCollect(unit, cmd.lootId, state)) return unit;
+
+    return {
+      ...unit,
+      activeCommand: undefined,
+      activePlan: undefined,
+      path: undefined,
+      targetPos: undefined,
+      state: UnitState.Idle,
+    };
   }
 
   private checkInvalidationTriggers(
@@ -494,6 +533,7 @@ export class UnitManager {
           MathUtils.toCellCoord(updatedUnit.pos),
           targetCell,
           true,
+          true,
         );
         if (path) {
           if (path.length > 0) {
@@ -590,9 +630,19 @@ export class UnitManager {
       }
     }
 
-    // 2. Clear MOVE_TO command on arrival
+    // 2. Clear MOVE_TO command on arrival. A movement that was dropped short
+    // of its destination also ends the orders that depend on getting there.
     if (updated.targetPos === undefined && originalUnit.targetPos !== undefined) {
-      if (updated.activeCommand?.type === CommandType.MOVE_TO) {
+      const goal =
+        originalUnit.path?.[originalUnit.path.length - 1] ??
+        originalUnit.targetPos;
+      const activeType = updated.activeCommand?.type;
+      if (
+        activeType === CommandType.MOVE_TO ||
+        (activeType &&
+          MOVEMENT_COMMAND_TYPES.has(activeType) &&
+          !MathUtils.sameCellPosition(updated.pos, goal))
+      ) {
         updated.activeCommand = undefined;
       }
     }

@@ -210,6 +210,12 @@ export class MissionManager {
     const targetCount = this.getTargetCount(result, missionType, nodeType, candidates.length);
     const recoverCount = this.getRecoverCount(targetCount, nodeType);
 
+    // A map too small for the preferred distance still gets one objective
+    if (candidates.length === 0 && recoverCount > 0) {
+      const cell = this.fallbackObjectiveCell(floors, extraction, validator);
+      if (cell) candidates.push(cell);
+    }
+
     for (let i = 0; i < Math.min(recoverCount, candidates.length); i++) {
       result.push({
         id: `${idPrefix}-${i}`,
@@ -315,9 +321,11 @@ export class MissionManager {
       );
     });
 
-    if (roomCandidates.length === 0) return;
-
-    const hiveLoc = roomCandidates[this.prng.nextInt(0, roomCandidates.length - 1)];
+    const hiveLoc =
+      roomCandidates.length > 0
+        ? roomCandidates[this.prng.nextInt(0, roomCandidates.length - 1)]
+        : this.fallbackObjectiveCell(floors, extraction, validator);
+    if (!hiveLoc) return;
     const hiveId = asEnemyId(nodeType === "Boss" ? "boss-hive" : "elite-hive");
     const hp = nodeType === "Boss" ? HIVE.BOSS_HP : HIVE.ELITE_HP;
     const difficulty = nodeType === "Boss" ? HIVE.BOSS_DIFFICULTY : HIVE.ELITE_DIFFICULTY;
@@ -346,6 +354,26 @@ export class MissionManager {
     });
   }
 
+  /**
+   * The floor cell farthest from extraction, preferring unoccupied ones, for
+   * maps where no cell passes the placement filters. A mission without its
+   * objective would be won at once (voidlock-ksgfo). Draws nothing from the
+   * PRNG, so maps that were already valid keep their layout.
+   */
+  private fallbackObjectiveCell(
+    floors: MapDefinition["cells"],
+    extraction: Vector2,
+    validator: PlacementValidator,
+  ): MapDefinition["cells"][number] | undefined {
+    const free = floors.filter((c) => !validator.isCellOccupied(c));
+    const pool = free.length > 0 ? free : floors;
+    return [...pool].sort(
+      (a, b) =>
+        MathUtils.getDistance(b, extraction) -
+        MathUtils.getDistance(a, extraction),
+    )[0];
+  }
+
   private setupDestroyHiveMission(ctx: SetupContext): void {
     const { state, map, validator, nodeType, enemyManager } = ctx;
 
@@ -368,9 +396,11 @@ export class MissionManager {
       );
     });
 
-    if (candidates.length === 0) return;
-
-    const hiveLoc = candidates[this.prng.nextInt(0, candidates.length - 1)];
+    const hiveLoc =
+      candidates.length > 0
+        ? candidates[this.prng.nextInt(0, candidates.length - 1)]
+        : this.fallbackObjectiveCell(floors, extraction, validator);
+    if (!hiveLoc) return;
     const hiveId = asEnemyId("enemy-hive");
 
     enemyManager.addEnemy(state, {
@@ -489,12 +519,18 @@ export class MissionManager {
       return;
     }
 
-    // Mission only ends when everyone is off the map (extracted or dead) - ADR 0032
+    // Mission only ends when everyone is off the map (extracted or dead)
+    // (voidlock-ocs91). A VIP nobody reached, with no soldier left and no order
+    // to follow, will never move again and does not count (voidlock-ncgne).
     const activeUnits = state.units.filter(
       (u) => u.state !== UnitState.Dead && u.state !== UnitState.Extracted,
     );
+    const onlyStrandedVips = activeUnits.every(
+      (u) =>
+        u.awaitingRescue && !u.activeCommand && u.commandQueue.length === 0,
+    );
 
-    if (activeUnits.length > 0) {
+    if (!onlyStrandedVips) {
       return;
     }
 

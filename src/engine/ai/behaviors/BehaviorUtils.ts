@@ -17,21 +17,65 @@ export function calculateTravelTimeMs(unit: Unit, distance: number): number {
 }
 
 /**
- * True when every non-Escort objective is either completed or being carried
- * by a living unit — i.e. nothing is left to do on the map and the squad can
- * head to extraction together.
+ * True when this unit can still pick up or collect the loot item or objective
+ * with this id. Kill and Escort objectives are never collected, and a unit
+ * carries one objective at a time.
+ */
+export function canCollect(
+  unit: Unit,
+  targetId: string,
+  state: GameState,
+): boolean {
+  const loot = state.loot?.find((l) => l.id === targetId);
+  if (loot) return !(loot.objectiveId && unit.carriedObjectiveId);
+
+  const objective = state.objectives?.find((o) => o.id === targetId);
+  if (!objective || objective.state !== "Pending") return false;
+  if (objective.kind !== "Recover") return false;
+  if (isCarried(objective.id, state)) return false;
+  return !(objective.carryRequired && unit.carriedObjectiveId);
+}
+
+function isCarried(objectiveId: string, state: GameState): boolean {
+  return state.units.some(
+    (u) => u.state !== UnitState.Dead && u.carriedObjectiveId === objectiveId,
+  );
+}
+
+/** A VIP that no soldier has reached yet. */
+export function isAwaitingRescue(unit: Unit): boolean {
+  return (
+    !!unit.awaitingRescue &&
+    unit.state !== UnitState.Dead &&
+    unit.state !== UnitState.Extracted
+  );
+}
+
+/**
+ * True when the squad has nothing left to do on the map and can head to
+ * extraction together: no VIP waits for rescue, and every other objective is
+ * completed, being carried, or out of reach because every soldier left already
+ * carries something.
  */
 export function allObjectivesReady(state: GameState): boolean {
+  if (state.units.some(isAwaitingRescue)) return false;
+
+  const soldiers = state.units.filter(
+    (u) =>
+      u.archetypeId !== "vip" &&
+      u.hp > 0 &&
+      u.state !== UnitState.Dead &&
+      u.state !== UnitState.Extracted,
+  );
+  const handsFull =
+    soldiers.length > 0 && soldiers.every((u) => u.carriedObjectiveId);
+
   return (state.objectives ?? [])
     .filter((o) => o.kind !== "Escort")
     .every((o) => {
       if (o.state === "Completed") return true;
-      if (o.kind === "Recover") {
-        return state.units.some(
-          (u) => u.state !== UnitState.Dead && u.carriedObjectiveId === o.id,
-        );
-      }
-      return false;
+      if (o.kind !== "Recover") return false;
+      return isCarried(o.id, state) || (!!o.carryRequired && handsFull);
     });
 }
 
@@ -149,6 +193,7 @@ export function findClosestUndiscoveredCell({
         toY: n.y,
         doors,
         allowClosedDoors: true,
+        canUnlock: true,
       });
       if (canMove) {
         visited.add(nKey);

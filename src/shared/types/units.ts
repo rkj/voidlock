@@ -94,6 +94,8 @@ export type Unit = Entity & EquipmentState & {
   activePlan?: AIPlan | null;
   positionHistory: Vector2[];
   aiEnabled?: boolean;
+  /** Set on a VIP until a soldier reaches it. */
+  awaitingRescue?: boolean;
   activeCommand?: Command;
   channeling?: ChannelingState;
   archetypeId: string;

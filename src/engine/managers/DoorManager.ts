@@ -61,24 +61,23 @@ export class DoorManager {
           door.state === "Closed" ||
           (door.state === "Locked" && soldierAdjacent)
         ) {
-          newDoor = {
-            ...door,
-            targetState: "Open",
-            openTimer: door.openDuration * 1000,
-          };
-          this.updateDoorBoundary(newDoor);
-          this.doors.set(id, newDoor);
+          this.startTransition(id, door, "Open");
         }
       } else if (door.state === "Open") {
-          newDoor = {
-            ...door,
-            targetState: "Closed",
-            openTimer: door.openDuration * 1000,
-          };
-          this.updateDoorBoundary(newDoor);
-          this.doors.set(id, newDoor);
-        }
+        this.startTransition(id, door, "Closed");
+      }
     }
+  }
+
+  private startTransition(id: string, door: Door, target: "Open" | "Closed") {
+    // A door without an open duration changes at once: a zero timer would
+    // never count down (voidlock-e9ucu).
+    const newDoor: Door =
+      door.openDuration > 0
+        ? { ...door, targetState: target, openTimer: door.openDuration * 1000 }
+        : { ...door, state: target, targetState: undefined, openTimer: undefined };
+    this.updateDoorBoundary(newDoor);
+    this.doors.set(id, newDoor);
   }
 
   public updateDoorBoundary(door: Door) {

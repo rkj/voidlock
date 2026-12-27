@@ -109,6 +109,7 @@ export interface CanMoveParams {
   toY: number;
   doors?: Map<string, Door>;
   allowClosedDoors?: boolean;
+  canUnlock?: boolean;
 }
 
 export interface Grid {

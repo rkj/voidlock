@@ -32,7 +32,12 @@ export class VipBehavior implements Behavior<BehaviorContext> {
 
     if (!currentUnit.aiEnabled) {
       const rescueSoldier = state.units.find((u) => {
-        if (u.id === currentUnit.id || u.archetypeId === "vip" || u.hp <= 0)
+        if (
+          u.id === currentUnit.id ||
+          u.archetypeId === "vip" ||
+          u.hp <= 0 ||
+          u.state === UnitState.Extracted
+        )
           return false;
         const dist = MathUtils.getDistance(currentUnit.pos, u.pos);
         if (dist <= 1.5) return true;
@@ -40,7 +45,11 @@ export class VipBehavior implements Behavior<BehaviorContext> {
         return this.los.hasLineOfSight(u.pos, currentUnit.pos);
       });
       if (rescueSoldier) {
-        currentUnit = { ...currentUnit, aiEnabled: true };
+        currentUnit = {
+          ...currentUnit,
+          aiEnabled: true,
+          awaitingRescue: false,
+        };
       }
     }
 

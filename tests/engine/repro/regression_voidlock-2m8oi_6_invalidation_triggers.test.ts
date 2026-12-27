@@ -189,7 +189,8 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
       pos: { x: 5, y: 10 },
       state: "Open",
       type: "Normal",
-      segment: [{ x: 4, y: 10 }, { x: 5, y: 10 }]
+      segment: [{ x: 4, y: 10 }, { x: 5, y: 10 }],
+      openDuration: 1,
     };
     
     const mapWithDoor = { 
@@ -210,6 +211,8 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
     }
     expect(unit.activePlan?.priority).toBe(4);
 
+    const oldPlan = unit.activePlan;
+
     // 3. Teleport unit near the door and set state to Moving through it
     const internalState = engine.getRawState();
     internalState.units[0].pos = { x: 4.9, y: 10.5 };
@@ -225,10 +228,10 @@ describe("AI Invalidation Triggers (ADR 0056)", () => {
     engine.update(16);
     
     const updatedUnit = engine.getState().units[0];
-    // Invalidation resets to Idle. 
-    // ExplorationBehavior won't find a path through Locked door, so it stays Idle.
-    expect(updatedUnit.state).toBe(UnitState.Idle);
-    expect(updatedUnit.activePlan).toBeUndefined();
+    // The unit stops at the door and drops the plan. A soldier beside a locked
+    // door unlocks it, so a new plan may already exist (voidlock-e9ucu).
+    expect(updatedUnit.pos.x).toBeCloseTo(4.9);
+    expect(updatedUnit.activePlan).not.toEqual(oldPlan);
   });
 
   it("should invalidate plan when a new area is revealed", () => {

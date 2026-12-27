@@ -40,7 +40,7 @@ describe("Weapon System", () => {
     const doors = new Map();
     pathfinder = new Pathfinder(gameGrid.getGraph(), doors);
     los = new LineOfSight(gameGrid.getGraph(), doors);
-    const movementManager = new MovementManager(gameGrid);
+    const movementManager = new MovementManager(gameGrid, pathfinder);
     unitManager = new UnitManager({
       gameGrid,
       pathfinder,

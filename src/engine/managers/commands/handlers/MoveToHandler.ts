@@ -40,6 +40,7 @@ export class MoveToHandler implements IUnitCommandHandler {
         MathUtils.toCellCoord(currentUnit.pos),
         MathUtils.toCellCoord(moveCmd.target),
         true,
+        true,
       );
       if (path && path.length > 0) {
         currentUnit.path = path;

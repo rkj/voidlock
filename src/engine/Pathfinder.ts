@@ -17,16 +17,20 @@ export class Pathfinder {
    * 3. Doors:
    *    - If allowClosedDoors is false: Only Open or Destroyed doors are traversable.
    *    - If allowClosedDoors is true: Any non-Locked door is traversable (used for intent-based pathing).
+   *    - If canUnlock is also true: Locked doors are traversable too (soldiers
+   *      unlock a door by standing next to it, see DoorManager).
    *
    * @param start Starting coordinates
    * @param end Target coordinates
    * @param allowClosedDoors Whether to consider closed (but unlocked) doors as walkable
+   * @param canUnlock Whether the mover opens locked doors it stands next to
    * @returns Array of coordinates representing the path (excluding start), or null if no path exists.
    */
   findPath(
     start: Vector2,
     end: Vector2,
     allowClosedDoors: boolean = false,
+    canUnlock: boolean = false,
   ): Vector2[] | null {
     if (!this.isInBounds(end.x, end.y)) {
       return null;
@@ -73,7 +77,7 @@ export class Pathfinder {
         );
         if (!boundary) continue;
 
-        if (!this.canTraverseBoundary(boundary, allowClosedDoors)) continue;
+        if (!this.canTraverseBoundary(boundary, allowClosedDoors, canUnlock)) continue;
 
         visited.add(neighborKey);
         parent.set(neighborKey, current);
@@ -91,13 +95,14 @@ export class Pathfinder {
   private canTraverseBoundary(
     boundary: { type: BoundaryType; doorId?: string },
     allowClosedDoors: boolean,
+    canUnlock: boolean,
   ): boolean {
     if (!boundary.doorId) {
       return boundary.type === BoundaryType.Open;
     }
     const door = this.doors.get(boundary.doorId);
     if (!door) return boundary.type === BoundaryType.Open;
-    if (allowClosedDoors) return door.state !== "Locked";
+    if (allowClosedDoors) return canUnlock || door.state !== "Locked";
     return door.state === "Open" || door.state === "Destroyed";
   }
 

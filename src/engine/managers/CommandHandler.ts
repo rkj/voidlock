@@ -54,16 +54,14 @@ export class CommandHandler {
   public applyCommand(state: GameState, cmd: Command) {
     if (state.status !== "Playing" && state.status !== "Deployment") return;
 
-    if (state.status === "Deployment") {
-      if (
-        cmd.type === CommandType.DEPLOY_UNIT ||
-        cmd.type === CommandType.UNDEPLOY_UNIT ||
-        cmd.type === CommandType.START_MISSION
-      ) {
-        this.registry.handle(state, cmd);
-      }
-      return;
-    }
+    // Deployment commands belong to the deployment phase and nothing else does.
+    // A late DEPLOY_UNIT would move a unit away from the path it is walking
+    // (voidlock-rjahz).
+    const isDeploymentCommand =
+      cmd.type === CommandType.DEPLOY_UNIT ||
+      cmd.type === CommandType.UNDEPLOY_UNIT ||
+      cmd.type === CommandType.START_MISSION;
+    if (isDeploymentCommand !== (state.status === "Deployment")) return;
 
     this.registry.handle(state, cmd);
   }
