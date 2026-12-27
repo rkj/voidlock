@@ -12,12 +12,12 @@ import {
 import type { BehaviorContext, AIContext } from "@src/engine/interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
-import { isCellVisible, isCellDiscovered, DISCOVERED_BIT } from "@src/shared/VisibilityUtils";
+import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import type { LineOfSight } from "@src/engine/LineOfSight";
 import type { GameGrid } from "@src/engine/GameGrid";
 import { Logger } from "@src/shared/Logger";
-import { calculateTravelTimeMs } from "./BehaviorUtils";
+import { calculateTravelTimeMs, walkableFrom } from "./BehaviorUtils";
 import { AI } from "@src/engine/config/GameConstants";
 
 interface ThreatEntry {
@@ -82,24 +82,31 @@ function refreshPlanCommitment(unit: Unit, dist: number, state: GameState): void
   }
 }
 
-function collectSafeCells(_unit: Unit, state: GameState, threats: ThreatEntry[]): Vector2[] {
-  const safeCells: Vector2[] = [];
-  const width = state.map.width;
-  const isThreatened = (cx: number, cy: number) =>
-    threats.some((t) => MathUtils.sameCellPosition(t.enemy.pos, { x: cx, y: cy }));
+const occupiedBy = (threats: ThreatEntry[]) => (cell: Vector2) =>
+  threats.some((t) => MathUtils.sameCellPosition(t.enemy.pos, cell));
 
-  for (let i = 0; i < state.gridState.length; i++) {
-    if (!(state.gridState[i] & DISCOVERED_BIT)) continue;
-    const cx = i % width;
-    const cy = Math.floor(i / width);
-    if (!isThreatened(cx, cy)) safeCells.push({ x: cx, y: cy });
-  }
-  return safeCells;
+const nearestThreatDistance = (pos: Vector2, threats: ThreatEntry[]) =>
+  Math.min(...threats.map((t) => MathUtils.getDistance(pos, t.enemy.pos)));
+
+/**
+ * Seen floor the unit can walk to without crossing a threat, farther from the
+ * nearest threat than where it stands (voidlock-k53o9).
+ */
+function collectSafeCells({ unit, state, doors, threats, gameGrid }: SafetyActionParams): Vector2[] {
+  const here = nearestThreatDistance(unit.pos, threats);
+  const blocked = occupiedBy(threats);
+  return walkableFrom(gameGrid, MathUtils.toCellCoord(unit.pos), { doors, blocked })
+    .slice(1)
+    .filter(
+      (cell) =>
+        isCellDiscovered(state, cell.x, cell.y) &&
+        nearestThreatDistance({ x: cell.x + 0.5, y: cell.y + 0.5 }, threats) > here,
+    );
 }
 
 function handleRetreat(params: SafetyActionParams): BehaviorResult | null {
-  const { unit, state, context, director, threats } = params;
-  const safeCells = collectSafeCells(unit, state, threats);
+  const { unit, state, context, director } = params;
+  const safeCells = collectSafeCells(params);
   if (safeCells.length === 0) return null;
 
   const filteredSafe = safeCells.filter(
@@ -133,6 +140,7 @@ function handleRetreat(params: SafetyActionParams): BehaviorResult | null {
 interface CollectAvoidWaypointsParams {
   unit: Unit;
   state: GameState;
+  doors: Map<string, Door>;
   threats: ThreatEntry[];
   primaryThreat: { pos: Vector2 };
   gameGrid: GameGrid;
@@ -143,13 +151,13 @@ interface CollectAvoidWaypointsParams {
 function collectAvoidWaypoints({
   unit,
   state,
+  doors,
   threats,
   primaryThreat,
   gameGrid,
   los,
   N,
 }: CollectAvoidWaypointsParams): { x: number; y: number; distToUnit: number; hasLOS: boolean }[] {
-  const width = state.map.width;
   const waypoints: { x: number; y: number; distToUnit: number; hasLOS: boolean }[] = [];
 
   const addWaypoint = (cx: number, cy: number) => {
@@ -160,9 +168,8 @@ function collectAvoidWaypoints({
     waypoints.push({ x: cx, y: cy, distToUnit: MathUtils.getDistance(unit.pos, cellPos), hasLOS: los.hasLineOfSight(cellPos, primaryThreat.pos) });
   };
 
-  for (let i = 0; i < state.gridState.length; i++) {
-    if (!(state.gridState[i] & DISCOVERED_BIT)) continue;
-    addWaypoint(i % width, Math.floor(i / width));
+  for (const cell of walkableFrom(gameGrid, MathUtils.toCellCoord(unit.pos), { doors })) {
+    if (isCellDiscovered(state, cell.x, cell.y)) addWaypoint(cell.x, cell.y);
   }
   return waypoints;
 }
@@ -245,7 +252,7 @@ function handleKite(params: SafetyActionParams): BehaviorResult | null {
   const primaryThreat = threats[0].enemy;
   const N = 5;
 
-  const candidateWaypoints = collectAvoidWaypoints({ unit, state, threats, primaryThreat, gameGrid, los, N });
+  const candidateWaypoints = collectAvoidWaypoints({ unit, state, doors, threats, primaryThreat, gameGrid, los, N });
 
   if (candidateWaypoints.length > 0) {
     const filtered = candidateWaypoints.filter(
@@ -364,6 +371,16 @@ export class SafetyBehavior implements Behavior<AIContext> {
       gameGrid: this.gameGrid,
       los: this.los,
     };
+
+    // Orders come first: a soldier who is extracting or held by the player is
+    // left alone, except that AVOID still moves one with nothing to do
+    // (docs/spec/ai.md, voidlock-k53o9)
+    const command = currentUnit.activeCommand;
+    const isExtracting =
+      command?.type === CommandType.EXTRACT || command?.label === "Extracting";
+    if (isExtracting || (currentUnit.aiEnabled === false && !(isAvoidMode && !command))) {
+      return { unit: currentUnit, handled: false };
+    }
 
     if (isLowHP && threats.length > 0) {
       const result = handleRetreat(actionParams);
