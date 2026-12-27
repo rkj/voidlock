@@ -29,6 +29,10 @@ Each behavior specifies its required context (e.g., `Behavior<BehaviorContext & 
 
 - `EnemyAI.ts`: Implements logic for standard enemy archetypes (roaming, chasing, attacking).
 - `RangedKiteAI.ts`: Specialized AI for ranged enemies (like Spitters) that try to maintain distance from targets.
+- `LurkerAI.ts`, `ambushCells.ts`: Ambush enemy and its choice of waiting cell.
+- `MarksmanAI.ts`: Ranged enemy that aims in the open before each shot and relocates.
+- `BroodTenderAI.ts`: Enemy support that heals wounded aliens.
+- `walkDistances.ts`: Walking distance to reachable cells, shared by the newer enemies.
 - `VipAI.ts`: Core decision logic for VIP units, delegated to by `VipBehavior`. Now prioritizes absolute distance to extraction/safety when fleeing.
 
 ## Functionality
