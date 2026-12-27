@@ -37,6 +37,14 @@ export class RosterManager {
   }
 
   /**
+   * The roster cap counts living soldiers only: the dead take no place.
+   */
+  public static hasSpace(state: CampaignState): boolean {
+    const living = state.roster.filter((s) => s.status !== "Dead").length;
+    return living < CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE;
+  }
+
+  /**
    * Adds a soldier to the roster, enforcing the roster size cap.
    * Shared by paid recruitment and event rewards.
    */
@@ -46,7 +54,7 @@ export class RosterManager {
     prng: PRNG,
     name?: string,
   ): CampaignSoldier {
-    if (state.roster.length >= CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE) {
+    if (!RosterManager.hasSpace(state)) {
       throw new Error(
         `Roster is full (max ${CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE} soldiers).`,
       );
@@ -82,11 +90,16 @@ export class RosterManager {
   }
 
   /**
-   * Revives a dead soldier.
+   * Revives a dead soldier. Only the Clone death rule allows it, and only
+   * while there is room for another living soldier.
    */
   public static reviveSoldier(state: CampaignState, soldierId: string): boolean {
     const COST = CAMPAIGN_DEFAULTS.REVIVE_COST;
-    if (state.scrap < COST) {
+    if (
+      state.scrap < COST ||
+      state.rules.deathRule !== "Clone" ||
+      !RosterManager.hasSpace(state)
+    ) {
       return false;
     }
 

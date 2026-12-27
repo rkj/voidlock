@@ -1,5 +1,4 @@
 import type { CampaignSoldier, CampaignState, CampaignNode, CampaignOverrides, MissionReport } from "@src/shared/campaign_types";
-import { CampaignStateSchema } from "@src/shared/campaign_types";
 import type { GameRules } from "@src/shared/campaign_types";
 import { Logger } from "@src/shared/Logger";
 import { PRNG } from "@src/shared/PRNG";
@@ -7,16 +6,23 @@ import { MapGeneratorType } from "@src/shared/types";
 import type { StorageProvider } from "@src/engine/persistence/StorageProvider";
 import { SectorMapGenerator } from "@src/engine/generators/SectorMapGenerator";
 import { RosterManager } from "./RosterManager";
-import { MissionReconciler } from "./MissionReconciler";
+import { MissionReconciler, type MissionOutcome } from "./MissionReconciler";
+import { readCampaign, type CampaignLoadResult } from "./CampaignLoader";
+import { canStillFieldSoldier } from "./Bankruptcy";
+import { rulesForDifficulty } from "./DifficultyPresets";
 import { EventManager } from "./EventManager";
 import { MetaManager } from "./MetaManager";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 
 const STORAGE_KEY: string = CAMPAIGN_DEFAULTS.STORAGE_KEY;
+const LEGACY_STORAGE_KEY = "voidlock_campaign_state";
 
 export class CampaignManager {
   private metaManager: MetaManager;
   private state: CampaignState | null = null;
+  private loadResult: CampaignLoadResult = { status: "empty" };
+  /** The campaign was read from the legacy key and has not been saved since. */
+  private legacyPending = false;
   private storage: StorageProvider;
   private listeners: Set<() => void> = new Set();
 
@@ -32,158 +38,54 @@ export class CampaignManager {
     return this.state;
   }
 
-  private validateAndLoadState(data: unknown): boolean {
-    if (!data) return false;
-
-    // Deep clone to avoid mutating the cached object in memory
-    const cloned = structuredClone(data);
-
-    if (cloned && typeof cloned === "object") {
-      if (!Reflect.get(cloned, "version")) {
-        Reflect.set(cloned, "version", "1.0.0");
-      }
-      if (Reflect.get(cloned, "seed") === undefined) {
-        Reflect.set(cloned, "seed", 0);
-      }
-      const rules = Reflect.get(cloned, "rules");
-      if (!rules || typeof rules !== "object") {
-        Reflect.set(cloned, "rules", {
-          mode: "Custom",
-          difficulty: "Clone",
-          deathRule: "Clone",
-          allowTacticalPause: true,
-          mapGeneratorType: "DenseShip",
-          difficultyScaling: 1.0,
-          resourceScarcity: 1.0,
-          startingScrap: 500,
-          mapGrowthRate: 0.5,
-          baseEnemyCount: 3,
-          enemyGrowthPerMission: 1.0,
-          economyMode: "Open",
-          skipPrologue: false,
-        });
-      } else {
-        // Handle partial rules
-        if (!Reflect.get(rules, "mode")) Reflect.set(rules, "mode", "Custom");
-        if (!Reflect.get(rules, "difficulty")) Reflect.set(rules, "difficulty", "Clone");
-        if (!Reflect.get(rules, "deathRule")) Reflect.set(rules, "deathRule", "Clone");
-        if (Reflect.get(rules, "allowTacticalPause") === undefined) Reflect.set(rules, "allowTacticalPause", true);
-        if (!Reflect.get(rules, "mapGeneratorType")) Reflect.set(rules, "mapGeneratorType", "DenseShip");
-        if (Reflect.get(rules, "difficultyScaling") === undefined) Reflect.set(rules, "difficultyScaling", 1.0);
-        if (Reflect.get(rules, "resourceScarcity") === undefined) Reflect.set(rules, "resourceScarcity", 1.0);
-        if (Reflect.get(rules, "startingScrap") === undefined) Reflect.set(rules, "startingScrap", 500);
-        if (Reflect.get(rules, "mapGrowthRate") === undefined) Reflect.set(rules, "mapGrowthRate", 0.5);
-        if (Reflect.get(rules, "baseEnemyCount") === undefined) Reflect.set(rules, "baseEnemyCount", 3);
-        if (Reflect.get(rules, "enemyGrowthPerMission") === undefined) Reflect.set(rules, "enemyGrowthPerMission", 1.0);
-        if (!Reflect.get(rules, "economyMode")) Reflect.set(rules, "economyMode", "Open");
-        if (Reflect.get(rules, "skipPrologue") === undefined) Reflect.set(rules, "skipPrologue", false);
-      }
-      if (!Reflect.get(cloned, "nodes")) {
-        Reflect.set(cloned, "nodes", []);
-      }
-      if (!Reflect.get(cloned, "roster")) {
-        Reflect.set(cloned, "roster", []);
-      }
-    }
-
-    const result = CampaignStateSchema.safeParse(cloned);
-    if (!result.success) {
-      Logger.warn(
-        "CampaignManager: Validation failed for campaign state:",
-        result.error.message
-      );
-      return false;
-    }
-
-    this.state = result.data;
-    if (this.state.saveVersion < 1) {
-      this.state.saveVersion = 1;
-    }
-    return true;
-  }
-
+  /**
+   * Loads the stored campaign. Returns false if there is none or it was
+   * refused; {@link getLoadResult} says which. Never writes to storage.
+   */
   public load(): boolean {
-    const oldKey = "voidlock_campaign_state";
-    if (STORAGE_KEY !== oldKey) {
-      const oldData = this.storage.load(oldKey);
-      if (oldData && !this.storage.load(STORAGE_KEY)) {
-        this.storage.save(STORAGE_KEY, oldData);
-        this.storage.remove(oldKey);
-      }
-    }
-
-    const data = this.storage.load(STORAGE_KEY);
-    if (data) {
-      if (!this.validateAndLoadState(data)) {
-        return false;
-      }
-      if (this.migrateNodePositions()) {
-        this.storage.save(STORAGE_KEY, this.state);
-      }
-      return true;
-    }
-    return false;
+    return this.applyStored(this.storage.load<unknown>(STORAGE_KEY));
   }
 
   /**
    * Loads the campaign state from storage and performs a cloud sync check if supported.
    */
   public async loadWithSync(): Promise<boolean> {
-    const oldKey = "voidlock_campaign_state";
-    if (STORAGE_KEY !== oldKey) {
-      const oldData = this.storage.load(oldKey);
-      if (oldData && !this.storage.load(STORAGE_KEY)) {
-        this.storage.save(STORAGE_KEY, oldData);
-        this.storage.remove(oldKey);
-      }
-    }
+    if (!this.storage.loadWithSync) return this.load();
 
-    if (this.storage.loadWithSync) {
-      const data = await this.storage.loadWithSync<CampaignState>(STORAGE_KEY);
-      if (data) {
-        if (!this.validateAndLoadState(data)) {
-          return false;
-        }
-        if (this.migrateNodePositions()) {
-          this.storage.save(STORAGE_KEY, this.state);
-        }
-        return true;
-      }
-    } else {
-      return this.load();
-    }
-    return false;
+    return this.applyStored(
+      await this.storage.loadWithSync<unknown>(STORAGE_KEY),
+    );
   }
 
   /**
-   * Recompute node positions to ensure left-to-right layout (rank→x, lane→y).
-   * Fixes saves created before the position swap fix.
-   * Returns true if positions were changed.
+   * What the last load did, for telling the player why a save was refused.
    */
-  private migrateNodePositions(): boolean {
-    if (!this.state) return false;
-    const nodes = this.state.nodes;
-    if (nodes.length === 0) return false;
+  public getLoadResult(): CampaignLoadResult {
+    return this.loadResult;
+  }
 
-    const maxRank = Math.max(...nodes.map((n) => n.rank));
-    const width = 800;
-    const height = 600;
-    const layers = maxRank + 1;
-
-    // Check if migration is needed: rank 0 node should have smallest x
-    const rank0 = nodes.find((n) => n.rank === 0);
-    const expectedX = width / (layers + 1);
-    if (rank0 && Math.abs(rank0.position.x - expectedX) < 1) return false;
-
-    for (const node of nodes) {
-      const nodesAtRank = nodes.filter((n) => n.rank === node.rank);
-      const laneIndex = nodesAtRank.indexOf(node);
-      const laneCount = nodesAtRank.length;
-      node.position = {
-        x: (width / (layers + 1)) * (node.rank + 1),
-        y: (height / (laneCount + 1)) * (laneIndex + 1),
-      };
+  /** Applies the stored save, or the legacy one if there is no other. */
+  private applyStored(stored: unknown): boolean {
+    const data = stored ?? this.storage.load<unknown>(LEGACY_STORAGE_KEY);
+    this.legacyPending = !stored && !!data;
+    if (!data) {
+      this.loadResult = { status: "empty" };
+      return false;
     }
+
+    const read = readCampaign(data);
+    if (!("state" in read)) {
+      Logger.warn(
+        `CampaignManager: Refused campaign save (${read.reason}):`,
+        read.detail,
+      );
+      this.state = null;
+      this.loadResult = { status: "refused", ...read };
+      return false;
+    }
+
+    this.state = read.state;
+    this.loadResult = { status: "loaded", migrated: read.migrated };
     return true;
   }
 
@@ -194,6 +96,11 @@ export class CampaignManager {
     if (this.state) {
       this.state.lastModifiedAt = Date.now();
       this.storage.save(STORAGE_KEY, this.state);
+      // A legacy save goes only once the new one is in place.
+      if (this.legacyPending && this.storage.load(STORAGE_KEY)) {
+        this.storage.remove(LEGACY_STORAGE_KEY);
+        this.legacyPending = false;
+      }
       this.notifyListeners();
     }
   }
@@ -230,16 +137,12 @@ export class CampaignManager {
   }
 
   /**
-   * Reset the singleton instance (useful for tests).
-   */
-  
-
-  /**
    * Resets the campaign state, effectively deleting the current campaign.
    */
   public reset(): void {
     this.state = null;
     this.storage.save(STORAGE_KEY, null);
+    this.storage.remove(LEGACY_STORAGE_KEY);
   }
 
   /**
@@ -248,6 +151,7 @@ export class CampaignManager {
   public deleteSave(): void {
     this.state = null;
     this.storage.remove(STORAGE_KEY);
+    this.storage.remove(LEGACY_STORAGE_KEY);
   }
 
   /**
@@ -343,73 +247,7 @@ export class CampaignManager {
   }
 
   public getRulesForDifficulty(difficulty: string): GameRules {
-    const d = difficulty.toLowerCase();
-    if (d === "simulation") {
-        return {
-          mode: "Preset",
-          deathRule: "Simulation",
-          allowTacticalPause: true,
-          difficultyScaling: 0.8,
-          resourceScarcity: 0.8,
-          startingScrap: 1000,
-          mapGeneratorType: MapGeneratorType.DenseShip,
-          mapGrowthRate: 0.5,
-          baseEnemyCount: 2,
-          enemyGrowthPerMission: 0.5,
-          economyMode: "Open",
-          skipPrologue: false,
-          difficulty: "Simulation"
-        };
-    } if (d === "iron") {
-        return {
-          mode: "Preset",
-          deathRule: "Iron",
-          allowTacticalPause: true,
-          difficultyScaling: 1.2,
-          resourceScarcity: 1.2,
-          startingScrap: 400,
-          mapGeneratorType: MapGeneratorType.DenseShip,
-          mapGrowthRate: 0.5,
-          baseEnemyCount: 4,
-          enemyGrowthPerMission: 1.5,
-          economyMode: "Limited",
-          skipPrologue: false,
-          difficulty: "Ironman"
-        };
-    } if (d === "ironman" || d === "hard") {
-        return {
-          mode: "Preset",
-          deathRule: "Iron",
-          allowTacticalPause: false,
-          difficultyScaling: 1.5,
-          resourceScarcity: 1.5,
-          startingScrap: 200,
-          mapGeneratorType: MapGeneratorType.DenseShip,
-          mapGrowthRate: 0.5,
-          baseEnemyCount: 5,
-          enemyGrowthPerMission: 2.0,
-          economyMode: "Limited",
-          skipPrologue: false,
-          difficulty: "Ironman"
-        };
-    }
-
-    // Default / Standard
-    return {
-      mode: "Preset",
-      deathRule: "Clone",
-      allowTacticalPause: true,
-      difficultyScaling: 1.0,
-      resourceScarcity: 1.0,
-      startingScrap: 600,
-      mapGeneratorType: MapGeneratorType.DenseShip,
-      mapGrowthRate: 0.5,
-      baseEnemyCount: 3,
-      enemyGrowthPerMission: 1.0,
-      economyMode: "Open",
-      skipPrologue: false,
-      difficulty: "Standard"
-    };
+    return rulesForDifficulty(difficulty);
   }
 
   public getAvailableNodes(): CampaignNode[] {
@@ -417,31 +255,39 @@ export class CampaignManager {
     return this.state.nodes.filter(n => n.status === "Accessible");
   }
 
-  public selectNode(nodeId: string): void {
-    if (!this.state) return;
-    const node = this.state.nodes.find(n => n.id === nodeId);
-    if (node?.status !== "Accessible") return;
+  /**
+   * May the player select or launch this node? Only while the campaign runs,
+   * and only a node that is accessible (not spent, passed by or still hidden).
+   */
+  public canEnterNode(nodeId: string): boolean {
+    return (
+      this.state?.status === "Active" &&
+      this.state.nodes.some(
+        (n) => n.id === nodeId && n.status === "Accessible",
+      )
+    );
+  }
+
+  /** Makes `nodeId` the current node. Returns false if it was refused. */
+  public selectNode(nodeId: string): boolean {
+    if (!this.state || !this.canEnterNode(nodeId)) return false;
 
     this.state.currentNodeId = nodeId;
     this.save();
+    return true;
   }
 
-  public processMissionResult(report: MissionReport): void {
-    this.reconcileMission(report);
+  public processMissionResult(report: MissionReport): MissionOutcome {
+    return this.reconcileMission(report);
   }
 
-  public reconcileMission(report: MissionReport): void {
-    if (!this.state) return;
+  public reconcileMission(report: MissionReport): MissionOutcome {
+    if (!this.state) return "Ignored";
 
-    // Use report nodeId if currentNodeId is missing (Fixes voidlock-fxlcc)
-    if (!this.state.currentNodeId && report.nodeId) {
-      this.state.currentNodeId = report.nodeId;
-    }
+    const outcome = MissionReconciler.reconcile(this.state, report);
+    // Nothing was earned or spent, so there is nothing to record or save.
+    if (outcome === "Ignored" || outcome === "Retry") return outcome;
 
-    if (!this.state.currentNodeId) return;
-
-    MissionReconciler.reconcile(this.state, report);
-    
     // Record globally
     const won = report.result === "Won";
     const casualties = report.soldierResults 
@@ -457,6 +303,7 @@ export class CampaignManager {
     });
 
     this.save();
+    return outcome;
   }
 
   public canAffordRecruit(): boolean {
@@ -471,8 +318,13 @@ export class CampaignManager {
     return this.state !== null && this.state.scrap >= CAMPAIGN_DEFAULTS.HEAL_COST;
   }
 
+  /** Is there room for another living soldier? The dead take no place. */
+  public hasRosterSpace(): boolean {
+    return this.state !== null && RosterManager.hasSpace(this.state);
+  }
+
   public recruitSoldier(archetypeId: string, cost: number = CAMPAIGN_DEFAULTS.RECRUIT_COST): string | null {
-    if (!this.state || this.state.scrap < cost) return null;
+    if (this.state?.status !== "Active" || this.state.scrap < cost) return null;
 
     const prng = new PRNG(this.state.seed + this.state.roster.length);
     const soldierId = RosterManager.recruitSoldier(this.state, archetypeId, prng);
@@ -481,7 +333,7 @@ export class CampaignManager {
   }
 
   public reviveSoldier(soldierId: string): boolean {
-    if (!this.state) return false;
+    if (this.state?.status !== "Active") return false;
     const success = RosterManager.reviveSoldier(this.state, soldierId);
     if (success) this.save();
     return success;
@@ -505,10 +357,24 @@ export class CampaignManager {
   }
 
   public healSoldier(soldierId: string, cost: number = CAMPAIGN_DEFAULTS.HEAL_COST): boolean {
-    if (!this.state || this.state.scrap < cost) return false;
+    if (this.state?.status !== "Active" || this.state.scrap < cost) return false;
     const success = RosterManager.healSoldier(this.state, soldierId, cost);
     if (success) this.save();
     return success;
+  }
+
+  /**
+   * Can the player pay this for gear or supplies? Not if the money is what
+   * stands between an unfit squad and the next soldier in the field.
+   */
+  public canSpend(amount: number): boolean {
+    if (!this.state || !(amount >= 0) || this.state.scrap < amount) {
+      return false;
+    }
+    return canStillFieldSoldier({
+      ...this.state,
+      scrap: this.state.scrap - amount,
+    });
   }
 
   public spendScrap(amount: number): void {
@@ -517,6 +383,9 @@ export class CampaignManager {
       throw new Error(`Invalid scrap amount: ${amount}`);
     }
     if (this.state.scrap < amount) throw new Error("Insufficient scrap");
+    if (!this.canSpend(amount)) {
+      throw new Error("These Credits are needed to field a soldier");
+    }
     this.state.scrap -= amount;
     this.save();
   }
@@ -530,17 +399,29 @@ export class CampaignManager {
     this.save();
   }
 
-  public applyEventChoice(nodeId: string, choice: import("@src/shared/campaign_types").EventChoice, prng: import("@src/shared/PRNG").PRNG): { text: string; ambush: boolean } {
-    if (!this.state) return { text: "", ambush: false };
+  public applyEventChoice(nodeId: string, choice: import("@src/shared/campaign_types").EventChoice, prng: import("@src/shared/PRNG").PRNG): { text: string; ambush: boolean; applied: boolean } {
+    if (!this.state || !this.canEnterNode(nodeId)) {
+      return { text: "", ambush: false, applied: false };
+    }
     const em = new EventManager();
     const result = em.applyEventChoice({ state: this.state, nodeId, choice, prng });
+    this.endIfBankrupt(this.state);
     this.save();
-    return result;
+    return { ...result, applied: true };
   }
 
-  public advanceCampaignWithoutMission(nodeId: string, scrapGained: number, intelGained: number): void {
-    if (!this.state) return;
+  /** Spends a shop or event node. Returns false if it was refused. */
+  public advanceCampaignWithoutMission(nodeId: string, scrapGained: number, intelGained: number): boolean {
+    if (!this.state || !this.canEnterNode(nodeId)) return false;
     MissionReconciler.advanceCampaignWithoutMission(this.state, nodeId, scrapGained, intelGained);
+    this.endIfBankrupt(this.state);
     this.save();
+    return true;
+  }
+
+  private endIfBankrupt(state: CampaignState): void {
+    if (MissionReconciler.checkBankruptcy(state)) {
+      state.status = "Defeat";
+    }
   }
 }

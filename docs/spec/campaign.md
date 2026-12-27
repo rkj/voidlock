@@ -27,6 +27,14 @@ When starting a new campaign, the player configures the following:
   - **Clone Protocol (Normal):** Mission Failure wipes the squad. Bodies can be cloned (Revived) for Scrap.
   - **Standard (Hard):** Mission Failure wipes the squad. Death is permanent.
   - **Ironman (Extreme):** Mission Failure deletes the save file.
+- **Starting Values** (before custom overrides):
+
+| Difficulty | Credits | Enemies at depth _d_ | Tactical Pause |
+| --- | --- | --- | --- |
+| Simulation | 1000 | 2 + 0.5 × _d_ | Allowed |
+| Clone Protocol | 600 | 3 + 1 × _d_ | Allowed |
+| Standard | 400 | 4 + 1.5 × _d_ | Allowed |
+| Ironman | 200 | 5 + 2 × _d_ | Disabled |
 - **Campaign Duration:**
   - **Short:** 7 Ranks (Approx. 6-8 missions). Ideal for a quick session.
   - **Long:** 13 Ranks (Approx. 12-15 missions). The standard roguelite experience.
@@ -110,6 +118,23 @@ The campaign follows these fixed progression rules based on **Rank** (the column
 - **Mandatory Slots:** Soldiers must always have a primary weapon.
 - **Global Inventory:** Consumables (Grenades, Medkits) are purchased into a stockpile. Max 2 per type per mission.
 
+### 3.6 Losing a Mission
+
+- **Simulation:** The node stays open with the same map seed. Squad, inventory and resources are as they were before the mission. The attempt earns nothing and leaves no entry in the campaign history.
+- **Clone Protocol and Standard:** The node is spent and the campaign advances. Every deployed soldier dies. Only Clone Protocol can revive them.
+- **Ironman:** The campaign ends.
+- **Boss node:** The campaign ends on every difficulty except Simulation.
+
+A custom death rule changes what happens to the squad and whether a retry is allowed. It does not change that any loss ends an Ironman campaign.
+
+### 3.7 Spent Nodes
+
+A node pays out once. A cleared node, or one that was passed by, cannot be selected, launched or rewarded again.
+
+### 3.8 Roster Limit
+
+At most 12 soldiers can be living (healthy or wounded). The dead take no place, so losses never block recruiting. A clone cannot be revived while 12 soldiers are living.
+
 ## 4. End Game Flow
 
 ### 4.1 Victory
@@ -121,12 +146,19 @@ The campaign follows these fixed progression rules based on **Rank** (the column
 
 - **Triggers:**
   - **Ironman:** Any Mission Loss.
-  - **Bankruptcy:** Active Roster empty AND Scrap < 100.
-- **Outcome:** "Defeat" status. Game Over screen.
+  - **Boss Loss:** On every difficulty except Simulation.
+  - **Bankruptcy:** Nothing the player can do puts a healthy soldier on the roster. That means no soldier is healthy, none can be healed (50 Credits), revived (200, Clone Protocol only) or recruited (100), and no Supply Depot or Event ahead would rest the wounded or deliver the means before the next combat.
+- **Outcome:** "Defeat" status. Game Over screen. A finished campaign cannot be resumed.
+- **Purchases:** Gear and supplies cannot be bought with Credits that are the only way left to field a soldier.
 
 ### 4.3 Mission Abort
 
-- **Outcome:** Treated as a Defeat (Squad Wipe). Returns to Campaign Hub or Game Over screen.
+- **Outcome:** Treated as a lost mission (see 3.6). Returns to Campaign Hub or Game Over screen.
+
+### 4.4 Loading a Saved Campaign
+
+- A save from an older version is completed with defaults. A campaign that was never played can have a missing sector map or roster rebuilt from its seed.
+- A save from a newer version, a damaged save, or one whose map cannot be finished is refused, and the player is told why. Loading never changes or deletes the stored save.
 
 ## 5. Meta-Progression
 

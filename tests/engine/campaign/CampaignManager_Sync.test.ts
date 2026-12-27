@@ -42,7 +42,12 @@ describe("CampaignManager Sync and Migration", () => {
     expect(manager.getState()).toBeDefined();
     expect(manager.getState()?.seed).toBe(9999);
 
-    // Verify old key was deleted, and data exists under new key
+    // Loading writes nothing (voidlock-brxdd)
+    expect(storage.load(oldKey)).not.toBeNull();
+    expect(storage.load(CAMPAIGN_DEFAULTS.STORAGE_KEY)).toBeNull();
+
+    // The next real save moves the campaign to the new key
+    manager.renameSoldier(manager.getState()!.roster[0].id, "Moss");
     expect(storage.load(oldKey)).toBeNull();
     expect(storage.load(CAMPAIGN_DEFAULTS.STORAGE_KEY)).toBeDefined();
   });

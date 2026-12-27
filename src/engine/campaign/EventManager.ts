@@ -1,20 +1,35 @@
 import type {
+  CampaignEventDefinition,
+  CampaignNode,
   CampaignState,
   EventChoice,
 } from "@src/shared/campaign_types";
-import type { PRNG } from "@src/shared/PRNG";
+import { PRNG } from "@src/shared/PRNG";
 import { MissionType } from "@src/shared/types";
 import {
   DEFAULT_ARCHETYPES,
-  CAMPAIGN_DEFAULTS,
 } from "@src/engine/config/CampaignDefaults";
-import { MissionReconciler } from "./MissionReconciler";
+import { CampaignEvents } from "@src/content/CampaignEvents";
+import { NodeProgression } from "./NodeProgression";
 import { RosterManager } from "./RosterManager";
 
 /**
  * Handles narrative event logic for the campaign.
  */
 export class EventManager {
+  /**
+   * The event a node holds, and the PRNG its choices are resolved with.
+   * Both follow from the node's map seed.
+   */
+  public static drawEvent(node: CampaignNode): {
+    event: CampaignEventDefinition;
+    prng: PRNG;
+  } {
+    const prng = new PRNG(node.mapSeed);
+    const event = CampaignEvents[Math.floor(prng.next() * CampaignEvents.length)];
+    return { event, prng };
+  }
+
   /**
    * Applies the outcome of a narrative event choice.
    */
@@ -31,8 +46,6 @@ export class EventManager {
   }): { text: string; ambush: boolean } {
     let outcomeText = "";
     let ambushOccurred = false;
-
-    // ... (rest of the method)
 
     if (choice.cost) {
       if (choice.cost.scrap) {
@@ -82,7 +95,7 @@ export class EventManager {
 
     // 4. Advance campaign
     if (!ambushOccurred) {
-      MissionReconciler.advanceCampaignWithoutMission(state, nodeId, 0, 0);
+      NodeProgression.advanceWithoutMission(state, nodeId, 0, 0);
     } else {
       const node = state.nodes.find((n) => n.id === nodeId);
       if (node) {
@@ -109,7 +122,7 @@ export class EventManager {
       text += `Gained ${reward.intel} Intel. `;
     }
     if (reward.recruit) {
-      if (state.roster.length >= CAMPAIGN_DEFAULTS.MAX_ROSTER_SIZE) {
+      if (!RosterManager.hasSpace(state)) {
         text += "A survivor wanted to join, but the roster is full. ";
       } else {
         const archetypes =
