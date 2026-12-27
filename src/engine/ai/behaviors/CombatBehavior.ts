@@ -7,6 +7,7 @@ import type { Unit, GameState, Door, Enemy, AIPlan } from "@src/shared/types";
 import type { BehaviorContext } from "@src/engine/interfaces/AIContext";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import type { GameGrid } from "@src/engine/GameGrid";
+import { LineOfSight } from "@src/engine/LineOfSight";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 import { isCellVisible } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
@@ -270,6 +271,29 @@ export class CombatBehavior implements Behavior<BehaviorContext> {
       return result;
     }
 
+    // Within range but nobody to hit from here: close in until there is a
+    // line of fire instead of standing and watching (voidlock-yhmse)
+    if (
+      currentUnit.aiProfile !== "RETREAT" &&
+      dist <= currentUnit.stats.attackRange &&
+      !this.hasFiringLine(currentUnit, visibleEnemies, doors)
+    ) {
+      return moveTowardsTargetCell(
+        handlerParams,
+        MathUtils.toCellCoord(primaryThreat.pos),
+        "Engaging",
+      );
+    }
+
     return { unit: currentUnit, handled: false };
+  }
+
+  private hasFiringLine(
+    unit: Unit,
+    enemies: Enemy[],
+    doors: Map<string, Door>,
+  ): boolean {
+    const los = new LineOfSight(this.gameGrid.getGraph(), doors);
+    return enemies.some((e) => los.hasLineOfFire(unit.pos, e.pos));
   }
 }

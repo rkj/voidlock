@@ -16,6 +16,7 @@ import { CoreEngine } from "@src/engine/CoreEngine";
 import { MapFactory } from "@src/engine/map/MapFactory";
 import { GameGrid } from "@src/engine/GameGrid";
 import { Pathfinder } from "@src/engine/Pathfinder";
+import { LineOfSight } from "@src/engine/LineOfSight";
 import { Logger, LogLevel } from "@src/shared/Logger";
 import { PRNG } from "@src/shared/PRNG";
 import { ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
@@ -73,6 +74,8 @@ const LOOP_MAX_CELLS = 3;
  * damage for this long means the mission is stalled.
  */
 const STALL_LIMIT_MS = 6 * DIRECTOR.TURN_DURATION_MS;
+/** A soldier and an enemy in sight of each other with neither acting. */
+const STANDOFF_LIMIT_MS = 10_000;
 /** Missions still running after this much simulated time are timeouts. */
 export const DEFAULT_MAX_SIM_MS = 8 * 60 * 1000;
 
@@ -84,6 +87,7 @@ export type ViolationKind =
   | "door_wait_too_long"
   | "idle_unexplained"
   | "movement_loop"
+  | "standoff"
   | "mission_stalled"
   | "invalid_position"
   | "inside_wall"
@@ -345,6 +349,8 @@ interface EntityTrack {
   x: number;
   y: number;
   movedAt: number;
+  /** Last real change of position (movedAt is also reset while holding). */
+  displacedAt: number;
   doorSince?: number;
   idleSince?: number;
   windowStart: number;
@@ -396,6 +402,7 @@ class Monitor {
   private seen = new Set<string>();
   private orphanedKills = new Set<string>();
   private abandonedSince = new Map<string, number>();
+  private standoffSince = new Map<string, number>();
   private progressKey = "";
   private progressAt = 0;
   public readonly violations: Violation[] = [];
@@ -543,6 +550,7 @@ class Monitor {
         x: pos.x,
         y: pos.y,
         movedAt: t,
+        displacedAt: t,
         windowStart: t,
         windowCells: new Set(),
         windowBusy: false,
@@ -553,6 +561,7 @@ class Monitor {
       track.x = pos.x;
       track.y = pos.y;
       track.movedAt = t;
+      track.displacedAt = t;
     }
     return track;
   }
@@ -871,6 +880,53 @@ class Monitor {
     });
   }
 
+  /**
+   * A soldier under agent control and an enemy that stay in sight and in range
+   * of one another while neither moves and neither shoots.
+   */
+  private checkStandoff(state: GameState): void {
+    const los = new LineOfSight(
+      this.grid.getGraph(),
+      new Map((state.map.doors ?? []).map((d) => [d.id, d])),
+    );
+    for (const unit of state.units) {
+      const idle =
+        isAlive(unit) &&
+        unit.archetypeId !== "vip" &&
+        unit.aiEnabled !== false &&
+        unit.state !== UnitState.Channeling;
+      for (const enemy of state.enemies) {
+        const key = `${unit.id}:${enemy.id}`;
+        const range = Math.max(unit.stats.attackRange, enemy.attackRange);
+        if (
+          !idle ||
+          enemy.hp <= 0 ||
+          MathUtils.getDistance(unit.pos, enemy.pos) > range ||
+          !los.hasLineOfSight(unit.pos, enemy.pos)
+        ) {
+          this.standoffSince.delete(key);
+          continue;
+        }
+        const since = this.standoffSince.get(key) ?? state.t;
+        const acted = [unit, enemy].some(
+          (e) =>
+            (this.tracks.get(e.id)?.displacedAt ?? state.t) > since ||
+            (e.lastAttackTime ?? -1) > since,
+        );
+        this.standoffSince.set(key, acted ? state.t : since);
+        if (!acted && state.t - since > STANDOFF_LIMIT_MS) {
+          this.report({
+            kind: "standoff",
+            t: state.t,
+            entity: unit.id,
+            detail: `${unit.id} and ${enemy.id} see each other for ${state.t - since} ms without moving or shooting`,
+            state: { unit: unitSummary(unit), enemy: enemySummary(enemy) },
+          });
+        }
+      }
+    }
+  }
+
   public sample(state: GameState): void {
     const enemyVisible = state.enemies.some(
       (e) =>
@@ -930,6 +986,7 @@ class Monitor {
       });
     }
 
+    this.checkStandoff(state);
     this.checkWinnable(state);
     this.checkStall(state);
   }
