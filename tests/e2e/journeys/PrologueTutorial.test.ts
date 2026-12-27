@@ -51,15 +51,15 @@ describe("Prologue Tutorial E2E", () => {
         const btn = document.querySelector(selector) as HTMLElement;
         if (btn) btn.click();
     }, dismissBtn);
-    // Wait for the intro message to be fully dismissed so step 6 doesn't
-    // match the old message before it is removed
-    await page.waitForSelector(".advisor-message", { hidden: true });
+    // Wait for the intro message itself to go. The mission's first message can
+    // appear before this poll, so waiting for no message at all would race it.
+    await page.waitForSelector('[data-msg-id="prologue_intro"]', { hidden: true });
 
     // 5. Should go to Mission Screen
     await page.waitForSelector("#screen-mission", { visible: true });
     
     // 6. Wait for FIRST tutorial advisor message (start)
-    await page.waitForSelector(".advisor-message", { timeout: 15000 });
+    await page.waitForSelector('[data-msg-id="start"] .advisor-message', { timeout: 15000 });
 
     // 7. Verify HUD panels are VISIBLE (ADR 0057)
     const topBarDisplay = await page.$eval("#top-bar", (el) => window.getComputedStyle(el).display);
