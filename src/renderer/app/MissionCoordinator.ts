@@ -328,7 +328,6 @@ export class MissionCoordinator {
       });
 
       syncSpeedUI();
-      this.screenManager.show("mission", true, !!campaignNode);
       return true;
     } catch (e) {
       Logger.error("Failed to resume mission", e);

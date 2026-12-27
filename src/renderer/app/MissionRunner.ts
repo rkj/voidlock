@@ -135,8 +135,6 @@ export class MissionRunner {
   /** Returns false, having changed nothing, when there is no saved mission. */
   public resumeMission(): boolean {
     if (!this.deps.gameClient.loadPersistedMissionState()) return false;
-    this.navigationOrchestrator.switchScreen("mission");
-    this.uiOrchestrator.setMissionHUDVisible(true);
 
     this.currentGameState = null;
     let resuming = true;
@@ -166,7 +164,15 @@ export class MissionRunner {
       },
     );
     resuming = false;
-    return resumed;
+    if (!resumed) return false;
+
+    // Only now is there a mission to show (voidlock-cwtuh).
+    this.navigationOrchestrator.switchScreen(
+      "mission",
+      !!this.deps.missionSetupManager.currentCampaignNode,
+    );
+    this.uiOrchestrator.setMissionHUDVisible(true);
+    return true;
   }
 
   public async abortMission() {
