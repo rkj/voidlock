@@ -20,10 +20,12 @@ vi.mock("@src/renderer/ConfigManager", () => ({
     loadCampaign: vi.fn().mockReturnValue(null),
     saveCampaign: vi.fn(),
     clearCampaign: vi.fn(),
+    loadPaidSupplies: vi.fn().mockReturnValue(null),
+    savePaidSupplies: vi.fn(),
     getDefault: vi.fn().mockReturnValue({
         fogOfWarEnabled: true,
         debugOverlayEnabled: false,
-        squadConfig: { soldiers: [] },
+        squadConfig: { soldiers: [], inventory: {} },
     }),
   },
 }));

@@ -11,6 +11,7 @@ export type GlobalConfig = z.infer<typeof GlobalConfigSchema>;
 const CUSTOM_STORAGE_KEY = "voidlock_custom_config";
 const CAMPAIGN_STORAGE_KEY = "voidlock_campaign_config";
 const GLOBAL_STORAGE_KEY = "voidlock_global_config";
+const CAMPAIGN_PAID_KEY = "voidlock_campaign_paid_supplies";
 
 export class ConfigManager {
   public static saveCustom(config: GameConfig, global?: GlobalConfig) {
@@ -67,8 +68,32 @@ export class ConfigManager {
     }
   }
 
+  /**
+   * How many of each supply the campaign squad carries were bought, or null for
+   * a save from before this was recorded.
+   */
+  public static loadPaidSupplies(): Record<string, number> | null {
+    try {
+      const json = localStorage.getItem(CAMPAIGN_PAID_KEY);
+      if (!json) return null;
+      const result = z.record(z.string(), z.number()).safeParse(JSON.parse(json));
+      return result.success ? result.data : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  public static savePaidSupplies(paid: Record<string, number>) {
+    try {
+      localStorage.setItem(CAMPAIGN_PAID_KEY, JSON.stringify(paid));
+    } catch (e) {
+      Logger.warn("Failed to save the supply receipts:", e);
+    }
+  }
+
   public static clearCampaign() {
     try {
+      localStorage.removeItem(CAMPAIGN_PAID_KEY);
       localStorage.removeItem(CAMPAIGN_STORAGE_KEY);
       Logger.info(`Campaign configuration cleared from LocalStorage.`);
     } catch (e) {

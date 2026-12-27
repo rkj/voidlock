@@ -601,6 +601,8 @@ export class GameApp {
   private onCampaignStart() {
     // Tutorial progress belongs to the campaign it was made in (voidlock-qn8ch).
     this.registry.tutorialManager.reset();
+    // Nothing has been bought yet, whatever squad inventory is carried over.
+    ConfigManager.savePaidSupplies({});
     const state = this.registry.campaignManager.getState();
     const firstNode = state?.nodes.find((n) => n.rank === 0);
     const isPrologue = firstNode?.missionType === MissionType.Prologue;

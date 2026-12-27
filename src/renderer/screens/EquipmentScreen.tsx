@@ -1,3 +1,4 @@
+import { ConfigManager } from "@src/renderer/ConfigManager";
 import type { CampaignSoldier } from "@src/shared/campaign_types";
 import { createElement, Fragment } from "@src/renderer/jsx";
 import type { SquadConfig } from "@src/shared/types";
@@ -147,6 +148,36 @@ export class EquipmentScreen extends BaseScreen {
   public setHasNodeSelected(hasNodeSelected: boolean) {
     this.hasNodeSelected = hasNodeSelected;
     this.render();
+  }
+
+  /**
+   * Units bought and still carried, by supply. Free units count as the first
+   * used, so this is never more than what is carried. A save from before the
+   * record can only vouch for what goes beyond the free kit.
+   */
+  private paidSupplies(): Record<string, number> {
+    const stored = ConfigManager.loadPaidSupplies();
+    const free = ConfigManager.getDefault().squadConfig.inventory;
+    return Object.fromEntries(
+      Object.entries(this.config.inventory).map(([id, count]) => [
+        id,
+        Math.max(0, Math.min(count, stored ? (stored[id] ?? 0) : count - (free[id] ?? 0))),
+      ]),
+    );
+  }
+
+  private buySupply(id: string, cost: number) {
+    const paid = this.paidSupplies();
+    this.manager.spendScrap(cost);
+    ConfigManager.savePaidSupplies({ ...paid, [id]: (paid[id] ?? 0) + 1 });
+  }
+
+  /** Taking a unit out pays back only if it was paid for. */
+  private returnSupply(id: string, cost: number) {
+    const paid = this.paidSupplies();
+    const bought = paid[id] ?? 0;
+    if (bought > 0) this.manager.refundScrap(cost);
+    ConfigManager.savePaidSupplies({ ...paid, [id]: Math.max(0, bought - 1) });
   }
 
   public override show() {
@@ -740,9 +771,8 @@ export class EquipmentScreen extends BaseScreen {
               onClick={() => {
                 const current = this.config.inventory?.[item.id] || 0;
                 if (current > 0) {
-                  const s = this.isCampaign ? this.manager.getState() : null;
-                  if (s) {
-                    this.manager.refundScrap(item.cost);
+                  if (this.isCampaign && this.manager.getState()) {
+                    this.returnSupply(item.id, item.cost);
                   }
                   this.config.inventory[item.id] = current - 1;
                   this.render();
@@ -760,7 +790,7 @@ export class EquipmentScreen extends BaseScreen {
                 if (current < 2) {
                   const s = this.isCampaign ? this.manager.getState() : null;
                   if (s && !this.manager.canSpend(item.cost)) return;
-                  if (s) this.manager.spendScrap(item.cost);
+                  if (s) this.buySupply(item.id, item.cost);
                   this.config.inventory[item.id] = current + 1;
                   this.render();
                 }
