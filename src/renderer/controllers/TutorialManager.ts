@@ -11,6 +11,7 @@ import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { Renderer } from "@src/renderer/Renderer";
 import { getPrologueSteps } from "./TutorialSteps";
 import type { TutorialStep, AdvisorMessage, AdvisorAction } from "./TutorialSteps";
+import { isReadyRoomTutorial } from "@src/renderer/controllers/tutorialStage";
 export type { TutorialStep, AdvisorMessage, AdvisorAction };
 
 export interface TutorialSelection {
@@ -248,9 +249,7 @@ export class TutorialManager {
 
   private isMission2Tutorial(): boolean {
     try {
-        const state = this.campaignManager.getState();
-        const isM2 = state?.history?.length === 1 && !state?.rules?.skipPrologue;
-        return !!isM2;
+        return isReadyRoomTutorial(this.campaignManager.getState());
     } catch (_e) {
         return false;
     }

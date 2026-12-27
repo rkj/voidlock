@@ -31,6 +31,7 @@ import { Logger } from "@src/shared/Logger";
 
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { t } from "@src/renderer/i18n";
+import { isReadyRoomTutorial } from "@src/renderer/controllers/tutorialStage";
 
 export interface NavigationScreens {
   mainMenu: MainMenuScreen;
@@ -523,7 +524,7 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
       node?.missionType === MissionType.Prologue ||
       this.missionSetupManager.currentMissionType === MissionType.Prologue
     );
-    const isMission2Tutorial = isCampaign && state?.history?.length === 1 && !state?.rules.skipPrologue;
+    const isMission2Tutorial = isCampaign && isReadyRoomTutorial(state);
 
     this.screens.equipment.setPrologue(isPrologue);
     this.screens.equipment.setStoreLocked(isMission2Tutorial || isPrologue);
@@ -820,8 +821,7 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
       return;
     }
 
-    if (state.history?.length === 1) {
-      // Mission 2: Ready Room tutorial flow
+    if (isReadyRoomTutorial(state)) {
       const nextNode = state.nodes.find((n) => n.status === "Accessible");
       Logger.debug("[NavOrch] Mission 2 tutorial flow, nextNode:", nextNode?.id);
       if (nextNode) {

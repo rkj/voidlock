@@ -3,6 +3,7 @@ import type { CampaignTabId, CampaignShellMode } from "./CampaignShell";
 import type { CampaignState, MetaStats } from "@src/shared/campaign_types";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { isReadyRoomTutorial } from "@src/renderer/controllers/tutorialStage";
 
 interface TopBarProps {
   mode: CampaignShellMode;
@@ -157,7 +158,7 @@ function buildCampaignTabs(
   const isPrologue =
     activeMissionType === "Prologue" ||
     currentNode?.missionType === "Prologue";
-  const isMission2 = state.history?.length === 1;
+  const isMission2 = isReadyRoomTutorial(state);
 
   if (isPrologue || isMission2) {
     return [
