@@ -37,7 +37,7 @@ describe("Campaign Ready Room without a sector node", () => {
     startCampaign(app);
     click("#btn-menu-campaign");
     clickTab("ready-room");
-    expectOn(app, "equipment");
+    await expectOn(app, "equipment");
     clickTab("sector-map");
 
     expect(ConfigManager.loadCustom()).toEqual(custom);
