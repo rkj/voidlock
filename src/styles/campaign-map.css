@@ -205,3 +205,11 @@
 .campaign-setup-wizard {
   overflow: hidden;
 }
+
+/* Stands over the background art, so it needs a panel of its own. */
+.campaign-setup-wizard .campaign-load-notice {
+  width: 100%;
+  max-width: 800px;
+  box-sizing: border-box;
+  background: var(--color-surface-elevated);
+}
