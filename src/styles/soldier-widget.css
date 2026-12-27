@@ -12,6 +12,22 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+}
+
+.soldier-identity .u-id {
+  display: flex;
+  min-width: 0;
+}
+
+.soldier-identity .u-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.soldier-identity .u-number {
+  flex-shrink: 0;
+  white-space: pre;
 }
 
 .soldier-identity .u-icon {
@@ -25,6 +41,7 @@
 
 .soldier-info-header .u-hp {
   font-weight: bold;
+  flex-shrink: 0;
 }
 
 .soldier-base-stats {

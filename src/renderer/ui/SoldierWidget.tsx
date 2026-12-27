@@ -150,6 +150,11 @@ export function TacticalSoldier(props: {
   const hpPercent =
     unit.state === UnitState.Dead ? 0 : (unit.hp / unit.maxHp) * 100;
 
+  // The number is the key that selects the soldier, so only the name may be
+  // shortened when the card is too narrow (voidlock-fcb5y).
+  const unitNumber = / \(\d+\)$/.exec(displayName)?.[0] ?? "";
+  const unitName = displayName.slice(0, displayName.length - unitNumber.length);
+
   const lhStats = getWeaponStats(unit, unit.leftHand);
   const rhStats = getWeaponStats(unit, unit.rightHand);
 
@@ -158,7 +163,10 @@ export function TacticalSoldier(props: {
       <div class="soldier-info-header">
         <div class="soldier-identity">
           <span class="u-icon">{policyIcon}</span>
-          <strong class="u-id">{displayName}</strong>
+          <strong class="u-id">
+            <span class="u-name">{unitName}</span>
+            <span class="u-number">{unitNumber}</span>
+          </strong>
           <span class="u-burden">{burdenIcon}</span>
         </div>
         <span class="u-hp">
