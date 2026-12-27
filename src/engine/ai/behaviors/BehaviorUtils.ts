@@ -97,14 +97,10 @@ export function isAwaitingRescue(unit: Unit): boolean {
 }
 
 /**
- * True when the squad has nothing left to do on the map and can head to
- * extraction together: no VIP waits for rescue, and every other objective is
- * completed, being carried, or out of reach because every soldier left already
- * carries something.
+ * True when an artifact is still on the floor and every soldier left already
+ * carries one, so nobody can take it and the mission can no longer be won.
  */
-export function allObjectivesReady(state: GameState): boolean {
-  if (state.units.some(isAwaitingRescue)) return false;
-
+export function cannotCarryRest(state: GameState): boolean {
   const soldiers = state.units.filter(
     (u) =>
       u.archetypeId !== "vip" &&
@@ -112,16 +108,31 @@ export function allObjectivesReady(state: GameState): boolean {
       u.state !== UnitState.Dead &&
       u.state !== UnitState.Extracted,
   );
-  const handsFull =
-    soldiers.length > 0 && soldiers.every((u) => u.carriedObjectiveId);
+  if (soldiers.length === 0 || soldiers.some((u) => !u.carriedObjectiveId)) {
+    return false;
+  }
+  return (state.objectives ?? []).some(
+    (o) => o.state === "Pending" && o.carryRequired && !isCarried(o.id, state),
+  );
+}
+
+/**
+ * True when the squad has nothing left to do on the map and can head to
+ * extraction together: no VIP waits for rescue, and every other objective is
+ * completed or being carried. A squad that cannot carry the rest leaves too,
+ * whatever else is still open (voidlock-w4sqo).
+ */
+export function allObjectivesReady(state: GameState): boolean {
+  if (state.units.some(isAwaitingRescue)) return false;
+  if (cannotCarryRest(state)) return true;
 
   return (state.objectives ?? [])
     .filter((o) => o.kind !== "Escort")
-    .every((o) => {
-      if (o.state === "Completed") return true;
-      if (o.kind !== "Recover") return false;
-      return isCarried(o.id, state) || (!!o.carryRequired && handsFull);
-    });
+    .every(
+      (o) =>
+        o.state === "Completed" ||
+        (o.kind === "Recover" && isCarried(o.id, state)),
+    );
 }
 
 /** True once every floor cell that can be walked to has been seen. */

@@ -35,6 +35,7 @@
 **3.3 When a Mission Ends:**
 
 - A mission keeps running until every soldier is dead or extracted. Meeting the objectives does not end it (voidlock-ocs91).
+- When every living soldier carries an Artifact and another is still on the floor, the mission can no longer be won. An AI squad then leaves with what it has instead of finishing other objectives.
 - For _Recover Intel_ and _Extermination_ the objectives alone decide the result: once they are met the mission is a success even if nobody gets out. Soldiers lost on the way out are real casualties.
 - _Combat_, _Search & Recover_ and _Escort_ missions also need at least one soldier or VIP to have extracted.
 - A VIP's death ends the mission at once. A VIP whom no soldier reached does not hold the mission open once no soldier is left.

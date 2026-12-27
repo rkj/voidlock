@@ -25,6 +25,7 @@ import { Logger } from "@src/shared/Logger";
 import type { GameGrid } from "@src/engine/GameGrid";
 import {
   allObjectivesReady,
+  cannotCarryRest,
   canCollect,
   isAwaitingRescue,
 } from "./BehaviorUtils";
@@ -417,12 +418,16 @@ export class ObjectiveBehavior implements Behavior<ObjContext> {
     // Use a mutable ctx object so sub-functions can update unit
     const ctx: ActionContext = { unit: currentUnit, state, context, director, gameGrid: this.gameGrid };
 
-    if (handleLootCollection(ctx)) {
-      return { unit: ctx.unit, handled: true };
-    }
+    // A squad that cannot carry what is left goes straight home
+    // (voidlock-w4sqo)
+    if (!cannotCarryRest(state)) {
+      if (handleLootCollection(ctx)) {
+        return { unit: ctx.unit, handled: true };
+      }
 
-    if (handleObjectivePursuit(ctx)) {
-      return { unit: ctx.unit, handled: true };
+      if (handleObjectivePursuit(ctx)) {
+        return { unit: ctx.unit, handled: true };
+      }
     }
 
     if (handleExtraction(ctx)) {
