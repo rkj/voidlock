@@ -13,6 +13,7 @@ import { I18nKeys } from "@src/renderer/i18n/keys";
 import { BaseScreen } from "./BaseScreen";
 
 import type { AssetManager } from "@src/renderer/visuals/AssetManager";
+import { clearLocalData } from "@src/services/SaveManager";
 
 export interface SettingsScreenConfig {
   containerId: string;
@@ -562,7 +563,7 @@ export class SettingsScreen extends BaseScreen {
         ],
       });
       if (confirmed) {
-        localStorage.clear();
+        clearLocalData();
         window.location.reload();
       }
     };

@@ -19,6 +19,17 @@ interface PendingDeletion {
 }
 
 /**
+ * Erases everything stored on this device, except the record of a cloud
+ * deletion still owed: without it the abandoned campaign returns with the next
+ * sync (voidlock-ggdir).
+ */
+export function clearLocalData(): void {
+  const owed = localStorage.getItem(DELETION_KEY);
+  localStorage.clear();
+  if (owed !== null) localStorage.setItem(DELETION_KEY, owed);
+}
+
+/**
  * Manages game saves by wrapping LocalStorage (primary) and CloudSyncService (backup).
  * Implements a local-first, async-cloud strategy with conflict resolution.
  */

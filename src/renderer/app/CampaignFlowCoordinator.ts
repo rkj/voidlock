@@ -14,6 +14,7 @@ import type { CampaignShell } from "@src/renderer/ui/CampaignShell";
 import type { ModalService } from "@src/renderer/ui/ModalService";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { clearLocalData } from "@src/services/SaveManager";
 
 export class CampaignFlowCoordinator {
   constructor(
@@ -104,7 +105,7 @@ export class CampaignFlowCoordinator {
     if (
       await this.modalService.confirm(t(I18nKeys.screen.settings.reset_confirm_msg))
     ) {
-      localStorage.clear();
+      clearLocalData();
       window.location.reload();
     }
   }

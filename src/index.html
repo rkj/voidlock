@@ -26,6 +26,15 @@
           });
         }
 
+        // Keeps the record of a cloud deletion still owed, as the game's own
+        // reset does, so an abandoned campaign stays gone (voidlock-ggdir).
+        function resetData() {
+          const key = "voidlock_campaign_pending_delete";
+          const owed = localStorage.getItem(key);
+          localStorage.clear();
+          if (owed !== null) localStorage.setItem(key, owed);
+        }
+
         /**
          * Panic UI Recovery (ADR-0019/Spec 8.12)
          * Forces the Main Menu to be visible if a catastrophic error occurs.
@@ -48,7 +57,7 @@
                 "\n\nWould you like to RESET ALL DATA and reload the page to recover from this broken state?",
             )
           ) {
-            localStorage.clear();
+            resetData();
             window.location.reload();
             return;
           }
@@ -128,7 +137,7 @@
                     "EMERGENCY RESET: This will wipe ALL local data and reload the page. Continue?",
                   )
                 ) {
-                  localStorage.clear();
+                  resetData();
                   window.location.reload();
                 }
                 e.stopImmediatePropagation();
