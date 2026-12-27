@@ -128,6 +128,7 @@ export class EnemyManager {
     const isLockedInMelee = unitsInSameCell.length > 0;
 
     const isAttacking = this.tryEnemyAttack({
+      los,
       enemy: currentEnemy,
       unitsInRange,
       unitsInSameCell,
@@ -141,6 +142,7 @@ export class EnemyManager {
   }
 
   private tryEnemyAttack(params: {
+    los: LineOfSight;
     enemy: Enemy;
     unitsInRange: GameState["units"];
     unitsInSameCell: GameState["units"];
@@ -149,16 +151,16 @@ export class EnemyManager {
     state: GameState;
     prng: PRNG;
   }): boolean {
-    const { enemy, unitsInRange, unitsInSameCell, isLockedInMelee, combatManager, state, prng } = params;
+    const { los, enemy, unitsInRange, unitsInSameCell, isLockedInMelee, combatManager, state, prng } = params;
     if (unitsInRange.length === 0) return false;
     if (enemy.path && enemy.path.length > 0 && !isLockedInMelee) return false;
 
-    let targetUnit = unitsInRange[0];
-
-    if (isLockedInMelee && unitsInSameCell.length > 0) {
-      const lockingTarget = unitsInSameCell.find((u) => unitsInRange.includes(u));
-      if (lockingTarget) targetUnit = lockingTarget;
-    }
+    // A soldier in the same cell comes first, then the first in range that
+    // the enemy has a line of fire to (voidlock-59tgw)
+    const targetUnit =
+      (isLockedInMelee ? unitsInSameCell.find((u) => unitsInRange.includes(u)) : undefined) ??
+      unitsInRange.find((u) => los.hasLineOfFire(enemy.pos, u.pos));
+    if (!targetUnit) return false;
 
     return combatManager.handleAttack({
       attacker: enemy,
