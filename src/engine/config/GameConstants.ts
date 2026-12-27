@@ -160,6 +160,19 @@ export const GAMEPLAY_CONSTANTS = {
     /** How far, in steps, a firing position may be. */
     SEARCH_STEPS: 10,
   },
+  TENDER: {
+    /** How far it looks for a patient. */
+    SEEK_RANGE: 6,
+    /** How close, and in sight, it must be to heal. */
+    HEAL_RANGE: 2,
+    /** Health a patient must have lost to be worth healing. */
+    MIN_WOUND: 30,
+    HEAL_AMOUNT: 30,
+    CHANNEL_MS: 2000,
+    COOLDOWN_MS: 8000,
+    /** How close it keeps to the ally it follows. */
+    FOLLOW_RANGE: 1.5,
+  },
   MOVEMENT: {
     CENTER_OFFSET: 0.5,
     ARRIVAL_THRESHOLD: 0.05,
@@ -177,6 +190,7 @@ export const COMBAT = GAMEPLAY_CONSTANTS.COMBAT;
 export const MOVEMENT = GAMEPLAY_CONSTANTS.MOVEMENT;
 export const LURKER = GAMEPLAY_CONSTANTS.LURKER;
 export const MARKSMAN = GAMEPLAY_CONSTANTS.MARKSMAN;
+export const TENDER = GAMEPLAY_CONSTANTS.TENDER;
 export const MISSION_SCALING = GAMEPLAY_CONSTANTS.MISSION_SCALING;
 export const AI = GAMEPLAY_CONSTANTS.AI;
 export const MIN_UNIT_SPEED = GAMEPLAY_CONSTANTS.ENGINE.MIN_UNIT_SPEED;

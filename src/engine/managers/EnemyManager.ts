@@ -16,6 +16,7 @@ import { SwarmMeleeAI } from "@src/engine/ai/EnemyAI";
 import { RangedKiteAI } from "@src/engine/ai/RangedKiteAI";
 import { LurkerAI } from "@src/engine/ai/LurkerAI";
 import { MarksmanAI } from "@src/engine/ai/MarksmanAI";
+import { BroodTenderAI } from "@src/engine/ai/BroodTenderAI";
 import type { CombatManager } from "./CombatManager";
 import type { MovementManager } from "./MovementManager";
 import {
@@ -35,7 +36,11 @@ export interface EnemyUpdateParams {
 }
 
 export class EnemyManager {
-  private ai: Record<"Melee" | "Ranged" | "Ambush" | "Marksman", IEnemyAI>;
+  private ai: Record<
+    "Melee" | "Ranged" | "Ambush" | "Marksman" | "Tender",
+    IEnemyAI
+  >;
+  private heals: { targetId: Enemy["id"]; amount: number }[] = [];
   private movementManager: MovementManager;
 
   constructor(movementManager: MovementManager) {
@@ -44,6 +49,7 @@ export class EnemyManager {
       Ranged: new RangedKiteAI(),
       Ambush: new LurkerAI(),
       Marksman: new MarksmanAI(),
+      Tender: new BroodTenderAI(),
     };
     this.movementManager = movementManager;
   }
@@ -69,8 +75,18 @@ export class EnemyManager {
       if (enemy.hp <= 0) return enemy;
       return this.updateEnemy(enemy, params);
     });
+    this.applyHeals(state);
 
     this.processDeadEnemies(state);
+  }
+
+  /** Healing restores the living only, up to their full health. */
+  private applyHeals(state: GameState): void {
+    for (const { targetId, amount } of this.heals) {
+      const patient = state.enemies.find((e) => e.id === targetId && e.hp > 0);
+      if (patient) patient.hp = Math.min(patient.maxHp, patient.hp + amount);
+    }
+    this.heals = [];
   }
 
   private processMineExplosions(state: GameState): void {
@@ -111,7 +127,9 @@ export class EnemyManager {
 
     // A hive never moves, so it has nowhere to plan to (voidlock-g38yc)
     if (currentEnemy.type !== EnemyType.Hive) {
-      ai.think({ enemy: currentEnemy, state, grid: gameGrid, pathfinder, los, prng, doors });
+      const heal = (targetId: Enemy["id"], amount: number) =>
+        this.heals.push({ targetId, amount });
+      ai.think({ enemy: currentEnemy, state, grid: gameGrid, pathfinder, los, prng, doors, heal });
     }
 
     const unitsInRange = state.units.filter(

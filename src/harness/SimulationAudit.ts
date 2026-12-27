@@ -1033,15 +1033,20 @@ class ForcedSpawner {
         this.acted.add(`${e.id}:${e.ambush.since}`);
       }
       if (e.aim) this.acted.add(`${e.id}:${e.aim.startedAt}`);
+      if (e.healChannel) {
+        this.acted.add(`${e.id}:${e.healChannel.startedAt}`);
+      }
     }
 
     const vents = this.map.spawnPoints ?? [];
     if (state.t < this.nextAt || vents.length === 0) return;
     this.nextAt += FORCE_INTERVAL_MS;
     const rule = EnemyIntroductionRules[this.type];
-    // Two alive, so that each also meets another of its kind
+    // Two alive, so that each also meets another of its kind, except where
+    // the design allows only one
+    const cap = this.type === EnemyType.BroodTender ? 1 : 2;
     const alive = state.enemies.filter((e) => e.type === this.type).length;
-    if (alive >= 2) return;
+    if (alive >= cap) return;
 
     const vent = vents[this.count % vents.length];
     const jitter = MathUtils.getDeterministicJitter(this.count);

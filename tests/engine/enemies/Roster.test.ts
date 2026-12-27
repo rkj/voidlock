@@ -101,3 +101,4 @@ describe("the shipped roster", () => {
 
 describeRoster(EnemyType.Lurker);
 describeRoster(EnemyType.AcidMarksman);
+describeRoster(EnemyType.BroodTender);

@@ -136,6 +136,7 @@ export enum EnemyType {
   Tutorial = "tutorial",
   Lurker = "lurker",
   AcidMarksman = "acid-marksman",
+  BroodTender = "brood-tender",
 }
 
 export { EnemyArchetypeLibrary } from "@src/content/libraries";
@@ -171,6 +172,16 @@ export type MarksmanState = {
   relocatingTo?: Vector2;
 };
 
+/** A Brood Tender healing another alien; the screen draws it. */
+export type HealChannel = {
+  targetId: EnemyId;
+  startedAt: number;
+  /** Game time the health arrives, if nothing interrupts. */
+  completesAt: number;
+  /** The Tender's own health at the start: any loss interrupts. */
+  hp: number;
+};
+
 export type Enemy = Entity & {
   id: EnemyId;
   type: EnemyType;
@@ -192,6 +203,9 @@ export type Enemy = Entity & {
   ambush?: AmbushState;
   marksman?: MarksmanState;
   aim?: AimState;
+  healChannel?: HealChannel;
+  /** Game time the Tender can next start a heal. */
+  healReadyAt?: number;
 };
 
 export type SquadSoldierConfig = EquipmentState & {

@@ -200,6 +200,16 @@ const rawEnemyArchetypeLibrary = {
     speed: 20,
     ai: "Marksman" as const,
   },
+  [EnemyType.BroodTender]: {
+    type: EnemyType.BroodTender,
+    hp: 80,
+    damage: 10,
+    fireRate: 1200,
+    accuracy: 60,
+    attackRange: 3,
+    speed: 25,
+    ai: "Tender" as const,
+  },
   // Added 4 missing entries
   [EnemyType.Boss]: {
     type: EnemyType.Boss,
@@ -525,7 +535,7 @@ export const EnemyArchetypeLibrary = rawEnemyArchetypeLibrary as {
     accuracy: number;
     attackRange: number;
     speed: number;
-    ai: "Melee" | "Ranged" | "Ambush" | "Marksman";
+    ai: "Melee" | "Ranged" | "Ambush" | "Marksman" | "Tender";
   };
 };
 /**
@@ -545,6 +555,7 @@ export const EnemyIntroductionRules: {
 } = {
   [EnemyType.Lurker]: { cost: 2, minRank: 2, minThreat: 30, maxAlive: 1 },
   [EnemyType.AcidMarksman]: { cost: 3, minRank: 3, minThreat: 40, maxAlive: 1 },
+  [EnemyType.BroodTender]: { cost: 3, minRank: 4, minThreat: 50, maxAlive: 1 },
 };
 
 /**

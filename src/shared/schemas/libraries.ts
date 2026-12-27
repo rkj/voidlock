@@ -23,7 +23,7 @@ export const EnemyArchetypeSchema = z.object({
   accuracy: z.number().int().nonnegative(),
   attackRange: z.number().int().nonnegative(),
   speed: z.number().int().nonnegative(),
-  ai: z.enum(["Melee", "Ranged", "Ambush", "Marksman"]),
+  ai: z.enum(["Melee", "Ranged", "Ambush", "Marksman", "Tender"]),
 });
 
 export const ItemSchema = z.object({

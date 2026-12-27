@@ -14,15 +14,18 @@ export interface ThinkParams {
   los: LineOfSight;
   prng: PRNG;
   doors?: Map<string, Door>;
+  /** Gives an alien health back, once every alien has had its turn. */
+  heal?: (targetId: Enemy["id"], amount: number) => void;
 }
 
 export interface IEnemyAI {
   think(params: ThinkParams): void;
   /**
    * For aliens that choose when to shoot: the soldier to shoot this tick, or
-   * null to hold fire. Without it the usual rule applies.
+   * null to hold fire. Without it, or when it returns undefined, the usual
+   * rule applies.
    */
-  fireTarget?(enemy: Enemy, state: GameState): Unit | null;
+  fireTarget?(enemy: Enemy, state: GameState): Unit | null | undefined;
   afterShot?(enemy: Enemy, state: GameState): void;
 }
 

@@ -24,6 +24,7 @@ These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_
 | :------------ | :--- | :- | :---- | :----- | :------------ | :------- | :---- | :-------- | :---------- | :-------- |
 | Lurker        | 2    | 70 | 36    | 25     | 900           | 75       | 1     | 2         | 30          | 1         |
 | Acid Marksman | 3    | 90 | 20    | 45     | 2200          | 85       | 8     | 3         | 40          | 1         |
+| Brood Tender  | 3    | 80 | 25    | 10     | 1200          | 60       | 3     | 4         | 50          | 1         |
 
 ### 1.3 Placed by missions, or not spawned
 
@@ -85,3 +86,11 @@ All of their state is on the enemy itself, so it travels with snapshots to the c
 - **Cancel:** The shot is lost if the target breaks line of fire or leaves its range.
 - **Firing position:** When a soldier comes within 3 tiles, or it has had no shot for 2 s, it moves to the closest cell with a line of fire that is at least 4 tiles from every soldier in sight. It never aims or fires on the way. With nowhere to go it stands and fights.
 - **Counters:** Break line of fire with a corner or a door, move while it aims, or rush it.
+
+### 4.3 Brood Tender (`enemy.healChannel`, `enemy.healReadyAt`)
+
+- **Patient:** The living alien within 6 tiles that has lost the most health, and at least 30 of it. Never itself, a Hive or another Tender. Ties go to the engine PRNG.
+- **Heal:** It moves within 2 tiles with line of sight, then channels for 2 s (`enemy.healChannel`: target, start and completion time) to restore 30 HP, then cannot heal again for 8 s. It does not attack or move while channelling.
+- **Interrupt:** Any damage to the Tender ends the channel with nothing restored; it has to start again. So does losing the patient: dead, out of sight or out of reach.
+- **Otherwise:** It attacks a soldier within range, and failing that follows the nearest alien that fights. With none left it goes after soldiers itself.
+- **Counters:** Kill it first, keep shooting it, or split the aliens with doors.
