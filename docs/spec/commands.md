@@ -40,6 +40,7 @@ Certain actions require the unit to remain stationary and focus for a duration.
   - **Voluntary:** Issuing a `STOP` or `MOVE` command cancels the action immediately.
   - **Involuntary:** Taking damage does **NOT** interrupt (unless unit dies).
   - **Automatic Cancellation:** If the target item or objective disappears (e.g., picked up by another unit) while a unit is moving toward it or channeling, the command is automatically cancelled and the unit reverts to its previous or default state.
+  - **Threats:** A soldier acting for itself does not start to pick up, collect or extract while an alien in sight is within 3 cells. A player's pickup or extraction order is not held back.
 
 ### 2.2 Standard Durations (Base Time)
 

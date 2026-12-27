@@ -5,6 +5,7 @@ import {
 } from "@src/shared/types";
 import type { Unit, GameState, AIPlan } from "@src/shared/types";
 import type { BehaviorContext } from "@src/engine/interfaces/AIContext";
+import { isCellVisible } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import { SPEED_NORMALIZATION_CONST, ITEMS, AI } from "@src/engine/config/GameConstants";
@@ -67,7 +68,9 @@ function hasThreatNearby(unit: Unit, state: GameState): boolean {
   return state.enemies.some(
     (e) =>
       e.state !== UnitState.Dead &&
-      MathUtils.getDistance(e.pos, unit.pos) < AI.CHANNEL_THREAT_RADIUS,
+      MathUtils.getDistance(e.pos, unit.pos) < AI.CHANNEL_THREAT_RADIUS &&
+      // One behind a wall is no threat, and waiting for it may never end
+      isCellVisible(state, Math.floor(e.pos.x), Math.floor(e.pos.y)),
   );
 }
 
