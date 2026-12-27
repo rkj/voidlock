@@ -150,6 +150,16 @@ export const GAMEPLAY_CONSTANTS = {
     /** How far, in steps, an ambush cell may be. */
     SEARCH_STEPS: 12,
   },
+  MARKSMAN: {
+    AIM_MS: 1200,
+    /** How far from every soldier a firing position has to be. */
+    MIN_SEPARATION: 4,
+    /** A soldier this close makes it move. */
+    CROWDED_RANGE: 3,
+    BLOCKED_MS: 2000,
+    /** How far, in steps, a firing position may be. */
+    SEARCH_STEPS: 10,
+  },
   MOVEMENT: {
     CENTER_OFFSET: 0.5,
     ARRIVAL_THRESHOLD: 0.05,
@@ -166,6 +176,7 @@ export const ITEMS = GAMEPLAY_CONSTANTS.ITEMS;
 export const COMBAT = GAMEPLAY_CONSTANTS.COMBAT;
 export const MOVEMENT = GAMEPLAY_CONSTANTS.MOVEMENT;
 export const LURKER = GAMEPLAY_CONSTANTS.LURKER;
+export const MARKSMAN = GAMEPLAY_CONSTANTS.MARKSMAN;
 export const MISSION_SCALING = GAMEPLAY_CONSTANTS.MISSION_SCALING;
 export const AI = GAMEPLAY_CONSTANTS.AI;
 export const MIN_UNIT_SPEED = GAMEPLAY_CONSTANTS.ENGINE.MIN_UNIT_SPEED;

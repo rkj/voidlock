@@ -135,6 +135,7 @@ export enum EnemyType {
   Melee = "melee",
   Tutorial = "tutorial",
   Lurker = "lurker",
+  AcidMarksman = "acid-marksman",
 }
 
 export { EnemyArchetypeLibrary } from "@src/content/libraries";
@@ -152,6 +153,22 @@ export type AmbushState = {
   targetId?: UnitId;
   lastSeenAt?: number;
   lastSeenCell?: Vector2;
+};
+
+/** An Acid Marksman's shot being lined up; the screen draws it. */
+export type AimState = {
+  targetId: UnitId;
+  startedAt: number;
+  /** Game time the shot leaves, if the line of fire holds until then. */
+  completesAt: number;
+};
+
+export type MarksmanState = {
+  /** Where a soldier was last seen, until the Marksman has gone to look. */
+  lastSeenCell?: Vector2;
+  blockedSince?: number;
+  /** The firing position it is moving to; it cannot shoot on the way. */
+  relocatingTo?: Vector2;
 };
 
 export type Enemy = Entity & {
@@ -173,6 +190,8 @@ export type Enemy = Entity & {
   isTargeted?: boolean;
   targetIndex?: number;
   ambush?: AmbushState;
+  marksman?: MarksmanState;
+  aim?: AimState;
 };
 
 export type SquadSoldierConfig = EquipmentState & {

@@ -190,6 +190,16 @@ const rawEnemyArchetypeLibrary = {
     speed: 36,
     ai: "Ambush" as const,
   },
+  [EnemyType.AcidMarksman]: {
+    type: EnemyType.AcidMarksman,
+    hp: 90,
+    damage: 45,
+    fireRate: 2200,
+    accuracy: 85,
+    attackRange: 8,
+    speed: 20,
+    ai: "Marksman" as const,
+  },
   // Added 4 missing entries
   [EnemyType.Boss]: {
     type: EnemyType.Boss,
@@ -515,7 +525,7 @@ export const EnemyArchetypeLibrary = rawEnemyArchetypeLibrary as {
     accuracy: number;
     attackRange: number;
     speed: number;
-    ai: "Melee" | "Ranged" | "Ambush";
+    ai: "Melee" | "Ranged" | "Ambush" | "Marksman";
   };
 };
 /**
@@ -534,6 +544,7 @@ export const EnemyIntroductionRules: {
   [type: string]: EnemyIntroductionRule | undefined;
 } = {
   [EnemyType.Lurker]: { cost: 2, minRank: 2, minThreat: 30, maxAlive: 1 },
+  [EnemyType.AcidMarksman]: { cost: 3, minRank: 3, minThreat: 40, maxAlive: 1 },
 };
 
 /**

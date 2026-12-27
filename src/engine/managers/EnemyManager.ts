@@ -15,6 +15,7 @@ import type { IEnemyAI} from "@src/engine/ai/EnemyAI";
 import { SwarmMeleeAI } from "@src/engine/ai/EnemyAI";
 import { RangedKiteAI } from "@src/engine/ai/RangedKiteAI";
 import { LurkerAI } from "@src/engine/ai/LurkerAI";
+import { MarksmanAI } from "@src/engine/ai/MarksmanAI";
 import type { CombatManager } from "./CombatManager";
 import type { MovementManager } from "./MovementManager";
 import {
@@ -34,7 +35,7 @@ export interface EnemyUpdateParams {
 }
 
 export class EnemyManager {
-  private ai: Record<"Melee" | "Ranged" | "Ambush", IEnemyAI>;
+  private ai: Record<"Melee" | "Ranged" | "Ambush" | "Marksman", IEnemyAI>;
   private movementManager: MovementManager;
 
   constructor(movementManager: MovementManager) {
@@ -42,6 +43,7 @@ export class EnemyManager {
       Melee: new SwarmMeleeAI(),
       Ranged: new RangedKiteAI(),
       Ambush: new LurkerAI(),
+      Marksman: new MarksmanAI(),
     };
     this.movementManager = movementManager;
   }
@@ -130,7 +132,9 @@ export class EnemyManager {
     );
     const isLockedInMelee = unitsInSameCell.length > 0;
 
-    const isAttacking = this.tryEnemyAttack({
+    const chosen = ai.fireTarget?.(currentEnemy, state);
+    const isAttacking = chosen !== null && this.tryEnemyAttack({
+      chosen,
       los,
       enemy: currentEnemy,
       unitsInRange,
@@ -140,11 +144,13 @@ export class EnemyManager {
       state,
       prng,
     });
+    if (isAttacking) ai.afterShot?.(currentEnemy, state);
 
     return this.handleEnemyMovement({ enemy: currentEnemy, isAttacking, isLockedInMelee, dt, doors });
   }
 
   private tryEnemyAttack(params: {
+    chosen?: GameState["units"][number];
     los: LineOfSight;
     enemy: Enemy;
     unitsInRange: GameState["units"];
@@ -154,15 +160,18 @@ export class EnemyManager {
     state: GameState;
     prng: PRNG;
   }): boolean {
-    const { los, enemy, unitsInRange, unitsInSameCell, isLockedInMelee, combatManager, state, prng } = params;
+    const { chosen, los, enemy, unitsInRange, unitsInSameCell, isLockedInMelee, combatManager, state, prng } = params;
     if (unitsInRange.length === 0) return false;
     if (enemy.path && enemy.path.length > 0 && !isLockedInMelee) return false;
 
     // A soldier in the same cell comes first, then the first in range that
     // the enemy has a line of fire to (voidlock-59tgw)
+    const candidates = chosen
+      ? unitsInRange.filter((u) => u.id === chosen.id)
+      : unitsInRange;
     const targetUnit =
-      (isLockedInMelee ? unitsInSameCell.find((u) => unitsInRange.includes(u)) : undefined) ??
-      unitsInRange.find((u) => los.hasLineOfFire(enemy.pos, u.pos));
+      (isLockedInMelee && !chosen ? unitsInSameCell.find((u) => unitsInRange.includes(u)) : undefined) ??
+      candidates.find((u) => los.hasLineOfFire(enemy.pos, u.pos));
     if (!targetUnit) return false;
 
     return combatManager.handleAttack({

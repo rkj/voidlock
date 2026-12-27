@@ -1032,6 +1032,7 @@ class ForcedSpawner {
       if (e.ambush?.phase === "Pursuing") {
         this.acted.add(`${e.id}:${e.ambush.since}`);
       }
+      if (e.aim) this.acted.add(`${e.id}:${e.aim.startedAt}`);
     }
 
     const vents = this.map.spawnPoints ?? [];

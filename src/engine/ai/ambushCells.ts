@@ -1,56 +1,8 @@
 import type { Door, Grid, Vector2 } from "@src/shared/types";
 import type { ThinkParams } from "./EnemyAI";
+import { STEPS, cellKey as key, parseCellKey, walkDistances } from "./walkDistances";
 import { LURKER } from "@src/engine/config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
-
-const STEPS = [
-  { x: 1, y: 0 },
-  { x: -1, y: 0 },
-  { x: 0, y: 1 },
-  { x: 0, y: -1 },
-];
-
-const key = (c: Vector2) => `${c.x},${c.y}`;
-
-/**
- * Walking distance from `start` to every cell an alien can reach without going
- * through the `barred` door.
- */
-function distances(
-  grid: Grid,
-  start: Vector2,
-  doors: Map<string, Door>,
-  barred?: Door,
-): Map<string, number> {
-  const found = new Map([[key(start), 0]]);
-  const queue = [start];
-  const crosses = (a: Vector2, b: Vector2) =>
-    barred !== undefined &&
-    barred.segment.some((c) => key(c) === key(a)) &&
-    barred.segment.some((c) => key(c) === key(b));
-
-  for (let head = 0; head < queue.length; head++) {
-    const from = queue[head];
-    const steps = found.get(key(from)) ?? 0;
-    if (steps >= LURKER.SEARCH_STEPS) continue;
-    for (const d of STEPS) {
-      const to = { x: from.x + d.x, y: from.y + d.y };
-      if (found.has(key(to)) || crosses(from, to)) continue;
-      const open = grid.canMove({
-        fromX: from.x,
-        fromY: from.y,
-        toX: to.x,
-        toY: to.y,
-        doors,
-        allowClosedDoors: true,
-      });
-      if (!open) continue;
-      found.set(key(to), steps + 1);
-      queue.push(to);
-    }
-  }
-  return found;
-}
 
 /** True when a wall, not a door, lies between the two cells. */
 function isWall(
@@ -68,6 +20,16 @@ function isWall(
     allowClosedDoors: true,
     canUnlock: true,
   });
+}
+
+function distances(
+  grid: Grid,
+  start: Vector2,
+  doors: Map<string, Door>,
+  barred?: Door,
+): Map<string, number> {
+  const maxSteps = LURKER.SEARCH_STEPS;
+  return walkDistances({ grid, start, doors, maxSteps, barred });
 }
 
 /**
@@ -123,10 +85,7 @@ function corners(
 ): { cell: Vector2; steps: number }[] {
   const [east, west, south, north] = STEPS;
   return [...distances(grid, start, doors)]
-    .map(([id, steps]) => {
-      const [x, y] = id.split(",").map(Number);
-      return { cell: { x, y }, steps };
-    })
+    .map(([id, steps]) => ({ cell: parseCellKey(id), steps }))
     .filter(
       ({ cell }) =>
         !inDoorway.has(key(cell)) &&

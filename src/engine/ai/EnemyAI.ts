@@ -18,6 +18,12 @@ export interface ThinkParams {
 
 export interface IEnemyAI {
   think(params: ThinkParams): void;
+  /**
+   * For aliens that choose when to shoot: the soldier to shoot this tick, or
+   * null to hold fire. Without it the usual rule applies.
+   */
+  fireTarget?(enemy: Enemy, state: GameState): Unit | null;
+  afterShot?(enemy: Enemy, state: GameState): void;
 }
 
 export abstract class BaseEnemyAI implements IEnemyAI {

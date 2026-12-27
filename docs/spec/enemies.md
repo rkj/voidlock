@@ -20,9 +20,10 @@ The values below are the ones in `EnemyArchetypeLibrary` (`src/content/libraries
 
 These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_ROSTER`, which is **empty** for now. Listed, they share the wave budget with the types above: nothing is added on top of it. Each has a first campaign rank (zero-based), a first threat level and a cap on how many may be alive (`EnemyIntroductionRules`). None of them appears in the prologue.
 
-| Type   | Cost | HP | Speed | Damage | Interval (ms) | Accuracy | Range | From rank | From threat | Max alive |
-| :----- | :--- | :- | :---- | :----- | :------------ | :------- | :---- | :-------- | :---------- | :-------- |
-| Lurker | 2    | 70 | 36    | 25     | 900           | 75       | 1     | 2         | 30          | 1         |
+| Type          | Cost | HP | Speed | Damage | Interval (ms) | Accuracy | Range | From rank | From threat | Max alive |
+| :------------ | :--- | :- | :---- | :----- | :------------ | :------- | :---- | :-------- | :---------- | :-------- |
+| Lurker        | 2    | 70 | 36    | 25     | 900           | 75       | 1     | 2         | 30          | 1         |
+| Acid Marksman | 3    | 90 | 20    | 45     | 2200          | 85       | 8     | 3         | 40          | 1         |
 
 ### 1.3 Placed by missions, or not spawned
 
@@ -76,3 +77,11 @@ All of their state is on the enemy itself, so it travels with snapshots to the c
 - **Springing:** A soldier in line of sight within 4 tiles starts a pursuit, which lasts at least 2 s.
 - **Giving up:** After that, when the target is farther than 7 tiles or has been out of sight for 2 s, it returns to its ambush cell, or to another if that one is taken.
 - **Counters:** Advance under overwatch, look through a door from range before entering, and stay together.
+
+### 4.2 Acid Marksman (`enemy.aim`, `enemy.marksman`)
+
+- **Aim:** It shows where it is aiming for 1.2 s before every shot (`enemy.aim`: target, start and completion time). It starts when its weapon is within 1.2 s of ready, so the interval between shots stays the listed one. It fires only at the end of an aim.
+- **Target:** One of the soldiers within range that it has a line of fire to, chosen by the engine PRNG.
+- **Cancel:** The shot is lost if the target breaks line of fire or leaves its range.
+- **Firing position:** When a soldier comes within 3 tiles, or it has had no shot for 2 s, it moves to the closest cell with a line of fire that is at least 4 tiles from every soldier in sight. It never aims or fires on the way. With nowhere to go it stands and fights.
+- **Counters:** Break line of fire with a corner or a door, move while it aims, or rush it.
