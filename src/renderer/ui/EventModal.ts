@@ -10,7 +10,16 @@ export class EventModal {
   constructor(
     private modalService: ModalService,
     private onChoice: (choice: EventChoice) => void,
+    /** What the player can spend: a choice costing more is unavailable. */
+    private resources: { scrap: number; intel: number },
   ) {}
+
+  private canAfford(choice: EventChoice): boolean {
+    return (
+      (choice.cost?.scrap ?? 0) <= this.resources.scrap &&
+      (choice.cost?.intel ?? 0) <= this.resources.intel
+    );
+  }
 
   public async show(event: CampaignEventDefinition) {
     return this.modalService.show({
@@ -24,6 +33,7 @@ export class EventModal {
         event.choices.forEach((choice) => {
           const btn = document.createElement("button");
           btn.className = "event-choice-button flex-col align-start p-15";
+          btn.disabled = !this.canAfford(choice);
 
           const label = document.createElement("div");
           label.textContent = choice.label;

@@ -242,7 +242,7 @@ export class ModalService {
       if (primaryBtn) {
         primaryBtn.focus();
       } else {
-        const firstBtn = modal.querySelector("button") as HTMLElement;
+        const firstBtn = modal.querySelector("button:not(:disabled)") as HTMLElement;
         if (firstBtn) firstBtn.focus();
       }
     }

@@ -86,7 +86,7 @@ export class CampaignFlowCoordinator {
           }
         });
         void outcomeModal.show(event.title, outcome.text);
-      });
+      }, this.campaignManager.getState() ?? { scrap: 0, intel: 0 });
       void modal.show(event);
       return;
     }

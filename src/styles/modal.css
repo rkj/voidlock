@@ -113,6 +113,14 @@
   border-color: var(--color-primary);
 }
 
+.event-choice-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  background: var(--color-event-choice-bg);
+  border-color: var(--color-border);
+}
+
 .event-choice-label {
   font-weight: bold;
   color: var(--color-text);
