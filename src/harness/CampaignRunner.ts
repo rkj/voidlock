@@ -1,0 +1,447 @@
+/**
+ * Plays whole campaigns through the real campaign manager with an automated
+ * player and one simple spending policy. See docs/spec/balance.md.
+ *
+ *   tsx --tsconfig ./tsconfig.json src/harness/CampaignRunner.ts --out c.json
+ */
+import { parseArgs } from "node:util";
+import { CampaignManager } from "@src/engine/campaign/CampaignManager";
+import { EventManager } from "@src/engine/campaign/EventManager";
+import { MetaManager } from "@src/engine/campaign/MetaManager";
+import { MockStorageProvider } from "@src/engine/persistence/MockStorageProvider";
+import {
+  CAMPAIGN_DEFAULTS,
+  DEFAULT_ARCHETYPES,
+} from "@src/engine/config/CampaignDefaults";
+import { calculateMapSize } from "@src/shared/campaign_types";
+import type {
+  CampaignNode,
+  CampaignSoldier,
+  CampaignState,
+  MissionReport,
+} from "@src/shared/campaign_types";
+import { Logger, LogLevel } from "@src/shared/Logger";
+import { ItemLibrary, MissionType, UnitState } from "@src/shared/types";
+import type { GameState } from "@src/shared/types";
+import {
+  commitHash,
+  isMain,
+  listOf,
+  parseShard,
+  positiveInt,
+  readJson,
+  writeJson,
+} from "./cli";
+import { DEFAULT_MAX_SIM_MS, runMission, type MissionRun } from "./MissionRun";
+import {
+  DIFFICULTIES,
+  LOADOUT,
+  PLAYERS,
+  mergeShards,
+  spreadSeed,
+  squadFrom,
+  type Difficulty,
+} from "./scenario";
+import type { PlayerName } from "./TacticalPlayer";
+
+const SQUAD_SIZE = 4;
+/** A lost Simulation mission is retried this many times, then given up. */
+const MAX_RETRIES = 3;
+/** What a new campaign's squad carries without paying (the client's default). */
+const STARTING_SUPPLIES: Record<string, number> = {
+  medkit: 1,
+  frag_grenade: 2,
+};
+
+export interface Spending {
+  heal: number;
+  recruit: number;
+  revive: number;
+  supplies: number;
+}
+
+export interface NodeRecord {
+  nodeId: string;
+  rank: number;
+  type: string;
+  mission?: string;
+  creditsBefore: number;
+  creditsAfter: number;
+  /** Healthy soldiers when the squad was picked, after spending. */
+  fit: number;
+  spent: Spending;
+  earned: number;
+  attempts: number;
+  result?: string;
+  deadMarines?: number;
+}
+
+export type DefeatCause =
+  | "none"
+  | "ironman loss"
+  | "boss lost"
+  | "bankrupt"
+  | "retries exhausted"
+  | "exception"
+  | "stuck";
+
+export interface CampaignResult {
+  difficulty: Difficulty;
+  player: PlayerName;
+  seed: number;
+  result: "Victory" | "Defeat";
+  cause: DefeatCause;
+  /** Highest rank reached, of `ranks` - 1. */
+  depth: number;
+  ranks: number;
+  nodes: NodeRecord[];
+}
+
+const fitSoldiers = (state: CampaignState) =>
+  state.roster.filter((s) => s.status === "Healthy");
+
+/**
+ * The spending policy: keep four fit soldiers (heal the wounded first, then
+ * recruit; on Clone revive a promoted soldier if that leaves the money for it),
+ * then top grenades and medkits up to two each while the manager allows it.
+ */
+export function spend(
+  manager: CampaignManager,
+  supplies: Record<string, number>,
+): Spending {
+  const spent: Spending = { heal: 0, recruit: 0, revive: 0, supplies: 0 };
+  const state = manager.getState();
+  if (!state) return spent;
+  const pay = (kind: keyof Spending, action: () => unknown): boolean => {
+    const before = state.scrap;
+    const done = action();
+    spent[kind] += before - state.scrap;
+    return !!done;
+  };
+
+  for (const soldier of state.roster.filter((s) => s.status === "Wounded")) {
+    if (fitSoldiers(state).length >= SQUAD_SIZE) break;
+    pay("heal", () => manager.healSoldier(soldier.id));
+  }
+  while (fitSoldiers(state).length < SQUAD_SIZE) {
+    const veteran = state.roster
+      .filter((s) => s.status === "Dead" && s.level > 1)
+      .sort((a, b) => b.level - a.level)[0];
+    if (veteran && state.scrap >= CAMPAIGN_DEFAULTS.REVIVE_COST) {
+      if (pay("revive", () => manager.reviveSoldier(veteran.id))) continue;
+    }
+    if (!manager.hasRosterSpace() || !manager.canAffordRecruit()) break;
+    const archetype =
+      DEFAULT_ARCHETYPES[state.roster.length % DEFAULT_ARCHETYPES.length];
+    if (!pay("recruit", () => manager.recruitSoldier(archetype))) break;
+  }
+  for (const [itemId, limit] of Object.entries(LOADOUT)) {
+    const cost = ItemLibrary[itemId].cost;
+    while ((supplies[itemId] ?? 0) < limit && manager.canSpend(cost)) {
+      pay("supplies", () => {
+        manager.spendScrap(cost);
+        return true;
+      });
+      supplies[itemId] = (supplies[itemId] ?? 0) + 1;
+    }
+  }
+  return spent;
+}
+
+/** Fit soldiers, veterans first; the client deploys nobody else. */
+export function pickSquad(state: CampaignState): CampaignSoldier[] {
+  return [...fitSoldiers(state)]
+    .sort((a, b) => b.xp - a.xp)
+    .slice(0, SQUAD_SIZE);
+}
+
+/** Fight when four are fit; otherwise prefer a node without a fight. */
+export function pickNode(
+  manager: CampaignManager,
+  fit: number,
+): CampaignNode | undefined {
+  const order =
+    fit >= SQUAD_SIZE
+      ? ["Boss", "Combat", "Elite", "Event", "Shop"]
+      : ["Shop", "Event", "Combat", "Elite", "Boss"];
+  return [...manager.getAvailableNodes()].sort(
+    (a, b) =>
+      order.indexOf(a.type) - order.indexOf(b.type) || a.id.localeCompare(b.id),
+  )[0];
+}
+
+/**
+ * Takes free rewards. A distress call can turn into a fight, so it is answered
+ * only by a full squad; the broker's intel buys nothing and is declined.
+ */
+export function resolveEvent(
+  manager: CampaignManager,
+  node: CampaignNode,
+): { ambush: boolean } {
+  const { event, prng } = EventManager.drawEvent(node);
+  const state = manager.getState();
+  const fit = state ? fitSoldiers(state).length : 0;
+  const wanted = event.choices.find(
+    (c) => !c.cost && c.reward && (!c.risk?.ambush || fit >= SQUAD_SIZE),
+  );
+  const fallback = event.choices.find((c) => !c.cost && !c.reward && !c.risk);
+  const choice = wanted ?? fallback ?? event.choices[0];
+  return manager.applyEventChoice(node.id, choice, prng);
+}
+
+/** The report the client makes of a finished mission, with who got out. */
+export function reportFor(
+  node: CampaignNode,
+  seed: number,
+  run: MissionRun,
+  squad: CampaignSoldier[],
+): MissionReport {
+  const state: GameState | null = run.state;
+  const won = run.data.result === "Won";
+  const units = state?.units.filter((u) => u.archetypeId !== "vip") ?? [];
+  return {
+    nodeId: node.id,
+    seed,
+    result: won ? "Won" : "Lost",
+    aliensKilled: run.data.kills,
+    scrapGained: run.data.credits,
+    intelGained: won ? 5 : 0,
+    timeSpent: run.data.simMs,
+    soldierResults: squad.map((s) => {
+      const u = units.find((unit) => unit.id === s.id);
+      const extracted = u?.state === UnitState.Extracted;
+      // A mission that never ends is aborted: whoever is still inside is lost
+      const dead =
+        !u ||
+        u.state === UnitState.Dead ||
+        (run.data.result === "Timeout" && !extracted);
+      return {
+        soldierId: s.id,
+        name: s.name,
+        xpBefore: 0,
+        xpGained: 0,
+        kills: u?.kills ?? 0,
+        promoted: false,
+        status: dead ? "Dead" : u.hp < u.maxHp ? "Wounded" : "Healthy",
+        recoveryTime: 0,
+        extracted: !!extracted,
+      };
+    }),
+  };
+}
+
+export interface CampaignCase {
+  difficulty: Difficulty;
+  player: PlayerName;
+  seed: number;
+}
+
+export function playCampaign(
+  c: CampaignCase,
+  growth = 1.0,
+  maxSimMs = DEFAULT_MAX_SIM_MS,
+): CampaignResult {
+  const storage = new MockStorageProvider();
+  const manager = new CampaignManager(storage, new MetaManager(storage));
+  manager.startNewCampaign({
+    seed: c.seed,
+    difficulty: c.difficulty,
+    overrides: { skipPrologue: true },
+    mapGrowthRate: growth,
+  });
+  const supplies = { ...STARTING_SUPPLIES };
+  const nodes: NodeRecord[] = [];
+  let cause: DefeatCause = "none";
+  let depth = 0;
+
+  const state = manager.getState();
+  if (!state) throw new Error("No campaign");
+  const ranks = Math.max(...state.nodes.map((n) => n.rank)) + 1;
+
+  while (state.status === "Active" && cause === "none") {
+    const creditsBefore = state.scrap;
+    const spent = spend(manager, supplies);
+    const node = pickNode(manager, fitSoldiers(state).length);
+    if (!node || !manager.selectNode(node.id)) {
+      cause = "stuck";
+      break;
+    }
+    depth = Math.max(depth, node.rank);
+    const record: NodeRecord = {
+      nodeId: node.id,
+      rank: node.rank,
+      type: node.type,
+      creditsBefore,
+      creditsAfter: state.scrap,
+      fit: fitSoldiers(state).length,
+      spent,
+      earned: 0,
+      attempts: 0,
+    };
+    nodes.push(record);
+
+    if (node.type === "Shop" || node.type === "Event") {
+      const paid = state.scrap;
+      if (node.type === "Shop") {
+        manager.advanceCampaignWithoutMission(node.id, 0, 0);
+      } else if (resolveEvent(manager, node).ambush) {
+        // The node is now a fight and is picked again on the next turn
+        record.result = "Ambush";
+      }
+      record.earned = state.scrap - paid;
+      record.creditsAfter = state.scrap;
+      continue;
+    }
+
+    const squad = pickSquad(state);
+    if (squad.length === 0) break;
+    const mission = node.missionType ?? MissionType.RecoverIntel;
+    record.mission = mission;
+    let outcome = "Retry";
+    let run: MissionRun | null = null;
+    while (outcome === "Retry" && record.attempts <= MAX_RETRIES) {
+      run = runMission(
+        {
+          seed: node.mapSeed,
+          // A retry is played differently by a person: roll the dice again
+          engineSeed: node.mapSeed + record.attempts * 1000003,
+          mission,
+          node: node.type,
+          size: calculateMapSize(node.rank, state.rules.mapGrowthRate),
+          depth: node.rank,
+          generator: state.rules.mapGeneratorType,
+          baseEnemyCount: state.rules.baseEnemyCount,
+          enemyGrowthPerMission: state.rules.enemyGrowthPerMission,
+          bonusLootCount: node.bonusLootCount,
+          squad: squadFrom(squad, supplies),
+          player: c.player,
+        },
+        maxSimMs,
+      );
+      record.attempts++;
+      if (run.data.result === "Exception") break;
+      outcome = manager.reconcileMission(
+        reportFor(node, node.mapSeed, run, squad),
+      );
+    }
+    if (!run) break;
+    record.result = run.data.result;
+    record.deadMarines = run.data.deadMarines;
+    record.earned = outcome === "Retry" ? 0 : run.data.credits;
+    record.creditsAfter = state.scrap;
+    // Used supplies are gone; a retried mission starts with the same ones
+    if (outcome !== "Retry" && run.state) {
+      for (const itemId of Object.keys(supplies)) {
+        supplies[itemId] = run.state.squadInventory[itemId] ?? 0;
+      }
+    }
+    if (run.data.result === "Exception") cause = "exception";
+    else if (outcome === "Retry") cause = "retries exhausted";
+    else if (outcome === "Defeat") {
+      if (run.data.result === "Won") cause = "bankrupt";
+      else if (state.rules.difficulty === "Ironman") cause = "ironman loss";
+      else cause = node.type === "Boss" ? "boss lost" : "bankrupt";
+    }
+  }
+
+  const victory = state.status === "Victory";
+  if (!victory && cause === "none") cause = "bankrupt";
+  return {
+    difficulty: c.difficulty,
+    player: c.player,
+    seed: c.seed,
+    result: victory ? "Victory" : "Defeat",
+    cause: victory ? "none" : cause,
+    depth,
+    ranks,
+    nodes,
+  };
+}
+
+export function campaignCases(o: {
+  seed: number;
+  campaigns: number;
+  difficulties: readonly Difficulty[];
+  players: readonly PlayerName[];
+}): CampaignCase[] {
+  const cases: CampaignCase[] = [];
+  for (let i = 0; i < o.campaigns; i++) {
+    for (const difficulty of o.difficulties) {
+      for (const player of o.players)
+        cases.push({ difficulty, player, seed: spreadSeed(o.seed, i) });
+    }
+  }
+  return cases;
+}
+
+export interface CampaignFile {
+  commit: string;
+  growth: number;
+  results: CampaignResult[];
+}
+
+export function isCampaignFile(value: unknown): value is CampaignFile {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "growth" in value &&
+    "results" in value
+  );
+}
+
+function main(): void {
+  const { values, positionals } = parseArgs({
+    args: process.argv.slice(2),
+    allowPositionals: true,
+    options: {
+      seed: { type: "string" },
+      campaigns: { type: "string" },
+      length: { type: "string" },
+      difficulties: { type: "string" },
+      players: { type: "string" },
+      shard: { type: "string" },
+      merge: { type: "boolean" },
+      commit: { type: "string" },
+      out: { type: "string" },
+    },
+  });
+  Logger.setLevel(LogLevel.ERROR);
+
+  if (values.merge) {
+    const files = positionals.map((file) => {
+      const parsed = readJson(file);
+      if (!isCampaignFile(parsed))
+        throw new Error(`Not a campaign file: ${file}`);
+      return parsed;
+    });
+    if (new Set(files.map((f) => f.commit)).size !== 1)
+      throw new Error("Shards of different commits");
+    writeJson(
+      { ...files[0], results: mergeShards(files.map((f) => f.results)) },
+      values.out,
+    );
+    return;
+  }
+
+  const growth = values.length === "long" ? 0.5 : 1.0;
+  let cases = campaignCases({
+    seed: positiveInt(values.seed, 500, "seed"),
+    campaigns: positiveInt(values.campaigns, 16, "campaigns"),
+    difficulties: listOf(values.difficulties, DIFFICULTIES, "difficulties"),
+    players: listOf(values.players, PLAYERS, "players"),
+  });
+  if (values.shard) {
+    const { index, count } = parseShard(values.shard);
+    cases = cases.filter((_, i) => i % count === index);
+  }
+  writeJson(
+    {
+      commit: commitHash(values.commit),
+      growth,
+      results: cases.map((c) => playCampaign(c, growth)),
+    },
+    values.out,
+  );
+}
+
+if (isMain("CampaignRunner")) main();

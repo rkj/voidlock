@@ -9,6 +9,15 @@ simulation audits.
 
 - `SimulationAudit.ts`: Stuck-unit and crash detector. Runs seeded missions across mission types, node types, generators, map sizes and squad sizes, and checks invariants while each one plays.
 
+- `TacticalPlayer.ts`: the two automated players behind `AutomatedPlayer`: autonomous (no orders) and tactical (one order per 500 ms from what the client sees).
+- `MissionRun.ts`: runs one mission with a player.
+- `MissionSweep.ts`: difficulty, stage, mission type, size and player on paired seeds.
+- `CampaignRunner.ts`: whole campaigns through the campaign manager with one spending policy.
+- `BalanceReport.ts`: markdown tables from a sweep and a campaign run.
+- `scenario.ts`, `cli.ts`: shared loadout, seeds, shard merging and command line helpers.
+
+How the players and runners measure balance, and how to run them: [balance spec](../../docs/spec/balance.md).
+
 ## Functionality
 
 - **Balancing**: Facilitates large-scale simulations to tune game parameters (enemy health, weapon damage, spawn rates).
