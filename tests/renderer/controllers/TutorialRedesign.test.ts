@@ -205,7 +205,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       listener(state);
       
       // Step 11: extract
-      expect(directiveText()).toContain("Operation successful");
+      expect(directiveText()).toContain("Asset secured");
       expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "objective_completed" }), expect.any(Function));
       onMessage.mockClear();
       
