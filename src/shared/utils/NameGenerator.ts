@@ -37,7 +37,6 @@ export const LAST_NAMES = [
   "Newt",
   "Connor",
   "Reese",
-  "Sarah",
 ];
 
 /**
