@@ -371,10 +371,28 @@
     gap: 0;
   }
 
+  /* The bar keeps a readable width; the buttons give up padding instead. */
   #top-threat-container {
     margin: 0;
     max-width: none;
-    min-width: 50px;
+    min-width: 70px;
+    gap: 4px;
+  }
+
+  #top-threat-bar {
+    min-width: 34px;
+  }
+
+  #top-threat-value {
+    min-width: 0;
+  }
+
+  /* Outranks .top-bar button, so the four items of the bar fit 360px. */
+  .top-bar .drawer-toggle,
+  .top-bar #btn-pause-toggle {
+    white-space: nowrap;
+    padding: 0 5px;
+    letter-spacing: normal;
   }
 
   #top-threat-container span:first-child {
@@ -384,6 +402,9 @@
   #game-status {
     min-width: 45px;
     font-size: 0.8em;
+    flex-shrink: 0;
+    white-space: nowrap;
+    gap: 3px;
   }
 
   /* Drawer Toggles: the ID rule re-shows what the desktop hide above hides
@@ -401,7 +422,7 @@
     width: auto;
     min-width: 44px;
     flex-shrink: 0;
-    padding: 0 8px;
+    padding: 0 6px;
     letter-spacing: normal;
     white-space: nowrap;
     height: 44px;
@@ -411,18 +432,10 @@
     font-size: 0.7em;
     font-weight: bold;
     cursor: pointer;
-    flex-shrink: 0;
-    padding: 0;
     margin: 0;
   }
 
-  #btn-toggle-squad {
-    margin-right: 5px;
-  }
 
-  #btn-toggle-right {
-    margin-left: 5px;
-  }
 
   #mobile-action-panel {
     background: var(--color-surface);
@@ -459,6 +472,10 @@
 
   #mobile-action-panel .deployment-squad-list {
     order: 1;
+  }
+
+  #mobile-action-panel .deployment-squad-list .roster-item-details {
+    gap: 8px;
   }
 
   #mobile-action-panel:has(.deployment-summary) .mission-controls h3,
