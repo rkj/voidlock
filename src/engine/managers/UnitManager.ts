@@ -617,6 +617,8 @@ export class UnitManager {
   }
 
   private isUnitLockedInMelee(unit: Unit, state: GameState): boolean {
+    // Aliens leave a waiting VIP alone, so it cannot be pinned by one
+    if (unit.awaitingRescue) return false;
     return state.enemies.some(
       (enemy) => enemy.hp > 0 && MathUtils.sameCellPosition(enemy.pos, unit.pos),
     );

@@ -58,6 +58,7 @@ A _Search & Recover_ mission requires only its Artifacts. A Data Disk on its map
   - **Upload:** Requires a 3-second channeling action to "Upload." Once uploaded, the objective is complete.
 - **Hives:** Static biological targets for destruction.
 - **VIPs:** Unarmed personnel that must be escorted to safety. Unlike items, they CAN be killed.
+  - **Awaiting Rescue:** Until a soldier reaches them, no alien of any kind targets, fires on or locks them in melee. From then on they are as vulnerable as any unit.
 - **Scrap Crates:** Optional bonus loot; not required for mission success.
   - **Quantity:** Each mission contains **0-3** optional Scrap Crates.
   - **Value:** Each crate is worth approximately **20%** of the base mission scrap reward.

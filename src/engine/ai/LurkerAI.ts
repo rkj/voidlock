@@ -4,12 +4,12 @@ import type {
   Unit,
   Vector2,
 } from "@src/shared/types";
-import { UnitState } from "@src/shared/types";
 import type { LineOfSight } from "@src/engine/LineOfSight";
 import { SwarmMeleeAI, type ThinkParams } from "./EnemyAI";
 import { findAmbushCell } from "./ambushCells";
 import { LURKER } from "@src/engine/config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { isTargetable } from "@src/engine/ai/targeting";
 
 /**
  * Lies in wait behind a door or in a corner, pounces on a soldier who comes
@@ -65,7 +65,7 @@ export class LurkerAI extends SwarmMeleeAI {
   private pursue(params: ThinkParams, ambush: AmbushState): void {
     const { enemy, state, grid, pathfinder, los } = params;
     let target = state.units.find(
-      (u) => u.id === ambush.targetId && this.isPrey(u),
+      (u) => u.id === ambush.targetId && isTargetable(u),
     );
     let seen = target !== undefined && this.sees(enemy, target, los);
     if (!seen) {
@@ -101,14 +101,6 @@ export class LurkerAI extends SwarmMeleeAI {
     } else if (ambush.lastSeenCell && !this.heading(enemy, ambush.lastSeenCell)) {
       this.walk(params, ambush.lastSeenCell);
     }
-  }
-
-  private isPrey(unit: Unit): boolean {
-    return (
-      unit.hp > 0 &&
-      unit.state !== UnitState.Extracted &&
-      unit.state !== UnitState.Dead
-    );
   }
 
   private sees(enemy: Enemy, unit: Unit, los: LineOfSight): boolean {

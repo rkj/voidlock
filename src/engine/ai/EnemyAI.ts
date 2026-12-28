@@ -1,9 +1,9 @@
 import type { GameState, Enemy, Unit, Grid, Door } from "@src/shared/types";
-import { UnitState } from "@src/shared/types";
 import type { Pathfinder } from "@src/engine/Pathfinder";
 import type { PRNG } from "@src/shared/PRNG";
 import type { LineOfSight } from "@src/engine/LineOfSight";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { isTargetable } from "@src/engine/ai/targeting";
 import { AI } from "@src/engine/config/GameConstants";
 
 export interface ThinkParams {
@@ -40,7 +40,7 @@ export abstract class BaseEnemyAI implements IEnemyAI {
       return null;
     }
     const sticky = state.units.find((u) => u.id === enemy.forcedTargetId);
-    if (!sticky || sticky.hp <= 0 || sticky.state === UnitState.Extracted || sticky.state === UnitState.Dead) {
+    if (!sticky || !isTargetable(sticky)) {
       return null;
     }
     if (MathUtils.getDistance(enemy.pos, sticky.pos) <= this.stickyRange && los.hasLineOfSight(enemy.pos, sticky.pos)) {
@@ -53,9 +53,7 @@ export abstract class BaseEnemyAI implements IEnemyAI {
     const visibleSoldiers = state.units.filter((u) => {
       const d = MathUtils.getDistance(enemy.pos, u.pos);
       return (
-        u.hp > 0 &&
-        u.state !== UnitState.Extracted &&
-        u.state !== UnitState.Dead &&
+        isTargetable(u) &&
         d <= this.detectRange &&
         los.hasLineOfSight(enemy.pos, u.pos)
       );

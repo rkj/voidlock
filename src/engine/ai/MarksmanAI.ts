@@ -5,12 +5,12 @@ import type {
   Unit,
   Vector2,
 } from "@src/shared/types";
-import { UnitState } from "@src/shared/types";
 import type { LineOfSight } from "@src/engine/LineOfSight";
 import { SwarmMeleeAI, type ThinkParams } from "./EnemyAI";
 import { cellKey, parseCellKey, walkDistances } from "./walkDistances";
 import { MARKSMAN } from "@src/engine/config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { isTargetable } from "@src/engine/ai/targeting";
 
 /**
  * Holds a firing lane from a distance. It shows where it is aiming before it
@@ -38,7 +38,7 @@ export class MarksmanAI extends SwarmMeleeAI {
 
     const seen = state.units.filter(
       (u) =>
-        this.isTarget(u) &&
+        isTargetable(u) &&
         MathUtils.getDistance(enemy.pos, u.pos) <= this.detectRange &&
         los.hasLineOfSight(enemy.pos, u.pos),
     );
@@ -77,17 +77,9 @@ export class MarksmanAI extends SwarmMeleeAI {
     enemy.lastAttackTime = state.t;
   }
 
-  private isTarget(unit: Unit): boolean {
-    return (
-      unit.hp > 0 &&
-      unit.state !== UnitState.Extracted &&
-      unit.state !== UnitState.Dead
-    );
-  }
-
   private hasShot(enemy: Enemy, unit: Unit, los: LineOfSight): boolean {
     return (
-      this.isTarget(unit) &&
+      isTargetable(unit) &&
       MathUtils.getDistance(enemy.pos, unit.pos) <= enemy.attackRange &&
       los.hasLineOfFire(enemy.pos, unit.pos)
     );

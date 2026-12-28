@@ -17,6 +17,7 @@ import { RangedKiteAI } from "@src/engine/ai/RangedKiteAI";
 import { LurkerAI } from "@src/engine/ai/LurkerAI";
 import { MarksmanAI } from "@src/engine/ai/MarksmanAI";
 import { BroodTenderAI } from "@src/engine/ai/BroodTenderAI";
+import { isTargetable } from "@src/engine/ai/targeting";
 import type { CombatManager } from "./CombatManager";
 import type { MovementManager } from "./MovementManager";
 import {
@@ -134,18 +135,14 @@ export class EnemyManager {
 
     const unitsInRange = state.units.filter(
       (unit) =>
-        unit.hp > 0 &&
-        unit.state !== UnitState.Extracted &&
-        unit.state !== UnitState.Dead &&
+        isTargetable(unit) &&
         MathUtils.getDistance(currentEnemy.pos, unit.pos) <=
           currentEnemy.attackRange + 0.5,
     );
 
     const unitsInSameCell = state.units.filter(
       (unit) =>
-        unit.hp > 0 &&
-        unit.state !== UnitState.Extracted &&
-        unit.state !== UnitState.Dead &&
+        isTargetable(unit) &&
         MathUtils.sameCellPosition(unit.pos, currentEnemy.pos),
     );
     const isLockedInMelee = unitsInSameCell.length > 0;
