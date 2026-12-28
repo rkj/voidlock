@@ -8,7 +8,7 @@ import type { Door, MapDefinition } from "@src/shared/types";
 import { EnemyType } from "@src/shared/types";
 
 // A door aperture is the middle third of a cell edge. The firing footprint is
-// 0.6 cells wide, so it narrows to 0.2 cells where it passes through a door.
+// 0.6 cells wide, so at a door the shot's own line decides.
 
 /** Columns 0-1 and 2-3 are two rooms joined by the door in row 1. */
 function twoRooms(
@@ -66,9 +66,9 @@ describe("line of fire through a door", () => {
     expect(fires(twoRooms(), [0.5, 1.1], [3.5, 1.1])).toEqual([false, false]);
   });
 
-  it("is stopped by a strut when the narrow footprint clips it", () => {
-    // Centre crosses at 0.40, inside the aperture; one side crosses at 0.30
-    expect(fires(twoRooms(), [0.5, 1.4], [3.5, 1.4])).toEqual([false, false]);
+  it("passes next to a strut when the shot itself is in the aperture", () => {
+    // Centre crosses at 0.40; the unit's width does not count (voidlock-gf12y)
+    expect(fires(twoRooms(), [0.5, 1.4], [3.5, 1.4])).toEqual([true, true]);
   });
 
   it("is stopped by a closed door", () => {

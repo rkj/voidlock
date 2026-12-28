@@ -1,7 +1,7 @@
 import type { Vector2, Door} from "@src/shared/types";
 import { CellType, BoundaryType } from "@src/shared/types";
 import type { Graph, Boundary } from "./Graph";
-import { DOOR_FIRE_RADIUS, UNIT_RADIUS } from "./config/GameConstants";
+import { UNIT_RADIUS } from "./config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 
 export interface UpdateVisibleCellsParams {
@@ -141,9 +141,10 @@ export class LineOfSight {
    * LOF uses "all rays" logic: every ray in the fat ray must be clear.
    * Strictly requires doors to be fully Open or Destroyed.
    *
-   * A door aperture is narrower than the footprint, so where an outer ray goes
-   * through a door it is judged DOOR_FIRE_RADIUS from the centre instead of
-   * UNIT_RADIUS. Everywhere else it keeps the full width (voidlock-fuddj).
+   * A door aperture is narrower than the footprint, so the shot's own line
+   * decides at each door it goes through: the middle third passes and a strut
+   * stops it (voidlock-gf12y). The outer rays keep their full width everywhere
+   * else.
    */
   public hasLineOfFire(start: Vector2, end: Vector2): boolean {
     if (
@@ -153,15 +154,12 @@ export class LineOfSight {
       return true;
     }
     const [center, ...sides] = this.getSampledRays(start, end);
-    if (!this.isClearForFire(center)) return false;
-    const narrow = this.getSampledRays(start, end, DOOR_FIRE_RADIUS).slice(1);
-    return sides.every((side, i) => {
-      // Grid lines on which the narrow ray meets a door
-      const doorLines = new Set<string>();
-      const narrowClear = this.isClearForFire(narrow[i], { doorLines });
-      if (doorLines.size === 0) return this.isClearForFire(side);
-      return narrowClear && this.isClearForFire(side, { skip: doorLines });
-    });
+    // Grid lines on which the shot goes through a door
+    const doorLines = new Set<string>();
+    if (!this.isClearForFire(center, { doorLines })) return false;
+    return sides.every((side) =>
+      this.isClearForFire(side, { skip: doorLines }),
+    );
   }
 
   private isClearForFire(
@@ -190,12 +188,11 @@ export class LineOfSight {
 
   /**
    * Samples a "fat ray" between two points.
-   * Returns three rays: center, and two parallel rays `radius` to each side.
+   * Returns three rays: center, and two parallel rays UNIT_RADIUS to each side.
    */
   private getSampledRays(
     start: Vector2,
     end: Vector2,
-    radius: number = UNIT_RADIUS,
   ): { start: Vector2; end: Vector2 }[] {
     const dx = end.x - start.x;
     const dy = end.y - start.y;
@@ -213,12 +210,12 @@ export class LineOfSight {
     return [
       { start, end }, // Center
       {
-        start: { x: start.x + px * radius, y: start.y + py * radius },
-        end: { x: end.x + px * radius, y: end.y + py * radius },
+        start: { x: start.x + px * UNIT_RADIUS, y: start.y + py * UNIT_RADIUS },
+        end: { x: end.x + px * UNIT_RADIUS, y: end.y + py * UNIT_RADIUS },
       },
       {
-        start: { x: start.x - px * radius, y: start.y - py * radius },
-        end: { x: end.x - px * radius, y: end.y - py * radius },
+        start: { x: start.x - px * UNIT_RADIUS, y: start.y - py * UNIT_RADIUS },
+        end: { x: end.x - px * UNIT_RADIUS, y: end.y - py * UNIT_RADIUS },
       },
     ];
   }

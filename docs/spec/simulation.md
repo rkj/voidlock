@@ -40,7 +40,7 @@ The engine `update(scaledDt, realDt)` method accepts two deltas:
 ### 2.3 Door Mechanics
 
 - **Visibility (LOS):** Allowed immediately when a door starts opening (transitioning from `Closed` -> `Open`).
-- **Line of Fire (LOF):** Blocked until the door is **Fully Open** (`state === "Open"`). Shooting through a partially opening door is impossible. This applies symmetrically to both Squad and Enemy units. Through an open door a shot passes if it crosses the middle third of the opening with 0.1 cells to spare on each side; away from doors it needs 0.3 cells (ADR 0026).
+- **Line of Fire (LOF):** Blocked until the door is **Fully Open** (`state === "Open"`). Shooting through a partially opening door is impossible. This applies symmetrically to both Squad and Enemy units. At an open door the shot's own line decides: it passes if it crosses the middle third of the cell edge and is stopped if it crosses a strut; away from doors it needs 0.3 cells to each side (ADR 0026).
 
 ### 2.4 Speed & Movement Normalization
 
