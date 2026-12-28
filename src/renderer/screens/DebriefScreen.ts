@@ -215,7 +215,18 @@ export class DebriefScreen extends BaseScreen {
     const squadPanel = this.createPanel(t(I18nKeys.screen.debrief.asset_integrity_report));
     this.report.soldierResults.forEach((res) => {
       if (this.outcomeRecorded) {
-        squadPanel.appendChild(SoldierWidget.render(res, { context: "debrief" }));
+        // A restored squad still says who fell and who was left behind.
+        const restoredAfter =
+          isWon || !this.squadRestored
+            ? undefined
+            : res.status === "Dead"
+              ? "killed"
+              : res.extracted === false
+                ? "left"
+                : undefined;
+        squadPanel.appendChild(
+          SoldierWidget.render(res, { context: "debrief", restoredAfter }),
+        );
         return;
       }
       // Who was there is known; what became of them is not.

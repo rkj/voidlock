@@ -38,6 +38,8 @@ export interface SoldierWidgetOptions {
   onClick?: (e: Event) => void;
   onDoubleClick?: (e: MouseEvent) => void;
   isDeployed?: boolean; // for squad-builder
+  /** Debrief: how a soldier who has since been restored was lost. */
+  restoredAfter?: "killed" | "left";
 }
 
 interface WeaponHUDStats {
@@ -277,9 +279,15 @@ export function DebriefSoldier(props: {
   res: SoldierMissionResult;
   displayName: string;
   currentLevel: number;
+  restoredAfter?: "killed" | "left";
 }) {
-  const { res, displayName, currentLevel } = props;
-  const statusInfo = getSoldierStatusInfo(res);
+  const { res, displayName, currentLevel, restoredAfter } = props;
+  const statusInfo = restoredAfter
+    ? {
+        label: t(I18nKeys.units.status.restored),
+        colorVar: "var(--color-info)",
+      }
+    : getSoldierStatusInfo(res);
   const status = statusInfo.label;
   const statusColor = statusInfo.colorVar;
 
@@ -309,6 +317,16 @@ export function DebriefSoldier(props: {
           {status}
         </span>
       </div>
+
+      {restoredAfter && (
+        <div class="debrief-loss-note">
+          {t(
+            restoredAfter === "killed"
+              ? I18nKeys.screen.debrief.lost_killed
+              : I18nKeys.screen.debrief.lost_left,
+          )}
+        </div>
+      )}
 
       <div class="debrief-xp-container">
         <div class="flex-row justify-between xp-text">
@@ -560,7 +578,11 @@ export class SoldierWidget {
       case "tactical":
         return (<TacticalSoldier unit={data as Unit} displayName={displayName} />) as HTMLElement;
       case "debrief":
-        return (<DebriefSoldier res={data as SoldierMissionResult} displayName={displayName} currentLevel={level} />) as HTMLElement;
+        // A restored soldier is not drawn as a dead one.
+        if (options.restoredAfter) {
+          container.classList.remove("dead", "wounded");
+        }
+        return (<DebriefSoldier res={data as SoldierMissionResult} displayName={displayName} currentLevel={level} restoredAfter={options.restoredAfter} />) as HTMLElement;
       case "roster": {
         const info = getSoldierStatusInfo(data);
         container.style.borderLeft = `4px solid ${info.colorVar}`;

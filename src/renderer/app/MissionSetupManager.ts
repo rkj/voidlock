@@ -5,6 +5,7 @@ import type {
 import {
   MissionType
 } from "@src/shared/types";
+import { isReadyRoomTutorial } from "@src/renderer/controllers/tutorialStage";
 import type {
   CampaignNode,
   CampaignState} from "@src/shared/campaign_types";
@@ -354,7 +355,23 @@ export class MissionSetupManager {
       this.applyCampaignNodeOverrides(state);
     }
 
+    this.leaveTutorial(state);
     this.syncCampaignSquad(state);
+    this.fillSecondSlot(state);
+  }
+
+  /**
+   * The saved setup still names the tutorial mission after it is over. With no
+   * node chosen, as in a hub opened from the map, it must not stay in it.
+   */
+  private leaveTutorial(state: CampaignState) {
+    if (
+      !this.currentCampaignNode &&
+      this.currentMissionType === MissionType.Prologue &&
+      ((state.history?.length ?? 0) > 0 || state.rules.skipPrologue)
+    ) {
+      this.currentMissionType = MissionType.Default;
+    }
   }
 
   private applyCampaignNodeOverrides(state: CampaignState) {
@@ -376,20 +393,39 @@ export class MissionSetupManager {
       const active = state.roster
         .filter((s) => s.status === "Healthy")
         .slice(0, isPrologue ? 1 : 4);
-      this.currentSquad.soldiers = active.map((s) => ({
-        id: s.id,
-        name: s.name,
-        archetypeId: s.archetypeId,
-        hp: s.hp,
-        maxHp: s.maxHp,
-        soldierAim: s.soldierAim,
-        rightHand: s.equipment.rightHand,
-        leftHand: s.equipment.leftHand,
-        body: s.equipment.body,
-        feet: s.equipment.feet,
-        status: s.status,
-      }));
+      this.currentSquad.soldiers = active.map((s) => this.fieldSoldier(s));
     }
+  }
+
+  private fieldSoldier(s: CampaignState["roster"][number]) {
+    return {
+      id: s.id,
+      name: s.name,
+      archetypeId: s.archetypeId,
+      hp: s.hp,
+      maxHp: s.maxHp,
+      soldierAim: s.soldierAim,
+      rightHand: s.equipment.rightHand,
+      leftHand: s.equipment.leftHand,
+      body: s.equipment.body,
+      feet: s.equipment.feet,
+      status: s.status,
+    };
+  }
+
+  /**
+   * The mission after the tutorial is played by two: the survivor and the first
+   * other healthy soldier. Its hub is locked, so the player cannot add them.
+   */
+  private fillSecondSlot(state: CampaignState) {
+    const node = this.currentCampaignNode;
+    if (!node || node.type === "Shop" || !isReadyRoomTutorial(state)) return;
+    const squad = this.currentSquad.soldiers.slice(0, 2);
+    const next = state.roster.find(
+      (s) => s.status === "Healthy" && !squad.some((m) => m.id === s.id),
+    );
+    if (squad.length < 2 && next) squad.push(this.fieldSoldier(next));
+    this.currentSquad.soldiers = squad;
   }
 
   /** Brings the chosen soldiers up to date and drops those who cannot fight. */

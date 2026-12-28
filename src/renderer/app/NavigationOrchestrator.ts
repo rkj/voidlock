@@ -489,7 +489,12 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     });
   }
 
+  /** A hub the player opened from the map always leads back to it. */
+  private hubOpenedFromMap = false;
+
   private openEquipment(isCampaign: boolean, replace: boolean = false) {
+    const from = this.screenManager.getCurrentScreen();
+    if (from !== "equipment") this.hubOpenedFromMap = from === "campaign";
     this.navigate({
       id: "equipment",
       isCampaign,
@@ -539,13 +544,16 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
 
     // A Supply Depot right after the prologue is a node the player spends: it
     // opens, or there would be nothing to do on it.
-    const locked = isPrologue || (isMission2Tutorial && node?.type !== "Shop");
+    // With no node, the hub was opened from the map: nothing is being launched.
+    const locked =
+      isPrologue || (isMission2Tutorial && !!node && node.type !== "Shop");
 
     this.screens.equipment.setPrologue(isPrologue);
     this.screens.equipment.setStoreLocked(locked);
     this.screens.equipment.setSquadSelectionLocked(locked);
     this.screens.equipment.setShop(node?.type === "Shop");
     this.screens.equipment.setHasNodeSelected(!!node);
+    this.screens.equipment.setOpenedFromMap(this.hubOpenedFromMap);
     this.screens.equipment.updateConfig(this.missionSetupManager.currentSquad);
 
     return {

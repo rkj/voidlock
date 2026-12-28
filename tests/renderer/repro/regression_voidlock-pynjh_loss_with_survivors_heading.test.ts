@@ -78,6 +78,21 @@ describe("voidlock-pynjh: the heading of a lost mission", () => {
     );
   });
 
+  it("says who was killed and who was left behind (voidlock-zbu82)", () => {
+    lost([soldier("a", "Dead", false), soldier("b", "Healthy", false), soldier("c", "Healthy", true)], true);
+    const cards = Array.from(document.querySelectorAll(".soldier-widget-debrief"));
+    const text = cards.map((card) => [
+      card.querySelector(".soldier-status-badge")!.textContent,
+      card.querySelector(".debrief-loss-note")?.textContent ?? null,
+    ]);
+    expect(text).toEqual([
+      ["Restored", "Asset lost: killed in this operation. Restored, nothing is written off."],
+      ["Restored", "Asset lost: not extracted. Restored, nothing is written off."],
+      [t(I18nKeys.units.status.functional), null],
+    ]);
+    expect(cards[0].classList.contains("dead")).toBe(false);
+  });
+
   it("is no total loss where the simulation restores a squad that did not get out", () => {
     const [header, sub] = lost([soldier("a", "Healthy", false)]);
     expect(header).toBe("MISSION FAILED");

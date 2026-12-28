@@ -294,6 +294,13 @@ export class CampaignScreen extends BaseScreen {
     }
   }
 
+  /** The node the player has got to: the last one completed. */
+  private standsOn(state: CampaignState): string | null {
+    const current = state.nodes.find((n) => n.id === state.currentNodeId);
+    if (current?.status !== "Accessible") return state.currentNodeId;
+    return state.history?.at(-1)?.nodeId ?? null;
+  }
+
   private createNodeElement(
     node: CampaignNode,
     state: CampaignState,
@@ -302,10 +309,16 @@ export class CampaignScreen extends BaseScreen {
     paddingX: number,
     paddingY: number,
   ): HTMLElement {
-    const isCurrent = state.currentNodeId === node.id;
+    // A node chosen but not completed, as after a failed mission, is still to
+    // be done: the player stands on the one before it.
+    const isPending =
+      state.currentNodeId === node.id && node.status === "Accessible";
+    const stands = this.standsOn(state);
+    const isCurrent = stands === node.id;
     const nodeEl = document.createElement("div");
     nodeEl.className = `campaign-node ${node.status.toLowerCase()} ${node.type.toLowerCase()}`;
     if (isCurrent) nodeEl.classList.add("current");
+    if (isPending) nodeEl.classList.add("pending");
     
     // Scale position
     const posX = node.position.x * scaleX + paddingX;
@@ -351,6 +364,14 @@ export class CampaignScreen extends BaseScreen {
       indicator.style.zIndex = "10";
       indicator.classList.add("pulse-animation");
       nodeEl.appendChild(indicator);
+    }
+
+    if (isPending) {
+      const caption = document.createElement("span");
+      caption.className = "node-caption";
+      caption.textContent = t(I18nKeys.screen.campaign.node_pending);
+      nodeEl.appendChild(caption);
+      nodeEl.title = `${nodeEl.title} — ${caption.textContent}`;
     }
 
     const showLoot = node.bonusLootCount > 0;

@@ -138,6 +138,13 @@
   white-space: nowrap;
 }
 
+/* What became of a soldier who has since been restored. */
+.debrief-loss-note {
+  margin: 6px 0;
+  color: var(--color-info);
+  font-size: 0.85rem;
+}
+
 .debrief-xp-container {
   margin-top: 8px;
 }

@@ -155,9 +155,12 @@ function buildCampaignTabs(
     ? state.nodes.find((n) => n.id === state.currentNodeId)
     : null;
   const isShop = currentNode?.type === "Shop";
+  // Once the prologue is recorded, neither a saved setup nor the node it was
+  // played on holds the player in it.
   const isPrologue =
-    activeMissionType === "Prologue" ||
-    currentNode?.missionType === "Prologue";
+    !state.history?.length &&
+    (activeMissionType === "Prologue" ||
+      currentNode?.missionType === "Prologue");
   const isMission2 = isReadyRoomTutorial(state);
 
   if (isPrologue || isMission2) {

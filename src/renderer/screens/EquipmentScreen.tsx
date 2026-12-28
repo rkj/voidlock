@@ -51,6 +51,7 @@ export class EquipmentScreen extends BaseScreen {
   private isCampaign: boolean = false;
   private isPrologue: boolean = false;
   private isStoreLocked: boolean = false;
+  private isOpenedFromMap: boolean = false;
   private isSquadSelectionLocked: boolean = false;
   private hasNodeSelected: boolean = false;
   /** Set between show() and hide(): only then does this screen own the squad. */
@@ -123,6 +124,10 @@ export class EquipmentScreen extends BaseScreen {
   public setPrologue(isPrologue: boolean) {
     this.isPrologue = isPrologue;
     this.render();
+  }
+
+  public setOpenedFromMap(fromMap: boolean) {
+    this.isOpenedFromMap = fromMap;
   }
 
   public setStoreLocked(locked: boolean) {
@@ -288,7 +293,9 @@ export class EquipmentScreen extends BaseScreen {
   private buildUI() {
     const rightPanelTitle = this.getRightPanelTitle();
     const activeSoldiers = this.config.soldiers.filter(s => !!s).length;
-    const canBack = !this.isPrologue && (!this.isStoreLocked || this.isShop);
+    const canBack =
+      !this.isPrologue &&
+      (!this.isStoreLocked || this.isShop || this.isOpenedFromMap);
     const canLaunch = this.isCampaign && this.hasNodeSelected && !this.isShop && !!this.onLaunch;
 
     return (

@@ -282,11 +282,6 @@ export class MissionRunner {
       if (outcome !== "Retry") this.carryOverSquad(report, suppliesLeft);
       else squadRestored = true;
     }
-    // The debrief shows the squad as it now is, not as the mission left it.
-    if (squadRestored) {
-      report.soldierResults?.forEach((result) => (result.status = "Healthy"));
-    }
-
     const replayData = this.deps.gameClient.getReplayData();
 
     // Show debrief screen
