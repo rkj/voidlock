@@ -567,6 +567,8 @@ export const enStandard = {
   [I18nKeys.tutorial.prologue.step_resume_directive]: "Press [Space] (or click Resume) to resume, and watch your soldier hold fire.",
   [I18nKeys.tutorial.prologue.step_resume_directive_mobile]: "Tap 'Resume' and watch your soldier hold fire.",
   [I18nKeys.tutorial.prologue.step_resume_watch]: "Your soldier is holding fire. Watch.",
+  [I18nKeys.tutorial.prologue.step_resume_only]: "Press [Space] (or click Resume) to resume.",
+  [I18nKeys.tutorial.prologue.step_resume_only_mobile]: "Tap 'Resume'.",
   [I18nKeys.tutorial.prologue.step_resume_reminder]: "Your turn: press the [Space] bar, or click the highlighted Resume button at the top of the screen.",
   [I18nKeys.tutorial.prologue.step_resume_reminder_mobile]: "Your turn: tap the highlighted Resume button at the top of the screen.",
   [I18nKeys.tutorial.prologue.rescue_text]: "Medical intervention complete. Soldier health stabilized.",

@@ -619,6 +619,8 @@ export const I18nKeys = {
       step_resume_directive: "tutorial.prologue.step_resume_directive",
       step_resume_directive_mobile: "tutorial.prologue.step_resume_directive_mobile",
       step_resume_watch: "tutorial.prologue.step_resume_watch",
+      step_resume_only: "tutorial.prologue.step_resume_only",
+      step_resume_only_mobile: "tutorial.prologue.step_resume_only_mobile",
       step_resume_reminder: "tutorial.prologue.step_resume_reminder",
       step_resume_reminder_mobile: "tutorial.prologue.step_resume_reminder_mobile",
       rescue_text: "tutorial.prologue.rescue_text",

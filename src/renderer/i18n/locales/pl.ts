@@ -567,6 +567,8 @@ export const pl = {
   [I18nKeys.tutorial.prologue.step_resume_directive]: "Naciśnij [Spacja] (albo kliknij Wznów), aby grać dalej, i zobacz, że żołnierz nie strzela.",
   [I18nKeys.tutorial.prologue.step_resume_directive_mobile]: "Dotknij 'Wznów' i zobacz, że żołnierz nie strzela.",
   [I18nKeys.tutorial.prologue.step_resume_watch]: "Żołnierz wstrzymał ogień. Obserwuj.",
+  [I18nKeys.tutorial.prologue.step_resume_only]: "Naciśnij [Spacja] (albo kliknij Wznów), aby grać dalej.",
+  [I18nKeys.tutorial.prologue.step_resume_only_mobile]: "Dotknij 'Wznów'.",
   [I18nKeys.tutorial.prologue.step_resume_reminder]: "Twój ruch: naciśnij [Spacja] albo kliknij podświetlony przycisk Wznów na górze ekranu.",
   [I18nKeys.tutorial.prologue.step_resume_reminder_mobile]: "Twój ruch: dotknij podświetlonego przycisku Wznów na górze ekranu.",
   [I18nKeys.tutorial.prologue.rescue_text]: "Interwencja medyczna zakończona. Stan zdrowia żołnierza ustabilizowany.",

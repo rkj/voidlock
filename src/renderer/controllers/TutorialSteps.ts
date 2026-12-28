@@ -42,6 +42,9 @@ export interface TutorialStep {
   messageTextMobile?: string;
   /** For a step that waits for a resume: what to say once the game runs. */
   directiveWhileRunning?: string;
+  /** What to say instead when the alien is dead and there is nothing to watch. */
+  directiveAlienDead?: string;
+  directiveAlienDeadMobile?: string;
   /** Teaches a player action: never skipped because of what happened earlier. */
   requiresAction?: boolean;
   timeoutMs?: number;
@@ -180,6 +183,8 @@ export function getPrologueSteps(): TutorialStep[] {
       directive: t(I18nKeys.tutorial.prologue.step_resume_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_resume_directive_mobile),
       directiveWhileRunning: t(I18nKeys.tutorial.prologue.step_resume_watch),
+      directiveAlienDead: t(I18nKeys.tutorial.prologue.step_resume_only),
+      directiveAlienDeadMobile: t(I18nKeys.tutorial.prologue.step_resume_only_mobile),
       reminder: t(I18nKeys.tutorial.prologue.step_resume_reminder),
       reminderMobile: t(I18nKeys.tutorial.prologue.step_resume_reminder_mobile),
       condition: (state, manager) => manager.checkRanAfterResume(state),

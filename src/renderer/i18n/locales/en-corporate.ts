@@ -567,6 +567,8 @@ export const enCorporate = {
   [I18nKeys.tutorial.prologue.step_resume_directive]: "Press [Space] (or click Resume) to resume, and watch your asset hold fire.",
   [I18nKeys.tutorial.prologue.step_resume_directive_mobile]: "Tap 'Resume' and watch your asset hold fire.",
   [I18nKeys.tutorial.prologue.step_resume_watch]: "Your asset is holding fire. Watch the feed.",
+  [I18nKeys.tutorial.prologue.step_resume_only]: "Press [Space] (or click Resume) to resume.",
+  [I18nKeys.tutorial.prologue.step_resume_only_mobile]: "Tap 'Resume'.",
   [I18nKeys.tutorial.prologue.step_resume_reminder]: "Operator input required: press the [Space] bar, or click the highlighted Resume button at the top of the screen.",
   [I18nKeys.tutorial.prologue.step_resume_reminder_mobile]: "Operator input required: tap the highlighted Resume button at the top of the screen.",
   [I18nKeys.tutorial.prologue.rescue_text]: "EMERGENCY PROTOCOL: Asset integrity stabilized. Automated medical intervention complete. Budget adjustment pending.",

@@ -567,6 +567,8 @@ export const plCorporate = {
   [I18nKeys.tutorial.prologue.step_resume_directive]: "Użyj [Spacja] (albo kliknij Wznów), aby kontynuować, i obserwuj, jak zasób wstrzymuje ogień.",
   [I18nKeys.tutorial.prologue.step_resume_directive_mobile]: "Dotknij 'Wznów' i obserwuj, jak zasób wstrzymuje ogień.",
   [I18nKeys.tutorial.prologue.step_resume_watch]: "Zasób wstrzymał ogień. Obserwuj podgląd.",
+  [I18nKeys.tutorial.prologue.step_resume_only]: "Użyj [Spacja] (albo kliknij Wznów), aby kontynuować.",
+  [I18nKeys.tutorial.prologue.step_resume_only_mobile]: "Dotknij 'Wznów'.",
   [I18nKeys.tutorial.prologue.step_resume_reminder]: "Wymagana decyzja operatora: użyj [Spacja] albo kliknij podświetlony przycisk Wznów na górze ekranu.",
   [I18nKeys.tutorial.prologue.step_resume_reminder_mobile]: "Wymagana decyzja operatora: dotknij podświetlonego przycisku Wznów na górze ekranu.",
   [I18nKeys.tutorial.prologue.rescue_text]: "Interwencja zewnętrzna zakończona. Integralność zasobu przywrócona do poziomu operacyjnego.",

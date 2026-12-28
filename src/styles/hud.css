@@ -153,6 +153,13 @@
   margin: 0;
 }
 
+/* The common green focus ring reads as a tutorial highlight on this slider,
+   which keeps the focus after the mouse has set it. */
+#game-speed:focus-visible {
+  outline: 1px dashed var(--color-text-muted);
+  box-shadow: none;
+}
+
 #btn-give-up {
   background-color: var(--color-danger-button-bg);
   border-color: var(--color-danger-button-border);

@@ -541,9 +541,12 @@ export class TutorialManager {
           this.showDirective(step.directiveWhileRunning);
           return;
       }
+      const directive = step.directiveAlienDead && this.checkEnemyDied(state)
+          ? pick(step.directiveAlienDead, step.directiveAlienDeadMobile)
+          : pick(step.directive, step.directiveMobile);
       let text = this.isReminding && step.reminder
           ? pick(step.reminder, step.reminderMobile)
-          : pick(step.directive, step.directiveMobile);
+          : directive;
       if (this.isHeldByPause(state, step)) {
           text = `${text} ${resumeHint}`;
       } else if (this.isWrongTurn(step)) {
@@ -790,7 +793,8 @@ export class TutorialManager {
           return false;
       }
       this.resumedAt ??= state.t;
-      return state.t - this.resumedAt >= RESUME_WATCH_MS;
+      // With the alien dead there is nothing to watch.
+      return this.checkEnemyDied(state) || state.t - this.resumedAt >= RESUME_WATCH_MS;
   }
 
   private observeActions(state: GameState) {

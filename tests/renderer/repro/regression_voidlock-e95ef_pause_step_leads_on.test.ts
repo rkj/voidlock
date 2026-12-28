@@ -187,6 +187,17 @@ describe("voidlock-e95ef: the pause step", () => {
     expect(manager.getCurrentStepId()).toBe("engagement_engage");
   });
 
+  it("only says to resume when the alien is already dead", () => {
+    state.stats.aliensKilled = 1;
+    atStep("resume", { paused: true });
+    expect(banner()).toBe(t(prologue.step_resume_only));
+
+    // Nothing to watch: the step ends with the resume.
+    state.settings.isPaused = false;
+    update(state);
+    expect(manager.getCurrentStepId()).not.toBe("resume");
+  });
+
   it("counts the objective as reached only in its own cell", () => {
     state.objectives = [
       { id: "obj-main", kind: "Recover", targetCell: { x: 3, y: 2 } },
