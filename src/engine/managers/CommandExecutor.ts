@@ -79,6 +79,11 @@ export class CommandExecutor {
     if (isManual && !isPolicy) {
       currentUnit.activePlan = undefined;
       currentUnit.explorationTarget = undefined;
+      // The AI held fire to get away; its walk is over (voidlock-fxg8l)
+      if (currentUnit.engagementPolicySource === "Autonomous") {
+        currentUnit.engagementPolicy = "ENGAGE";
+        currentUnit.engagementPolicySource = undefined;
+      }
     }
 
     if (
