@@ -37,6 +37,10 @@ export interface TutorialStep {
     allowedActions: string[];
   };
   forceDisplay?: boolean;
+  /** What to say while the order asked for is being carried out. */
+  directiveUnderway?: string;
+  /** The marked control is out of view on a phone. */
+  desktopHighlightOnly?: boolean;
   /** Read and closed with Continue: the step ends with its message. */
   completesOnDismiss?: boolean;
   messageTextMobile?: string;
@@ -83,6 +87,7 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "observe",
       directive: t(I18nKeys.tutorial.prologue.step_observe_directive),
       highlightTarget: { selector: ".soldier-card" },
+      desktopHighlightOnly: true,
       condition: (state, manager) => manager.checkUnitMovedFromStart(state),
       message: {
         id: "start",
@@ -261,6 +266,7 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "extract",
       directive: t(I18nKeys.tutorial.prologue.step_extract_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_extract_directive_mobile),
+      directiveUnderway: t(I18nKeys.tutorial.prologue.step_extract_underway),
       reminder: t(I18nKeys.tutorial.prologue.step_extract_reminder),
       reminderMobile: t(I18nKeys.tutorial.prologue.step_extract_reminder_mobile),
       isAskedOrder: (command) => command.type === CommandType.EXTRACT,

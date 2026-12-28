@@ -1,3 +1,4 @@
+import { isTouchScreen } from "@src/renderer/utils/isTouchScreen";
 import { cellCenter } from "@src/shared/types/geometry";
 import type {
   GameState,
@@ -43,6 +44,10 @@ export interface RenderableMenuState {
   footer?: string;
   error?: string;
 }
+
+/** A footer hint in the words of the screen: keys and clicks, or taps. */
+const hint = (keys: Parameters<typeof t>[0], touch: Parameters<typeof t>[0]) =>
+  t(isTouchScreen() ? touch : keys);
 
 export class MenuController {
   private stateMachine: MenuStateMachine;
@@ -199,8 +204,9 @@ export class MenuController {
         this.targetPrefix = "";
         this.handleTargetSelect(option.key, activeState);
       } else if (
-        this.selection.pendingAction === CommandType.MOVE_TO ||
-        this.selection.pendingAction === CommandType.USE_ITEM
+        (this.selection.pendingAction === CommandType.MOVE_TO ||
+          this.selection.pendingAction === CommandType.USE_ITEM) &&
+        this.tutorialTakesTarget(cell)
       ) {
         // Direct cell selection for actions that support it (Move To, some items)
           // Direct cell click: store the world-space cell center (voidlock-l7qgh
@@ -240,6 +246,11 @@ export class MenuController {
         }
       }
     }
+  }
+
+  private tutorialTakesTarget(cell: Vector2): boolean {
+    const action = this.selection.pendingAction;
+    return !action || this.tutorialManager?.acceptsTarget?.(action as CommandType, cell) !== false;
   }
 
   public selectUnit(unitId: string) {
@@ -383,6 +394,7 @@ export class MenuController {
     this.targetPrefix =
       !option && options.some((o) => o.key.startsWith(typed)) ? typed : "";
     if (option?.pos) {
+      if (!this.tutorialTakesTarget(option.pos)) return;
       // OverlayOption.pos is an integer cell coordinate: mint its center.
       this.selection.pendingTargetLocation = cellCenter(option.pos);
       this.selection.pendingTargetId = option.id || null;
@@ -502,7 +514,7 @@ export class MenuController {
       } else if (this.stateMachine.state === "ORDERS_SELECT") {
         result.footer = t(I18nKeys.menu.footer_select_order);
       } else {
-        result.footer = t(I18nKeys.menu.footer_back_hint);
+        result.footer = hint(I18nKeys.menu.footer_back_hint, I18nKeys.menu.footer_back_hint_touch);
       }
     } else if (this.stateMachine.state === "ITEM_SELECT") {
       const items = Object.entries(gameState.squadInventory).filter(
@@ -533,7 +545,7 @@ export class MenuController {
         isBack: true,
         dataAttributes: { index: "0" },
       });
-      result.footer = t(I18nKeys.menu.footer_select_item);
+      result.footer = hint(I18nKeys.menu.footer_select_item, I18nKeys.menu.footer_select_item_touch);
     } else if (this.stateMachine.state === "TARGET_SELECT") {
       const options = this.overlayOptions;
       if (
@@ -558,9 +570,11 @@ export class MenuController {
         dataAttributes: { index: "0" },
       });
       // What has been typed of a two-character key.
-      result.footer = this.targetPrefix
-        ? `${t(I18nKeys.menu.footer_select_target)} [${this.targetPrefix}…]`
-        : t(I18nKeys.menu.footer_select_target);
+      const pickTarget = hint(
+        I18nKeys.menu.footer_select_target,
+        I18nKeys.menu.footer_select_target_touch,
+      );
+      result.footer = this.targetPrefix ? `${pickTarget} [${this.targetPrefix}…]` : pickTarget;
     } else if (this.stateMachine.state === "UNIT_SELECT") {
       const activeUnits = this.listedUnits(gameState);
 
@@ -611,7 +625,7 @@ export class MenuController {
         isBack: true,
         dataAttributes: { index: "0" },
       });
-      result.footer = t(I18nKeys.menu.footer_select_unit);
+      result.footer = hint(I18nKeys.menu.footer_select_unit, I18nKeys.menu.footer_select_unit_touch);
     }
 
     const refused = result.options.find((o) => o.key === this.refusedKey && o.disabled);
@@ -647,7 +661,8 @@ export class MenuController {
         const ty = o.targetCell?.y ?? "";
         return `${o.id}:${o.state ?? ""}:${!!o.visible}:${tx},${ty}`;
       }).join(","),
-      (this.discovery?.roomOrder || []).join(",")
+      (this.discovery?.roomOrder || []).join(","),
+      JSON.stringify(this.tutorialManager?.lessonTarget?.() ?? null)
     ];
     const cacheKey = keyParts.join("|");
     if (this._cachedOverlayKey === cacheKey) {
@@ -665,10 +680,13 @@ export class MenuController {
           this.discovery,
         );
       } else {
+        // The Move lesson marks a square the soldier may not have seen: it is
+        // listed too, so that it has a number to press (voidlock-pf1qu).
         this.selection.overlayOptions = TargetOverlayGenerator.generate(
           "CELL",
           fullState,
           this.discovery,
+          this.tutorialManager?.lessonTarget?.(),
         );
       }
     } else if (this.selection.pendingAction === CommandType.OVERWATCH_POINT) {

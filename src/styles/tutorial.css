@@ -73,3 +73,21 @@
 .tutorial-directive-container.active {
   display: block;
 }
+
+/* A phone has no room to lay the banner over the map without hiding soldiers
+   and targets: it takes its own row above the map (voidlock-hsff4). */
+@media (max-width: 767px) {
+  .tutorial-directive-container {
+    position: static;
+    transform: none;
+    flex: none;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 6px 10px;
+    border-width: 1px 0;
+    border-radius: 0;
+    font-size: 0.85em;
+    letter-spacing: normal;
+  }
+}

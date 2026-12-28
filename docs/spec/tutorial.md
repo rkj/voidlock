@@ -46,14 +46,14 @@ Directives are quoted in the `en-corporate` words.
 | 1 | Observe | "ASSET DEPLOYMENT INITIALIZED. Observe asset autonomous exploration." | Soldier card | Soldier moves 2+ cells from start, or 30 s | None (watching) |
 | 2 | Doors | "Structural boundaries (Doors) cycle automatically on asset proximity." | None | A door opens, or 20 s | None (watching) |
 | 3 | Combat | "HOSTILE CONTACT. Assets engaging per standard ROE." | Threat meter | The enemy takes damage, or 30 s. The "Hostile contact" message then holds the game | None (watching) |
-| 4 | Pause | "Press [Space] (or click Pause) to pause and plan." | Pause button | Mission paused (0.1x). Skipped if it already is, or the campaign rules forbid pausing | Pause |
+| 4 | Pause | "Press [Space] (or click Pause) to slow the mission to 0.1x and give orders." | Pause button | Mission paused (0.1x). Skipped if it already is, or the campaign rules forbid pausing | Pause |
 | 5 | UI Tour | "Tactical feed overview: Asset telemetry (Top), Command Terminal and Recovery Targets (Right)." with a message naming squad cards, command panel and objectives | None | The message's Continue button. The mission stays paused | None |
 | 6 | Ignore | "Test Remote Intervention: Press [2] Engagement > [2] Ignore > [1] your asset." | Each menu entry in turn | Engagement policy set to Ignore | SET_ENGAGEMENT |
 | 7 | Resume | "Press [Space] (or click Resume) to resume, and watch your asset hold fire." then, while running, "Your asset is holding fire. Watch the feed." | Resume button while paused | The mission has run unpaused for 2 s of game time | Resume |
 | 8 | Engage | "Weapon lockout active. Press [2] Engagement > [1] Engage > [1] your asset." | Each menu entry in turn | Policy set to Engage and the enemy is dead. If it died earlier, the policy alone | SET_ENGAGEMENT |
-| 9 | Move | "Redirect asset to recovery target: Press [1] Orders > [1] Move To Room > click the highlighted square > [1] your asset." | Menu entries, then the target square | Soldier is in the objective's cell; skipped if already there | MOVE_TO |
+| 9 | Move | "Redirect asset to recovery target: Press [1] Orders > [1] Move To Room > click the highlighted square (or press the number on it) > [1] your asset." | Menu entries, then the target square | Soldier is in the objective's cell; skipped if already there. Any other square is refused with the wrong-choice words and sends no order | MOVE_TO |
 | 10 | Pickup | "Initiate collection: Press [4] Pickup > [1] Collect Objective > [1] your asset." | Each menu entry in turn | Objective carried | PICKUP |
-| 11 | Extract | "Operation successful. Press [5] Extract > [1] your asset to initiate retrieval." | Each menu entry in turn | Mission Won | EXTRACT |
+| 11 | Extract | "Asset secured. Press [5] Extract > [1] your asset to initiate retrieval.", then while it is carried out "Your asset is extracting. Wait for the bar above it to fill." | Each menu entry in turn | Mission Won | EXTRACT |
 
 ### 2.6 Scripted Step Sequence (Mobile)
 
@@ -64,24 +64,26 @@ A phone plays the same steps in the same order; only the words for the input cha
 | 1 | Observe | Same as desktop |
 | 2 | Doors | Same as desktop |
 | 3 | Combat | Same as desktop |
-| 4 | Pause | "Tap 'Pause' to pause and plan." |
-| 5 | UI Tour | "Interface Overview: Tap 'Roster' for asset telemetry. Tap 'Targets' for recovery info." |
+| 4 | Pause | "Tap 'Pause' to slow the mission to 0.1x and give orders." |
+| 5 | UI Tour | "Interface Overview: 'Roster' holds asset telemetry, 'Targets' the recovery info." |
 | 6 | Ignore | "Test Remote Intervention: Tap 'Engagement' > 'Ignore' > your asset." |
 | 7 | Resume | "Tap 'Resume' and watch your asset hold fire." |
 | 8 | Engage | "Weapon lockout active. Tap 'Engagement' > 'Engage' > your asset." |
 | 9 | Move | "Redirect asset: Tap 'Orders' > 'Move To Room' > the highlighted square > your asset." |
 | 10 | Pickup | "Initiate collection: Tap 'Pickup' > 'Collect Objective' > your asset." |
-| 11 | Extract | "Operation successful. Tap 'Extract' > your asset to initiate retrieval." |
+| 11 | Extract | "Asset secured. Tap 'Extract' > your asset to initiate retrieval." |
+
+On a phone the banner takes its own row above the map, so it hides no soldier or target. Nothing is highlighted on the Observe step, whose soldier card is in a closed drawer. Menu footers speak of taps.
 
 ### 2.7 Advisor Messages
 
-Blocking advisor messages hold the game until their Continue button is pressed. A game the player had paused stays paused afterwards.
+Blocking advisor messages hold the game until their Continue button is pressed. A game the player had paused stays paused afterwards. While one is open the banner is hidden and nothing is highlighted: the banner and highlight of the next action appear when it closes.
 
 | When | Title | Subject |
 |------|-------|---------|
 | Observe begins | "OPERATOR NOTICE: Operation First Light" | The assets explore on their own; watch the feed |
 | Combat ends (first damage) | "ALERT: Biological Contact" | Assets engage automatically; the Threat Index |
-| UI Tour begins | "Interface Briefing" | The feed is paused; where the squad cards, command panel and objectives are |
+| UI Tour begins | "Interface Briefing" | Pause slows the mission to 0.1x for orders; where the squad cards, command panel and objectives are |
 | Ignore begins | "TUTORIAL: Remote Intervention" | Orders are now authorized |
 | Move begins | "NOTICE: Recovery Target Located" | Use the terminal to redirect assets |
 | Extract begins | "NOTICE: Recovery Successful" | All assets must reach the retrieval point |
@@ -105,7 +107,7 @@ To prevent soft-locks and account for game state divergence, the tutorial system
 - **Banner Words**: A directive names every key or tap the order takes, up to choosing the soldier, in the words on the buttons.
 - **Wrong Turns**: A command step starts at the first menu. In a menu its order does not go through, the banner says to press 0 (Back) and highlights it; after another order it says that was not the one asked for.
 - **Retry**: A tutorial mission launched again, after Abort or failure, starts at the first step. The debrief of an aborted or lost tutorial, and of any mission the Simulation rules repeat, says the squad is restored; it does not report asset loss.
-- **Order Under Way**: While the order a step asked for is being carried out, nothing is highlighted, so the player is not led to give it again and start it over, and the reminder waits.
+- **Order Under Way**: While the order a step asked for is being carried out, nothing is highlighted, so the player is not led to give it again and start it over, and the reminder waits. This holds from the moment a soldier is working on it, and the Extract banner says to wait.
 - **Unconditional Cancel**: Input gating never blocks a menu's Back keys.
 - **Recovery Timeouts**: Observe, Doors and Combat have a maximum duration, which does not run while a message or a pause holds the game. If the trigger doesn't fire within the timeout (e.g., unit gets stuck), the tutorial advances anyway to maintain momentum.
 - **State Integrity Enforcement**: If the mission is lost or all units are dead, the tutorial shows a specialized "Mission Failed" advisor message with a "Restart Tutorial" button instead of the standard failure screen.
@@ -116,6 +118,7 @@ After surviving the prologue, the player returns to the ship.
 
 - **Entry**: The player starts in the **Ready Room (Equipment Screen)**. The Sector Map is still hidden.
 - **Explanation**: The Advisor explains the roster, equipment slots, and stats.
+- **The Survivor**: Whoever wins the prologue is fit again, however hurt, and is in the roster and the squad.
 - **Second Soldier**: Slot 2 is unlocked. The player can now deploy two soldiers.
 - **Lockdown**:
   - Non-essential tabs in the `CampaignShell` (Engineering, Statistics, Settings) are DISABLED or HIDDEN.

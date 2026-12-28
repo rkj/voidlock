@@ -1,6 +1,7 @@
 import type { GameClient } from "@src/client/GameClient";
 import type { Command, GameState } from "@src/shared/types";
-import { MissionType, UnitState } from "@src/shared/types";
+import { CommandType, MissionType, UnitState } from "@src/shared/types";
+import { isTouchScreen } from "@src/renderer/utils/isTouchScreen";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import type { ScreenId } from "@src/renderer/ScreenManager";
@@ -54,7 +55,8 @@ export class TutorialManager {
   private isPrologueActive: boolean = false;
   private currentStepIndex: number = -1;
   private completedSteps: Set<string> = new Set();
-  private isBlockingMessageActive: boolean = false;
+  /** Messages on screen or queued that hold the player. */
+  private openMessages = 0;
   private isIntegrityFailure: boolean = false;
 
   private highlightedElementSelector: string | null = null;
@@ -76,6 +78,10 @@ export class TutorialManager {
   private ignoringUnitIds: Set<string> = new Set();
 
   
+  private get isBlockingMessageActive(): boolean {
+    return this.openMessages > 0;
+  }
+
   private get prologueSteps(): TutorialStep[] {
     return getPrologueSteps();
   }
@@ -89,6 +95,8 @@ export class TutorialManager {
     this.onRestart = config.onRestart;
   }
   public highlightElement(selector: string) {
+    // A message covers the screen: there is nothing behind it to press.
+    if (this.isBlockingMessageActive) return;
     if (this.highlightedElementSelector === selector && this.highlightedElement?.isConnected
         && this.highlightedElement.classList.contains("tutorial-highlight")) {
         return;
@@ -98,7 +106,7 @@ export class TutorialManager {
     this.highlightedElementSelector = selector;
 
     const apply = (attempts = 0) => {
-        if (this.highlightedElementSelector !== selector) return;
+        if (this.highlightedElementSelector !== selector || typeof document === "undefined") return;
         const matches = Array.from(document.querySelectorAll<HTMLElement>(selector));
         const el = matches.find((match) => match.getClientRects().length > 0) ?? matches[0];
         if (el) {
@@ -117,6 +125,7 @@ export class TutorialManager {
     apply();
   }
   public highlightCell(x: number, y: number) {
+    if (this.isBlockingMessageActive) return;
     if (this.highlightedCell?.x === x && this.highlightedCell.y === y) {
       this.updateCellHighlightPosition();
       this.keepBannerOffCell();
@@ -220,6 +229,7 @@ export class TutorialManager {
     }
     this.clearReminder();
     this.completedSteps.clear();
+    this.openMessages = 0;
     this.hasMoved = false;
     this.initialPositions.clear();
     this.isPrologueActive = false;
@@ -273,9 +283,6 @@ export class TutorialManager {
         if (!this.isActive) return;
         Logger.info(`Tutorial: onScreenShow(${id}), isMission2=${this.isMission2Tutorial()}, isMission3=${this.isMission3Tutorial()}`);
 
-        if (id === "equipment" && this.isMission2Tutorial()) {
-          this.triggerEvent("ready_room_intro");
-        }
         if (id === "campaign" && this.isMission3Tutorial()) {
           this.triggerEvent("sector_map_intro");
         }
@@ -425,7 +432,7 @@ export class TutorialManager {
     if (isLost) {
         Logger.warn("Tutorial: Mission integrity failure detected.");
         this.isIntegrityFailure = true;
-        this.onMessage({
+        this.announce({
             id: "tutorial_failed",
             title: t(I18nKeys.tutorial.prologue.failed_title),
             text: `${t(
@@ -477,7 +484,7 @@ export class TutorialManager {
           pendingItemId: this.menuController.selection.pendingItemId,
           pendingTargetId: this.menuController.selection.pendingTargetId,
           pendingMode: this.menuController.selection.pendingMode,
-      }) ?? step.highlightTarget;
+      }) ?? this.restingTarget(step);
 
       if (target?.selector) {
           this.highlightElement(target.selector);
@@ -486,6 +493,10 @@ export class TutorialManager {
       } else if (this.highlightedElementSelector === PAUSE_BUTTON) {
           this.clearHighlight();
       }
+  }
+
+  private restingTarget(step: TutorialStep) {
+      return step.desktopHighlightOnly && isTouchScreen() ? undefined : step.highlightTarget;
   }
 
   private isPaused(state: GameState): boolean {
@@ -511,11 +522,39 @@ export class TutorialManager {
       return !!step.menuPath && !(step.menuPath as string[]).includes(this.menuController.menuState);
   }
 
-  /** The order asked for is being carried out: there is nothing to press. */
+  /**
+   * The order asked for is being carried out: there is nothing to press. It
+   * counts as well when the player gave it before the step began.
+   */
   private isUnderway(state: GameState): boolean {
-      return this.order === "asked" && !this.isPaused(state)
-          && this.menuController.menuState === "ACTION_SELECT"
-          && state.units.some(u => u.state !== UnitState.Idle && u.state !== UnitState.Dead);
+      if (this.isPaused(state) || this.menuController.menuState !== "ACTION_SELECT") return false;
+      const step = this.prologueSteps[this.currentStepIndex];
+      return state.units.some(u => {
+          if (u.state === UnitState.Idle || u.state === UnitState.Dead) return false;
+          return this.order === "asked" || u.state === UnitState.Channeling
+              || (!!u.activeCommand && !!step?.isAskedOrder?.(u.activeCommand, state));
+      });
+  }
+
+  /**
+   * Whether a target picked for an order may be used. The Move lesson takes
+   * only its own square; another one is refused and no order is sent.
+   */
+  public lessonTarget(): Vector2 | undefined {
+      const step = this.prologueSteps[this.currentStepIndex];
+      if (!this.isPrologueActive || step?.id !== "move") return undefined;
+      return this.lastState?.objectives.find(o => o.id === "prologue-disk" || o.kind === "Recover")?.targetCell;
+  }
+
+  /** The Move lesson takes its own square only (voidlock-bz6o4). */
+  public acceptsTarget(command: CommandType, cell: Vector2): boolean {
+      const step = this.prologueSteps[this.currentStepIndex];
+      const target = this.lessonTarget();
+      if (!step || !target || !this.lastState || command !== CommandType.MOVE_TO) return true;
+      if (target.x === cell.x && target.y === cell.y) return true;
+      this.order = "other";
+      this.showStepDirective(this.lastState, step);
+      return false;
   }
 
   /** Told about every order the player gives, to say when it was not the one asked for. */
@@ -531,7 +570,7 @@ export class TutorialManager {
   }
 
   private showStepDirective(state: GameState, step: TutorialStep) {
-      const isMobile = this.isMobile();
+      const isMobile = isTouchScreen();
       const pick = (plain: string, mobile?: string) => (isMobile && mobile ? mobile : plain);
       const resumeHint = pick(
           t(I18nKeys.tutorial.prologue.step_resume_hint),
@@ -544,9 +583,12 @@ export class TutorialManager {
       const directive = step.directiveAlienDead && this.checkEnemyDied(state)
           ? pick(step.directiveAlienDead, step.directiveAlienDeadMobile)
           : pick(step.directive, step.directiveMobile);
-      let text = this.isReminding && step.reminder
-          ? pick(step.reminder, step.reminderMobile)
-          : directive;
+      const underway = this.isUnderway(state);
+      let text = underway && step.directiveUnderway
+          ? step.directiveUnderway
+          : this.isReminding && step.reminder && !underway
+              ? pick(step.reminder, step.reminderMobile)
+              : directive;
       if (this.isHeldByPause(state, step)) {
           text = `${text} ${resumeHint}`;
       } else if (this.isWrongTurn(step)) {
@@ -672,11 +714,12 @@ export class TutorialManager {
       this.showStepDirective(state, step);
       if (step.reminder) this.armReminder();
 
-      if (step.highlightTarget) {
-          if (step.highlightTarget.selector) {
-              this.highlightElement(step.highlightTarget.selector);
-          } else if (step.highlightTarget.cell) {
-              this.highlightCell(step.highlightTarget.cell.x, step.highlightTarget.cell.y);
+      const target = this.restingTarget(step);
+      if (target) {
+          if (target.selector) {
+              this.highlightElement(target.selector);
+          } else if (target.cell) {
+              this.highlightCell(target.cell.x, target.cell.y);
           }
       } else {
           this.clearHighlight();
@@ -688,7 +731,7 @@ export class TutorialManager {
 
       // Last: a message with no one to show it to closes at once.
       if (step.message) {
-          const text = (this.isMobile() && step.messageTextMobile) || step.message.text;
+          const text = (isTouchScreen() && step.messageTextMobile) || step.message.text;
           this.announce({ ...step.message, text }, () => {
               if (step.completesOnDismiss && this.getCurrentStepId() === step.id) {
                   this.advanceStep(this.lastState ?? state);
@@ -707,22 +750,19 @@ export class TutorialManager {
 
   /** Shows a message of the tutorial's own, and holds the tutorial while it is up. */
   public announce(message: AdvisorMessage, onClosed?: () => void) {
-      if (message.blocking) this.isBlockingMessageActive = true;
+      if (message.blocking) {
+          this.openMessages++;
+          this.clearDirective();
+          this.clearHighlight();
+      }
       this.onMessage(message, () => {
-          this.isBlockingMessageActive = false;
+          if (message.blocking) this.openMessages--;
           onClosed?.();
       });
   }
 
-  private isMobile(): boolean {
-    return !!(
-      window.innerWidth < 768 ||
-      document.documentElement.classList.contains("mobile-touch") ||
-      window.matchMedia?.("(pointer: coarse)").matches
-    );
-  }
-
   private showDirective(text: string) {
+      if (this.isBlockingMessageActive) return;
       const el = document.getElementById("tutorial-directive");
       const textEl = document.getElementById("tutorial-directive-text");
       if (el && textEl) {

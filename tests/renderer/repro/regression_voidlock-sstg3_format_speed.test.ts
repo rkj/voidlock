@@ -7,8 +7,8 @@ describe("Regression voidlock-sstg.3: formatSpeed", () => {
     setLocale("en-standard");
   });
 
-  it("should return '0.1x (Active Pause)' when scale is 0.1 and paused", () => {
-    expect(TimeUtility.formatSpeed(0.1, true)).toBe("0.1x (Active Pause)");
+  it("should return '0.1x (Slow motion)' when scale is 0.1 and paused", () => {
+    expect(TimeUtility.formatSpeed(0.1, true)).toBe("0.1x (Slow motion)");
   });
 
   it("should return '0.0x (Paused)' when scale is 0 and paused", () => {

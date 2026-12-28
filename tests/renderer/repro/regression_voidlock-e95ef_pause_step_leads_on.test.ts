@@ -24,6 +24,8 @@ let state: GameState;
 
 const banner = () =>
   document.getElementById("tutorial-directive-text")?.textContent;
+const shown = () =>
+  document.getElementById("tutorial-directive")?.classList.contains("active");
 const marked = () => document.querySelector(".tutorial-highlight")?.id;
 const pointed = () => document.querySelector(".tutorial-point")?.id;
 
@@ -164,7 +166,8 @@ describe("voidlock-e95ef: the pause step", () => {
     atStep("ui_tour", { paused: true });
 
     expect(manager.getCurrentStepId()).toBe("ui_tour");
-    expect(banner()).toBe(t(prologue.step_ui_tour_directive));
+    // Nothing is asked behind an open message.
+    expect(shown()).toBe(false);
 
     holdMessages = false;
     close?.();
@@ -288,5 +291,58 @@ describe("voidlock-e95ef: the pause step", () => {
     atStep("engagement_ignore");
 
     expect(menu.reset).toHaveBeenCalled();
+  });
+});
+
+describe("voidlock-qwhoi: an open message asks for nothing else", () => {
+  it("hides the banner and the highlight until it is closed", () => {
+    holdMessages = true;
+    manager.announce({ id: "contact", title: "", text: "", portrait: "logo_gemini", blocking: true });
+    expect(shown()).toBe(false);
+    expect(marked()).toBeUndefined();
+
+    update(state);
+    vi.advanceTimersByTime(30000);
+    expect(shown()).toBe(false);
+    expect(marked()).toBeUndefined();
+
+    holdMessages = false;
+    close?.();
+    update(state);
+    expect(shown()).toBe(true);
+    expect(banner()).toBe(t(prologue.step_pause_directive));
+    expect(marked()).toBe("btn-pause-toggle");
+  });
+});
+
+describe("voidlock-bz6o4: the Move lesson", () => {
+  it("takes only the highlighted square", () => {
+    state.objectives = [
+      { id: "obj-main", kind: "Recover", targetCell: { x: 3, y: 2 } },
+    ] as GameState["objectives"];
+    atStep("move");
+
+    expect(manager.acceptsTarget(CommandType.MOVE_TO, { x: 1, y: 1 })).toBe(false);
+    expect(banner()).toContain(t(prologue.step_wrong_order));
+    expect(manager.acceptsTarget(CommandType.MOVE_TO, { x: 3, y: 2 })).toBe(true);
+    // Its square is listed with a number even unseen.
+    expect(manager.lessonTarget()).toEqual({ x: 3, y: 2 });
+  });
+});
+
+describe("voidlock-pf1qu: the extraction under way", () => {
+  it("says to wait and reminds of nothing", () => {
+    atStep("extract");
+    state.units = [
+      { id: "u1", state: UnitState.Channeling, pos: { x: 0, y: 0 }, engagementPolicy: "ENGAGE" },
+    ] as GameState["units"];
+
+    manager.noteOrder({ type: CommandType.EXTRACT } as Command);
+    update(state);
+    vi.advanceTimersByTime(25000);
+    update(state);
+
+    expect(banner()).toBe(t(prologue.step_extract_underway));
+    expect(marked()).toBeUndefined();
   });
 });

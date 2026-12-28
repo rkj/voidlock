@@ -85,7 +85,7 @@ describe("HUDManager: Pause Constraints", () => {
     expect(speedValue?.textContent).toBe("0.0x (Paused)");
   });
 
-  it("should show '0.1x (Active Pause)' when allowTacticalPause is true and paused", () => {
+  it("should show '0.1x (Slow motion)' when allowTacticalPause is true and paused", () => {
     const pausedState: GameState = {
       ...mockState,
       settings: { 
@@ -99,6 +99,6 @@ describe("HUDManager: Pause Constraints", () => {
     hud.update(pausedState, null);
 
     const speedValue = document.getElementById("speed-value");
-    expect(speedValue?.textContent).toBe("0.1x (Active Pause)");
+    expect(speedValue?.textContent).toBe("0.1x (Slow motion)");
   });
 });

@@ -155,7 +155,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       onMessage.mockClear();
 
       // Step 4: pause
-      expect(directiveText()).toContain("pause and plan");
+      expect(directiveText()).toContain("slow the mission");
       state.settings.isPaused = true;
       listener(state);
 

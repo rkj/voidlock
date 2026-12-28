@@ -127,8 +127,7 @@ const BANNERS: Record<string, [string, string]> = {
   observe: ["ASSET DEPLOYMENT INITIALIZED", "ASSET DEPLOYMENT INITIALIZED"],
   doors: ["Structural boundaries", "Structural boundaries"],
   combat: ["HOSTILE CONTACT", "HOSTILE CONTACT"],
-  pause: ["Press [Space] (or click Pause) to pause", "Tap 'Pause' to pause"],
-  ui_tour: ["", ""],
+  pause: ["Press [Space] (or click Pause) to slow", "Tap 'Pause' to slow"],
   engagement_ignore: [
     "Press [2] Engagement > [2] Ignore > [1] your asset",
     "Tap 'Engagement' > 'Ignore' > your asset",
@@ -139,7 +138,7 @@ const BANNERS: Record<string, [string, string]> = {
     "Tap 'Engagement' > 'Engage' > your asset",
   ],
   move: [
-    "Press [1] Orders > [1] Move To Room > click the highlighted square > [1] your asset",
+    "Press [1] Orders > [1] Move To Room > click the highlighted square (or press the number on it) > [1] your asset",
     "Tap 'Orders' > 'Move To Room' > the highlighted square > your asset",
   ],
   pickup: [
@@ -222,9 +221,14 @@ async function playPrologue(name: string, viewport: Viewport) {
       seen.message.includes(words),
     );
     await sleep(600);
-    // The step behind a message is on the screen by now.
-    await look();
+    // The step behind a message is set up by now, and asks for nothing until
+    // the message is closed: whatever it names is out of reach (voidlock-qwhoi).
+    const behind = await look();
     await capture("message");
+    expect(
+      { banner: behind.banner, marked: behind.marked, cell: behind.cell },
+      `${name}: behind the message "${words}"`,
+    ).toEqual({ banner: "", marked: null, cell: null });
     await pressOn(".advisor-modal-backdrop .advisor-btn");
   };
   /** The highlighted control, checked to look usable. */
@@ -283,11 +287,15 @@ async function playPrologue(name: string, viewport: Viewport) {
   await readMessage("Hostile biological contact detected");
 
   await banner("pause");
+  // The message is closed and the mission runs: the button still says Pause.
+  expect(
+    await page.$eval("#btn-pause-toggle", (e) => e.textContent),
+  ).not.toContain("Resume");
   // Space has to reach the game wherever the focus is.
   if (!touch) await pressOn("#game-speed");
   await pauseButton("Space");
 
-  await readMessage("The feed is paused.");
+  await readMessage("Pause slows the mission to 0.1x");
   await readMessage("Operator intervention is now authorized");
   await banner("engagement_ignore");
   await order("2", "2", "1");
@@ -312,11 +320,16 @@ async function playPrologue(name: string, viewport: Viewport) {
   const target = await until("the target square", (seen) => !!seen.cell);
   await capture("target-square");
   expect((await read(page)).covered, "the banner hides the square").toBe(false);
+  // The banner says a number picks it too.
+  expect(
+    target.entries.map((e) => e.name).join(" | "),
+    "the square has a number in the list",
+  ).toMatch(/\d\. Objective/);
   await press(target.cell!);
   await sleep(500);
   await order("1");
   await until("the resume hint", (seen) =>
-    seen.banner.includes("The feed is paused"),
+    seen.banner.includes("The feed is slowed"),
   );
   await pauseButton("Space");
 

@@ -2,7 +2,7 @@ import type {
   BoundaryDefinition,
   GameState,
   Objective,
-  OverlayOption} from "@src/shared/types";
+  OverlayOption, Vector2 } from "@src/shared/types";
 import {
   BoundaryType,
   CellType,
@@ -43,6 +43,8 @@ export class TargetOverlayGenerator {
     type: OverlayType,
     gameState: GameState,
     discovery: RoomDiscoveryManager,
+    /** An objective's square the player has been told of but has not seen. */
+    knownCell?: Vector2,
   ): OverlayOption[] {
     switch (type) {
       case "HOSTILE_UNIT": return this.generateHostileUnit(gameState);
@@ -51,7 +53,7 @@ export class TargetOverlayGenerator {
       case "ESCORT_TARGET": return this.generateFriendlyUnit(type, gameState);
       case "INTERSECTION": return this.generateIntersection(gameState);
       case "PLACEMENT_POINT": return this.generatePlacementPoint(gameState);
-      case "CELL": return this.generateCell(gameState, discovery);
+      case "CELL": return this.generateCell(gameState, discovery, knownCell);
     }
   }
 
@@ -186,7 +188,11 @@ export class TargetOverlayGenerator {
     return options;
   }
 
-  private static generateCell(gameState: GameState, discovery: RoomDiscoveryManager): OverlayOption[] {
+  private static generateCell(
+    gameState: GameState,
+    discovery: RoomDiscoveryManager,
+    knownCell?: Vector2,
+  ): OverlayOption[] {
     discovery.update(gameState);
 
     // One target per cell: the marker of a room that shares its cell with
@@ -206,7 +212,8 @@ export class TargetOverlayGenerator {
       addPlace(t(I18nKeys.menu.label_extraction), ext);
     }
     gameState.objectives.forEach((obj) => {
-      if (obj.state === "Pending" && obj.visible && obj.targetCell) {
+      const told = obj.targetCell?.x === knownCell?.x && obj.targetCell?.y === knownCell?.y;
+      if (obj.state === "Pending" && (obj.visible || told) && obj.targetCell) {
         addPlace(this.getObjectiveLabel(obj), obj.targetCell);
       }
     });

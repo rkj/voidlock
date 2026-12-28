@@ -303,9 +303,11 @@ export class UnitLayer implements RenderLayer {
   ) {
     const { x, y, remaining, total } = params;
     const cellSize = this.sharedState.cellSize;
-    const barWidth = cellSize * 0.6;
-    const barHeight = 6;
-    const yOffset = -cellSize / 6 - 22;
+    // Wider and taller than the health bar under it: an extraction is a long
+    // wait and this is all that shows it moving (voidlock-pf1qu).
+    const barWidth = cellSize * 0.75;
+    const barHeight = Math.max(8, Math.round(cellSize / 12));
+    const yOffset = -cellSize / 6 - 16 - barHeight;
 
     ctx.fillStyle = this.theme.getColor("--color-black");
     ctx.fillRect(x - barWidth / 2, y + yOffset, barWidth, barHeight);

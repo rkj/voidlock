@@ -213,7 +213,8 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
             actions: expect.arrayContaining([
                 expect.objectContaining({ label: expect.any(String) })
             ])
-        })
+        }),
+        expect.any(Function)
     );
   });
 
@@ -230,7 +231,8 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     listener(state);
 
     expect(onMessage).toHaveBeenLastCalledWith(
-        expect.objectContaining({ id: "tutorial_failed" })
+        expect.objectContaining({ id: "tutorial_failed" }),
+        expect.any(Function)
     );
   });
 
