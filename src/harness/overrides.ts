@@ -39,6 +39,7 @@ export interface Overrides {
   list: string[];
   rules: RuleOverride[];
   mission: { startingPoints?: number; startingThreatLevel?: number };
+  playerRules?: number;
 }
 
 export const NO_OVERRIDES: Overrides = { list: [], rules: [], mission: {} };
@@ -107,6 +108,11 @@ function applyOne(pair: string, into: Overrides): void {
     const name = MISSION_KEYS.find((k) => k === path.join("."));
     if (!name) throw new Error(`Unknown override: ${key}`);
     into.mission[name] = value;
+  } else if (root === "player") {
+    if (path.join(".") !== "rules" || (value !== 0 && value !== 1)) {
+      throw new Error(`Unknown override: ${key} (player.rules=0|1)`);
+    }
+    into.playerRules = value;
   } else if (root === "roster") {
     const type = Object.values(EnemyType).find((t) => t === path.join("."));
     if (!type || !EnemyIntroductionRules[type] || value !== 1) {

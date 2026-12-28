@@ -48,6 +48,51 @@ describe("MissionTrace (voidlock-s803n)", () => {
       deadOnWalk: 1,
       aliveAt: [1, null, null, null],
       spawned: { "xeno-mite": 1 },
+      firstSpawnMs: { "xeno-mite": 1000 },
+      vipRescuedMs: null,
+      vipDiedBeforeRescue: false,
+      pickupMs: { one: 31000, two: 1000 },
+      deliveryMs: {},
+      hiveKilledMs: null,
     });
+  });
+
+  it("times pickups, deliveries, the hive and the VIP", () => {
+    const item = (state: string) => ({
+      id: "artifact-0",
+      kind: "Recover",
+      state,
+      carryRequired: true,
+    });
+    const hive = (state: string) => ({ id: "hive", kind: "Kill", state });
+    const vip = (awaitingRescue: boolean, dead = false) => ({
+      ...soldier("vip", dead),
+      archetypeId: "vip",
+      awaitingRescue,
+    });
+    const trace = new MissionTrace();
+    trace.observe(
+      state(2000, {
+        objectives: [item("Pending"), hive("Pending")],
+        units: [soldier("a", false, "artifact-0"), vip(true)],
+      }),
+    );
+    const end = state(9000, {
+      objectives: [item("Completed"), hive("Completed")],
+      units: [soldier("a"), vip(false)],
+    });
+    trace.observe(end);
+    expect(trace.data(end)).toMatchObject({
+      vipRescuedMs: 9000,
+      vipDiedBeforeRescue: false,
+      pickupMs: { "artifact-0": 2000 },
+      deliveryMs: { "artifact-0": 9000 },
+      hiveKilledMs: 9000,
+    });
+
+    const lost = new MissionTrace();
+    const dead = state(1000, { units: [vip(true, true)] });
+    lost.observe(dead);
+    expect(lost.data(dead).vipDiedBeforeRescue).toBe(true);
   });
 });

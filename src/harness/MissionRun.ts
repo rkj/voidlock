@@ -15,7 +15,8 @@ import type {
 } from "@src/shared/types";
 import { calculateSpawnPoints } from "@src/shared/campaign_types";
 import { MissionTrace, type TraceData } from "./MissionTrace";
-import { createPlayer, DECISION_MS, type PlayerName } from "./TacticalPlayer";
+import { createPlayer } from "./PlanPlayer";
+import { DECISION_MS, type PlayerName } from "./TacticalPlayer";
 
 const TICK_MS = 16;
 export const DEFAULT_MAX_SIM_MS = 8 * 60 * 1000;
@@ -38,6 +39,8 @@ export interface MissionSpec {
   bonusLootCount: number;
   squad: SquadConfig;
   player: PlayerName;
+  /** Which rules the tactical player follows (--override player.rules). */
+  playerRules?: number;
 }
 
 export type MissionResult = "Won" | "Lost" | "Timeout" | "Exception";
@@ -98,7 +101,7 @@ export function runMission(
       startingPoints: spec.startingPoints,
       startingThreatLevel: spec.startingThreatLevel,
     });
-    const player = createPlayer(spec.player);
+    const player = createPlayer(spec.player, spec.mission, spec.playerRules);
     engine.applyCommand({ type: CommandType.START_MISSION });
     let nextDecision = 0;
     while (

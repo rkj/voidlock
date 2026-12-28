@@ -103,23 +103,21 @@ const fitSoldiers = (state: CampaignState) =>
 
 /** What the client's equipment screen offers without an unlock. */
 const BASIC_GEAR = ["mine"];
-/** Only the first unlocked sentry of these is bought. */
-const SENTRIES = ["sentry_heavy", "sentry_mk2", "sentry_mk1", "autocannon"];
-
-/** The gear the tactical player knows how to use and may buy. */
+/**
+ * The gear the tactical player buys. No sentries: a mine and a sentry together
+ * lose missions, so the reference player takes only the mine.
+ */
 function gearOnSale(state: CampaignState): string[] {
   const unlocked = [...BASIC_GEAR, ...(state.unlockedItems ?? [])];
-  const sentry = SENTRIES.find((id) => unlocked.includes(id));
-  return ["mine", "stimpack", ...(sentry ? [sentry] : [])].filter((id) =>
-    unlocked.includes(id),
-  );
+  return ["mine", "stimpack"].filter((id) => unlocked.includes(id));
 }
 
 /**
  * The spending policy: keep four fit soldiers (heal the wounded first, then
- * recruit; on Clone revive a promoted soldier if that leaves the money for it),
+ * recruit; on Clone revive a promoted soldier if that leaves the money to
+ * fill the other empty places),
  * then top grenades and medkits up to two each while the manager allows it,
- * then mines, stimpacks and a sentry while the price of a recruit is left.
+ * then mines and stimpacks while the price of a recruit is left.
  */
 export function spend(
   manager: CampaignManager,
@@ -143,7 +141,12 @@ export function spend(
     const veteran = state.roster
       .filter((s) => s.status === "Dead" && s.level > 1)
       .sort((a, b) => b.level - a.level)[0];
-    if (veteran && state.scrap >= CAMPAIGN_DEFAULTS.REVIVE_COST) {
+    // Reviving must not leave another place in the squad empty
+    const others = SQUAD_SIZE - fitSoldiers(state).length - 1;
+    const needed =
+      CAMPAIGN_DEFAULTS.REVIVE_COST +
+      others * CAMPAIGN_DEFAULTS.RECRUIT_COST;
+    if (veteran && state.scrap >= needed) {
       if (pay("revive", () => manager.reviveSoldier(veteran.id))) continue;
     }
     if (!manager.hasRosterSpace() || !manager.canAffordRecruit()) break;
@@ -345,6 +348,7 @@ export function playCampaign(
           ...overrides.mission,
           squad: squadFrom(squad, supplies),
           player: c.player,
+          playerRules: overrides.playerRules,
         },
         maxSimMs,
       );

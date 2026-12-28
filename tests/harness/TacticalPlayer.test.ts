@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { createPlayer, PlanPlayer } from "@src/harness/PlanPlayer";
 import { singleDoorRooms, TacticalPlayer } from "@src/harness/TacticalPlayer";
 import {
   BoundaryType,
@@ -406,5 +407,188 @@ describe("TacticalPlayer (voidlock-s803n)", () => {
       type: CommandType.EXPLORE,
       unitIds: ["a"],
     });
+  });
+});
+
+describe("PlanPlayer (tuning plan rules 1 to 5)", () => {
+  const artifact = (id: string, x: number): Objective => ({
+    id,
+    kind: "Recover",
+    state: "Pending",
+    carryRequired: true,
+    visible: true,
+    targetCell: { x, y: 0 },
+  });
+  const held: Objective = {
+    id: "artifact-0",
+    kind: "Recover",
+    state: "Pending",
+    carryRequired: true,
+  };
+  const stats = (speed: number) => ({ stats: { speed } }) as Partial<Unit>;
+  const escorting = (u: Unit, targetId: Unit["id"]): Unit => ({
+    ...u,
+    activeCommand: {
+      type: CommandType.ESCORT_UNIT,
+      unitIds: [u.id],
+      targetId,
+    },
+  });
+  const plan = (s: GameState) => new PlanPlayer().decide(s);
+
+  it("gives the artifact to the soldier who brings it home soonest", () => {
+    const units = [
+      soldier("slow", 5, stats(12)),
+      soldier("fast", 3, stats(30)),
+    ];
+    const objectives = [artifact("artifact-0", 6)];
+    expect(plan(state({ units, objectives }))).toMatchObject({
+      type: CommandType.PICKUP,
+      unitIds: ["fast"],
+    });
+  });
+
+  it("leaves the Heavy as cover while lighter hands are enough", () => {
+    const units = [
+      soldier("h", 5, { archetypeId: "heavy", ...stats(20) }),
+      soldier("s", 1, stats(20)),
+    ];
+    const objectives = [artifact("artifact-0", 6)];
+    expect(plan(state({ units, objectives }))).toMatchObject({
+      unitIds: ["s"],
+    });
+  });
+
+  it("deals with an enemy beside the artifact before picking it up", () => {
+    const units = [soldier("a", 1, stats(20))];
+    const command = plan(
+      state({
+        units,
+        objectives: [artifact("artifact-0", 6)],
+        enemies: [enemy("e1", 8)],
+        squadInventory: {},
+      }),
+    );
+    expect(command?.type).not.toBe(CommandType.PICKUP);
+  });
+
+  it("covers the carrier and never tells them to hold fire", () => {
+    const carrier = soldier("a", 8, {
+      carriedObjectiveId: "artifact-0",
+      ...stats(10),
+    });
+    const gun = soldier("b", 7, stats(20));
+    const player = new PlanPlayer();
+    expect(
+      player.decide(state({ units: [carrier, gun], objectives: [held] })),
+    ).toMatchObject({
+      type: CommandType.ESCORT_UNIT,
+      unitIds: ["b"],
+      targetId: "a",
+    });
+    const units = [carrier, escorting(gun, carrier.id)];
+    expect(player.decide(state({ units, objectives: [held] }))).toEqual({
+      type: CommandType.EXTRACT,
+      unitIds: ["a"],
+    });
+  });
+
+  it("waits only for a gun more than two cells behind", () => {
+    const carrier = soldier("a", 8, {
+      carriedObjectiveId: "artifact-0",
+      activeCommand: {
+        type: CommandType.EXTRACT,
+        unitIds: [asUnitId("a")],
+      },
+      ...stats(10),
+    });
+    const gun = escorting(soldier("b", 4, stats(20)), carrier.id);
+    expect(plan(state({ units: [carrier, gun], objectives: [held] }))).toEqual({
+      type: CommandType.STOP,
+      unitIds: ["a"],
+    });
+  });
+
+  it("keeps the cover out of the exit cell", () => {
+    const carrier = soldier("a", 2, {
+      carriedObjectiveId: "artifact-0",
+      ...stats(10),
+    });
+    const gun = escorting(soldier("b", 1, stats(20)), carrier.id);
+    expect(plan(state({ units: [carrier, gun], objectives: [held] }))).toEqual({
+      type: CommandType.STOP,
+      unitIds: ["b"],
+    });
+  });
+
+  it("sends two to the VIP, then leaves a bodyguard and looks for the exit", () => {
+    const vip = soldier("vip-1", 8, {
+      archetypeId: "vip",
+      awaitingRescue: true,
+      aiEnabled: false,
+    });
+    const squad = [
+      soldier("a", 6, stats(20)),
+      soldier("b", 5, stats(20)),
+      soldier("c", 1, stats(20)),
+    ];
+    const player = new PlanPlayer();
+    const first = player.decide(state({ units: [...squad, vip] }));
+    expect(first).toMatchObject({
+      type: CommandType.MOVE_TO,
+      unitIds: ["a"],
+    });
+    const going: Unit = {
+      ...squad[0],
+      activeCommand: {
+        type: CommandType.MOVE_TO,
+        unitIds: [squad[0].id],
+        target: { x: 8.5, y: 0.5 },
+      },
+    };
+    expect(
+      player.decide(state({ units: [going, squad[1], squad[2], vip] })),
+    ).toMatchObject({ type: CommandType.MOVE_TO, unitIds: ["b"] });
+
+    const freed = { ...vip, awaitingRescue: false };
+    const unseenExit = state({ units: [...squad, freed] });
+    unseenExit.gridState[0] = 0;
+    expect(player.decide(unseenExit)).toEqual({
+      type: CommandType.ESCORT_UNIT,
+      unitIds: ["a"],
+      targetId: "vip-1",
+    });
+  });
+
+  it("screens ahead of the VIP once the exit is known, without ordering them", () => {
+    const vip = soldier("vip-1", 8, { archetypeId: "vip" });
+    const guard = escorting(soldier("a", 8), vip.id);
+    const command = plan(state({ units: [guard, soldier("b", 9), vip] }));
+    expect(command).toMatchObject({
+      type: CommandType.MOVE_TO,
+      unitIds: ["b"],
+      target: { x: 5.5, y: 0.5 },
+    });
+  });
+
+  it("does not give up the last artifact when one soldier is left", () => {
+    const dead = { hp: 0, state: UnitState.Dead };
+    const units = [
+      soldier("a", 3, stats(20)),
+      soldier("b", 4, dead),
+      soldier("c", 4, dead),
+    ];
+    const objectives = [artifact("artifact-0", 6)];
+    expect(plan(state({ units, objectives }))?.type).toBe(CommandType.PICKUP);
+  });
+
+  it("is chosen or set aside by player.rules", () => {
+    expect(createPlayer("tactical", undefined, 1)).toBeInstanceOf(PlanPlayer);
+    expect(createPlayer("tactical", undefined, 0)).not.toBeInstanceOf(
+      PlanPlayer,
+    );
+    expect(createPlayer("tactical", undefined, 0)).toBeInstanceOf(
+      TacticalPlayer,
+    );
   });
 });

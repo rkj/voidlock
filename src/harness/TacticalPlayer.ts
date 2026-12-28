@@ -97,18 +97,18 @@ export function singleDoorRooms(map: MapDefinition): SingleDoorRoom[] {
   return rooms;
 }
 
-const lightFirst = <T extends { carryRequired?: boolean }>(list: T[]) =>
+export const lightFirst = <T extends { carryRequired?: boolean }>(list: T[]) =>
   [...list].sort(
     (a, b) => Number(!!a.carryRequired) - Number(!!b.carryRequired),
   );
-const onMission = (u: Unit) =>
+export const onMission = (u: Unit) =>
   u.hp > 0 && u.state !== UnitState.Dead && u.state !== UnitState.Extracted;
-const isSoldier = (u: Unit) => u.archetypeId !== "vip";
-const cellOf = (p: Vector2) => MathUtils.toCellCoord(p);
-const distance = (a: Vector2, b: Vector2) => MathUtils.getDistance(a, b);
+export const isSoldier = (u: Unit) => u.archetypeId !== "vip";
+export const cellOf = (p: Vector2) => MathUtils.toCellCoord(p);
+export const distance = (a: Vector2, b: Vector2) => MathUtils.getDistance(a, b);
 
 /** Busy with a timed action or an order that must not be overwritten. */
-function isFree(u: Unit): boolean {
+export function isFree(u: Unit): boolean {
   const type = u.activeCommand?.type;
   return (
     u.state !== UnitState.Channeling &&
@@ -131,17 +131,17 @@ function nearest(units: Unit[], to: Vector2): Unit | undefined {
  * that has an order to give wins the decision.
  */
 export class TacticalPlayer implements AutomatedPlayer {
-  private map: MapDefinition | null = null;
-  private grid: GameGrid | null = null;
-  private rooms: SingleDoorRoom[] = [];
-  private watchedRooms = new Set<string>();
-  private watch: { unitIds: Unit["id"][]; until: number } | null = null;
-  private retreating = false;
-  private leaderId: Unit["id"] | null = null;
+  protected map: MapDefinition | null = null;
+  protected grid: GameGrid | null = null;
+  protected rooms: SingleDoorRoom[] = [];
+  protected watchedRooms = new Set<string>();
+  protected watch: { unitIds: Unit["id"][]; until: number } | null = null;
+  protected retreating = false;
+  protected leaderId: Unit["id"] | null = null;
   /** The leader has been stopped to let the others catch up. */
-  private holding = false;
-  private mined = new Set<string>();
-  private sentried = new Set<string>();
+  protected holding = false;
+  protected mined = new Set<string>();
+  protected sentried = new Set<string>();
 
   public decide(state: GameState): Command | null {
     // The first observation carries the map layout; later ones omit it.
@@ -166,7 +166,7 @@ export class TacticalPlayer implements AutomatedPlayer {
     );
   }
 
-  private visibleEnemies(state: GameState): Enemy[] {
+  protected visibleEnemies(state: GameState): Enemy[] {
     return state.enemies.filter((e) => {
       const c = cellOf(e.pos);
       return e.hp > 0 && isCellVisible(state, c.x, c.y);
@@ -174,7 +174,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Rule 1: a cluster or a hive, never a cell with a friendly in it. */
-  private grenade(state: GameState): Command | null {
+  protected grenade(state: GameState): Command | null {
     if (!(state.squadInventory["frag_grenade"] > 0)) return null;
     const enemies = this.visibleEnemies(state);
     const friends = state.units.filter(onMission).map((u) => cellOf(u.pos));
@@ -206,7 +206,7 @@ export class TacticalPlayer implements AutomatedPlayer {
     };
   }
 
-  private sees(state: GameState, from: Vector2, to: Vector2): boolean {
+  protected sees(state: GameState, from: Vector2, to: Vector2): boolean {
     if (!this.grid) return true;
     const doors = new Map<string, Door>(
       (state.map.doors ?? []).map((d) => [d.id, d]),
@@ -218,7 +218,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Rule 2: patch up whoever is hurt and has no enemy in sight. */
-  private medkit(state: GameState): Command | null {
+  protected medkit(state: GameState): Command | null {
     const soldiers = state.units.filter((u) => onMission(u) && isSoldier(u));
     const ordered = soldiers.filter(
       (u) =>
@@ -245,7 +245,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** A quick patch for whoever a medkit cannot help right now. */
-  private stimpack(state: GameState): Command | null {
+  protected stimpack(state: GameState): Command | null {
     if (!(state.squadInventory["stimpack"] > 0)) return null;
     const hurt = state.units.find(
       (u) =>
@@ -265,7 +265,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Too few left, or too hurt to go on: get the survivors out. */
-  private shouldRetreat(state: GameState): boolean {
+  protected shouldRetreat(state: GameState): boolean {
     const squad = state.units.filter(isSoldier);
     const living = squad.filter(onMission);
     if (living.length === 0 || this.objectivesDone(state)) return false;
@@ -277,14 +277,14 @@ export class TacticalPlayer implements AutomatedPlayer {
     );
   }
 
-  private retreat(state: GameState): Command | null {
+  protected retreat(state: GameState): Command | null {
     // Once called, the retreat is not called off
     this.retreating ||= this.shouldRetreat(state);
     if (!this.retreating || !this.extractionKnown(state)) return null;
     return this.sendOut(state);
   }
 
-  private sendOut(state: GameState): Command | null {
+  protected sendOut(state: GameState): Command | null {
     const leaving = state.units.filter(
       (u) =>
         onMission(u) &&
@@ -298,7 +298,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** The VIP on the way out: freed, alive and somewhere to go. */
-  private walkingVip(state: GameState): Unit | undefined {
+  protected walkingVip(state: GameState): Unit | undefined {
     if (!this.extractionKnown(state)) return undefined;
     return state.units.find(
       (u) => onMission(u) && !isSoldier(u) && !u.awaitingRescue,
@@ -306,7 +306,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Orders everyone not yet doing so to stay with `target`. */
-  private follow(state: GameState, target: Unit): Command | null {
+  protected follow(state: GameState, target: Unit): Command | null {
     const followers = state.units.filter(
       (u) =>
         onMission(u) &&
@@ -328,7 +328,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Objectives nobody has in hand yet. */
-  private onTheFloor(state: GameState) {
+  protected onTheFloor(state: GameState) {
     return state.objectives.filter(
       (o) =>
         o.kind !== "Escort" &&
@@ -341,7 +341,7 @@ export class TacticalPlayer implements AutomatedPlayer {
    * Who leads once something is being carried: while there is more to do, a
    * soldier able to do it; after that, the carrier with the longest way home.
    */
-  private leader(state: GameState): Unit | undefined {
+  protected leader(state: GameState): Unit | undefined {
     const soldiers = state.units.filter((u) => onMission(u) && isSoldier(u));
     const left = this.cannotWin(state) ? [] : this.onTheFloor(state);
     let able = soldiers;
@@ -365,7 +365,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** What the leader of the convoy does next. */
-  private lead(state: GameState, leader: Unit): Command | null {
+  protected lead(state: GameState, leader: Unit): Command | null {
     const unitIds = [leader.id];
     const type = leader.activeCommand?.type;
     if (leader.state === UnitState.Channeling || type === CommandType.USE_ITEM)
@@ -409,7 +409,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Explore, without repeating an order that is already being carried out. */
-  private scout(leader: Unit): Command | null {
+  protected scout(leader: Unit): Command | null {
     const type = leader.activeCommand?.type;
     if (type === CommandType.EXPLORE) return null;
     return leader.aiEnabled === false || type
@@ -417,7 +417,7 @@ export class TacticalPlayer implements AutomatedPlayer {
       : null;
   }
 
-  private convoying(state: GameState): boolean {
+  protected convoying(state: GameState): boolean {
     return (
       !!this.walkingVip(state) ||
       state.units.some((u) => onMission(u) && !!u.carriedObjectiveId)
@@ -425,7 +425,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Nobody goes home alone: a VIP or a carrier is walked out by all. */
-  private convoy(state: GameState): Command | null {
+  protected convoy(state: GameState): Command | null {
     if (this.retreating) return null;
     const vip = this.walkingVip(state);
     if (vip) return this.follow(state, vip);
@@ -440,7 +440,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Nothing left to do but walk out: objectives done or carried, VIP reached. */
-  private objectivesDone(state: GameState): boolean {
+  protected objectivesDone(state: GameState): boolean {
     if (state.units.some((u) => onMission(u) && u.awaitingRescue)) return false;
     return state.objectives
       .filter((o) => o.kind !== "Escort")
@@ -454,7 +454,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** More artifacts left to carry than soldiers with free hands. */
-  private cannotWin(state: GameState): boolean {
+  protected cannotWin(state: GameState): boolean {
     if (state.objectives.some((o) => o.state === "Failed")) return true;
     const toCarry = state.objectives.filter(
       (o) =>
@@ -468,13 +468,13 @@ export class TacticalPlayer implements AutomatedPlayer {
     return toCarry > freeHands;
   }
 
-  private extractionKnown(state: GameState): boolean {
+  protected extractionKnown(state: GameState): boolean {
     const ext = state.map.extraction;
     return !!ext && isCellDiscovered(state, ext.x, ext.y);
   }
 
   /** Rule 3: leave once the job is done, or once it can no longer be done. */
-  private extract(state: GameState): Command | null {
+  protected extract(state: GameState): Command | null {
     if (this.retreating || this.convoying(state)) return null;
     if (!this.extractionKnown(state)) return null;
     if (!this.objectivesDone(state) && !this.cannotWin(state)) return null;
@@ -483,7 +483,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Rule 4: pick things up, reach the VIP, walk the VIP out. */
-  private objectives(state: GameState): Command | null {
+  protected objectives(state: GameState): Command | null {
     if (this.retreating || this.convoying(state)) return null;
     const soldiers = state.units.filter((u) => onMission(u) && isSoldier(u));
     const free = soldiers.filter(isFree);
@@ -539,7 +539,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Rule 5: shoot back, except while hauling something or someone out. */
-  private engagement(state: GameState): Command | null {
+  protected engagement(state: GameState): Command | null {
     for (const u of state.units) {
       if (!onMission(u) || !isSoldier(u)) continue;
       const type = u.activeCommand?.type;
@@ -570,7 +570,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Rule 6: bring back whoever strayed from the others. */
-  private regroup(state: GameState): Command | null {
+  protected regroup(state: GameState): Command | null {
     if (this.retreating || this.convoying(state)) return null;
     const soldiers = state.units.filter((u) => onMission(u) && isSoldier(u));
     if (soldiers.length < 2) return null;
@@ -600,7 +600,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Rule 7: stand ready at the only door of a room nobody has looked into. */
-  private overwatch(state: GameState): Command | null {
+  protected overwatch(state: GameState): Command | null {
     if (this.watch) {
       if (state.t < this.watch.until) return null;
       // Only those still holding: the others have new orders by now
@@ -656,7 +656,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** A cell one step further from the door than the one in front of it. */
-  private stepBack(state: GameState, room: SingleDoorRoom): Vector2 | null {
+  protected stepBack(state: GameState, room: SingleDoorRoom): Vector2 | null {
     const { x, y } = room.outside;
     const steps = [
       { x: x + 1, y },
@@ -677,7 +677,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** A mine in front of the door and a sentry behind it, once per room. */
-  private deploy(
+  protected deploy(
     state: GameState,
     room: SingleDoorRoom,
     gathered: Unit[],
@@ -710,7 +710,7 @@ export class TacticalPlayer implements AutomatedPlayer {
   }
 
   /** Rule 8: nobody stands about with their AI off. */
-  private explore(state: GameState): Command | null {
+  protected explore(state: GameState): Command | null {
     const idle = state.units.filter(
       (u) =>
         onMission(u) &&
@@ -728,8 +728,4 @@ export class TacticalPlayer implements AutomatedPlayer {
     if (idle.length === 0) return null;
     return { type: CommandType.EXPLORE, unitIds: idle.map((u) => u.id) };
   }
-}
-
-export function createPlayer(name: PlayerName): AutomatedPlayer {
-  return name === "tactical" ? new TacticalPlayer() : new AutonomousPlayer();
 }

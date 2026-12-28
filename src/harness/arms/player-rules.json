@@ -1,0 +1,55 @@
+{
+  "seeds": 96,
+  "difficulties": ["Standard", "Clone"],
+  "stages": ["opening", "middle", "late"],
+  "players": ["tactical"],
+  "arms": [
+    { "name": "old-rules", "overrides": ["player.rules=0"] },
+    {
+      "name": "plan-rules",
+      "overrides": ["player.rules=1"],
+      "accept": [
+        [
+          {
+            "metric": "securedAll",
+            "where": { "mission": ["ExtractArtifacts"] },
+            "atLeast": 10
+          },
+          {
+            "metric": "deadPerAttempt",
+            "where": { "mission": ["ExtractArtifacts"] },
+            "atMost": -0.4
+          }
+        ],
+        [
+          {
+            "metric": "winAfterRescue",
+            "where": { "mission": ["EscortVIP"] },
+            "atLeast": 5
+          }
+        ],
+        [
+          {
+            "metric": "win",
+            "where": { "mission": ["Default"] },
+            "atLeast": -3
+          }
+        ],
+        [
+          {
+            "metric": "win",
+            "where": { "mission": ["RecoverIntel"] },
+            "atLeast": -3
+          }
+        ],
+        [
+          {
+            "metric": "win",
+            "where": { "mission": ["DestroyHive"] },
+            "atLeast": -3
+          }
+        ]
+      ]
+    }
+  ]
+}

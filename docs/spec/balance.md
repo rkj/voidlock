@@ -15,7 +15,25 @@ automated players measure them.
 1. **Failure has causes.** Bad luck, a bad decision, poor upgrades or a mission
    that is too hard make it easy to fail.
 
-Numeric targets: set after the baseline.
+### 1.1 Targets
+
+Targets for the **tactical player**, set by the lead on December 27, 2026 from
+the design consultant's proposal. They use the fresh starting squad, equal
+weights for the regular mission types and, for completion, actual spending in
+short campaigns. The two death columns cover all won missions, including those
+nobody survived.
+
+| Difficulty | Opening | Middle | Late   | Boss   | Wins with deaths | Dead per win | Short completion |
+| ---------- | ------- | ------ | ------ | ------ | ---------------- | ------------ | ---------------- |
+| Simulation | 96–100% | 92–97% | 87–94% | 82–92% | 10–20%           | 0.12–0.28    | 95–100%          |
+| Clone      | 93–98%  | 87–93% | 81–89% | 75–85% | 20–30%           | 0.25–0.45    | 70–85%           |
+| Standard   | 89–95%  | 81–88% | 74–82% | 66–76% | 30–42%           | 0.40–0.65    | 50–65%           |
+| Ironman    | 83–91%  | 74–82% | 66–75% | 58–68% | 40–52%           | 0.60–0.90    | 15–30%           |
+
+Two more rules:
+
+- Each regular mission type is within 10 points of its stage's mean.
+- On Standard, fewer than 5% of wins leave no survivor.
 
 ## 2. The automated players
 
@@ -34,21 +52,33 @@ type, as the equipment screen allows).
   1. Stimpack on a soldier at or below 45% health, under fire or not.
   1. **Retreat:** with fewer than half the squad alive, or every soldier left
      below 40% health and no medkit, and objectives still open, extract the
-     survivors. They live although the mission is lost.
-  1. **Convoy.** Once something is carried, all move together: one soldier
-     leads (one with free hands while objects are still on the floor, then the
-     carrier farthest from the exit), everyone else escorts the leader, and the
-     leader waits for anyone more than 3 cells behind. A freed VIP is escorted
-     by everyone once the exit is known.
+     survivors. They live although the mission is lost. It does not retreat
+     while a freed VIP lives, or while the only open objective is an artifact
+     that can still be carried out.
+  1. **Escort.** Send the two soldiers who can reach a revealed VIP first. Once
+     the VIP is free, one soldier stays as bodyguard, one other looks for the
+     exit and the rest stay with the VIP. With the exit known, the others go
+     three cells ahead of the VIP on the way there and stop short of the exit
+     cell. The VIP is never given an order.
+  1. **Fetch.** Give each visible item to the soldier with the shortest time
+     through pickup, loaded walk to the exit and extraction, along discovered
+     paths. The Heavy takes an artifact only when lighter soldiers are too few.
+     Nothing is picked up with a visible enemy within three cells of the item or
+     the soldier. Pickups, channels and rescuers are left to finish.
+  1. **Carry.** Every carrier is ordered out at once. The one with the longest
+     walk in time keeps a free gun within two path cells and waits only for
+     that; the gun stops short of the exit cell. While items are still on the
+     floor one soldier covers and the others look. Nobody is told to hold fire.
   1. Extract everyone once the objectives are done, or once the mission can no
      longer be won.
-  1. Send a free soldier to each visible item (light ones before artifacts),
-     and one to the VIP.
-  1. Engage by default; a carrier under an extract order ignores enemies.
   1. Call back a soldier more than 4 cells from the squad's centre.
-  1. At the only door of an unseen room: lay a mine in front of it, set a sentry
-     one step back, then hold overwatch.
+  1. At the only door of an unseen room: lay a mine in front of it, or set a
+     sentry, never both in one mission, then hold overwatch.
   1. Explore.
+
+`--override player.rules=0` brings back the earlier rules for items and the
+VIP (the "convoy": one soldier leads, everyone escorts the leader, carriers
+under an extract order ignore enemies, mine and sentry together).
 
 The sweep's default squad carries only medkits and grenades, so the mine,
 sentry and stimpack rules act only with `--loadout` or in a campaign.
@@ -59,10 +89,6 @@ lost mission does not show that the mission could not be won.
 Not played: scanners (no simple rule says where to look), weapon and armour
 purchases (which is better is guesswork), closing or locking doors and tactical
 pause.
-
-The engine lets no unit fire while under an extract order, so "extract" is a
-sprint. The convoy walks and shoots but is slower, and on ExtractArtifacts it
-did worse than sprinting in trials.
 
 ## 3. The measuring tools
 
@@ -79,8 +105,10 @@ separately, time to win, dead marines (the VIP is not a marine) and credits.
 
 It also records how far each mission's objectives got (done or in a soldier's
 hands), the marines who died after all of them first were, the living enemies at
-30, 60, 90 and 120 seconds and what appeared by type. The report tabulates
-these.
+30, 60, 90 and 120 seconds and what appeared by type and when. It times the
+VIP's rescue, each item's pickup and delivery and the hive's death, and marks a
+VIP who died without being freed. The report tabulates these, and beside every
+win rate gives the wins that brought a soldier out and those nobody survived.
 
 ### 3.2 Campaign runner
 
@@ -89,10 +117,10 @@ Whole short campaigns through the real campaign manager, prologue skipped.
 - **Nodes:** with four fit soldiers it takes the fight, otherwise a shop or
   event.
 - **Spending:** heal the wounded until four are fit, then recruit (on Clone,
-  revive a promoted soldier instead when it can pay); then top grenades and
-  medkits up to two while the manager allows the purchase; then mines,
-  stimpacks and one kind of sentry, if unlocked, while a recruit's price is
-  left over.
+  revive a promoted soldier instead, but only if the money left still fills
+  every other empty place); then top grenades and medkits up to two while the
+  manager allows the purchase; then mines and stimpacks, if unlocked, while a
+  recruit's price is left over. No sentries: with mines they lose missions.
 - **Events:** take a free reward; answer a distress call only with four fit.
 - **Simulation retries:** new dice on the same map; the campaign is given up
   after 12 losses of one mission.
@@ -133,15 +161,16 @@ npx esbuild src/harness/MissionSweep.ts --bundle --platform=node \
 Both runners take `--override key=number`, any number of times; the result
 file records them. The sweep also takes `--loadout mine=2,medkit=1`.
 
-| Key | Reaches |
-|---|---|
-| `rules.<k>` or `rules.<Difficulty>.<k>` | `baseEnemyCount`, `enemyGrowthPerMission`, `startingScrap` (campaigns) |
-| `mission.startingPoints`, `mission.startingThreatLevel` | the opening enemy budget and threat, also at depth 0 |
-| `constants.<GROUP>.<KEY>` | `GameConstants`: `DIRECTOR` (turn length, threat per turn, wave budget growth and cap, tier thresholds, tier costs), `SCRAP_REWARDS`, `XP_REWARDS`, `ITEMS`, `MISSION_SCALING`, `HIVE`, `COMBAT`, `AI`, `MOVEMENT` |
-| `campaign.<KEY>` | recruit, revive and heal prices, roster sizes |
-| `item.<id>.<k>`, `weapon.<id>.<k>` | prices and numbers of items and weapons |
-| `enemy.<type>.<k>`, `archetype.<id>.<k>` | enemy and soldier numbers, such as `enemy.xeno-mite.hp` |
-| `introduction.<type>.<k>`, `roster.<type>=1` | when the newer enemies (`lurker`, `acid-marksman`, `brood-tender`) may spawn, and whether they do |
+| Key                                                     | Reaches                                                                                                                                                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rules.<k>` or `rules.<Difficulty>.<k>`                 | `baseEnemyCount`, `enemyGrowthPerMission`, `startingScrap` (campaigns)                                                                                                                                             |
+| `player.rules`                                          | 0 for the convoy rules, 1 for the current ones (section 2)                                                                                                                                                         |
+| `mission.startingPoints`, `mission.startingThreatLevel` | the opening enemy budget and threat, also at depth 0                                                                                                                                                               |
+| `constants.<GROUP>.<KEY>`                               | `GameConstants`: `DIRECTOR` (turn length, threat per turn, wave budget growth and cap, tier thresholds, tier costs), `SCRAP_REWARDS`, `XP_REWARDS`, `ITEMS`, `MISSION_SCALING`, `HIVE`, `COMBAT`, `AI`, `MOVEMENT` |
+| `campaign.<KEY>`                                        | recruit, revive and heal prices, roster sizes                                                                                                                                                                      |
+| `item.<id>.<k>`, `weapon.<id>.<k>`                      | prices and numbers of items and weapons                                                                                                                                                                            |
+| `enemy.<type>.<k>`, `archetype.<id>.<k>`                | enemy and soldier numbers, such as `enemy.xeno-mite.hp`                                                                                                                                                            |
+| `introduction.<type>.<k>`, `roster.<type>=1`            | when the newer enemies (`lurker`, `acid-marksman`, `brood-tender`) may spawn, and whether they do                                                                                                                  |
 
 These cannot be changed without editing the game: which enemy types belong to
 which threat tier, the cost of an original enemy type on its own (only the three
@@ -162,6 +191,37 @@ When the engine's seeds or maps have changed, the same seed is no longer the
 same mission. Add `--unpaired` to compare rates per cell and mark differences
 beyond sampling noise (about 95%, so some one cell in twenty is marked by
 chance).
+
+## 6. Several arms at once
+
+`ArmRunner` measures a whole order of experiments on the same seeds in one
+batch. An arms file names the sample and the arms; an arm's overrides are added
+to those of all the arms before it, and it may carry the acceptance checks for
+its step. The report compares each arm with the one before it, per cell with
+sample sizes, and marks the checks met or not.
+
+```bash
+npx tsx --tsconfig ./tsconfig.json src/harness/ArmRunner.ts \
+  --arms src/harness/arms/tuning-steps.json --shard 0/8 --out s0.json
+npx tsx --tsconfig ./tsconfig.json src/harness/ArmRunner.ts \
+  --arms src/harness/arms/tuning-steps.json --merge s*.json --out runs.json
+npx tsx --tsconfig ./tsconfig.json src/harness/ArmRunner.ts \
+  --arms src/harness/arms/tuning-steps.json --report runs.json --out arms.md
+```
+
+The sample is `seeds`, `bossSeeds`, `difficulties`, `stages`, `missions` and
+`players`, with the sweep's defaults. An arm with a `commit` is left out of a
+plain run; run it with `--arm <name>` from a bundle of that commit and merge it
+with the rest.
+
+A check names a metric (`win`, `winWithSurvivor`, `securedAll`,
+`winAfterRescue`, `deadPerAttempt`, `deadAfterSecured`, `carrySeconds`,
+`praetorians`, `praetorianBefore50s`, `aliveAt60`), optionally `where`
+(difficulty, stage, mission with `Boss` for the boss, player; the tactical
+player if unsaid) and a bound on the change (`atLeast`, `atMost`, in points or
+units, or a share with `relative`) or on the new `value`. Each group of checks
+must hold, and one check in a group is enough. `carrySeconds` counts only items
+both arms delivered.
 
 ## Baselines
 

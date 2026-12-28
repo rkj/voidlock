@@ -156,6 +156,7 @@ export function missionSpec(
       loadout,
     ),
     player: c.player,
+    playerRules: overrides.playerRules,
   };
 }
 

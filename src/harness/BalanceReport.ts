@@ -49,7 +49,13 @@ function table(head: string[], rows: (string | number)[][]): string {
 }
 
 const wins = (rs: SweepResult[]) => rs.filter((r) => r.result === "Won");
-const winRate = (rs: SweepResult[]) => pct(wins(rs).length, rs.length);
+/** Every win rate, with how many wins brought a soldier out and how many none. */
+const winRate = (rs: SweepResult[]) => {
+  const won = wins(rs);
+  if (won.length === 0) return pct(0, rs.length);
+  const out = won.filter((r) => r.extractedMarines > 0).length;
+  return `${pct(won.length, rs.length)}; out ${out}, wipe ${won.length - out}`;
+};
 const withDead = (rs: SweepResult[]) =>
   pct(wins(rs).filter((r) => r.deadMarines > 0).length, wins(rs).length);
 const seconds = (rs: SweepResult[]) => {
@@ -334,6 +340,56 @@ function lethalitySection(missions: SweepFile): string[] {
   ];
 }
 
+/** The VIP and the carried items: the timings the tuning plan measures. */
+function objectiveSection(missions: SweepFile): string[] {
+  const all = missions.results;
+  if (all.every((r) => r.pickupMs === undefined)) return [];
+  const rows = DIFFICULTIES.flatMap((d) =>
+    PLAYERS.map((p) => {
+      const rs = all.filter((r) => r.difficulty === d && r.player === p);
+      const escorts = rs.filter((r) => r.mission === "EscortVIP");
+      const rescued = escorts.filter((r) => typeof r.vipRescuedMs === "number");
+      const carried = rs.flatMap(deliveries);
+      const secured = rs.filter((r) => r.progress === "all");
+      return [
+        d,
+        p,
+        pct(
+          escorts.filter((r) => r.vipDiedBeforeRescue).length,
+          escorts.length,
+        ),
+        pct(rescued.length, escorts.length),
+        pct(wins(rescued).length, rescued.length),
+        `${median(carried.map((x) => Math.round(x / 1000)))} (${carried.length})`,
+        `${mean(secured.map((r) => r.deadOnWalk ?? 0))} (${secured.length})`,
+      ];
+    }),
+  );
+  return [
+    "## VIP and carried items",
+    "Escort missions: the VIP dying unfreed, the VIP freed, and wins among those. Carried items: median seconds from first pickup to delivery, with the number delivered. Last column: marines dead after every objective was secured, per mission that got that far.",
+    table(
+      [
+        "Difficulty",
+        "Player",
+        "VIP died before rescue",
+        "VIP rescued",
+        "Won after rescue",
+        "Seconds pickup to delivery",
+        "Dead after all secured",
+      ],
+      rows,
+    ),
+  ];
+}
+
+/** Milliseconds from first pickup to delivery, one per delivered item. */
+export function deliveries(r: SweepResult): number[] {
+  return Object.entries(r.deliveryMs ?? {}).map(
+    ([id, ms]) => ms - (r.pickupMs?.[id] ?? ms),
+  );
+}
+
 /** What the Director put on the map, from both players' missions. */
 function spawnSection(missions: SweepFile): string[] {
   const all = missions.results;
@@ -441,6 +497,7 @@ export function renderReport(
     preamble,
     ...missionSection(missions),
     ...lethalitySection(missions),
+    ...objectiveSection(missions),
     ...spawnSection(missions),
     ...campaignSection(campaigns),
     ...solvencySection(missions, campaigns),

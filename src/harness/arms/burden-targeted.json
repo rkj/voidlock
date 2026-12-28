@@ -1,0 +1,37 @@
+{
+  "seeds": 96,
+  "difficulties": ["Standard", "Clone"],
+  "stages": ["opening", "middle", "late"],
+  "missions": ["ExtractArtifacts"],
+  "arms": [
+    {
+      "name": "control",
+      "overrides": []
+    },
+    {
+      "name": "burden",
+      "overrides": ["item.artifact_heavy.speedBonus=-3"],
+      "accept": [
+        [
+          {
+            "metric": "win",
+            "where": {
+              "mission": ["ExtractArtifacts"]
+            },
+            "atLeast": 15
+          }
+        ],
+        [
+          {
+            "metric": "carrySeconds",
+            "where": {
+              "mission": ["ExtractArtifacts"]
+            },
+            "relative": true,
+            "atMost": -0.25
+          }
+        ]
+      ]
+    }
+  ]
+}
