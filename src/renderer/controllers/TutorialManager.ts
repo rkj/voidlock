@@ -1,6 +1,6 @@
 import type { GameClient } from "@src/client/GameClient";
 import type { Command, GameState } from "@src/shared/types";
-import { MissionType } from "@src/shared/types";
+import { MissionType, UnitState } from "@src/shared/types";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import type { ScreenId } from "@src/renderer/ScreenManager";
@@ -39,6 +39,8 @@ export interface TutorialManagerConfig {
 /** How long a step waits for input before it says the same thing more plainly. */
 const REMINDER_AFTER_MS = 20000;
 const PAUSE_BUTTON = "#btn-pause-toggle";
+/** Game time the resume step lets the player watch before it goes on. */
+const RESUME_WATCH_MS = 2000;
 
 export class TutorialManager {
   private gameClient: GameClient;
@@ -63,7 +65,8 @@ export class TutorialManager {
   private initialPositions: Map<string, Vector2> = new Map();
   private hasMoved: boolean = false;
   private lastRescueCount: number = 0;
-  private uiTourStartTick: number = -1;
+  /** Game time at which the resume step saw the game running. */
+  private resumedAt: number | null = null;
   private reminderTimer: number | null = null;
   private isReminding: boolean = false;
   private timeoutTimer: number | null = null;
@@ -116,6 +119,7 @@ export class TutorialManager {
   public highlightCell(x: number, y: number) {
     if (this.highlightedCell?.x === x && this.highlightedCell.y === y) {
       this.updateCellHighlightPosition();
+      this.keepBannerOffCell();
       return;
     }
     this.clearHighlight();
@@ -128,6 +132,7 @@ export class TutorialManager {
     }
 
     this.updateCellHighlightPosition();
+    this.keepBannerOffCell();
     Logger.debug(`Tutorial: Highlighting cell ${x},${y}`);
   }
 
@@ -140,6 +145,21 @@ export class TutorialManager {
     this.highlightedCell = null;
     if (this.cellHighlightEl) {
       this.cellHighlightEl.style.display = "none";
+    }
+    const banner = document.getElementById("tutorial-directive");
+    if (banner) banner.style.top = "";
+  }
+
+  /** On a phone the banner lies over the top of the map: move it off the square. */
+  private keepBannerOffCell() {
+    const banner = document.getElementById("tutorial-directive");
+    const map = document.getElementById("game-canvas")?.parentElement;
+    if (!banner || !map || !this.cellHighlightEl) return;
+    banner.style.top = "";
+    const cell = this.cellHighlightEl.getBoundingClientRect();
+    const box = banner.getBoundingClientRect();
+    if (box.left < cell.right && cell.left < box.right && box.top < cell.bottom && cell.top < box.bottom) {
+      banner.style.top = `${banner.offsetTop + map.getBoundingClientRect().bottom - 8 - box.bottom}px`;
     }
   }
 
@@ -204,7 +224,7 @@ export class TutorialManager {
     this.initialPositions.clear();
     this.isPrologueActive = false;
     this.currentStepIndex = -1;
-    this.uiTourStartTick = -1;
+    this.resumedAt = null;
     this.isIntegrityFailure = false;
     this.clearState();
     this.clearDirective();
@@ -446,6 +466,11 @@ export class TutorialManager {
           this.highlightElement(".command-item[data-index='0']");
           return;
       }
+      // Pressing the order again would start it over.
+      if (this.isUnderway(state)) {
+          this.clearHighlight();
+          return;
+      }
 
       const target = step.dynamicHighlight?.(state, this.menuController.menuState, {
           pendingAction: this.menuController.selection.pendingAction,
@@ -473,8 +498,9 @@ export class TutorialManager {
    */
   private isHeldByPause(state: GameState, step: TutorialStep): boolean {
       if (!this.isPaused(state) || state.status !== "Playing") return false;
-      // The pause step ends with the pause.
-      if (step.id === "pause") return false;
+      // The pause step ends with the pause, the tour is read while paused, and
+      // the resume step says it itself.
+      if (step.id === "pause" || step.completesOnDismiss || step.directiveWhileRunning) return false;
       if (!step.reminder) return true;
       // Part-way through a menu the player is still giving an order.
       return this.menuController.menuState === "ACTION_SELECT" && this.order === "asked";
@@ -485,11 +511,23 @@ export class TutorialManager {
       return !!step.menuPath && !(step.menuPath as string[]).includes(this.menuController.menuState);
   }
 
+  /** The order asked for is being carried out: there is nothing to press. */
+  private isUnderway(state: GameState): boolean {
+      return this.order === "asked" && !this.isPaused(state)
+          && this.menuController.menuState === "ACTION_SELECT"
+          && state.units.some(u => u.state !== UnitState.Idle && u.state !== UnitState.Dead);
+  }
+
   /** Told about every order the player gives, to say when it was not the one asked for. */
   public noteOrder(command: Command) {
       const step = this.prologueSteps[this.currentStepIndex];
       if (!this.isPrologueActive || !step?.isAskedOrder || !this.lastState) return;
       this.order = step.isAskedOrder(command, this.lastState) ? "asked" : "other";
+      if (this.order === "asked" && step.reminder) {
+          this.isReminding = false;
+          this.highlightedElement?.classList.remove("tutorial-point");
+          this.armReminder();
+      }
   }
 
   private showStepDirective(state: GameState, step: TutorialStep) {
@@ -499,6 +537,10 @@ export class TutorialManager {
           t(I18nKeys.tutorial.prologue.step_resume_hint),
           t(I18nKeys.tutorial.prologue.step_resume_hint_mobile),
       );
+      if (step.directiveWhileRunning && !this.isPaused(state)) {
+          this.showDirective(step.directiveWhileRunning);
+          return;
+      }
       let text = this.isReminding && step.reminder
           ? pick(step.reminder, step.reminderMobile)
           : pick(step.directive, step.directiveMobile);
@@ -534,6 +576,11 @@ export class TutorialManager {
       this.reminderTimer = null;
       const step = this.prologueSteps[this.currentStepIndex];
       if (!this.isPrologueActive || !step?.reminder || !this.lastState) return;
+      // The player is not the one being waited for.
+      if (this.isUnderway(this.lastState)) {
+          this.armReminder();
+          return;
+      }
       this.isReminding = true;
       this.highlightedElement?.classList.add("tutorial-point");
       this.showStepDirective(this.lastState, step);
@@ -574,6 +621,23 @@ export class TutorialManager {
       }
   }
 
+  /**
+   * Moves a passive step on if what it waits for does not come. Nothing can
+   * happen while a message or the player holds the game, so that time does
+   * not count.
+   */
+  private armTimeout(step: TutorialStep, delay: number, entered: GameState) {
+      this.timeoutTimer = window.setTimeout(() => {
+          const state = this.lastState ?? entered;
+          if (this.isBlockingMessageActive || this.isPaused(state)) {
+              this.armTimeout(step, delay, entered);
+              return;
+          }
+          Logger.info(`Tutorial: Step ${step.id} timed out after ${delay}ms. Advancing.`);
+          this.advanceStep(state);
+      }, delay);
+  }
+
   private enterStep(index: number, state: GameState) {
       if (this.timeoutTimer !== null) {
           window.clearTimeout(this.timeoutTimer);
@@ -588,6 +652,7 @@ export class TutorialManager {
       // The banner names keys from the first menu, so the step starts there.
       if (step.reminder) this.menuController.reset();
       this.ignoringUnitIds.clear();
+      this.resumedAt = null;
       this.observeActions(state);
 
       // Resilience: Skip if already met and not forced
@@ -599,24 +664,10 @@ export class TutorialManager {
 
       Logger.info(`Entering Tutorial Step: ${step.id}`);
 
-      if (step.timeoutMs) {
-          this.timeoutTimer = window.setTimeout(() => {
-              Logger.info(`Tutorial: Step ${step.id} timed out after ${step.timeoutMs}ms. Advancing.`);
-              this.advanceStep(this.lastState ?? state);
-          }, step.timeoutMs);
-      }
+      if (step.timeoutMs) this.armTimeout(step, step.timeoutMs, state);
       
       this.showStepDirective(state, step);
       if (step.reminder) this.armReminder();
-      
-      if (step.message) {
-          if (step.message.blocking) {
-              this.isBlockingMessageActive = true;
-          }
-          this.onMessage(step.message, () => {
-              this.isBlockingMessageActive = false;
-          });
-      }
 
       if (step.highlightTarget) {
           if (step.highlightTarget.selector) {
@@ -631,6 +682,16 @@ export class TutorialManager {
       if (step.onEnter) {
           step.onEnter(this, state);
       }
+
+      // Last: a message with no one to show it to closes at once.
+      if (step.message) {
+          const text = (this.isMobile() && step.messageTextMobile) || step.message.text;
+          this.announce({ ...step.message, text }, () => {
+              if (step.completesOnDismiss && this.getCurrentStepId() === step.id) {
+                  this.advanceStep(this.lastState ?? state);
+              }
+          });
+      }
   }
 
   public captureInitialPositions(state: GameState) {
@@ -641,8 +702,13 @@ export class TutorialManager {
     this.hasMoved = false;
   }
 
-  public startUITourTimer(state: GameState) {
-      this.uiTourStartTick = state.t;
+  /** Shows a message of the tutorial's own, and holds the tutorial while it is up. */
+  public announce(message: AdvisorMessage, onClosed?: () => void) {
+      if (message.blocking) this.isBlockingMessageActive = true;
+      this.onMessage(message, () => {
+          this.isBlockingMessageActive = false;
+          onClosed?.();
+      });
   }
 
   private isMobile(): boolean {
@@ -717,11 +783,14 @@ export class TutorialManager {
     return false;
   }
 
-  public checkUITourComplete(state: GameState): boolean {
-      if (this.uiTourStartTick === -1) {
-          this.uiTourStartTick = state.t;
+  /** The game has run for two seconds of game time since it was last paused. */
+  public checkRanAfterResume(state: GameState): boolean {
+      if (this.isPaused(state)) {
+          this.resumedAt = null;
+          return false;
       }
-      return (state.t - this.uiTourStartTick) > 100; // 100 ticks = 5 seconds at 20tps
+      this.resumedAt ??= state.t;
+      return state.t - this.resumedAt >= RESUME_WATCH_MS;
   }
 
   private observeActions(state: GameState) {
@@ -734,7 +803,9 @@ export class TutorialManager {
       // Nothing to teach when the campaign rules forbid pausing.
       if (state.settings.allowTacticalPause === false) return true;
       // A mission already paused when the step begins shows the lesson is learned.
-      return state.settings.isPaused;
+      // A message holds the game itself, which is not the player's pause.
+      return !this.isBlockingMessageActive && state.settings.isPaused
+          && (this.gameClient.getIsPaused?.() ?? true);
   }
 
   public checkDoorOpened(state: GameState): boolean {
@@ -765,7 +836,9 @@ export class TutorialManager {
       const obj = state.objectives.find(o => o.id === "prologue-disk" || o.kind === "Recover");
       const targetCell = obj?.targetCell;
       if (!targetCell) return false;
-      return state.units.some(u => MathUtils.getDistance(u.pos, targetCell) < 1.5);
+      // In the cell itself: one diagonally past it is still behind a door.
+      return state.units.some(u =>
+          Math.floor(u.pos.x) === targetCell.x && Math.floor(u.pos.y) === targetCell.y);
   }
 
   public checkObjectiveCollected(state: GameState): boolean {

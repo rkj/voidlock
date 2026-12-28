@@ -37,6 +37,11 @@ export interface TutorialStep {
     allowedActions: string[];
   };
   forceDisplay?: boolean;
+  /** Read and closed with Continue: the step ends with its message. */
+  completesOnDismiss?: boolean;
+  messageTextMobile?: string;
+  /** For a step that waits for a resume: what to say once the game runs. */
+  directiveWhileRunning?: string;
   /** Teaches a player action: never skipped because of what happened earlier. */
   requiresAction?: boolean;
   timeoutMs?: number;
@@ -91,16 +96,31 @@ export function getPrologueSteps(): TutorialStep[] {
       timeoutMs: 30000,
     },
     {
-      id: "ui_tour",
-      directive: t(I18nKeys.tutorial.prologue.step_ui_tour_directive),
-      directiveMobile: t(I18nKeys.tutorial.prologue.step_ui_tour_directive_mobile),
-      condition: (state, manager) => manager.checkUITourComplete(state),
-      onEnter: (manager, state) => {
-        manager.startUITourTimer(state);
-      },
+      id: "doors",
+      directive: t(I18nKeys.tutorial.prologue.step_doors_directive),
+      condition: (state, manager) => manager.checkDoorOpened(state),
       inputGate: { allowedActions: [] },
-      forceDisplay: true,
-      timeoutMs: 10000,
+      timeoutMs: 20000,
+    },
+    {
+      id: "combat",
+      directive: t(I18nKeys.tutorial.prologue.step_combat_directive),
+      condition: (state, manager) => manager.checkEnemyTookDamage(state),
+      onEnter: (manager) => {
+        manager.highlightElement("#top-threat-container");
+      },
+      // The advisor speaks at the first damage, and holds the game while it does.
+      onComplete: (manager, state) => {
+        if (manager.checkEnemyTookDamage(state)) manager.announce({
+            id: "enemy_sighted",
+            title: t(I18nKeys.tutorial.prologue.step_combat_title),
+            text: t(I18nKeys.tutorial.prologue.step_combat_text),
+            portrait: "logo_gemini",
+            blocking: true,
+          });
+      },
+      timeoutMs: 30000,
+      inputGate: { allowedActions: [] }
     },
     {
       id: "pause",
@@ -114,27 +134,21 @@ export function getPrologueSteps(): TutorialStep[] {
       inputGate: { allowedActions: ["TOGGLE_PAUSE"] }
     },
     {
-      id: "doors",
-      directive: t(I18nKeys.tutorial.prologue.step_doors_directive),
-      condition: (state, manager) => manager.checkDoorOpened(state),
-      inputGate: { allowedActions: [] },
-      timeoutMs: 20000,
-    },
-    {
-      id: "combat",
-      directive: t(I18nKeys.tutorial.prologue.step_combat_directive),
-      condition: (state, manager) => manager.checkEnemyTookDamage(state),
+      id: "ui_tour",
+      directive: t(I18nKeys.tutorial.prologue.step_ui_tour_directive),
+      directiveMobile: t(I18nKeys.tutorial.prologue.step_ui_tour_directive_mobile),
+      condition: () => false,
       message: {
-        id: "enemy_sighted",
-        title: t(I18nKeys.tutorial.prologue.step_combat_title),
-        text: t(I18nKeys.tutorial.prologue.step_combat_text),
+        id: "ui_tour",
+        title: t(I18nKeys.tutorial.prologue.step_ui_tour_title),
+        text: t(I18nKeys.tutorial.prologue.step_ui_tour_text),
         portrait: "logo_gemini",
         blocking: true,
       },
-      onEnter: (manager) => {
-        manager.highlightElement("#top-threat-container");
-      },
-      inputGate: { allowedActions: [] }
+      messageTextMobile: t(I18nKeys.tutorial.prologue.step_ui_tour_text_mobile),
+      completesOnDismiss: true,
+      inputGate: { allowedActions: [] },
+      forceDisplay: true,
     },
     {
       id: "engagement_ignore",
@@ -160,6 +174,18 @@ export function getPrologueSteps(): TutorialStep[] {
         blocking: true,
       },
       inputGate: { allowedActions: ["SET_ENGAGEMENT", "SELECT_UNIT"] }
+    },
+    {
+      id: "resume",
+      directive: t(I18nKeys.tutorial.prologue.step_resume_directive),
+      directiveMobile: t(I18nKeys.tutorial.prologue.step_resume_directive_mobile),
+      directiveWhileRunning: t(I18nKeys.tutorial.prologue.step_resume_watch),
+      reminder: t(I18nKeys.tutorial.prologue.step_resume_reminder),
+      reminderMobile: t(I18nKeys.tutorial.prologue.step_resume_reminder_mobile),
+      condition: (state, manager) => manager.checkRanAfterResume(state),
+      dynamicHighlight: (state) => state.settings.isPaused ? { selector: "#btn-pause-toggle" } : null,
+      requiresAction: true,
+      inputGate: { allowedActions: ["TOGGLE_PAUSE"] }
     },
     {
       id: "engagement_engage",
@@ -218,13 +244,10 @@ export function getPrologueSteps(): TutorialStep[] {
       menuPath: ["ACTION_SELECT", "TARGET_SELECT", "UNIT_SELECT"],
       highlightTarget: { cell: { x: 3, y: 2 } },
       condition: (state, manager) => manager.checkObjectiveCollected(state),
-      dynamicHighlight: (state, menuState) => {
+      dynamicHighlight: (_state, menuState) => {
         if (menuState === "ACTION_SELECT") return { selector: ".command-item[data-index='4']" };
-        if (menuState === "TARGET_SELECT") {
-          const disk = state.objectives.find(o => o.id === "prologue-disk" || o.kind === "Recover");
-          if (disk) return { cell: { x: 3, y: 2 } };
-        }
-        if (menuState === "UNIT_SELECT") return menuItem(1);
+        // "Collect Objective", then the asset: both are entry 1.
+        if (menuState === "TARGET_SELECT" || menuState === "UNIT_SELECT") return menuItem(1);
         return null;
       },
       inputGate: { allowedActions: ["PICKUP", "SELECT_UNIT"] }

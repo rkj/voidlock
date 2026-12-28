@@ -72,20 +72,18 @@ describe("regression voidlock-ls3tm: tutorial gates", () => {
       tick();
       state.units[0].pos = { x: 5.5, y: 1.5 };
       tick();
-      expect(manager.getCurrentStepId()).toBe("ui_tour");
-      state.t += 200;
+      expect(manager.getCurrentStepId()).toBe("doors");
+      state.map.doors = [{ id: "d1", state: "Open" }] as GameState["map"]["doors"];
+      tick();
+      expect(manager.getCurrentStepId()).toBe("combat");
+      state.enemies[0].hp -= 1;
       tick();
     };
 
     it("skips the pause step when the game is already paused", () => {
-      tick();
       state.settings.isPaused = true;
-      state.units[0].pos = { x: 5.5, y: 1.5 };
-      tick();
-      state.t += 200;
-      tick();
-      tick();
-      expect(manager.getCurrentStepId()).toBe("doors");
+      reachPauseStep();
+      expect(manager.getCurrentStepId()).toBe("engagement_ignore");
     });
 
     it("skips the pause step when the rules forbid pausing", () => {
@@ -93,7 +91,7 @@ describe("regression voidlock-ls3tm: tutorial gates", () => {
 
       reachPauseStep();
 
-      expect(manager.getCurrentStepId()).toBe("doors");
+      expect(manager.getCurrentStepId()).toBe("engagement_ignore");
     });
 
     it("does not skip the engagement orders because a kill already happened", () => {
@@ -107,6 +105,11 @@ describe("regression voidlock-ls3tm: tutorial gates", () => {
 
       state.units[0].engagementPolicy = "IGNORE";
       tick();
+      tick();
+      expect(manager.getCurrentStepId()).toBe("resume");
+      state.settings.isPaused = false;
+      tick();
+      state.t += 2000;
       tick();
       expect(manager.getCurrentStepId()).toBe("engagement_engage");
 

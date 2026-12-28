@@ -184,9 +184,12 @@ export class HUDManager {
 
     // A control the player is asked to use never looks disabled: the panels are
     // dimmed only while the tutorial just watches.
+    const watched = ["observe", "doors", "combat"];
     const onlyWatching = (state: GameState) => {
       const step = this.tutorialManager?.getCurrentStepId();
-      return state.missionType === "Prologue" && (step === "observe" || step === "ui_tour");
+      // A paused game asks to be resumed, so then nothing is only watched.
+      return state.missionType === "Prologue" && !state.settings?.isPaused
+        && !!step && watched.includes(step);
     };
 
     this.binder.registerTransformer("speedDimmed", (_, state) =>

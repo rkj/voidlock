@@ -20,7 +20,7 @@ The player is thrown directly into a scripted tactical scenario. The first sever
 
 ### 2.2 HUD & Highlight System
 
-- **Always-Visible HUD**: The HUD (soldier panel, command buttons, objectives, threat meter) MUST be visible from the start. UI elements are never hidden with `display: none`. While the tutorial only watches (Observe, UI Tour), panels MAY be dimmed (reduced opacity) but must remain visible; from the first step that asks for input they are drawn at full strength.
+- **Always-Visible HUD**: The HUD (soldier panel, command buttons, objectives, threat meter) MUST be visible from the start. UI elements are never hidden with `display: none`. While the tutorial only watches and the mission runs (Observe, Doors, Combat), panels MAY be dimmed (reduced opacity) but must remain visible; from the first step that asks for input, and whenever the mission is paused, they are drawn at full strength.
 - **Named Control**: The control a directive names is highlighted and never dimmed or disabled, and scrolled into view. On the pause step that is the Pause button; Space and a click on it both complete the step, wherever keyboard focus is.
 - **Highlight System**: Relevant UI elements and map cells pulse/glow to direct the player's attention. The highlight is visually distinct (animated border, arrow indicator).
 - **Follow-Along Highlighting**: During multi-step menu commands (e.g., Move To Room), the highlight tracks the player's position in the menu hierarchy and moves to the next expected input.
@@ -29,8 +29,9 @@ The player is thrown directly into a scripted tactical scenario. The first sever
 
 During each tutorial step, only the relevant action is interactive. Other controls are visible but disabled. This prevents skipping ahead while keeping the full UI visible.
 
-- **Passive steps** (1-4): ALL player input is blocked. The game plays itself.
-- **Active steps** (5+): Only the gated command type and menu navigation keys (number keys, Q/ESC) are enabled. Other action types are disabled.
+- **Watching steps** (Observe, Doors, Combat, UI Tour): no orders are accepted. The game plays itself.
+- **Command steps** (from Ignore on): only the gated command type and menu navigation keys (number keys, Q/ESC) are enabled. Other action types are disabled.
+- Pausing, resuming and selecting a soldier are accepted on every step.
 
 ### 2.4 Honest Difficulty
 
@@ -38,44 +39,52 @@ No invulnerability. The tutorial enemy has a weak attack (5 damage, 30% accuracy
 
 ### 2.5 Scripted Step Sequence (Desktop)
 
-| # | Phase | Directive | Highlight | Completion Condition | Gated Input |
-|---|-------|-----------|-----------|---------------------|-------------|
-| 1 | Observe | "Your soldier explores autonomously. Watch them move." | Soldier card status text | Soldier moves 2+ cells from start | None (passive) |
-| 2 | UI Tour | "This is your squad. Commands are issued from the right panel. Objectives are tracked below." | Flash: soldier panel -> command menu -> objectives | Auto-advance after 5s or Continue | None (passive) |
-| 3 | Doors | "Doors open automatically when your soldier approaches." | Door cell | Door state changes to Open | None (passive) |
-| 4 | Combat | "Hostile contact! Your soldier engages automatically." | Enemy + threat meter | Enemy takes damage | None (passive) |
-| 5 | Engagement: Ignore | "Try changing fire policy. Press [2] Engagement, then [2] Ignore." | "2. Engagement" in command menu | Engagement policy set to Ignore | SET_ENGAGEMENT |
-| 6 | Engagement: Re-engage | "Your soldier stopped firing. Press [2] then [1] to re-engage." | "2. Engagement" in command menu | Engagement set to Engage AND enemy dies | SET_ENGAGEMENT |
-| 7 | Move | "Direct your soldier to the objective. Press [1] Orders, [1] Move To Room, select the Objective room, confirm." | Follow-along: each menu level as player progresses; objective room on map | Soldier reaches objective room | MOVE_TO + navigation |
-| 8 | Pickup | "Recover the data disk. Press [4] Pickup, select the objective." | "4. Pickup" + objective icon | Objective collected | PICKUP |
-| 9 | Extract | "Mission complete. Press [5] Extract, confirm." | "5. Extract" + extraction zone | Soldier extracts (mission Won) | EXTRACT |
+Directives are quoted in the `en-corporate` words.
+
+| # | Step | Directive | Highlight | Completion Condition | Gated Input |
+|---|------|-----------|-----------|----------------------|-------------|
+| 1 | Observe | "ASSET DEPLOYMENT INITIALIZED. Observe asset autonomous exploration." | Soldier card | Soldier moves 2+ cells from start, or 30 s | None (watching) |
+| 2 | Doors | "Structural boundaries (Doors) cycle automatically on asset proximity." | None | A door opens, or 20 s | None (watching) |
+| 3 | Combat | "HOSTILE CONTACT. Assets engaging per standard ROE." | Threat meter | The enemy takes damage, or 30 s. The "Hostile contact" message then holds the game | None (watching) |
+| 4 | Pause | "Press [Space] (or click Pause) to pause and plan." | Pause button | Mission paused (0.1x). Skipped if it already is, or the campaign rules forbid pausing | Pause |
+| 5 | UI Tour | "Tactical feed overview: Asset telemetry (Top), Command Terminal and Recovery Targets (Right)." with a message naming squad cards, command panel and objectives | None | The message's Continue button. The mission stays paused | None |
+| 6 | Ignore | "Test Remote Intervention: Press [2] Engagement > [2] Ignore > [1] your asset." | Each menu entry in turn | Engagement policy set to Ignore | SET_ENGAGEMENT |
+| 7 | Resume | "Press [Space] (or click Resume) to resume, and watch your asset hold fire." then, while running, "Your asset is holding fire. Watch the feed." | Resume button while paused | The mission has run unpaused for 2 s of game time | Resume |
+| 8 | Engage | "Weapon lockout active. Press [2] Engagement > [1] Engage > [1] your asset." | Each menu entry in turn | Policy set to Engage and the enemy is dead. If it died earlier, the policy alone | SET_ENGAGEMENT |
+| 9 | Move | "Redirect asset to recovery target: Press [1] Orders > [1] Move To Room > click the highlighted square > [1] your asset." | Menu entries, then the target square | Soldier is in the objective's cell; skipped if already there | MOVE_TO |
+| 10 | Pickup | "Initiate collection: Press [4] Pickup > [1] Collect Objective > [1] your asset." | Each menu entry in turn | Objective carried | PICKUP |
+| 11 | Extract | "Operation successful. Press [5] Extract > [1] your asset to initiate retrieval." | Each menu entry in turn | Mission Won | EXTRACT |
 
 ### 2.6 Scripted Step Sequence (Mobile)
 
-Mobile replaces keyboard references with tap instructions and adds mobile-specific steps:
+A phone plays the same steps in the same order; only the words for the input change.
 
-| # | Phase | Directive | Notes |
-|---|-------|-----------|-------|
-| 1 | Observe | "Your soldier explores autonomously. Watch them move." | Same as desktop |
-| 2 | UI Tour | "Tap 'Squad' to see your soldiers. Tap 'Objectives' for mission goals." | Teaches drawer toggles |
-| 2b | Pause | "Tap Pause to freeze the action while you plan." | Mobile-specific step |
-| 3 | Doors | Same | Same |
-| 4 | Combat | Same | Same |
-| 5 | Engagement: Ignore | "Tap 'Engagement' in the command panel, then tap 'Ignore'." | Tap instead of press |
-| 6 | Engagement: Re-engage | "Tap 'Engagement' then 'Engage' to resume firing." | Tap instead of press |
-| 7 | Move | "Tap 'Orders', then 'Move To Room', select the Objective room, confirm." | Tap instead of press |
-| 8 | Pickup | "Tap 'Pickup', select the objective." | Tap instead of press |
-| 9 | Extract | "Tap 'Extract', confirm." | Tap instead of press |
+| # | Step | Directive |
+|---|------|-----------|
+| 1 | Observe | Same as desktop |
+| 2 | Doors | Same as desktop |
+| 3 | Combat | Same as desktop |
+| 4 | Pause | "Tap 'Pause' to pause and plan." |
+| 5 | UI Tour | "Interface Overview: Tap 'Roster' for asset telemetry. Tap 'Targets' for recovery info." |
+| 6 | Ignore | "Test Remote Intervention: Tap 'Engagement' > 'Ignore' > your asset." |
+| 7 | Resume | "Tap 'Resume' and watch your asset hold fire." |
+| 8 | Engage | "Weapon lockout active. Tap 'Engagement' > 'Engage' > your asset." |
+| 9 | Move | "Redirect asset: Tap 'Orders' > 'Move To Room' > the highlighted square > your asset." |
+| 10 | Pickup | "Initiate collection: Tap 'Pickup' > 'Collect Objective' > your asset." |
+| 11 | Extract | "Operation successful. Tap 'Extract' > your asset to initiate retrieval." |
 
 ### 2.7 Advisor Messages
 
-Blocking advisor messages pause the game at narrative beats:
+Blocking advisor messages hold the game until their Continue button is pressed. A game the player had paused stays paused afterwards.
 
-- **Step 1** (mission start): "Commander, the Voidlock is failing. Your squad has been deployed with standing orders to explore and secure the area. Watch your soldier's progress on the tactical display."
-- **Step 4** (combat): "Hostile contact! Your soldiers engage automatically when enemies enter their weapon range. The threat meter shows current swarm activity."
-- **Step 5** (first command): "Time to take command. The right panel shows available actions. Each command is issued through the menu -- select an action, choose a target, then assign soldiers."
-- **Step 7** (move): "The objective terminal is in a room ahead. Use the Orders menu to direct your soldier there. The map shows room labels when you enter Move To Room."
-- **Step 9** (extract): "Data secured. All units must reach the extraction zone to complete the mission."
+| When | Title | Subject |
+|------|-------|---------|
+| Observe begins | "OPERATOR NOTICE: Operation First Light" | The assets explore on their own; watch the feed |
+| Combat ends (first damage) | "ALERT: Biological Contact" | Assets engage automatically; the Threat Index |
+| UI Tour begins | "Interface Briefing" | The feed is paused; where the squad cards, command panel and objectives are |
+| Ignore begins | "TUTORIAL: Remote Intervention" | Orders are now authorized |
+| Move begins | "NOTICE: Recovery Target Located" | Use the terminal to redirect assets |
+| Extract begins | "NOTICE: Recovery Successful" | All assets must reach the retrieval point |
 
 ### 2.8 Step Engine
 
@@ -89,14 +98,15 @@ To prevent soft-locks and account for game state divergence, the tutorial system
 
 - **Auto-Skip Pre-conditions**: Before entering any step, the system checks if the completion condition is *already* met. If so, the step is immediately marked as completed without being displayed.
 - **Global Forward-Completion**: The system periodically scans *all future steps*. If a future step's condition is met (e.g., player performs a later task early), the tutorial jumps forward to the step immediately following the highest met condition. Jumps are forward-only.
-- **Required Actions**: Pause, Ignore and Engage teach a player action. While the mission runs they are neither skipped nor jumped over, and Ignore and Engage are completed only by an action taken after the step began. The pause step is skipped when the mission is already paused or the campaign rules forbid pausing.
+- **Required Actions**: Pause, Ignore, Resume and Engage teach a player action. While the mission runs they are neither skipped nor jumped over, and Ignore and Engage are completed only by an action taken after the step began. The pause step is skipped when the mission is already paused or the campaign rules forbid pausing.
 - **Reminder**: A step that waits for the player and has seen no key, click or touch for 20 s says its instruction again more plainly, naming the key or button, with a marker on the control.
-- **Paused Mission**: Pausing runs the mission at a tenth of its speed, so a step that needs it to run says to resume and highlights the Pause button: every watching step, and a command step once the order it asked for is given.
+- **Paused Mission**: Pausing runs the mission at a tenth of its speed, so a step that needs it to run says to resume and highlights the Pause button: Observe, Doors and Combat, and a command step once the order it asked for is given. The Resume step says so itself, and the UI Tour is read while paused.
 - **Banner Words**: A directive names every key or tap the order takes, up to choosing the soldier, in the words on the buttons.
 - **Wrong Turns**: A command step starts at the first menu. In a menu its order does not go through, the banner says to press 0 (Back) and highlights it; after another order it says that was not the one asked for.
 - **Retry**: A tutorial mission launched again, after Abort or failure, starts at the first step. The debrief of an aborted or lost tutorial, and of any mission the Simulation rules repeat, says the squad is restored; it does not report asset loss.
+- **Order Under Way**: While the order a step asked for is being carried out, nothing is highlighted, so the player is not led to give it again and start it over, and the reminder waits.
 - **Unconditional Cancel**: Input gating never blocks a menu's Back keys.
-- **Recovery Timeouts**: Passive steps (Observe, UI Tour, Doors, etc.) have a maximum duration. If the trigger doesn't fire within the timeout (e.g., unit gets stuck), the tutorial advances anyway to maintain momentum.
+- **Recovery Timeouts**: Observe, Doors and Combat have a maximum duration, which does not run while a message or a pause holds the game. If the trigger doesn't fire within the timeout (e.g., unit gets stuck), the tutorial advances anyway to maintain momentum.
 - **State Integrity Enforcement**: If the mission is lost or all units are dead, the tutorial shows a specialized "Mission Failed" advisor message with a "Restart Tutorial" button instead of the standard failure screen.
 
 ## 3. Mission 2: The Ready Room (Equipment & Roster)

@@ -155,81 +155,62 @@ describe("TutorialManager", () => {
     expect(highlightEl.style.display).toBe("none");
   });
 
-  it("should show combat message when entering combat step", () => {
-    manager.enable();
+  /** Plays the prologue up to the named step, as docs/spec/tutorial.md orders it. */
+  const playTo = (step: string) => {
     const state = createBaseState();
     const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
-
-    // observe
+    const moves: Record<string, () => void> = {
+      observe: () => (state.units[0].pos = { x: 3, y: 1 }),
+      doors: () => (state.map.doors = [{ id: "door-1", segment: [{ x: 2, y: 3 }], state: "Open" } as any]),
+      combat: () => (state.enemies = [{ id: "e1", pos: { x: 5, y: 5 }, hp: 5, maxHp: 10, type: EnemyType.Tutorial } as any]),
+      pause: () => (state.settings.isPaused = true),
+      engagement_ignore: () => (state.units[0].engagementPolicy = "IGNORE"),
+      resume: () => {
+        state.settings.isPaused = false;
+        listener(state);
+        state.t += 2000;
+      },
+      engagement_engage: () => {
+        state.units[0].engagementPolicy = "ENGAGE";
+        state.stats.aliensKilled = 1;
+      },
+      move: () => (state.units[0].pos = { x: 5, y: 5 }),
+      pickup: () => (state.units[0].carriedObjectiveId = "obj-main"),
+    };
     listener(state);
-    // complete observe
-    state.units[0].pos = { x: 3, y: 1 };
-    listener(state); // enters ui_tour
-    // complete ui_tour
-    state.t += 105;
-    listener(state); // enters pause
-    // complete pause
-    state.settings.isPaused = true;
-    listener(state); // enters doors
-    // complete doors
-    state.map.doors = [{ id: "door-1", segment: [{ x: 2, y: 3 }], state: "Open" } as any];
-    listener(state); // enters combat
-    
-    expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "enemy_sighted" }), expect.any(Function));
+    for (let i = 0; i < 20 && manager.getCurrentStepId() !== step; i++) {
+      moves[manager.getCurrentStepId()!]();
+      listener(state);
+    }
+    expect(manager.getCurrentStepId()).toBe(step);
+  };
+  const shown = (id: string) =>
+    expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id }), expect.any(Function));
+
+  it("should report the contact at the first damage, then ask for a pause", () => {
+    manager.enable();
+    playTo("combat");
+    expect(onMessage).not.toHaveBeenCalledWith(expect.objectContaining({ id: "enemy_sighted" }), expect.any(Function));
+
+    manager.disable();
+    localStorage.clear();
+    manager.reset();
+    gameClient.addStateUpdateListener.mockClear();
+    manager.enable();
+    playTo("pause");
+    shown("enemy_sighted");
   });
 
   it("should show objectives message when entering move step", () => {
     manager.enable();
-    const state = createBaseState();
-    const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
-
-    listener(state); // observe
-    state.units[0].pos = { x: 3, y: 1 };
-    listener(state); // ui_tour
-    state.t += 105;
-    listener(state); // pause
-    state.settings.isPaused = true;
-    listener(state); // doors
-    state.map.doors = [{ id: "door-1", segment: [{ x: 2, y: 3 }], state: "Open" } as any];
-    listener(state); // combat
-    state.enemies = [{ id: "e1", pos: { x: 5, y: 5 }, hp: 5, maxHp: 10, type: EnemyType.Tutorial } as any];
-    listener(state); // engagement_ignore
-    state.units[0].engagementPolicy = "IGNORE";
-    listener(state); // engagement_engage
-    state.units[0].engagementPolicy = "ENGAGE";
-    state.stats.aliensKilled = 1;
-    listener(state); // move
-    
-    expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "objective_sighted" }), expect.any(Function));
+    playTo("move");
+    shown("objective_sighted");
   });
 
   it("should show extraction message when entering extract step", () => {
     manager.enable();
-    const state = createBaseState();
-    const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
-
-    listener(state); // observe
-    state.units[0].pos = { x: 3, y: 1 };
-    listener(state); // ui_tour
-    state.t += 105;
-    listener(state); // pause
-    state.settings.isPaused = true;
-    listener(state); // doors
-    state.map.doors = [{ id: "door-1", segment: [{ x: 2, y: 3 }], state: "Open" } as any];
-    listener(state); // combat
-    state.enemies = [{ id: "e1", pos: { x: 5, y: 5 }, hp: 5, maxHp: 10, type: EnemyType.Tutorial } as any];
-    listener(state); // engagement_ignore
-    state.units[0].engagementPolicy = "IGNORE";
-    listener(state); // engagement_engage
-    state.units[0].engagementPolicy = "ENGAGE";
-    state.stats.aliensKilled = 1;
-    listener(state); // move
-    state.units[0].pos = { x: 5, y: 5 };
-    listener(state); // pickup
-    state.units[0].carriedObjectiveId = "obj-main";
-    listener(state); // extract
-    
-    expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "objective_completed" }), expect.any(Function));
+    playTo("extract");
+    shown("objective_completed");
   });
 
   it("should advance with the latest updated state on timeout (voidlock-onoud)", () => {
@@ -243,21 +224,17 @@ describe("TutorialManager", () => {
     const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
     listener(state); // Enters 'observe'
 
-    // Force step index to point to 'ui_tour' (which has a timeout of 100 ticks / time based)
-    // Wait, let's complete 'observe' so it naturally enters 'ui_tour'
     state.units[0].pos = { x: 3, y: 1 };
-    listener(state); // Enters 'ui_tour' which has timeoutMs
+    listener(state); // Enters 'doors', which has timeoutMs
 
     // While waiting for the timeout, the game state updates (e.g. units move, tick increases)
     const updatedState = { ...state, t: 500 };
     listener(updatedState); // updates lastState inside TutorialManager
 
-    // Trigger timers to fire the timeout of ui_tour
-    vi.runAllTimers();
+    vi.advanceTimersByTime(20000);
 
-    // Verify it advanced to 'pause' using the updated state (lastState)
-    // Check if the current step is now 'pause' (index 2)
-    expect((manager as any).currentStepIndex).toBe(2);
+    // Advanced to 'combat' with the updated state (lastState)
+    expect(manager.getCurrentStepId()).toBe("combat");
     vi.useRealTimers();
   });
 });

@@ -1,9 +1,11 @@
 // @vitest-environment node
 /**
- * The whole prologue as a person plays it, from an empty profile to the sector
- * map (voidlock-e95ef). Input is mouse, keyboard and touch only; the page is read
- * to find what is on screen and is never driven. The journey does what the
- * screen points at, so a step with nothing usable to point at fails it.
+ * The whole prologue as a person plays it, from an empty profile, and on through
+ * the second mission to the sector map (voidlock-e95ef). Input is mouse, keyboard and touch only; the page is read
+ * to find what is on screen and is never driven. The journey plays the steps in
+ * the order of docs/spec/tutorial.md, reads each banner, and uses only what the
+ * screen highlights, so a step that names one control and points at none, or at
+ * one that looks disabled, fails it.
  *
  * PROLOGUE_URL runs it against a built or deployed game, and
  * PROLOGUE_CAPTURE_DIR keeps a screenshot of every new screen.
@@ -19,6 +21,8 @@ const URL = process.env.PROLOGUE_URL ?? E2E_URL;
 const CAPTURES = process.env.PROLOGUE_CAPTURE_DIR;
 /** The longest a step may stay up while the journey follows it. */
 const STEP_LIMIT_MS = 60000;
+/** The second mission plays itself; this is the longest it may take. */
+const MISSION_LIMIT_MS = 240000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -43,6 +47,8 @@ interface Seen {
   marked: Control | null;
   /** The map cell the tutorial highlights. */
   cell: Spot | null;
+  /** The banner lies over that cell. */
+  covered: boolean;
   entries: Control[];
   button: Control | null;
 }
@@ -87,6 +93,7 @@ function read(page: Page): Promise<Seen> {
     };
     const directive = document.querySelector("#tutorial-directive.active");
     const cell = first(".tutorial-cell-highlight")?.getBoundingClientRect();
+    const box = first("#tutorial-directive.active")?.getBoundingClientRect();
     return {
       screen: Array.from(document.querySelectorAll("[id^=screen-]"))
         .filter(shown)
@@ -94,12 +101,19 @@ function read(page: Page): Promise<Seen> {
         .join(","),
       step: directive?.getAttribute("data-step") ?? "",
       banner: words(first("#tutorial-directive.active")),
-      message: words(first(".advisor-text")),
+      message: words(first(".advisor-modal-backdrop .advisor-message")),
       menu: words(first(".menu-title")),
       marked: control(first(".tutorial-highlight")),
       cell: cell
         ? { x: cell.x + cell.width / 2, y: cell.y + cell.height / 2 }
         : null,
+      covered:
+        !!cell &&
+        !!box &&
+        box.left < cell.right &&
+        cell.left < box.right &&
+        box.top < cell.bottom &&
+        cell.top < box.bottom,
       entries: Array.from(document.querySelectorAll(".command-item"))
         .filter(shown)
         .map((e) => control(e)!),
@@ -108,8 +122,32 @@ function read(page: Page): Promise<Seen> {
   });
 }
 
-/** Steps on which the game plays itself and the player only reads. */
-const WATCHING = ["observe", "ui_tour", "doors", "combat"];
+/** What the banner must say on each step, with a keyboard and on a phone. */
+const BANNERS: Record<string, [string, string]> = {
+  observe: ["ASSET DEPLOYMENT INITIALIZED", "ASSET DEPLOYMENT INITIALIZED"],
+  doors: ["Structural boundaries", "Structural boundaries"],
+  combat: ["HOSTILE CONTACT", "HOSTILE CONTACT"],
+  pause: ["Press [Space] (or click Pause) to pause", "Tap 'Pause' to pause"],
+  ui_tour: ["", ""],
+  engagement_ignore: [
+    "Press [2] Engagement > [2] Ignore > [1] your asset",
+    "Tap 'Engagement' > 'Ignore' > your asset",
+  ],
+  resume: ["Press [Space] (or click Resume) to resume", "Tap 'Resume'"],
+  engagement_engage: [
+    "Press [2] Engagement > [1] Engage > [1] your asset",
+    "Tap 'Engagement' > 'Engage' > your asset",
+  ],
+  move: [
+    "Press [1] Orders > [1] Move To Room > click the highlighted square > [1] your asset",
+    "Tap 'Orders' > 'Move To Room' > the highlighted square > your asset",
+  ],
+  pickup: [
+    "Press [4] Pickup > [1] Collect Objective > [1] your asset",
+    "Tap 'Pickup' > 'Collect Objective' > your asset",
+  ],
+  extract: ["Press [5] Extract > [1] your asset", "Tap 'Extract' > your asset"],
+};
 
 async function playPrologue(name: string, viewport: Viewport) {
   const touch = !!viewport.hasTouch;
@@ -139,8 +177,92 @@ async function playPrologue(name: string, viewport: Viewport) {
   const capture = async (what: string) => {
     if (!CAPTURES) return;
     fs.mkdirSync(CAPTURES, { recursive: true });
-    const file = `${name}-${String(++shots).padStart(2, "0")}-${what.replace(/\W+/g, "-").slice(0, 40)}.png`;
+    const file = `${name}-${String(++shots).padStart(2, "0")}-${what}.png`;
     fs.writeFileSync(path.join(CAPTURES, file), await page.screenshot());
+  };
+
+  /** Every step in the order its banner was first seen. */
+  const steps: string[] = [];
+  /** Reads the screen, noting the step that is up. */
+  const look = async () => {
+    const seen = await read(page);
+    if (seen.step && seen.banner && steps.at(-1) !== seen.step) {
+      steps.push(seen.step);
+    }
+    return seen;
+  };
+  /** Waits for the screen to show something. */
+  const until = async (
+    what: string,
+    ready: (seen: Seen) => boolean,
+    limit = STEP_LIMIT_MS,
+  ) => {
+    const since = Date.now();
+    for (;;) {
+      const seen = await look();
+      if (ready(seen)) return seen;
+      expect(
+        Date.now() - since,
+        `${name}: waiting for ${what}, saw ${JSON.stringify(seen)}`,
+      ).toBeLessThan(limit);
+      await sleep(100);
+    }
+  };
+  /** The step is up and its banner says what the player is to do. */
+  const banner = async (step: string) => {
+    const text = BANNERS[step][touch ? 1 : 0];
+    await until(
+      `the ${step} banner "${text}"`,
+      (seen) => seen.step === step && seen.banner.includes(text),
+    );
+  };
+  /** Reads a message and closes it with Continue. */
+  const readMessage = async (words: string) => {
+    await until(`the message "${words}"`, (seen) =>
+      seen.message.includes(words),
+    );
+    await sleep(600);
+    // The step behind a message is on the screen by now.
+    await look();
+    await capture("message");
+    await pressOn(".advisor-modal-backdrop .advisor-btn");
+  };
+  /** The highlighted control, checked to look usable. */
+  const highlighted = async (
+    what: string,
+    is: (control: Control) => boolean,
+  ) => {
+    await until(
+      `${what} highlighted`,
+      (seen) => !!seen.marked && is(seen.marked),
+    );
+    await sleep(500);
+    const control = (await read(page)).marked!;
+    expect(control.faded, `faded ${what}`).toBe(false);
+    expect(control.disabled, `disabled ${what}`).toBe(false);
+    return control;
+  };
+  /** Picks menu entries one by one, each as it is highlighted. */
+  const order = async (...keys: string[]) => {
+    for (const key of keys) {
+      const entry = await highlighted(
+        `menu entry ${key}`,
+        (c) => c.key === key,
+      );
+      await capture(`menu-${key}`);
+      if (touch) await press(entry);
+      else await page.keyboard.press(key as KeyInput);
+      await sleep(500);
+    }
+  };
+  const pauseButton = async (key: "Space" | null) => {
+    const button = await highlighted(
+      "the pause button",
+      (c) => c.name === "btn-pause-toggle",
+    );
+    await capture("pause-button");
+    if (touch || !key) await press(button);
+    else await page.keyboard.press(key);
   };
 
   await page.goto(URL, { waitUntil: "load", timeout: 60000 });
@@ -151,67 +273,113 @@ async function playPrologue(name: string, viewport: Viewport) {
   await pressOn(".campaign-setup-wizard .primary-button");
   await pressOn('[data-focus-id="btn-launch-mission"]');
 
-  const steps: string[] = [];
-  let shown = "";
-  let since = Date.now();
-  for (;;) {
-    const seen = await read(page);
-    const view = `${seen.screen}|${seen.step}|${seen.message.slice(0, 40)}`;
-    if (view !== shown) {
-      shown = view;
-      since = Date.now();
-      if (seen.step && steps.at(-1) !== seen.step) steps.push(seen.step);
-      await capture(seen.step || seen.screen);
-    }
-    if (/screen-campaign\b/.test(seen.screen) && !seen.message) break;
-    const where = `${name}: ${JSON.stringify(seen)}`;
-    expect(Date.now() - since, `stuck at ${where}`).toBeLessThan(STEP_LIMIT_MS);
+  // The campaign's opening, then observe, doors and first contact, which play
+  // themselves.
+  await readMessage("OPERATION FIRST LIGHT");
+  await readMessage("Operator, deployment sequence complete");
+  await banner("observe");
+  await banner("doors");
+  await banner("combat");
+  await readMessage("Hostile biological contact detected");
 
-    if (seen.message) {
-      await sleep(400);
-      await pressOn(".advisor-btn");
-    } else if (seen.screen.includes("screen-mission") && seen.step) {
-      const control = seen.marked;
-      const paused = control?.name === "btn-pause-toggle";
-      if (WATCHING.includes(seen.step) && !paused) {
-        await sleep(400);
-        continue;
-      }
-      // Whatever it points at has to look usable.
-      if (control) {
-        expect(control.faded, `faded control at ${where}`).toBe(false);
-        expect(control.disabled, `disabled control at ${where}`).toBe(false);
-      }
-      await sleep(600);
-      if (paused) {
-        if (touch) await press(control!);
-        else {
-          // Space has to reach the game wherever the focus is.
-          if (seen.step === "pause") await pressOn("#game-speed");
-          await page.keyboard.press("Space");
-        }
-      } else if (control) {
-        if (!touch && control.key) await page.keyboard.press(control.key as KeyInput);
-        else await press(control);
-      } else if (seen.cell) {
-        await press(seen.cell);
-      } else {
-        // A target list, such as the item to pick up.
-        const entry = seen.entries.find((e) => !e.disabled && e.key !== "0");
-        expect(entry, `nothing to do at ${where}`).toBeDefined();
-        if (!touch && entry!.key) await page.keyboard.press(entry!.key as KeyInput);
-        else await press(entry!);
-      }
-      await sleep(1200);
-    } else if (!seen.screen.includes("screen-mission") && seen.button) {
+  await banner("pause");
+  // Space has to reach the game wherever the focus is.
+  if (!touch) await pressOn("#game-speed");
+  await pauseButton("Space");
+
+  await readMessage("The feed is paused.");
+  await readMessage("Operator intervention is now authorized");
+  await banner("engagement_ignore");
+  await order("2", "2", "1");
+
+  await banner("resume");
+  await pauseButton("Space");
+  await until("the soldier holding fire", (seen) =>
+    seen.banner.includes("holding fire"),
+  );
+  await capture("holding-fire");
+
+  await banner("engagement_engage");
+  await order("2", "1", "1");
+
+  await readMessage("The recovery target is located");
+  // The asset walks on by itself; pausing to give the order, as the tutorial
+  // has just taught, keeps it from arriving before the order is given.
+  if (touch) await pressOn("#btn-pause-toggle");
+  else await page.keyboard.press("Space");
+  await banner("move");
+  await order("1", "1");
+  const target = await until("the target square", (seen) => !!seen.cell);
+  await capture("target-square");
+  expect((await read(page)).covered, "the banner hides the square").toBe(false);
+  await press(target.cell!);
+  await sleep(500);
+  await order("1");
+  await until("the resume hint", (seen) =>
+    seen.banner.includes("The feed is paused"),
+  );
+  await pauseButton("Space");
+
+  await banner("pickup");
+  await order("4", "1", "1");
+
+  await readMessage("Target secured");
+  await banner("extract");
+  await order("5", "1");
+
+  await until("the debrief", (seen) => seen.screen.includes("screen-debrief"));
+  await sleep(1500);
+  await capture("debrief");
+  const leave = await until(
+    "the way out of the debrief",
+    (seen) => !!seen.button,
+  );
+  await press(leave.button!);
+
+  // What comes next is the campaign's own draw: a mission or a shop, both
+  // entered through the Ready Room, or an event over the sector map itself.
+  // The second mission can be finished by the squad with no orders.
+  const next = await until(
+    "the Ready Room or the sector map",
+    (seen) =>
+      seen.message.includes("Unit retrieval complete") ||
+      (/screen-campaign\b/.test(seen.screen) && !seen.message),
+  );
+  if (next.message) {
+    await readMessage("Unit retrieval complete");
+    await capture("ready-room");
+    // Which node comes next is the campaign's own: a mission, or a shop.
+    const launch = '[data-focus-id="btn-launch-mission"]';
+    if (await page.$(launch)) {
+      await pressOn(launch);
+      await pressOn("#btn-autofill-deployment");
+      await pressOn("#btn-start-mission");
+      // The right end of the speed slider: as fast as the game goes.
+      const slider = await page.waitForSelector(
+        touch ? ".mobile-speed-slider" : "#game-speed",
+        { visible: true, timeout: 30000 },
+      );
+      await slider!.evaluate((e) => e.scrollIntoView({ block: "nearest" }));
+      const box = (await slider!.boundingBox())!;
+      await press({ x: box.x + box.width - 2, y: box.y + box.height / 2 });
+      const end = await until(
+        "the end of the second mission",
+        (seen) => seen.screen.includes("screen-debrief") && !!seen.button,
+        MISSION_LIMIT_MS,
+      );
+      await capture("second-debrief");
       await sleep(1500);
-      await press(seen.button);
-      await sleep(1000);
+      await press(end.button!);
     } else {
-      await sleep(400);
+      await pressOn('[data-focus-id="btn-back"]');
     }
+    await readMessage("sector");
+    await until(
+      "the sector map",
+      (seen) => /screen-campaign\b/.test(seen.screen) && !seen.message,
+    );
   }
-  await capture("sector map");
+  await capture("sector-map");
   await context.close();
   return { steps, errors };
 }
@@ -223,20 +391,15 @@ describe("the prologue can be finished", () => {
 
   it.each([
     ["desktop", { width: 2000, height: 990 }],
-    [
-      "phone",
-      { width: 393, height: 873, isMobile: true, hasTouch: true },
-    ],
+    ["phone", { width: 393, height: 873, isMobile: true, hasTouch: true }],
   ] as const)(
     "with real input on %s, from a clean profile to the sector map",
     async (name, viewport) => {
       const { steps, errors } = await playPrologue(name, viewport);
 
-      for (const step of ["pause", "engagement_ignore", "move", "pickup", "extract"]) {
-        expect(steps, steps.join(" > ")).toContain(step);
-      }
+      expect(steps.join(" > ")).toBe(Object.keys(BANNERS).join(" > "));
       expect(errors).toEqual([]);
     },
-    300000,
+    600000,
   );
 });

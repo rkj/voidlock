@@ -5,6 +5,8 @@
 }
 
 .tutorial-highlight {
+  /* Room for the frame when the control is scrolled into view. */
+  scroll-margin-block: 12px;
   position: relative !important;
   z-index: 1000 !important;
 }
@@ -25,7 +27,7 @@
 
 /* Added when a step has waited for input: point at the control it names. */
 .tutorial-point::before {
-  content: "\25B6  ";
+  content: "\2192  ";
   color: var(--color-primary);
   font-weight: bold;
 }

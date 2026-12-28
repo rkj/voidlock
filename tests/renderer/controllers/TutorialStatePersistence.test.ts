@@ -88,10 +88,10 @@ describe("Tutorial State Persistence Repro", () => {
     listener(state);
     expect(directiveText()).toContain("ASSET DEPLOYMENT INITIALIZED");
 
-    // 2. Complete Step 1: observe -> Move to Step 2: ui_tour
+    // 2. Complete Step 1: observe -> Move to Step 2: doors
     state.units[0].pos = { x: 3, y: 1 }; // moved > 1.5 distance
     listener(state);
-    expect(directiveText()).toContain("Tactical feed overview");
+    expect(directiveText()).toContain("Structural boundaries");
 
     // 3. Simulate "Refresh" (re-enable manager)
     manager.disable();
@@ -122,6 +122,6 @@ describe("Tutorial State Persistence Repro", () => {
     
     // FIX VERIFICATION: It should NOT revert to "ASSET DEPLOYMENT INITIALIZED"
     expect(directiveText()).not.toContain("ASSET DEPLOYMENT INITIALIZED");
-    expect(directiveText()).toContain("Tactical feed overview");
+    expect(directiveText()).toContain("Structural boundaries");
   });
 });

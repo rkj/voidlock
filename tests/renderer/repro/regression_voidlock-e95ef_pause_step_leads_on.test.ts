@@ -9,6 +9,7 @@ import type { TutorialManagerConfig } from "@src/renderer/controllers/TutorialMa
 import { getPrologueSteps } from "@src/renderer/controllers/TutorialSteps";
 import {
   CommandType,
+  UnitState,
   MissionType,
   type Command,
   type GameState,
@@ -31,6 +32,10 @@ const menu = { menuState: "ACTION_SELECT", selection: {}, reset: vi.fn() };
 /** A new manager, resumed at a step of the prologue. */
 function atStep(id: string, { paused = false } = {}) {
   manager.disable();
+  // The manager it replaces leaves its mark behind.
+  document
+    .querySelector(".tutorial-highlight")
+    ?.classList.remove("tutorial-highlight");
   localStorage.setItem(
     "voidlock_tutorial_state",
     JSON.stringify({
@@ -45,6 +50,10 @@ function atStep(id: string, { paused = false } = {}) {
   update(state);
 }
 
+/** Set to leave the next message on screen, to be closed with `close`. */
+let holdMessages = false;
+let close: (() => void) | undefined;
+
 const build = () =>
   new TutorialManager({
     gameClient: {
@@ -53,16 +62,21 @@ const build = () =>
     },
     campaignManager: { getState: () => null },
     menuController: menu,
-    onMessage: (_message: unknown, onDismiss?: () => void) => onDismiss?.(),
+    onMessage: (_message: unknown, onDismiss?: () => void) => {
+      if (holdMessages) close = onDismiss;
+      else onDismiss?.();
+    },
     getRenderer: () => null,
   } as unknown as TutorialManagerConfig);
 
 beforeEach(() => {
   vi.useFakeTimers();
   localStorage.clear();
+  holdMessages = false;
   document.body.innerHTML = `
     <div id="tutorial-directive"><span id="tutorial-directive-text"></span></div>
-    <button id="btn-pause-toggle">Pause</button>`;
+    <button id="btn-pause-toggle">Pause</button>
+    <button id="entry-4" class="command-item" data-index="4">4. Pickup</button>`;
   state = {
     t: 0,
     status: "Playing",
@@ -119,16 +133,12 @@ describe("voidlock-e95ef: the pause step", () => {
   it("never asks a paused mission to pause: the step is already done", () => {
     atStep("pause", { paused: true });
 
-    expect(manager.getCurrentStepId()).toBe("doors");
+    expect(manager.getCurrentStepId()).toBe("engagement_ignore");
     expect(banner()).not.toContain(t(prologue.step_pause_directive));
   });
 
-  it("tells a player left paused after the step how to go on", () => {
-    state.settings.isPaused = true;
-    update(state);
-    update(state);
-
-    expect(manager.getCurrentStepId()).toBe("doors");
+  it("tells a player left paused on a step the game plays how to go on", () => {
+    atStep("doors", { paused: true });
     expect(banner()).toContain(t(prologue.step_resume_hint));
     expect(marked()).toBe("btn-pause-toggle");
 
@@ -136,6 +146,93 @@ describe("voidlock-e95ef: the pause step", () => {
     update(state);
     expect(banner()).toBe(t(prologue.step_doors_directive));
     expect(marked()).toBeUndefined();
+  });
+
+  it("does not count paused time against a passive step", () => {
+    atStep("doors", { paused: true });
+    vi.advanceTimersByTime(60000);
+    expect(manager.getCurrentStepId()).toBe("doors");
+
+    state.settings.isPaused = false;
+    update(state);
+    vi.advanceTimersByTime(20000);
+    expect(manager.getCurrentStepId()).toBe("combat");
+  });
+
+  it("keeps the mission paused for the tour and moves on when it is closed", () => {
+    holdMessages = true;
+    atStep("ui_tour", { paused: true });
+
+    expect(manager.getCurrentStepId()).toBe("ui_tour");
+    expect(banner()).toBe(t(prologue.step_ui_tour_directive));
+
+    holdMessages = false;
+    close?.();
+    expect(manager.getCurrentStepId()).toBe("engagement_ignore");
+  });
+
+  it("asks for a resume, then lets the player watch for two seconds", () => {
+    atStep("resume", { paused: true });
+    expect(banner()).toBe(t(prologue.step_resume_directive));
+    expect(marked()).toBe("btn-pause-toggle");
+
+    state.settings.isPaused = false;
+    update(state);
+    expect(banner()).toBe(t(prologue.step_resume_watch));
+    state.t = 1999;
+    update(state);
+    expect(manager.getCurrentStepId()).toBe("resume");
+    state.t = 2000;
+    update(state);
+    expect(manager.getCurrentStepId()).toBe("engagement_engage");
+  });
+
+  it("counts the objective as reached only in its own cell", () => {
+    state.objectives = [
+      { id: "obj-main", kind: "Recover", targetCell: { x: 3, y: 2 } },
+    ] as GameState["objectives"];
+    state.units = [
+      {
+        id: "u1",
+        state: UnitState.Idle,
+        pos: { x: 2.5, y: 3.5 },
+        engagementPolicy: "ENGAGE",
+      },
+    ] as GameState["units"];
+    atStep("move");
+    state.units[0].pos = { x: 3.5, y: 3.2 };
+    update(state);
+    expect(manager.getCurrentStepId()).toBe("move");
+
+    state.units[0].pos = { x: 3.5, y: 2.5 };
+    update(state);
+    expect(manager.getCurrentStepId()).toBe("pickup");
+  });
+
+  it("does not point at an order again while it is being carried out", () => {
+    atStep("pickup");
+    expect(marked()).toBe("entry-4");
+    state.units = [
+      {
+        id: "u1",
+        state: UnitState.Moving,
+        pos: { x: 0, y: 0 },
+        engagementPolicy: "ENGAGE",
+      },
+    ] as GameState["units"];
+
+    manager.noteOrder({ type: CommandType.PICKUP } as Command);
+    update(state);
+    expect(marked()).toBeUndefined();
+    vi.advanceTimersByTime(25000);
+    expect(banner()).toBe(t(prologue.step_pickup_directive));
+
+    // Stopped without the item: the player is needed again.
+    state.units[0].state = UnitState.Idle;
+    update(state);
+    expect(marked()).toBe("entry-4");
+    vi.advanceTimersByTime(20000);
+    expect(banner()).toBe(t(prologue.step_pickup_reminder));
   });
 
   it("asks for a resume once the order asked for waits for the paused mission", () => {

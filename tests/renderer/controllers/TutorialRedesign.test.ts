@@ -123,7 +123,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
   });
 
   describe("2) Sequential Step Advancement (Observe-then-Command)", () => {
-    it("should advance through the 9 steps in sequence", () => {
+    it("should advance through the 11 steps in sequence", () => {
       manager.enable();
       const state = createBaseState();
       const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
@@ -140,38 +140,28 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       state.units[0].pos = { x: 3, y: 1 }; // moved > 1.5 distance
       listener(state);
       
-      // Step 2: ui_tour
-      expect(directiveText()).toContain("Tactical feed overview");
-      expect(onMessage).not.toHaveBeenCalled();
-      
-      // Complete Step 2: ui_tour (5 seconds pass)
-      state.t += 105; 
-      listener(state);
-      
-      // Step 3: pause
-      expect(directiveText()).toContain("pause");
-      
-      // Complete Step 3: pause
-      state.settings.isPaused = true;
-      listener(state);
-
-      // Step 4: doors
+      // Step 2: doors
       expect(directiveText()).toContain("Structural boundaries");
-      
-      // Complete Step 4: doors
       state.map.doors = [{ id: "door-1", segment: [{ x: 2, y: 3 }], state: "Open" } as any];
       listener(state);
-      
-      // Step 5: combat
+
+      // Step 3: combat, the advisor speaks at the first damage
       expect(directiveText()).toContain("HOSTILE CONTACT");
-      expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "enemy_sighted" }), expect.any(Function));
-      onMessage.mockClear();
-      
-      // Complete Step 5: combat (enemy takes damage)
+      expect(onMessage).not.toHaveBeenCalled();
       state.enemies = [{ id: "e1", pos: { x: 5, y: 5 }, hp: 5, maxHp: 10, type: EnemyType.Tutorial } as any];
       markCellVisible(state, 5, 5);
       listener(state);
-      
+      expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "enemy_sighted" }), expect.any(Function));
+      onMessage.mockClear();
+
+      // Step 4: pause
+      expect(directiveText()).toContain("pause and plan");
+      state.settings.isPaused = true;
+      listener(state);
+
+      // Step 5: ui_tour, closed with Continue
+      expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "ui_tour" }), expect.any(Function));
+
       // Step 6: engagement_ignore
       expect(directiveText()).toContain("Test Remote Intervention");
       expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "first_command" }), expect.any(Function));
@@ -181,38 +171,45 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       state.units[0].engagementPolicy = "IGNORE";
       listener(state);
       
-      // Step 7: engagement_engage
+      // Step 7: resume, then two seconds of the mission running
+      expect(directiveText()).toContain("Resume");
+      state.settings.isPaused = false;
+      listener(state);
+      state.t += 2000;
+      listener(state);
+
+      // Step 8: engagement_engage
       expect(directiveText()).toContain("Weapon lockout active");
       
-      // Complete Step 7: engagement_engage
+      // Complete Step 8: engagement_engage
       state.units[0].engagementPolicy = "ENGAGE";
       state.enemies = []; // enemy died
       state.stats.aliensKilled = 1;
       listener(state);
       
-      // Step 8: move
+      // Step 9: move
       expect(directiveText()).toContain("Redirect asset to recovery target");
       expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "objective_sighted" }), expect.any(Function));
       onMessage.mockClear();
       
-      // Complete Step 8: move (reach objective room)
+      // Complete Step 9: move (reach objective room)
       state.objectives[0].targetCell = { x: 5, y: 5 };
       state.units[0].pos = { x: 5, y: 5 }; // Close to objective
       listener(state);
       
-      // Step 9: pickup
+      // Step 10: pickup
       expect(directiveText()).toContain("Initiate collection");
       
-      // Complete Step 9: pickup (carrying objective)
+      // Complete Step 10: pickup (carrying objective)
       state.units[0].carriedObjectiveId = "obj-main";
       listener(state);
       
-      // Step 10: extract
+      // Step 11: extract
       expect(directiveText()).toContain("Operation successful");
       expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "objective_completed" }), expect.any(Function));
       onMessage.mockClear();
       
-      // Complete Step 10: extract (Won)
+      // Complete Step 11: extract (Won)
       state.status = "Won";
       listener(state);
       
@@ -232,34 +229,37 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       expect(manager.isActionAllowed("SELECT_UNIT")).toBe(true);
       expect(manager.isActionAllowed("MOVE_TO")).toBe(false);
       
-      // Advance to step 2: ui_tour
+      // Advance to step 2: doors
       state.units[0].pos = { x: 3, y: 1 };
       listener(state);
       expect(manager.isActionAllowed("MOVE_TO")).toBe(false);
 
-      // Advance to step 3: pause
-      state.t += 105;
-      listener(state);
-      expect(manager.isActionAllowed("TOGGLE_PAUSE")).toBe(true);
-
-      // Advance to step 4: doors
-      state.settings.isPaused = true;
-      listener(state);
-      expect(manager.isActionAllowed("MOVE_TO")).toBe(false);
-
-      // Advance to step 5: combat
+      // Advance to step 3: combat
       state.map.doors = [{ id: "door-1", segment: [{ x: 2, y: 3 }], state: "Open" } as any];
       listener(state);
       expect(manager.isActionAllowed("SET_ENGAGEMENT")).toBe(false);
 
-      // Advance to step 6: engagement_ignore
+      // Advance to step 4: pause
       state.enemies = [{ id: "e1", pos: { x: 5, y: 5 }, hp: 5, maxHp: 10, type: EnemyType.Tutorial } as any];
+      listener(state);
+      expect(manager.isActionAllowed("TOGGLE_PAUSE")).toBe(true);
+      expect(manager.isActionAllowed("SET_ENGAGEMENT")).toBe(false);
+
+      // Through the tour to engagement_ignore
+      state.settings.isPaused = true;
       listener(state);
       expect(manager.isActionAllowed("SET_ENGAGEMENT")).toBe(true);
       expect(manager.isActionAllowed("MOVE_TO")).toBe(false);
 
       // Advance to step 6: engagement_engage
       state.units[0].engagementPolicy = "IGNORE";
+      listener(state);
+      expect(manager.isActionAllowed("SET_ENGAGEMENT")).toBe(false);
+
+      // Resume, watch, then engagement_engage
+      state.settings.isPaused = false;
+      listener(state);
+      state.t += 2000;
       listener(state);
       expect(manager.isActionAllowed("SET_ENGAGEMENT")).toBe(true);
 

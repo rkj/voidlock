@@ -77,30 +77,17 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     listener(state);
     expect(manager.getCurrentStepId()).toBe("observe");
 
-    // Move past Step 0 (observe) 
+    // Meet observe and doors at once, with the player already paused.
     state.units[0].pos = { x: 5, y: 1 };
-    
-    // BUT ALSO meet Step 2 (pause) and Step 3 (doors)
-    // Step 1 (ui_tour) is forceDisplay, so we need to meet its condition to move past it.
-    // ui_tour timer starts when we ENTER Step 1.
-    state.t = 200; 
-    state.settings.isPaused = true; // Step 2 met
-    state.map.doors = [{ id: "d1", state: "Open" } as any]; // Step 3 met
-
-    listener(state); // Advances Step 0 -> Step 1 (ui_tour)
-    expect(manager.getCurrentStepId()).toBe("ui_tour");
-
-    state.t = 400; // Step 1 now met (400 - 200 > 100)
-    listener(state); // Advances Step 1 -> Step 2 (pause)
-    // Pausing is a player action: an earlier pause does not count (voidlock-ls3tm).
-    expect(manager.getCurrentStepId()).toBe("pause");
-
-    state.settings.isPaused = false;
-    listener(state);
     state.settings.isPaused = true;
+    state.map.doors = [{ id: "d1", state: "Open" } as any];
     listener(state);
-    // Step 3 (doors) was already met in the state setup above, so it is skipped.
     expect(manager.getCurrentStepId()).toBe("combat");
+
+    // A mission already paused has no pause left to teach.
+    state.stats.aliensKilled = 1;
+    listener(state);
+    expect(manager.getCurrentStepId()).toBe("engagement_ignore");
   });
 
   it("should jump forward to the latest met condition (Global Forward-Completion)", () => {
@@ -112,31 +99,17 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     listener(state);
     expect(manager.getCurrentStepId()).toBe("observe");
 
-    // Move to Step 4 (combat) normally
+    // Observe and doors are met, the pause the player made early counts later.
     state.units[0].pos = { x: 5, y: 1 };
-    state.t = 200;
     state.settings.isPaused = true;
     state.map.doors = [{ id: "d1", state: "Open" } as any];
-    
-    listener(state); // Advances to Step 1
-    state.t = 400; // Meet ui_tour condition
-    listener(state); // Advances to Step 2 (pause)
-    state.settings.isPaused = false;
-    listener(state);
-    state.settings.isPaused = true;
     listener(state);
     expect(manager.getCurrentStepId()).toBe("combat");
 
-    // Now at Step 4 (combat).
-    // Step 4 is NOT MET (no enemy took damage).
-    // Step 5 (engagement_ignore) is NOT MET (policy is ENGAGE).
-    // Step 6 (engagement_engage) IS MET (policy is ENGAGE and we mock one kill).
-    state.stats.aliensKilled = 1;
-    
-    listener(state);
-
     // The kill completes combat, but the orders that follow are player
     // actions and are not jumped over (voidlock-ls3tm).
+    state.stats.aliensKilled = 1;
+    listener(state);
     listener(state);
     expect(manager.getCurrentStepId()).toBe("engagement_ignore");
   });
@@ -150,30 +123,33 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     listener(state);
     expect(manager.getCurrentStepId()).toBe("observe");
 
-    // Step 1 (ui_tour) is forceDisplay: true.
-    // Step 2 (pause) is met.
+    // The pause (a later step) is met, observe is not.
     state.settings.isPaused = true;
     
     listener(state);
 
-    // Should NOT jump to 'doors' (step 3) because it would have to skip 'ui_tour' which is forceDisplay.
+    // Observe stays: nothing is jumped to past a step still to be done.
     expect(manager.getCurrentStepId()).toBe("observe");
   });
 
   it("should jump TO a forceDisplay step if previous steps are met/skippable", () => {
+    // The interface tour is closed by the player: leave it open.
+    onMessage.mockImplementation((msg: { id: string }, cb?: () => void) => {
+      if (msg.id !== "ui_tour") cb?.();
+    });
     manager.enable();
     const state = createBaseState();
     const listener = gameClient.addStateUpdateListener.mock.calls[0][0];
-
-    // Initialize
     listener(state);
-    
-    // Step 0 (observe) is met.
+
     state.units[0].pos = { x: 5, y: 1 };
-    
+    state.map.doors = [{ id: "d1", state: "Open" } as any];
+    listener(state);
+    state.stats.aliensKilled = 1;
+    state.settings.isPaused = true;
+    listener(state);
     listener(state);
 
-    // Should be at step 1 (ui_tour) because it skipped 0 but 1 is forceDisplay.
     expect(manager.getCurrentStepId()).toBe("ui_tour");
   });
 
@@ -186,9 +162,8 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     listener(state);
     expect(manager.getCurrentStepId()).toBe("observe");
 
-    // Fast-forward - should advance to ui_tour
     vi.advanceTimersByTime(30000);
-    expect(manager.getCurrentStepId()).toBe("ui_tour");
+    expect(manager.getCurrentStepId()).toBe("doors");
 
     vi.useRealTimers();
   });
@@ -209,11 +184,11 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
 
     // Timer for Step 0 should be cleared
     expect(spy).toHaveBeenCalled();
-    expect(manager.getCurrentStepId()).toBe("ui_tour");
+    expect(manager.getCurrentStepId()).toBe("doors");
 
-    // Fast-forward 5s - should NOT advance past ui_tour yet (its timeout is 10s)
+    // The doors step waits 20s: 5s in, it is still up.
     vi.advanceTimersByTime(5000);
-    expect(manager.getCurrentStepId()).toBe("ui_tour");
+    expect(manager.getCurrentStepId()).toBe("doors");
 
     vi.useRealTimers();
   });

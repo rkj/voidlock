@@ -170,6 +170,8 @@ export class GameClient {
   private currentScale: number = 1.0;
   private lastNonPausedScale: number = 1.0;
   private isPaused: boolean = false;
+  /** A pause or resume the worker has not reported back yet. */
+  private awaitedPause: boolean | null = null;
   private allowTacticalPause: boolean = true;
 
   constructor(
@@ -221,6 +223,13 @@ export class GameClient {
 
         // Authoritative speed/pause state sync from engine settings
         if (msg.payload.settings) {
+          // An update sent before the worker saw a pause or resume must not
+          // undo it: a message closing would look like the player's pause.
+          if (this.awaitedPause === msg.payload.settings.isPaused) {
+            this.awaitedPause = null;
+          } else if (this.awaitedPause !== null) {
+            msg.payload.settings.isPaused = this.awaitedPause;
+          }
           this.currentScale = msg.payload.settings.timeScale;
           this.lastNonPausedScale = msg.payload.settings.targetTimeScale;
           this.isPaused = msg.payload.settings.isPaused;
@@ -428,6 +437,7 @@ export class GameClient {
 
   private initSpeedState(startPaused: boolean, allowTacticalPause: boolean, initialTimeScale: number): void {
     this.isPaused = startPaused;
+    this.awaitedPause = null;
     this.allowTacticalPause = allowTacticalPause;
     const minScale = allowTacticalPause ? 0.1 : 1.0;
     const clampedScale = Math.min(Math.max(initialTimeScale, minScale), 10.0);
@@ -610,6 +620,7 @@ export class GameClient {
   }
 
   private sendPausedToWorker(paused: boolean) {
+    this.awaitedPause = paused;
     const msg: WorkerMessage = {
       type: "SET_PAUSED",
       payload: paused,
