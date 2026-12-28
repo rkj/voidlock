@@ -19,11 +19,11 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
  */
 const ENEMY_OUTLINES: Partial<Record<string, readonly (readonly [number, number])[]>> = {
   [EnemyType.Lurker]: [
-    [1.3, 1.3], [0, 0.6], [-1.3, 1.3], [-0.6, 0],
-    [-1.3, -1.3], [0, -0.6], [1.3, -1.3], [0.6, 0],
+    [1.7, 1.7], [0, 1.1], [-1.7, 1.7], [-1.1, 0],
+    [-1.7, -1.7], [0, -1.1], [1.7, -1.7], [1.1, 0],
   ],
   [EnemyType.AcidMarksman]: [
-    [0, 1.7], [-1.4, -1.2], [0, -0.5], [1.4, -1.2],
+    [0, 1.9], [-1.7, -1.3], [0, -0.7], [1.7, -1.3],
   ],
   [EnemyType.BroodTender]: [
     [-0.55, -1.5], [0.55, -1.5], [0.55, -0.55], [1.5, -0.55],

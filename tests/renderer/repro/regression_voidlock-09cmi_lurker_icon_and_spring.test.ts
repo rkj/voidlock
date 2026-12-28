@@ -45,6 +45,16 @@ describe("voidlock-09cmi: the Lurker on the map", () => {
     expect(new Set(types.map(outline)).size).toBe(types.length);
   });
 
+  it("keeps enough body to show inside its black edge when a cell is small", () => {
+    const { shared, context, ctx } = scene();
+    const lurker = enemy("e1", EnemyType.Lurker, { x: 1.5, y: 1.5 });
+    new UnitLayer(shared).draw(ctx, state({ enemies: [lurker] }));
+    const reach = [...context.moveTo.mock.calls, ...context.lineTo.mock.calls].map(
+      ([x, y]) => Math.hypot(Number(x) - 1.5 * CELL, Number(y) - 1.5 * CELL),
+    );
+    expect(Math.min(...reach)).toBeGreaterThanOrEqual(CELL / 6);
+  });
+
   it("shows a cue as it springs", () => {
     expect(cues(4900, "Pursuing")).toBeGreaterThan(0);
   });
