@@ -243,6 +243,10 @@ export class ExplorationBehavior implements Behavior<ExplContext> {
       return { unit: currentUnit, handled: false };
     }
 
+    if (currentUnit.waitsForOrders) {
+      return { unit: currentUnit, handled: false };
+    }
+
     if (context.isMapFullyDiscovered) {
       return { unit: currentUnit, handled: false };
     }

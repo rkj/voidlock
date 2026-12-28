@@ -390,8 +390,8 @@ export class OrderPlayer {
 }
 
 /**
- * The prologue squad does not pick up or extract on its own; the tutorial has
- * the player order both.
+ * The prologue soldier stops exploring once it has seen the alien, and does not
+ * pick up or extract on its own; the tutorial has the player order all three.
  */
 function prologueOrders(state: GameState): Command[] {
   const orders: Command[] = [];
@@ -407,6 +407,16 @@ function prologueOrders(state: GameState): Command[] {
         unitIds: [unit.id],
         lootId: asLootId(open.id),
       });
+    } else if (unit.waitsForOrders && state.stats.aliensKilled > 0) {
+      // The tutorial's Move lesson: the soldier no longer finds it by itself
+      const cell = open.targetCell;
+      if (cell) {
+        orders.push({
+          type: CommandType.MOVE_TO,
+          unitIds: [unit.id],
+          target: cellCenter(cell),
+        });
+      }
     }
   }
   return orders;

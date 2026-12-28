@@ -7,67 +7,22 @@
  * ends it, and the mission can then be won.
  */
 import { describe, it, expect } from "vitest";
-import { CoreEngine } from "@src/engine/CoreEngine";
-import { MapFactory } from "@src/engine/map/MapFactory";
-import { SoldierFactory } from "@src/engine/campaign/SoldierFactory";
-import { MapSchemaValidator } from "@src/shared/validation/MapSchemaValidator";
+import type { CoreEngine } from "@src/engine/CoreEngine";
+import {
+  PROLOGUE_SOLDIER,
+  startPrologue,
+} from "@tests/helpers/PrologueFactory";
 import {
   CommandType,
   EnemyType,
-  EngineMode,
-  MapGeneratorType,
-  MissionType,
   UnitState,
 } from "@src/shared/types";
 import { cellCenter } from "@src/shared/types/geometry";
-import { asLootId, asUnitId } from "@src/shared/types/ids";
+import { asLootId } from "@src/shared/types/ids";
 import { WeaponLibrary } from "@src/content/libraries";
-import prologueMap from "@src/content/maps/prologue.json";
 
-const ID = asUnitId("soldier_0");
+const ID = PROLOGUE_SOLDIER;
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
-
-/** The prologue with the settings the client sends. */
-function start(seed: number): CoreEngine {
-  const data = MapSchemaValidator.validate(prologueMap).data!;
-  const map = new MapFactory({
-    seed,
-    width: data.width,
-    height: data.height,
-    type: MapGeneratorType.Static,
-    spawnPointCount: 1,
-    bonusLootCount: 0,
-  }).load(data);
-  const soldier = SoldierFactory.createSoldier("assault", [], {
-    id: ID,
-    name: "Rook",
-  });
-  return new CoreEngine({
-    map,
-    seed,
-    squadConfig: {
-      soldiers: [
-        {
-          id: soldier.id,
-          name: soldier.name,
-          archetypeId: soldier.archetypeId,
-          hp: soldier.hp,
-          maxHp: soldier.maxHp,
-          soldierAim: soldier.soldierAim,
-          ...soldier.equipment,
-        },
-      ],
-      inventory: { medkit: 1, frag_grenade: 2 },
-    },
-    missionType: MissionType.Prologue,
-    agentControlEnabled: true,
-    debugOverlayEnabled: false,
-    missionDepth: 0,
-    campaignNodeId: "node-0-0",
-    skipDeployment: true,
-    mode: EngineMode.Simulation,
-  });
-}
 
 const soldierOf = (engine: CoreEngine) => engine.getState().units[0];
 const alienOf = (engine: CoreEngine) =>
@@ -150,7 +105,7 @@ function ignoreEngageAndFinish(engine: CoreEngine): void {
 
 describe("voidlock-2vv9u: the tutorial fight can be seen and taught", () => {
   it("takes at least four rifle hits to kill and keeps its weak attack", () => {
-    const alien = alienOf(start(1))!;
+    const alien = alienOf(startPrologue(1))!;
     expect(alien.maxHp).toBeGreaterThan(3 * WeaponLibrary.pulse_rifle.damage);
     expect(alien.damage).toBe(5);
     expect(alien.accuracy).toBe(30);
@@ -159,7 +114,7 @@ describe("voidlock-2vv9u: the tutorial fight can be seen and taught", () => {
   it.each(SEEDS)(
     "seed %i: move, door, fight, Ignore, Engage and extraction",
     (seed) => {
-      const engine = start(seed);
+      const engine = startPrologue(seed);
       const from = { ...soldierOf(engine).pos };
       const post = { ...alienOf(engine)!.pos };
       const doorOpen = () =>
@@ -197,7 +152,7 @@ describe("voidlock-2vv9u: the tutorial fight can be seen and taught", () => {
   it.each(SEEDS)(
     "seed %i: Ignore holds even with the alien in the soldier's cell",
     (seed) => {
-      const engine = start(seed);
+      const engine = startPrologue(seed);
       until(engine, () => sharesCell(engine), 30);
       expect(killed(engine)).toBe(0);
 
@@ -208,7 +163,7 @@ describe("voidlock-2vv9u: the tutorial fight can be seen and taught", () => {
   it.each(SEEDS)(
     "seed %i: a held Ignore ends in the scripted rescue, not a dead alien",
     (seed) => {
-      const engine = start(seed);
+      const engine = startPrologue(seed);
       until(engine, () => hurt(engine), 30);
       engine.applyCommand({
         type: CommandType.SET_ENGAGEMENT,
@@ -238,7 +193,7 @@ describe("voidlock-2vv9u: the tutorial fight can be seen and taught", () => {
   it.each(SEEDS)(
     "seed %i: a player who never acts sees the alien die and lives",
     (seed) => {
-      const engine = start(seed);
+      const engine = startPrologue(seed);
       const died = until(engine, () => killed(engine) > 0, 60);
       // Long enough to watch: rifle and knife take seconds to get through
       expect(died).toBeGreaterThan(5000);

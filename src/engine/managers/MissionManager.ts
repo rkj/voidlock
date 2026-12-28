@@ -9,7 +9,8 @@ import {
   MissionType,
   CellType,
   UnitState,
-  EnemyType
+  EnemyType,
+  CommandType,
 } from "@src/shared/types";
 import { asEnemyId } from "@src/shared/types/ids";
 import type { PRNG } from "@src/shared/PRNG";
@@ -590,6 +591,43 @@ export class MissionManager {
       state.stats.scrapGained += SCRAP_REWARDS.MISSION_LOSS_CONSOLATION;
       state.status = "Lost";
     }
+  }
+
+  /**
+   * The tutorial soldier explores by itself only as far as the fight. Once it
+   * has seen the alien, where it goes next is the player's to order, or the
+   * Move lesson is over before the player can act (voidlock-pc5pa).
+   */
+  public handlePrologueContact(state: GameState): void {
+    if (state.missionType !== MissionType.Prologue) return;
+    const seen = state.enemies.some((enemy) => {
+      const cell = MathUtils.toCellCoord(enemy.pos);
+      return (
+        enemy.type === EnemyType.Tutorial &&
+        isCellVisible(state, cell.x, cell.y)
+      );
+    });
+    if (!seen) return;
+
+    state.units = state.units.map((unit) => {
+      if (unit.waitsForOrders !== undefined) return unit;
+      const waiting = { ...unit, waitsForOrders: true };
+      const command = unit.activeCommand;
+      // The standing order to explore that every deployment starts with
+      if (command?.type === CommandType.EXPLORE) {
+        waiting.activeCommand = undefined;
+      }
+      // A walk it chose for itself ends where it is
+      if (command?.type === CommandType.MOVE_TO && command.label === "Exploring") {
+        waiting.activeCommand = undefined;
+        waiting.activePlan = undefined;
+        waiting.explorationTarget = undefined;
+        waiting.path = undefined;
+        waiting.targetPos = undefined;
+        waiting.state = UnitState.Idle;
+      }
+      return waiting;
+    });
   }
 
   public handlePrologueRescue(state: GameState): void {

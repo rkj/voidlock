@@ -16,7 +16,7 @@ The player is thrown directly into a scripted tactical scenario. The first sever
 - **Single Soldier**: The prologue deploys exactly one soldier. This eliminates Unit Select complexity (auto-selects the only unit). Slots 2-4 are restricted.
 - **The Map**: A prescribed, hardcoded tutorial map (not procedurally generated). Linear layout: Start Room -> Corridor -> Door -> Combat Room -> Objective Room -> Extraction. 10 walkable cells: the door is far enough from the start that the soldier has moved two cells before it opens.
 - **Director Suppression**: The Director MUST NOT spawn additional enemies during the prologue. The only enemy is the one pre-placed on the map.
-- **The Tutorial Enemy**: Stands in the combat room, out of sight from the start, and does not move or open a door until it sees the soldier. With no player input the soldier moves, a door opens, and the fight begins.
+- **The Tutorial Enemy**: Stands in the combat room, out of sight from the start, and does not move or open a door until it sees the soldier. With no player input the soldier moves, a door opens, and the fight begins. From the moment it sees the alien the soldier no longer explores by itself: after the fight it stands until the player gives an order.
 
 ### 2.2 HUD & Highlight System
 

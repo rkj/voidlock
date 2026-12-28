@@ -104,6 +104,11 @@ export type Unit = Entity & EquipmentState & {
    */
   backedOff?: Record<string, boolean>;
   aiEnabled?: boolean;
+  /**
+   * Prologue only: set once the tutorial alien has been seen, when the soldier
+   * stops exploring by itself. A player's Explore order clears it.
+   */
+  waitsForOrders?: boolean;
   /** Set on a VIP until a soldier reaches it. */
   awaitingRescue?: boolean;
   activeCommand?: Command;

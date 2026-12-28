@@ -706,6 +706,7 @@ export class CoreEngine {
 
       // 4. Mission (Objectives Visibility)
       this.missionManager.updateObjectives(this.state);
+      this.missionManager.handlePrologueContact(this.state);
 
       // 5. Units (Now uses dt for all timers)
       this.unitManager.update({

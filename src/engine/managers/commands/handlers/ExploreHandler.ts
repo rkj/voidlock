@@ -21,6 +21,7 @@ export class ExploreHandler implements IUnitCommandHandler {
       currentUnit.targetPos = undefined;
       // A timed action under way is cancelled (voidlock-zwvgv)
       currentUnit.channeling = undefined;
+      if (currentUnit.waitsForOrders) currentUnit.waitsForOrders = false;
       // Default exploration behavior will take over in update()
     }
 
