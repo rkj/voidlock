@@ -122,8 +122,6 @@ To ensure economic clarity, all strategic and setup screens must follow a consis
     - **Seed**: Text input (allows pasting a specific seed). Randomize button.
     - **Map Generator**: Dropdown to force a specific generator (e.g., "DenseShip") for all missions, overriding the default procedural selection.
     - **Custom Difficulty**:
-      - **Scaling**: Slider (50% - 200%). Affects enemy progression speed.
-      - **Scarcity**: Slider (50% - 200%). Affects loot/scrap rewards.
       - **Death Rule**: Dropdown (Simulation, Clone, Iron). Decouples death consequences from the preset difficulty.
 - **Settings Persistence**:
   - **Global Settings**: Visual Style (Section 8.1.1) and Environment Theme MUST be stored as global user preferences. They MUST NOT be tied to individual campaign saves and should persist across campaign resets.

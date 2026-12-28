@@ -68,7 +68,7 @@ export class SectorMapGenerator {
           type,
           status: r === 0 ? "Accessible" : "Hidden",
           rank: r,
-          difficulty: 1 + r * (rules.difficultyScaling || 1),
+          difficulty: 1 + r,
           mapSeed: prng.nextInt(0, 2147483647),
           connections: [],
           position: {

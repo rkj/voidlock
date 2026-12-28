@@ -222,8 +222,6 @@ export class CampaignManager {
       if (overrides.deathRule) rules.deathRule = overrides.deathRule;
       if (overrides.allowTacticalPause !== undefined) rules.allowTacticalPause = overrides.allowTacticalPause;
       if (overrides.mapGeneratorType) rules.mapGeneratorType = overrides.mapGeneratorType;
-      if (overrides.scaling !== undefined) rules.difficultyScaling = overrides.scaling;
-      if (overrides.scarcity !== undefined) rules.resourceScarcity = overrides.scarcity;
       if (overrides.startingScrap !== undefined) rules.startingScrap = overrides.startingScrap;
       if (overrides.mapGrowthRate !== undefined) rules.mapGrowthRate = overrides.mapGrowthRate;
       if (overrides.baseEnemyCount !== undefined) rules.baseEnemyCount = overrides.baseEnemyCount;

@@ -22,8 +22,9 @@ export const GameRulesSchema = z.object({
   deathRule: z.enum(["Iron", "Clone", "Simulation"]).default("Clone"),
   allowTacticalPause: z.boolean().default(true),
   mapGeneratorType: MapGeneratorTypeSchema.default("DenseShip"),
-  difficultyScaling: z.number().default(1.0),
-  resourceScarcity: z.number().default(1.0),
+  /** Retired, read by nothing; kept so that old saves load. */
+  difficultyScaling: z.number().optional(),
+  resourceScarcity: z.number().optional(),
   startingScrap: z.number().default(500),
   mapGrowthRate: z.number().default(0.5),
   baseEnemyCount: z.number().default(3),

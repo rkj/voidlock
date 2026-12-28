@@ -197,8 +197,6 @@ which threat tier, the cost of an original enemy type on its own (only the three
 tier costs), the shape of the wave formula beyond the switches above,
 `constants.ENGINE.*`, event costs
 and rewards, the sector map's node mix, and the loot on a map.
-`resourceScarcity` has no effect in the game, and `difficultyScaling` changes
-only a node's shown difficulty.
 
 Compare two result files on the same seeds, case by case:
 
