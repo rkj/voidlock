@@ -2,7 +2,10 @@ import type { Vector2 } from "./geometry";
 import type { LootItem, Mine, Turret } from "./items";
 import type { MapDefinition, Objective, MapGeneratorType } from "./map";
 import type { Command, Enemy, SquadConfig, Unit, UnitStyle } from "./units";
-import type { CampaignNodeType } from "@src/shared/campaign_types";
+import type {
+  CampaignNodeType,
+  MissionTuning,
+} from "@src/shared/campaign_types";
 
 export enum EngineMode {
   Simulation = "Simulation",
@@ -34,6 +37,7 @@ export type ReplayData = {
   missionDepth?: number;
   baseEnemyCount?: number;
   enemyGrowthPerMission?: number;
+  tuning?: MissionTuning;
   startingPoints?: number;
   startingThreatLevel?: number;
   // Mission configuration (ADR 0046)
@@ -145,6 +149,7 @@ export interface CoreEngineConfig {
   startingThreatLevel?: number;
   baseEnemyCount?: number;
   enemyGrowthPerMission?: number;
+  tuning?: MissionTuning;
   missionDepth?: number;
   startingPoints?: number;
   initialTimeScale?: number;

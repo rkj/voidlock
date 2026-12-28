@@ -18,6 +18,7 @@ import {
   CommandType,
   EngineMode,
 } from "@src/shared/types";
+import type { MissionTuning } from "@src/shared/campaign_types";
 import type { MapFactory } from "@src/engine/map/MapFactory";
 import { Logger } from "@src/shared/Logger";
 import { PRNG_VERSION } from "@src/shared/PRNG";
@@ -64,6 +65,7 @@ export interface GameClientInitConfig {
   missionDepth?: number;
   nodeType?: CampaignNodeType;
   startingPoints?: number;
+  tuning?: MissionTuning;
   bonusLootCount?: number;
   skipDeployment?: boolean;
   debugSnapshots?: boolean;
@@ -96,6 +98,7 @@ export interface MissionConfig {
   allowTacticalPause: boolean;
   campaignNodeId?: string;
   nodeType?: CampaignNodeType;
+  tuning?: MissionTuning;
   bonusLootCount: number;
   skipDeployment: boolean;
   // Not persisted historically; optional so resume reads them as undefined.
@@ -152,6 +155,7 @@ export class GameClient {
   private initialBaseEnemyCount: number = 3;
   private initialEnemyGrowthPerMission: number = 1;
   private initialStartingPoints?: number;
+  private initialTuning?: MissionTuning;
   private initialStartingThreatLevel: number = 0;
   private initialSkipDeployment: boolean = true;
   private initialAllowTacticalPause: boolean = true;
@@ -316,7 +320,7 @@ export class GameClient {
         enemyGrowthPerMission: p.enemyGrowthPerMission, missionDepth: p.missionDepth,
         initialTimeScale: p.initialTimeScale, startPaused: p.startPaused,
         allowTacticalPause: p.allowTacticalPause, campaignNodeId: p.campaignNodeId,
-        nodeType: p.nodeType, bonusLootCount: p.bonusLootCount, skipDeployment: p.skipDeployment,
+        nodeType: p.nodeType, tuning: p.tuning, bonusLootCount: p.bonusLootCount, skipDeployment: p.skipDeployment,
       }, p.commandLog, p.targetTick);
     }
   }
@@ -355,6 +359,7 @@ export class GameClient {
       missionDepth: cfg.missionDepth ?? 0,
       nodeType: cfg.nodeType,
       startingPoints: cfg.startingPoints,
+      tuning: cfg.tuning,
       bonusLootCount: cfg.bonusLootCount ?? 0,
       skipDeployment: cfg.skipDeployment ?? true,
       debugSnapshots: cfg.debugSnapshots ?? false,
@@ -374,6 +379,7 @@ export class GameClient {
     baseEnemyCount: number;
     enemyGrowthPerMission: number;
     startingPoints?: number;
+    tuning?: MissionTuning;
     startingThreatLevel: number;
     skipDeployment: boolean;
     allowTacticalPause: boolean;
@@ -392,6 +398,7 @@ export class GameClient {
     this.initialBaseEnemyCount = p.baseEnemyCount;
     this.initialEnemyGrowthPerMission = p.enemyGrowthPerMission;
     this.initialStartingPoints = p.startingPoints;
+    this.initialTuning = p.tuning;
     this.initialStartingThreatLevel = p.startingThreatLevel;
     this.initialSkipDeployment = p.skipDeployment;
     this.initialAllowTacticalPause = p.allowTacticalPause;
@@ -644,6 +651,7 @@ export class GameClient {
       baseEnemyCount: this.initialBaseEnemyCount,
       enemyGrowthPerMission: this.initialEnemyGrowthPerMission,
       startingPoints: this.initialStartingPoints,
+      tuning: this.initialTuning,
       startingThreatLevel: this.initialStartingThreatLevel,
       skipDeployment: this.initialSkipDeployment,
       allowTacticalPause: this.initialAllowTacticalPause,
@@ -694,6 +702,7 @@ export class GameClient {
       missionDepth: data.missionDepth ?? 0,
       nodeType: data.nodeType,
       startingPoints: data.startingPoints,
+      tuning: data.tuning,
       bonusLootCount: data.bonusLootCount ?? 0,
       skipDeployment: data.skipDeployment ?? true,
       debugSnapshots: true,

@@ -42,6 +42,7 @@ import { UnitSpawner } from "./managers/UnitSpawner";
 import { markCellDiscovered, rehydrateGridState } from "@src/shared/VisibilityUtils";
 import { MovementManager } from "./managers/MovementManager";
 
+import type { MissionTuning } from "@src/shared/campaign_types";
 export class CoreEngine {
   private prng: PRNG;
   private gameGrid: GameGrid;
@@ -102,7 +103,7 @@ export class CoreEngine {
     this.director = this.setupDirector({ ...p, itemEffectService });
     this.commandHandler = new CommandHandler(this.unitManager, this.director);
 
-    this.missionManager.setupMission({ state: this.state, map: p.map, enemyManager: this.enemyManager, squadConfig: p.squadConfig, nodeType: p.nodeType, lootManager: this.lootManager });
+    this.missionManager.setupMission({ state: this.state, map: p.map, enemyManager: this.enemyManager, squadConfig: p.squadConfig, nodeType: p.nodeType, lootManager: this.lootManager, graph: this.gameGrid.getGraph(), tuning: p.tuning });
     this.setupSpawnsAndVisibility({ map: p.map, squadConfig: p.squadConfig, missionType: p.missionType, skipDeployment: p.skipDeployment });
 
     if (p.skipDeployment && p.mode !== EngineMode.Replay && this.commandLog.length === 0) {
@@ -135,6 +136,7 @@ export class CoreEngine {
       nodeType: cfg.nodeType,
       campaignNodeId: cfg.campaignNodeId,
       startingPoints: cfg.startingPoints,
+      tuning: cfg.tuning,
       skipDeployment: cfg.skipDeployment ?? true,
       debugSnapshots: cfg.debugSnapshots ?? false,
       debugSnapshotInterval: cfg.debugSnapshotInterval ?? 0,
@@ -229,6 +231,7 @@ export class CoreEngine {
     missionDepth: number;
     startingPoints?: number;
     campaignNodeId?: string;
+    tuning?: MissionTuning;
     itemEffectService: ItemEffectService;
   }): IDirector {
     const spawnPoints = p.map.spawnPoints ?? [];
@@ -243,6 +246,7 @@ export class CoreEngine {
       startingThreatLevel: p.startingThreatLevel,
       map: p.map,
       startingPoints: effectiveStartingPoints,
+      turnDurationMs: p.tuning?.turnDurationMs,
       missionType: p.missionType,
       rank: p.missionDepth,
       nodeType: this.state.nodeType,

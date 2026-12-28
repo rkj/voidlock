@@ -1,4 +1,4 @@
-import type { GameRules } from "@src/shared/campaign_types";
+import type { GameRules, MissionTuning } from "@src/shared/campaign_types";
 import { MapGeneratorType } from "@src/shared/types";
 
 type PresetDifficulty = GameRules["difficulty"];
@@ -12,7 +12,11 @@ const COMMON = {
   skipPrologue: false,
 } as const;
 
-/** The four difficulties of the new-campaign wizard. */
+/**
+ * The four difficulties of the new-campaign wizard. A preset may also set
+ * turnDurationMs, bossHiveHp and bossRoomMaxSteps; none does, so each mission
+ * takes the game's constants and has no boss room limit.
+ */
 const PRESETS: Record<PresetDifficulty, () => GameRules> = {
   // A lost mission can be retried.
   Simulation: () => ({
@@ -71,4 +75,20 @@ export function rulesForDifficulty(difficulty: string): GameRules {
     default:
       return PRESETS.Clone();
   }
+}
+
+/**
+ * The part of a campaign's rules that its missions are built with, or
+ * undefined when they set none.
+ */
+export function missionTuning(
+  rules: MissionTuning | undefined,
+): MissionTuning | undefined {
+  const { turnDurationMs, bossHiveHp, bossRoomMaxSteps } = rules ?? {};
+  const set = Object.entries({
+    turnDurationMs,
+    bossHiveHp,
+    bossRoomMaxSteps,
+  }).filter(([, value]) => value !== undefined);
+  return set.length > 0 ? Object.fromEntries(set) : undefined;
 }

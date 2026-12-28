@@ -11,6 +11,11 @@ export const GAMEPLAY_CONSTANTS = {
     BOSS_DIFFICULTY: 20,
     ELITE_DIFFICULTY: 15,
     NORMAL_DIFFICULTY: 10,
+    /**
+     * A cell counts as a firing position on a hive when it sees it within this
+     * many tiles (the Pistol's range). Used by the boss room limit.
+     */
+    BOSS_FIRING_RANGE: 6,
   },
 
   // Rewards
@@ -49,6 +54,11 @@ export const GAMEPLAY_CONSTANTS = {
     MAX_DATA_DISKS: 3,
     DISTANCE_EXTRACTION_FACTOR: 0.4,
     DISTANCE_HIVE_FACTOR: 0.5,
+    /**
+     * 1: Search & Recover places artifacts within map width + 2 walking steps
+     * of extraction where it can.
+     */
+    SEARCH_PICKUPS_NEAR_EXTRACTION: 0,
   },
 
   // Costs

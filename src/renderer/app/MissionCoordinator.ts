@@ -10,6 +10,7 @@ import {
   EngineMode
 } from "@src/shared/types";
 import type { CampaignNode, MissionReport } from "@src/shared/campaign_types";
+import { missionTuning } from "@src/engine/campaign/DifficultyPresets";
 import { TimeUtility } from "@src/renderer/TimeUtility";
 import { Logger } from "@src/shared/Logger";
 import type { CampaignShell } from "@src/renderer/ui/CampaignShell";
@@ -162,6 +163,9 @@ export class MissionCoordinator {
       missionDepth,
       nodeType: config.campaignNode?.type,
       startingPoints: undefined,
+      tuning: config.campaignNode
+        ? missionTuning(this.campaignManager.getState()?.rules)
+        : undefined,
       bonusLootCount: config.campaignNode?.bonusLootCount || 0,
       skipDeployment: config.skipDeployment,
       debugSnapshots: globalConfig.debugSnapshots,
@@ -312,6 +316,7 @@ export class MissionCoordinator {
         missionDepth,
         nodeType: config.nodeType,
         startingPoints: undefined,
+        tuning: config.tuning,
         bonusLootCount: config.bonusLootCount || 0,
         skipDeployment: config.skipDeployment ?? true,
         debugSnapshots: config.debugSnapshots,

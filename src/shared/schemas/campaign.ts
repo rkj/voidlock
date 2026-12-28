@@ -29,6 +29,15 @@ export const GameRulesSchema = z.object({
   mapGrowthRate: z.number().default(0.5),
   baseEnemyCount: z.number().default(3),
   enemyGrowthPerMission: z.number().default(1.0),
+  /** The Director's turn length; absent: DIRECTOR.TURN_DURATION_MS. */
+  turnDurationMs: z.number().positive().optional(),
+  /** Absent: HIVE.BOSS_HP. */
+  bossHiveHp: z.number().positive().optional(),
+  /**
+   * Walking steps from squad insertion within which the boss hive can be fired
+   * on, where the map allows it; absent: no limit.
+   */
+  bossRoomMaxSteps: z.number().min(0).optional(),
   economyMode: z.enum(["Open", "Limited"]).default("Open"),
   skipPrologue: z.boolean().default(false),
   customSeed: z.number().optional(),

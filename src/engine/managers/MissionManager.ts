@@ -14,6 +14,10 @@ import {
 } from "@src/shared/types";
 import { asEnemyId } from "@src/shared/types/ids";
 import type { PRNG } from "@src/shared/PRNG";
+import type { MissionTuning } from "@src/shared/campaign_types";
+import type { Graph } from "@src/engine/Graph";
+import { Pathfinder } from "@src/engine/Pathfinder";
+import { LineOfSight } from "@src/engine/LineOfSight";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import type { EnemyManager } from "./EnemyManager";
@@ -30,6 +34,9 @@ export interface SetupMissionParams {
   squadConfig?: SquadConfig;
   nodeType?: CampaignNodeType;
   lootManager?: LootManager;
+  /** The map's grid, for the placement switches that go by walking distance. */
+  graph?: Graph;
+  tuning?: MissionTuning;
 }
 
 interface SetupContext {
@@ -39,6 +46,8 @@ interface SetupContext {
   nodeType: CampaignNodeType | undefined;
   enemyManager: EnemyManager;
   missionType: MissionType;
+  graph: Graph | undefined;
+  tuning: MissionTuning | undefined;
 }
 
 export class MissionManager {
@@ -57,6 +66,8 @@ export class MissionManager {
       nodeType,
       enemyManager,
       missionType,
+      graph: params.graph,
+      tuning: params.tuning,
     };
 
     const isRecoverMission = this.isRecoverMission(missionType, nodeType);
@@ -230,7 +241,13 @@ export class MissionManager {
 
     const extraction = map.extraction ?? { x: 0, y: 0 };
     const floors = map.cells.filter((c) => c.type === CellType.Floor);
-    const candidates = this.shuffledCandidates(floors, extraction, validator, map);
+    let candidates = this.shuffledCandidates(floors, extraction, validator, map);
+    if (
+      missionType === MissionType.ExtractArtifacts &&
+      MISSION_SCALING.SEARCH_PICKUPS_NEAR_EXTRACTION
+    ) {
+      candidates = this.nearExtractionFirst(candidates, extraction, ctx);
+    }
 
     const idPrefix = this.getObjectiveIdPrefix(missionType, nodeType);
     const targetCount = this.getTargetCount(result, missionType, nodeType, candidates.length);
@@ -296,6 +313,75 @@ export class MissionManager {
     return candidates;
   }
 
+  /**
+   * The shuffled candidates within map width + 2 walking steps of extraction,
+   * then the other reachable ones, each group still in shuffled order. Draws
+   * nothing from the PRNG.
+   */
+  private nearExtractionFirst(
+    candidates: MapDefinition["cells"],
+    extraction: Vector2,
+    { map, graph }: Pick<SetupContext, "map" | "graph">,
+  ): MapDefinition["cells"] {
+    if (!graph) return candidates;
+    const steps = this.pathfinder(graph, map).walkingSteps([extraction]);
+    const rank = (c: Vector2) => {
+      const distance = steps.get(`${c.x},${c.y}`);
+      if (distance === undefined) return 2;
+      return distance <= map.width + 2 ? 0 : 1;
+    };
+    // A stable sort keeps the draw's order inside each group
+    return [...candidates].sort((a, b) => rank(a) - rank(b));
+  }
+
+  private pathfinder(graph: Graph, map: MapDefinition): Pathfinder {
+    return new Pathfinder(
+      graph,
+      new Map(map.doors?.map((door) => [door.id, door])),
+    );
+  }
+
+  /**
+   * The legal boss rooms from which the squad is near enough to a firing
+   * position: at most `maxSteps` walking steps from insertion. When none is,
+   * the nearest ones.
+   */
+  private nearBossRooms(
+    rooms: MapDefinition["cells"],
+    maxSteps: number,
+    { map, graph }: Pick<SetupContext, "map" | "graph">,
+  ): MapDefinition["cells"] {
+    if (!graph || rooms.length === 0) return rooms;
+    const spawns = MapUtils.getSquadSpawns(map);
+    const starts = spawns.length > 0 ? spawns : map.extraction ? [map.extraction] : [];
+    const steps = this.pathfinder(graph, map).walkingSteps(starts);
+    // A door is opened on the way, so it does not hide the hive
+    const los = new LineOfSight(
+      graph,
+      new Map(
+        map.doors?.map((door) => [door.id, { ...door, state: "Open" as const }]),
+      ),
+    );
+    const reachable = map.cells
+      .map((cell) => ({ cell, steps: steps.get(`${cell.x},${cell.y}`) }))
+      .filter((c): c is { cell: typeof c.cell; steps: number } => c.steps !== undefined)
+      .sort((a, b) => a.steps - b.steps);
+
+    const center = (c: Vector2) => ({ x: c.x + 0.5, y: c.y + 0.5 });
+    const distances = rooms.map((room) => {
+      const firing = reachable.find(
+        ({ cell }) =>
+          !MathUtils.sameCellPosition(cell, room) &&
+          MathUtils.getDistance(center(cell), center(room)) <=
+            HIVE.BOSS_FIRING_RANGE &&
+          los.hasLineOfFire(center(cell), center(room)),
+      );
+      return firing?.steps ?? Infinity;
+    });
+    const limit = Math.max(maxSteps, Math.min(...distances));
+    return rooms.filter((_, i) => distances[i] <= limit);
+  }
+
   private getObjectiveIdPrefix(
     missionType: MissionType,
     nodeType: CampaignNodeType | undefined,
@@ -342,10 +428,13 @@ export class MissionManager {
     floors: MapDefinition["cells"];
     extraction: Vector2;
     nodeType: CampaignNodeType;
-    ctx: Pick<SetupContext, "state" | "validator" | "map" | "enemyManager">;
+    ctx: Pick<
+      SetupContext,
+      "state" | "validator" | "map" | "enemyManager" | "graph" | "tuning"
+    >;
   }): void {
-    const { state, validator, map, enemyManager } = ctx;
-    const roomCandidates = floors.filter((c) => {
+    const { state, validator, map, enemyManager, tuning } = ctx;
+    let roomCandidates = floors.filter((c) => {
       if (validator.isCellOccupied(c)) return false;
       if (!c.roomId?.startsWith("room-")) return false;
       return (
@@ -354,13 +443,22 @@ export class MissionManager {
       );
     });
 
+    if (nodeType === "Boss" && tuning?.bossRoomMaxSteps !== undefined) {
+      roomCandidates = this.nearBossRooms(
+        roomCandidates,
+        tuning.bossRoomMaxSteps,
+        ctx,
+      );
+    }
+
     const hiveLoc =
       roomCandidates.length > 0
         ? roomCandidates[this.prng.nextInt(0, roomCandidates.length - 1)]
         : this.fallbackObjectiveCell(floors, extraction, validator);
     if (!hiveLoc) return;
     const hiveId = asEnemyId(nodeType === "Boss" ? "boss-hive" : "elite-hive");
-    const hp = nodeType === "Boss" ? HIVE.BOSS_HP : HIVE.ELITE_HP;
+    const hp =
+      nodeType === "Boss" ? (tuning?.bossHiveHp ?? HIVE.BOSS_HP) : HIVE.ELITE_HP;
     const difficulty = nodeType === "Boss" ? HIVE.BOSS_DIFFICULTY : HIVE.ELITE_DIFFICULTY;
 
     enemyManager.addEnemy(state, {

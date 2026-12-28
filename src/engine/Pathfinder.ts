@@ -88,6 +88,35 @@ export class Pathfinder {
     return null; // No path found
   }
 
+  /**
+   * Walking steps from the nearest of `starts` to every cell a soldier can
+   * reach, keyed "x,y". Soldiers open and unlock doors, so no door blocks.
+   */
+  walkingSteps(starts: Vector2[]): Map<string, number> {
+    const steps = new Map<string, number>();
+    const queue: Vector2[] = [];
+    for (const { x, y } of starts) {
+      if (!this.isInBounds(x, y)) continue;
+      steps.set(`${x},${y}`, 0);
+      queue.push({ x, y });
+    }
+    for (let head = 0; head < queue.length; head++) {
+      const { x, y } = queue[head];
+      const next = (steps.get(`${x},${y}`) ?? 0) + 1;
+      for (const [nx, ny] of [[x, y + 1], [x, y - 1], [x + 1, y], [x - 1, y]]) {
+        if (!this.isInBounds(nx, ny) || steps.has(`${nx},${ny}`)) continue;
+        if (this.graph.cells[ny][nx].type !== CellType.Floor) continue;
+        const boundary = this.graph.getBoundary(x, y, nx, ny);
+        if (!boundary || !this.canTraverseBoundary(boundary, true, true)) {
+          continue;
+        }
+        steps.set(`${nx},${ny}`, next);
+        queue.push({ x: nx, y: ny });
+      }
+    }
+    return steps;
+  }
+
   private isInBounds(x: number, y: number): boolean {
     return x >= 0 && x < this.graph.width && y >= 0 && y < this.graph.height;
   }

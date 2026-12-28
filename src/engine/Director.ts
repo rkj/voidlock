@@ -33,6 +33,8 @@ export interface DirectorDeps {
   startingThreatLevel?: number;
   map?: MapDefinition;
   startingPoints?: number;
+  /** Absent: DIRECTOR.TURN_DURATION_MS. */
+  turnDurationMs?: number;
   missionType?: MissionType;
   /** Campaign rank of this mission, zero-based. */
   rank?: number;
@@ -51,7 +53,7 @@ export interface DirectorDeps {
 export class Director implements IDirector {
   private turn: number = 0;
   private timeInCurrentTurn: number = 0;
-  private readonly turnDuration: number = DIRECTOR.TURN_DURATION_MS;
+  private readonly turnDuration: number;
   private readonly threatPerTurn: number = DIRECTOR.THREAT_PER_TURN;
 
   private spawnPoints: SpawnPoint[];
@@ -81,6 +83,7 @@ export class Director implements IDirector {
     startingThreatLevel = 0,
     map,
     startingPoints = DIRECTOR.STARTING_POINTS,
+    turnDurationMs = DIRECTOR.TURN_DURATION_MS,
     missionType = MissionType.Default,
     rank = 0,
     nodeType,
@@ -98,6 +101,7 @@ export class Director implements IDirector {
     this.startingThreatLevel = startingThreatLevel;
     this.map = map ? { ...map, cells: map.cells || [] } : { width: 10, height: 10, cells: [] };
     this.startingPoints = startingPoints;
+    this.turnDuration = turnDurationMs;
     this.missionType = missionType;
     this.rank = rank;
     this.nodeType = nodeType;

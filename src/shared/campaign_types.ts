@@ -27,6 +27,15 @@ export type CampaignDifficulty = z.infer<typeof CampaignDifficultySchema>;
 export type GameRules = z.infer<typeof GameRulesSchema>;
 
 /**
+ * The rules a single mission is built and run with. They go with the mission
+ * into its saved config and replay.
+ */
+export type MissionTuning = Pick<
+  GameRules,
+  "turnDurationMs" | "bossHiveHp" | "bossRoomMaxSteps"
+>;
+
+/**
  * Advanced rule overrides for starting a new campaign.
  */
 export interface CampaignOverrides {

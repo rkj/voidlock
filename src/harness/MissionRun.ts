@@ -13,6 +13,7 @@ import type {
   MissionType,
   SquadConfig,
 } from "@src/shared/types";
+import type { MissionTuning } from "@src/shared/campaign_types";
 import { calculateSpawnPoints } from "@src/shared/campaign_types";
 import { MissionTrace, type TraceData } from "./MissionTrace";
 import type { Tactics } from "./overrides";
@@ -37,6 +38,8 @@ export interface MissionSpec {
   /** Replace the engine's own opening values (--override mission.*). */
   startingPoints?: number;
   startingThreatLevel?: number;
+  /** The difficulty's mission rules, when it sets any. */
+  tuning?: MissionTuning;
   bonusLootCount: number;
   squad: SquadConfig;
   player: PlayerName;
@@ -102,6 +105,7 @@ export function runMission(
       enemyGrowthPerMission: spec.enemyGrowthPerMission,
       startingPoints: spec.startingPoints,
       startingThreatLevel: spec.startingThreatLevel,
+      tuning: spec.tuning,
     });
     const player = createPlayer(
       spec.player,
