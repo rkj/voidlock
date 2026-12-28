@@ -89,6 +89,7 @@ interface HandleMovingUnitParams {
 interface InvalidationContext {
   hasNewEnemy: boolean;
   allVisibleEnemiesGone: boolean;
+  enemiesInSight: boolean;
   /** Some of those went out of sight rather than died. */
   lostSightOfSome: boolean;
   areaRevealed: boolean;
@@ -328,6 +329,7 @@ export class UnitManager {
       invalidationCtx: {
         hasNewEnemy,
         allVisibleEnemiesGone,
+        enemiesInSight: currentVisibleIds.size > 0,
         lostSightOfSome,
         areaRevealed,
         objectiveChanged,
@@ -445,9 +447,10 @@ export class UnitManager {
     // 5. Objective state changes -> Triggered for: Objective (3)
     if (ctx.objectiveChanged.size > 0 && priority === 3) return true;
 
-    // 6. Waiting at a door -> Triggered for: Objective (3) and Exploration (4).
-    // A walk to or from an alien goes on once the door opens.
-    if (priority >= 3 && prevMovingState !== UnitState.WaitingForDoor && unit.state === UnitState.WaitingForDoor) return true;
+    // 6. Waiting at a door -> Triggered for: Objective (3) and Exploration (4),
+    // and for every plan while an alien is in sight to react to. With none in
+    // sight, a walk to or from one goes on once the door opens.
+    if ((priority >= 3 || ctx.enemiesInSight) && prevMovingState !== UnitState.WaitingForDoor && unit.state === UnitState.WaitingForDoor) return true;
 
     // 7. Unit reaches plan goal (Natural completion)
     if (!unit.targetPos && unit.state !== UnitState.Moving && unit.state !== UnitState.WaitingForDoor) return true;

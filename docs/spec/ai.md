@@ -28,7 +28,7 @@ Units operate on committed plans, not per-tick decisions. A plan is a behavior +
   - New area revealed (door opened, room entered)
   - Objective state changes (picked up by ally, new one discovered)
   - Unit reaches its plan goal (natural completion)
-  - Path becomes blocked, or a door has to be waited for. A walk to or from an alien is not dropped for a door that will open
+  - Path becomes blocked, or a door has to be waited for. With no alien in sight, a walk to or from one is not dropped for a door that will open
   - Manual player command issued
 - **Priority Interrupts:** A higher-priority behavior (Safety > Medkit > Interaction > Carry Group > Wounded > Combat > Objective > Exploration) can always interrupt a lower-priority plan. A same-or-lower priority behavior cannot override an active plan until the commitment expires or a re-evaluation trigger fires.
 - **Anti-Backtracking:** A unit MUST NOT select a goal that would require revisiting its recent path (last 4-6 cells), unless it is a transitory cell on an A\*-planned route to a distant goal, or the unit is cornered with no forward options.
