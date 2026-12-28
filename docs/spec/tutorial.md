@@ -119,13 +119,25 @@ After surviving the prologue, the player returns to the ship.
 - **Entry**: The player starts in the **Ready Room (Equipment Screen)**. The Sector Map is still hidden.
 - **Explanation**: The Advisor explains the roster, equipment slots, and stats.
 - **The Survivor**: Whoever wins the prologue is fit again, however hurt, and is in the roster and the squad.
-- **Second Soldier**: Slot 2 is unlocked. The player can now deploy two soldiers.
+- **Second Soldier**: Slot 2 is unlocked and filled with the first other healthy soldier of the roster. The player deploys up to two soldiers.
 - **Lockdown**:
   - Non-essential tabs in the `CampaignShell` (Engineering, Statistics, Settings) are DISABLED or HIDDEN.
   - The Equipment Store is LOCKED.
-  - The squad is pre-filled with the surviving soldier(s) from Mission 1.
-- **Supply Depot**: If the second node is a Supply Depot, its store and squad selection are OPEN and the Ready Room message is not shown. Choosing a node spends it, so it must offer something.
-- **Launch**: The primary action button is "Launch Mission", sending the player to Mission 2 (a simple generated map).
+  - Slot 1 holds the surviving soldier from Mission 1.
+- **Launch**: The primary action button is "Launch Mission", sending the player to Mission 2.
+
+### 3.1 Mission 2 (voidlock-tps6g)
+
+Every node that follows the tutorial node is the same simple Combat mission, so the second node is never a Supply Depot or an Event. The rest of the sector map is as the seed makes it. A campaign that skips the tutorial is not changed.
+
+It must be winnable with no orders, with one soldier as well as two, and it takes nothing from the difficulty's enemy counts or from the Director's wave settings:
+
+- **Map**: the size of any rank 1 mission.
+- **Objective**: Extract Artifacts with one artifact: pick it up and carry it out, as in the tutorial.
+- **Enemies**: one Xeno-Mite at the start. No wave before 60 s, then one Xeno-Mite every 20 s while fewer than two are alive. No other enemy type.
+- **Bite**: a mite here does 5 damage, not 15. In melee a soldier changes to the knife, and a full-strength mite beats a lone soldier in under three seconds.
+
+The node's id ends in `-intro`, which is how the engine, a resumed mission and a replay know it (`src/shared/campaign_types.ts`).
 
 ## 4. Mission 3: The Sector Map (Campaign Navigation)
 

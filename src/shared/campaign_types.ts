@@ -170,3 +170,13 @@ export function calculateMapSize(rank: number, growthRate: number): number {
 export function calculateSpawnPoints(mapSize: number): number {
   return 1 + Math.floor((mapSize - 6) / 2);
 }
+
+/**
+ * Ends the id of the first mission after the tutorial. The id is how the engine,
+ * a resumed mission and a replay know the mission is that one (voidlock-tps6g).
+ */
+export const INTRO_NODE_SUFFIX = "-intro";
+
+export function isIntroNodeId(nodeId: string | undefined): boolean {
+  return nodeId?.endsWith(INTRO_NODE_SUFFIX) ?? false;
+}

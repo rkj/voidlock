@@ -105,6 +105,28 @@ export const GAMEPLAY_CONSTANTS = {
     BOSS_HIVE_ENDS_WAVES: 0,
   },
 
+  /**
+   * The first mission after the tutorial (voidlock-tps6g). It takes nothing
+   * from the difficulty or from the Director's wave settings, so tuning those
+   * cannot make it unwinnable for a new player.
+   */
+  INTRO_MISSION: {
+    /** Mites already on the map at the start. */
+    STARTING_ENEMIES: 1,
+    TURN_DURATION_MS: 10000,
+    /** The turn that brings the first wave, and the turns between waves. */
+    FIRST_WAVE_TURN: 6,
+    WAVE_PERIOD_TURNS: 2,
+    /** Mites in a wave; no wave takes the living past MAX_ALIVE. */
+    WAVE_SIZE: 1,
+    MAX_ALIVE: 2,
+    /**
+     * What a mite's bite takes here. In melee a soldier changes to the knife,
+     * and one full-strength mite beats a lone soldier in under three seconds.
+     */
+    MITE_DAMAGE: 5,
+  },
+
   // Items
   ITEMS: {
     DEFAULT_HEAL: 50,
@@ -239,6 +261,7 @@ export const SCRAP_REWARDS = GAMEPLAY_CONSTANTS.SCRAP_REWARDS;
 export const XP_REWARDS = GAMEPLAY_CONSTANTS.XP_REWARDS;
 export const RECRUITMENT_COST = GAMEPLAY_CONSTANTS.RECRUITMENT_COST;
 export const DIRECTOR = GAMEPLAY_CONSTANTS.DIRECTOR;
+export const INTRO_MISSION = GAMEPLAY_CONSTANTS.INTRO_MISSION;
 export const ITEMS = GAMEPLAY_CONSTANTS.ITEMS;
 export const COMBAT = GAMEPLAY_CONSTANTS.COMBAT;
 export const MOVEMENT = GAMEPLAY_CONSTANTS.MOVEMENT;

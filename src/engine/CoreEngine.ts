@@ -27,7 +27,8 @@ import { LineOfSight } from "./LineOfSight";
 import { Director } from "./Director";
 import { carriesSentry } from "./sentries";
 import { objectivesSecured } from "./ai/behaviors/BehaviorUtils";
-import { DIRECTOR } from "./config/GameConstants";
+import { DIRECTOR, INTRO_MISSION } from "./config/GameConstants";
+import { isIntroNodeId } from "@src/shared/campaign_types";
 import type { IDirector } from "./interfaces/IDirector";
 import { ItemEffectService } from "./managers/ItemEffectService";
 import { MissionManager } from "./managers/MissionManager";
@@ -235,8 +236,12 @@ export class CoreEngine {
     itemEffectService: ItemEffectService;
   }): IDirector {
     const spawnPoints = p.map.spawnPoints ?? [];
+    const introductory = isIntroNodeId(p.campaignNodeId);
     const effectiveStartingPoints =
-      p.startingPoints ?? this.defaultStartingPoints(p);
+      p.startingPoints ??
+      (introductory
+        ? INTRO_MISSION.STARTING_ENEMIES
+        : this.defaultStartingPoints(p));
 
     const director = new Director({
       spawnPoints,
@@ -246,6 +251,7 @@ export class CoreEngine {
       startingThreatLevel: p.startingThreatLevel,
       map: p.map,
       startingPoints: effectiveStartingPoints,
+      introductory,
       turnDurationMs: p.tuning?.turnDurationMs,
       missionType: p.missionType,
       rank: p.missionDepth,

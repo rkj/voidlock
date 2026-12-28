@@ -16,6 +16,7 @@ import type { PRNG } from "@src/shared/PRNG";
 import type { IDirector, ItemEffectHandler } from "./interfaces/IDirector";
 import {
   DIRECTOR,
+  INTRO_MISSION,
 } from "./config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { createEnemy } from "./createEnemy";
@@ -48,6 +49,8 @@ export interface DirectorDeps {
   /** Every objective is complete or being brought home. */
   objectivesSecured?: () => boolean;
   bossHiveDestroyed?: () => boolean;
+  /** The first mission after the tutorial: its own few, late, weak waves. */
+  introductory?: boolean;
 }
 
 export class Director implements IDirector {
@@ -72,6 +75,7 @@ export class Director implements IDirector {
   private countAlive: (type: EnemyType) => number;
   private objectivesSecured: () => boolean;
   private bossHiveDestroyed: () => boolean;
+  private introductory: boolean;
 
   private itemEffectService: ItemEffectHandler;
 
@@ -93,6 +97,7 @@ export class Director implements IDirector {
     countAlive = () => 0,
     objectivesSecured = () => false,
     bossHiveDestroyed = () => false,
+    introductory = false,
   }: DirectorDeps) {
     this.spawnPoints = spawnPoints ?? [];
     this.prng = prng;
@@ -101,7 +106,10 @@ export class Director implements IDirector {
     this.startingThreatLevel = startingThreatLevel;
     this.map = map ? { ...map, cells: map.cells || [] } : { width: 10, height: 10, cells: [] };
     this.startingPoints = startingPoints;
-    this.turnDuration = turnDurationMs;
+    this.introductory = introductory;
+    this.turnDuration = introductory
+      ? INTRO_MISSION.TURN_DURATION_MS
+      : turnDurationMs;
     this.missionType = missionType;
     this.rank = rank;
     this.nodeType = nodeType;
@@ -259,6 +267,10 @@ export class Director implements IDirector {
 
   private spawnWave() {
     if (this.spawnPoints.length === 0 || this.turn === 0) return;
+    if (this.introductory) {
+      this.spawnIntroWave();
+      return;
+    }
     if (DIRECTOR.BOSS_HIVE_ENDS_WAVES && this.bossHiveDestroyed()) return;
 
     // Use turn-based threat to ensure discrete scaling at every 10% boundary
@@ -294,6 +306,16 @@ export class Director implements IDirector {
       remainingBudget -= difficulty;
 
       spawnedInWave++;
+    }
+  }
+
+  private spawnIntroWave() {
+    const since = this.turn - INTRO_MISSION.FIRST_WAVE_TURN;
+    if (since < 0 || since % INTRO_MISSION.WAVE_PERIOD_TURNS !== 0) return;
+
+    const room = INTRO_MISSION.MAX_ALIVE - this.countAlive(EnemyType.XenoMite);
+    for (let i = 0; i < Math.min(INTRO_MISSION.WAVE_SIZE, room); i++) {
+      this.spawnOneEnemyOfType(EnemyType.XenoMite, DIRECTOR.DIFFICULTY_EASY);
     }
   }
 
@@ -428,7 +450,10 @@ export class Director implements IDirector {
     difficulty: number,
   ): Enemy {
     const jitter = MathUtils.getDeterministicJitter(this.enemyIdCounter);
-    return createEnemy({ id, type, pos, jitter, difficulty });
+    const enemy = createEnemy({ id, type, pos, jitter, difficulty });
+    return this.introductory && type === EnemyType.XenoMite
+      ? { ...enemy, damage: INTRO_MISSION.MITE_DAMAGE }
+      : enemy;
   }
 
   private spawnOneEnemyOfType(type: EnemyType, difficulty: number) {

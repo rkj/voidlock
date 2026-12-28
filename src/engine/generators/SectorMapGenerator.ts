@@ -5,6 +5,7 @@ import type {
 import {
   MissionType,
 } from "@src/shared/types";
+import { INTRO_NODE_SUFFIX } from "@src/shared/campaign_types";
 import { PRNG } from "@src/shared/PRNG";
 
 export interface SectorMapOptions {
@@ -84,6 +85,15 @@ export class SectorMapGenerator {
           } else {
             node.missionType = SectorMapGenerator.selectMissionType(prng);
           }
+        }
+
+        // Every way out of the tutorial leads to the same simple mission: pick
+        // one thing up and carry it out. Set after the draws above, so the
+        // rest of the map is the one this seed always gave.
+        if (r === 1 && !rules.skipPrologue) {
+          node.id += INTRO_NODE_SUFFIX;
+          node.type = "Combat";
+          node.missionType = MissionType.ExtractArtifacts;
         }
 
         grid[r][l] = node;

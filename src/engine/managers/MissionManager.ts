@@ -14,6 +14,7 @@ import {
 } from "@src/shared/types";
 import { asEnemyId } from "@src/shared/types/ids";
 import type { PRNG } from "@src/shared/PRNG";
+import { isIntroNodeId } from "@src/shared/campaign_types";
 import type { MissionTuning } from "@src/shared/campaign_types";
 import type { Graph } from "@src/engine/Graph";
 import { Pathfinder } from "@src/engine/Pathfinder";
@@ -255,7 +256,10 @@ export class MissionManager {
 
     const idPrefix = this.getObjectiveIdPrefix(missionType, nodeType);
     const targetCount = this.getTargetCount(result, missionType, nodeType, candidates.length);
-    const recoverCount = this.getRecoverCount(targetCount, nodeType);
+    // The tutorial taught one pickup: the mission after it asks for one
+    const recoverCount = isIntroNodeId(ctx.state.campaignNodeId)
+      ? Math.min(1, targetCount)
+      : this.getRecoverCount(targetCount, nodeType);
 
     // A map too small for the preferred distance still gets one objective
     if (candidates.length === 0 && recoverCount > 0) {
