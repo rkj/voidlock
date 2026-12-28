@@ -222,6 +222,10 @@ export class NewCampaignWizard {
       ] as const
     ).map(([id, death, loss]) => {
       const preset = rulesForDifficulty(id);
+      const economy =
+        preset.economyMode === "Limited"
+          ? keys.rule_economy_limited
+          : keys.rule_economy_open;
       return {
         id,
         name: difficultyName(id),
@@ -234,6 +238,7 @@ export class NewCampaignWizard {
               ? keys.rule_pause_allowed
               : keys.rule_pause_disabled,
           ),
+          t(economy),
         ],
       };
     });
@@ -262,6 +267,13 @@ export class NewCampaignWizard {
         this.selectedDifficulty = diff.id;
         cards.forEach((c) => c.classList.remove("selected"));
         card.classList.add("selected");
+        // The economy the preset starts with; the player may still change it
+        const economySelect = container
+          .closest(".campaign-setup-wizard")
+          ?.querySelector<HTMLSelectElement>("#campaign-economy-mode");
+        if (economySelect) {
+          economySelect.value = rulesForDifficulty(diff.id).economyMode ?? "Open";
+        }
 
         // Ironman logic
         if (this.selectedDifficulty === "Ironman") {
@@ -387,9 +399,11 @@ export class NewCampaignWizard {
     const economySelect = document.createElement("select");
     economySelect.id = "campaign-economy-mode";
     economySelect.innerHTML = `
-      <option value="Open" selected>${t(I18nKeys.screen.campaign.wizard.economy_mode_open)}</option>
+      <option value="Open">${t(I18nKeys.screen.campaign.wizard.economy_mode_open)}</option>
       <option value="Limited">${t(I18nKeys.screen.campaign.wizard.economy_mode_limited)}</option>
     `;
+    economySelect.value =
+      rulesForDifficulty(this.selectedDifficulty).economyMode ?? "Open";
     economyGroup.appendChild(economyLabel);
     economyGroup.appendChild(economySelect);
     container.appendChild(economyGroup);
@@ -422,7 +436,7 @@ export class NewCampaignWizard {
     };
 
     const footer = document.createElement("div");
-    footer.className = "flex-row justify-between align-center p-20 w-full";
+    footer.className = "flex-row justify-between align-center gap-10 p-20 w-full";
     footer.style.background = "var(--color-bg)";
     footer.style.borderTop = "1px solid var(--color-border-strong)";
     footer.style.flexShrink = "0";

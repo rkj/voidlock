@@ -23,24 +23,28 @@ describe("difficulty cards (voidlock-bt74y)", () => {
         "Starting Credits: 1000",
         "Lost mission: try it again, nothing lost",
         "Tactical Pause: Enabled",
+        "Weapons and armour: before each mission; half price in shops",
       ],
       [
         "Fallen soldiers: revive for 200 Credits",
         "Starting Credits: 600",
         "Lost mission: soldiers left behind die, no retry",
         "Tactical Pause: Enabled",
+        "Weapons and armour: before each mission; half price in shops",
       ],
       [
         "Fallen soldiers: gone for good",
         "Starting Credits: 400",
         "Lost mission: soldiers left behind die, no retry",
         "Tactical Pause: Enabled",
+        "Weapons and armour: before each mission; half price in shops",
       ],
       [
         "Fallen soldiers: gone for good",
         "Starting Credits: 200",
         "Lost mission: the campaign ends",
         "Tactical Pause: Disabled (briefings still hold the game)",
+        "Weapons and armour: only in shops",
       ],
     ]);
   });

@@ -31,7 +31,13 @@ import { difficultyName } from "@src/renderer/screens/campaign/difficultyName";
 
 export class MissionSetupManager {
   public fogOfWarEnabled = ConfigManager.getDefault().fogOfWarEnabled;
-  public debugOverlayEnabled = ConfigManager.getDefault().debugOverlayEnabled;
+  /** The Settings screen's setting itself, so the two cannot differ. */
+  public get debugOverlayEnabled(): boolean {
+    return ConfigManager.loadGlobal().debugOverlayEnabled;
+  }
+  public set debugOverlayEnabled(enabled: boolean) {
+    ConfigManager.saveGlobal({ ...ConfigManager.loadGlobal(), debugOverlayEnabled: enabled });
+  }
   public losOverlayEnabled = false;
   public agentControlEnabled = ConfigManager.getDefault().agentControlEnabled;
   public manualDeployment = ConfigManager.getDefault().manualDeployment;
@@ -280,7 +286,6 @@ export class MissionSetupManager {
     this.currentMapHeight = config.mapHeight;
     this.currentSpawnPointCount = config.spawnPointCount || 1;
     this.fogOfWarEnabled = config.fogOfWarEnabled;
-    this.debugOverlayEnabled = config.debugOverlayEnabled;
     this.losOverlayEnabled = config.losOverlayEnabled || false;
     this.agentControlEnabled = config.agentControlEnabled;
     this.manualDeployment = config.manualDeployment || false;
@@ -316,7 +321,6 @@ export class MissionSetupManager {
     this.currentMapHeight = defaults.mapHeight;
     this.currentSpawnPointCount = defaults.spawnPointCount;
     this.fogOfWarEnabled = defaults.fogOfWarEnabled;
-    this.debugOverlayEnabled = defaults.debugOverlayEnabled;
     this.losOverlayEnabled = defaults.losOverlayEnabled;
     this.agentControlEnabled = defaults.agentControlEnabled;
     this.manualDeployment = defaults.manualDeployment;

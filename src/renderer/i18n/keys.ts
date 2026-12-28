@@ -243,6 +243,8 @@ export const I18nKeys = {
         rule_loss_campaign: "screen.campaign.wizard.rule_loss_campaign",
         rule_pause_allowed: "screen.campaign.wizard.rule_pause_allowed",
         rule_pause_disabled: "screen.campaign.wizard.rule_pause_disabled",
+        rule_economy_open: "screen.campaign.wizard.rule_economy_open",
+        rule_economy_limited: "screen.campaign.wizard.rule_economy_limited",
         advanced_show: "screen.campaign.wizard.advanced_show",
         advanced_hide: "screen.campaign.wizard.advanced_hide",
         seed_label: "screen.campaign.wizard.seed_label",
