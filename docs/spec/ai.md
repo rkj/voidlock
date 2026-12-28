@@ -30,7 +30,7 @@ Units operate on committed plans, not per-tick decisions. A plan is a behavior +
   - Unit reaches its plan goal (natural completion)
   - Path becomes blocked, or a door has to be waited for. A walk to or from an alien is not dropped for a door that will open
   - Manual player command issued
-- **Priority Interrupts:** A higher-priority behavior (Safety > Interaction > Carry Group > Wounded > Combat > Objective > Exploration) can always interrupt a lower-priority plan. A same-or-lower priority behavior cannot override an active plan until the commitment expires or a re-evaluation trigger fires.
+- **Priority Interrupts:** A higher-priority behavior (Safety > Medkit > Interaction > Carry Group > Wounded > Combat > Objective > Exploration) can always interrupt a lower-priority plan. A same-or-lower priority behavior cannot override an active plan until the commitment expires or a re-evaluation trigger fires.
 - **Anti-Backtracking:** A unit MUST NOT select a goal that would require revisiting its recent path (last 4-6 cells), unless it is a transitory cell on an A\*-planned route to a distant goal, or the unit is cornered with no forward options.
 - **Backing Away:** Ranged soldiers step back from aliens that close within 2 cells, and the Medic and Scout (retreat profile) from aliens within 80% of weapon range. A soldier does this once per alien: the back-off ends when the alien is out of sight or the soldier sets off on something else, and afterwards only contact (1 cell) makes them step back from it again. Without this a soldier backs off, loses sight, walks on and backs off again for ever.
 
@@ -56,6 +56,7 @@ A soldier under 25% HP who is acting on their own does not go on alone.
 - **Fall Back:** They walk to the nearest living squadmate and stay within 2 cells of them (a moving squadmate may be one cell further ahead), shooting on the way. They explore, pursue objectives and pick up distant items no more. Keeping to an Artifact carrier (2.0.1) comes first.
 - **Flee Once:** A visible threat sends them a few cells away once per alien, holding fire while they get there, as in **Backing Away**; afterwards only contact (1 cell) moves them again.
 - **Nobody Fit:** When every soldier left is badly wounded, the least hurt one carries on and the others fall back to them.
+- **Medkit:** With a medkit left in the squad's supplies, they use it on themselves once any retreat is over and no alien is within 1 cell. A soldier holding where they were put does the same, since healing moves nobody; one walking or working on a player's order does not. Only as many soldiers set about it as there are medkits. The tutorial leaves its medkit to the player.
 - **Alone:** With no squadmate left on the map, they walk to extraction and leave: a soldier who extracts survives a lost mission. They fight on the way by their engagement policy (see [commands.md](commands.md)).
 - The Heavy does not wait for a soldier who is falling back to take an Artifact.
 - Manual orders override all of this. The prologue's single soldier follows the script instead.

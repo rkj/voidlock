@@ -124,6 +124,17 @@ function endBackOffs(unit: Unit, visibleEnemyIds: Set<string>): Unit {
   return { ...unit, backedOff };
 }
 
+/** The squad's medkits that no soldier is using or setting out to use. */
+function countFreeMedkits(state: GameState): number {
+  const inUse = state.units.filter(
+    (u) =>
+      u.hp > 0 &&
+      u.activeCommand?.type === CommandType.USE_ITEM &&
+      u.activeCommand.itemId === "medkit",
+  ).length;
+  return (state.squadInventory?.medkit ?? 0) - inUse;
+}
+
 export class UnitManager {
   private gameGrid: GameGrid;
   private pathfinder: Pathfinder;
@@ -299,6 +310,7 @@ export class UnitManager {
       explorationClaims,
       itemAssignments,
       itemGrid: this.itemDistributionService.getItemGrid(),
+      freeMedkits: { count: countFreeMedkits(state) },
       executeCommand: (execParams) =>
         this.commandExecutor.executeCommand(execParams),
     };

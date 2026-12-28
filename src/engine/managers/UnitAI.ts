@@ -12,6 +12,7 @@ import type { PRNG } from "@src/shared/PRNG";
 import type { Behavior } from "@src/engine/ai/behaviors/Behavior";
 import { VipBehavior } from "@src/engine/ai/behaviors/VipBehavior";
 import { SafetyBehavior } from "@src/engine/ai/behaviors/SafetyBehavior";
+import { MedkitBehavior } from "@src/engine/ai/behaviors/MedkitBehavior";
 import { InteractionBehavior } from "@src/engine/ai/behaviors/InteractionBehavior";
 import { CarryGroupBehavior } from "@src/engine/ai/behaviors/CarryGroupBehavior";
 import { WoundedBehavior } from "@src/engine/ai/behaviors/WoundedBehavior";
@@ -44,6 +45,7 @@ export class UnitAI {
     // Ordered by priority
     this.behaviors = [
       new SafetyBehavior(gameGrid, los),
+      new MedkitBehavior(),
       new InteractionBehavior(gameGrid),
       new CarryGroupBehavior(gameGrid, los),
       new WoundedBehavior(gameGrid),

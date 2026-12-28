@@ -39,4 +39,13 @@ export interface ExplorationContext {
   explorationClaims: Map<string, Vector2>; // unitId -> targetCell
 }
 
-export interface AIContext extends BehaviorContext, ObjectiveContext, ExplorationContext {}
+export interface SuppliesContext {
+  /** The squad's medkits that no soldier is using yet. */
+  freeMedkits?: { count: number };
+}
+
+export interface AIContext
+  extends BehaviorContext,
+    ObjectiveContext,
+    ExplorationContext,
+    SuppliesContext {}
