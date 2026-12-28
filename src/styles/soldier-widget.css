@@ -117,6 +117,27 @@
   border-radius: 4px;
 }
 
+/* The touch rules centre a card's contents, which collapses its two-column
+   rows until their values touch. */
+.soldier-item.debrief-item {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.debrief-item > .justify-between,
+.debrief-item .xp-text {
+  gap: 8px;
+}
+
+.soldier-name-lvl {
+  min-width: 0;
+}
+
+.soldier-lvl,
+.soldier-status-badge {
+  white-space: nowrap;
+}
+
 .debrief-xp-container {
   margin-top: 8px;
 }
