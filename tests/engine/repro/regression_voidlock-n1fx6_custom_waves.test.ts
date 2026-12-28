@@ -15,7 +15,10 @@ type Values = {
 };
 
 /** Points each of the first `waves` waves spent, and how many aliens it was. */
-function runWaves(values: Values, waves = 4): number[] {
+function runWaves(
+  values: Values,
+  waves = 4,
+): { points: number[]; aliens: number[] } {
   const engine = new CoreEngine({
     map: makeFloorMap(12, 12, {
       spawnPoints: [{ id: "vent", pos: { x: 11, y: 11 }, radius: 0 }],

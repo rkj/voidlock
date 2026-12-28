@@ -300,7 +300,8 @@ export class Director implements IDirector {
         DIRECTOR.WAVE_BUDGET_DIVISOR,
     );
     if (this.customWaves) {
-      points = this.shapeCustomWave(points, threat / this.threatPerTurn);
+      const wave = threat / this.threatPerTurn;
+      points = this.shapeCustomWave(points, wave, this.customWaves);
     }
     if (DIRECTOR.WAVE_POINT_CAP >= 0) {
       points = Math.min(points, DIRECTOR.WAVE_POINT_CAP);
@@ -316,8 +317,11 @@ export class Director implements IDirector {
    * and Wave Growth is the points each later wave adds (voidlock-n1fx6,
    * voidlock-a80gg). At the defaults the standard budget comes back unchanged.
    */
-  private shapeCustomWave(points: number, wave: number): number {
-    const { baseSize, growth } = this.customWaves!;
+  private shapeCustomWave(
+    points: number,
+    wave: number,
+    { baseSize, growth }: { baseSize: number; growth: number },
+  ): number {
     const shaped =
       points +
       (baseSize - DIRECTOR.CUSTOM_BASE_WAVE_SIZE) +

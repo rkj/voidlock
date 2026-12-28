@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { makeEngine } from "@tests/helpers/EngineFactory";
 import { makeCorridorMap } from "@tests/helpers/MapFactory";
 import { CommandType, UnitState, type Command } from "@src/shared/types";
-import { asLootId, type UnitId } from "@src/shared/types/ids";
+import { asItemId, asLootId, type UnitId } from "@src/shared/types/ids";
+import { cellCenter } from "@src/shared/types/geometry";
 
 /** A soldier applying a medkit, and the same soldier's next order. */
 function orderWhileHealing(order: (unitId: UnitId) => Command) {
@@ -21,7 +22,7 @@ function orderWhileHealing(order: (unitId: UnitId) => Command) {
   engine.applyCommand({
     type: CommandType.USE_ITEM,
     unitIds: [unitId],
-    itemId: "medkit",
+    itemId: asItemId("medkit"),
   });
   engine.update(160);
   expect(unit().state).toBe(UnitState.Channeling);
@@ -46,8 +47,8 @@ const orders: [string, (unitId: UnitId) => Command][] = [
     (unitId) => ({
       type: CommandType.USE_ITEM,
       unitIds: [unitId],
-      itemId: "frag_grenade",
-      target: { x: 6, y: 0 },
+      itemId: asItemId("frag_grenade"),
+      target: cellCenter({ x: 6, y: 0 }),
     }),
   ],
   [
