@@ -15,6 +15,7 @@ import { MapUtils } from "@src/shared/utils/MapUtils";
 import type { VisibleItem } from "@src/engine/interfaces/AIContext";
 import { canCollect } from "@src/engine/ai/behaviors/BehaviorUtils";
 import {
+  findAnchor,
   isBurdenedOrSlowest,
   isFieldSoldier,
   mayFetch,
@@ -76,6 +77,7 @@ export class ItemDistributionService {
     const allVisibleItems = this.getVisibleItems(state);
 
     // 3. Identify units capable of autonomous pickups
+    const anchor = findAnchor(state);
     const capableUnits = state.units.filter((u) => {
       if (
         u.hp <= 0 ||
@@ -89,6 +91,9 @@ export class ItemDistributionService {
       if (u.aiEnabled === false) return false;
       // Keeping to the squad, not running errands
       if (fallBackTo(u, state)) return false;
+      // So is an artifact carrier's escort: what is held for one of them is
+      // never acted on, and the carrier, who leads, is shut out of it
+      if (anchor && u.id !== anchor.id) return false;
       if (u.commandQueue.length > 0) return false;
       // Already collecting something
       if (u.activeCommand?.type === CommandType.PICKUP) return false;
