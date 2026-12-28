@@ -44,6 +44,12 @@ button.active {
   font-size: 1.2em;
 }
 
+/* A button that does nothing must not look like one that does. */
+.menu-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .menu-button-container {
   display: flex;
   flex-direction: column;
@@ -243,6 +249,11 @@ label {
 .menu-item.clickable:hover {
   background-color: var(--color-border);
   border-color: var(--color-primary);
+}
+/* A card that is a button would take the button's hover colour, which is the
+   colour of this background (voidlock-ju0qj). */
+button.menu-item.clickable:hover {
+  color: var(--color-primary);
 }
 .menu-item.active {
   border-color: var(--color-primary);

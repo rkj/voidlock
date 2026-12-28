@@ -214,7 +214,9 @@ export class DeploymentDragController {
     this.dragGhost.style.justifyContent = "center";
     this.dragGhost.style.color = "var(--color-black)";
     this.dragGhost.style.fontWeight = "bold";
-    this.dragGhost.textContent = unitId.split("-").pop() || "U";
+    // The number the map and the roster card show for this soldier.
+    const unit = this.config.currentGameState()?.units.find((u) => u.id === unitId);
+    this.dragGhost.textContent = String(unit?.tacticalNumber ?? "");
     document.body.appendChild(this.dragGhost);
   }
 

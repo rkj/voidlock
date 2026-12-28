@@ -113,8 +113,14 @@ export class DeploymentPanel {
         const soldiers = s.units.filter((u) => u.archetypeId !== "vip");
         const allSpawns = s.map.squadSpawns ?? (s.map.squadSpawn ? [s.map.squadSpawn] : []);
         if (allSpawns.length === 0) return;
-        soldiers.forEach((u, idx) => {
-           const spawn = allSpawns[idx % allSpawns.length];
+        // Those already placed stay where the player put them.
+        const placed = soldiers.filter((u) => u.isDeployed !== false);
+        const free = allSpawns.filter(
+          (spawn) => !placed.some((u) => MathUtils.sameCellPosition(u.pos, spawn)),
+        );
+        const spawns = free.length > 0 ? free : allSpawns;
+        soldiers.filter((u) => u.isDeployed === false).forEach((u, idx) => {
+           const spawn = spawns[idx % spawns.length];
            this.callbacks.onDeployUnit(u.id, spawn.x + 0.5, spawn.y + 0.5);
         });
       });
@@ -218,6 +224,15 @@ export class DeploymentPanel {
       });
       startBtn.disabled = !allDeployed || !allOnValidTiles;
       startBtn.classList.toggle("disabled", startBtn.disabled);
+
+      // With everyone placed there is nothing left for Auto-Fill to do.
+      const autoFill = deploymentDiv.querySelector("#btn-autofill-deployment") as HTMLButtonElement | null;
+      if (autoFill) {
+        const hadFocus = document.activeElement === autoFill;
+        autoFill.disabled = allDeployed;
+        autoFill.classList.toggle("disabled", allDeployed);
+        if (hadFocus && allDeployed && !startBtn.disabled) startBtn.focus();
+      }
 
       const hint = deploymentDiv.querySelector(".deployment-start-hint");
       const missing = aliveUnits.length - deployedUnits.length;

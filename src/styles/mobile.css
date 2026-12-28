@@ -290,12 +290,16 @@
     display: block;
   }
 
+  /* The drawers hang from the mission's own top bar, which the title bar
+     pushes down: from the top of the window they lay under it (voidlock-2kqaw). */
   #screen-mission {
     flex-direction: column;
+    position: relative;
+    overflow: clip;
   }
 
   .right-panel {
-    position: fixed;
+    position: absolute;
     top: 48px;
     right: 0;
     bottom: 0;
@@ -314,7 +318,7 @@
 
   .soldier-panel,
   .mobile-touch .soldier-panel {
-    position: fixed;
+    position: absolute;
     top: 48px;
     left: 0;
     bottom: 0;
@@ -509,6 +513,23 @@
   .mobile-touch #mobile-action-panel .command-menu {
     border-bottom: none;
     margin-bottom: 0;
+  }
+
+  /* The breadcrumb stands clear of the Abort button above it, and Back stays in
+     view however long the list is (voidlock-vhngf). */
+  .mobile-touch #mobile-action-panel .mission-controls {
+    margin-bottom: 14px;
+  }
+  .mobile-touch #mobile-action-panel .command-item[data-index='0'] {
+    position: sticky;
+    bottom: -10px;
+    z-index: 1;
+    background: var(--color-surface);
+  }
+
+  /* The remove button lies over the card's right edge (voidlock-vhngf). */
+  .mobile-touch .soldier-widget:has(> .remove-soldier-btn) .roster-item-details {
+    padding-right: 44px;
   }
 
   .debrief-container {

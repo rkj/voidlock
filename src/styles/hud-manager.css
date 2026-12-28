@@ -119,6 +119,18 @@
   color: var(--color-primary);
 }
 
+/* As wide as Start Mission below it (voidlock-pbfip). */
+.deployment-summary #btn-autofill-deployment {
+  max-width: none;
+}
+#btn-autofill-deployment:disabled,
+#btn-autofill-deployment:disabled:hover {
+  background-color: var(--color-border);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-dim);
+  cursor: not-allowed;
+}
+
 .btn-start-mission {
   width: 100%;
   padding: 15px;
