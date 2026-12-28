@@ -13,6 +13,7 @@ simulation audits.
 - `PlanPlayer.ts`: the tactical player with the tuning plan's escort and carry rules, and `createPlayer`, which picks the rules per mission type.
 - `ArmRunner.ts`, `arms/`: cumulative tuning arms on the same seeds, with each step's acceptance checks.
 - `TargetReport.ts`: a sweep and campaigns against the targets, cell by cell.
+- `SetReport.ts`: two tuning sets side by side, and how Search & Recover missions are lost.
 - `MissionRun.ts`: runs one mission with a player.
 - `MissionSweep.ts`: difficulty, stage, mission type, size and player on paired seeds.
 - `CampaignRunner.ts`: whole campaigns through the campaign manager with one spending policy.
