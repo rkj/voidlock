@@ -254,9 +254,9 @@ export class CombatManager {
 
     if (prng.next() <= hitChance) {
       target.hp = healthAfterHit(target, stats.damage);
-      // Only aliens shoot at units, and an alien has a type.
-      if ("archetypeId" in target && "type" in attacker) {
-        noteKill(target, (attacker as Enemy).type, state.t);
+      const shooter = state.enemies.find((e) => e.id === attacker.id);
+      if (shooter && "archetypeId" in target) {
+        noteKill(target, shooter.type, state.t);
       }
       // Taking a hit interrupts collection channeling (pickup/collect): a
       // channeling unit is defenseless and would otherwise be chewed to

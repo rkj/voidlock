@@ -49,7 +49,7 @@ describe("voidlock-5w865: a mine does not reach a soldier who has left", () => {
     gone.state = UnitState.Extracted;
     stayed.pos = { ...gone.pos };
     const before = [gone.hp, stayed.hp];
-    state.mines.push({ id: "m1", pos: { ...gone.pos }, damage: 500, ownerId: stayed.id });
+    state.mines.push({ id: "m1", pos: { ...gone.pos }, damage: 500, radius: 1, ownerId: stayed.id });
     state.enemies.push({
       id: "e1",
       type: EnemyType.SwarmMelee,

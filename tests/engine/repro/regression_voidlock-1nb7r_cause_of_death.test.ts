@@ -2,6 +2,8 @@
  * The engine records what killed a soldier and when, and the mission report
  * can carry both.
  */
+import { asWorldPos } from "@src/shared/types/geometry";
+import { asEnemyId, asItemId } from "@src/shared/types/ids";
 import { describe, expect, it } from "vitest";
 import { CoreEngine } from "@src/engine/CoreEngine";
 import { MapFactory } from "@src/engine/map/MapFactory";
@@ -24,9 +26,18 @@ describe("voidlock-1nb7r: cause of death", () => {
     const unit = createMockUnit({ pos: { x: 1.5, y: 1.5 }, hp: 1 });
     const state = createMockGameState({ t: 83000, units: [unit] });
     const combat = new CombatManager(los, new StatsManager());
+    const shooter = (type: EnemyType) => {
+      const enemy = createMockEnemy({
+        id: asEnemyId(type),
+        type,
+        pos: { x: 2.5, y: 1.5 },
+      });
+      state.enemies.push(enemy);
+      return enemy;
+    };
     const shoot = (type: EnemyType) =>
       combat.handleAttack({
-        attacker: createMockEnemy({ type, pos: { x: 2.5, y: 1.5 } }),
+        attacker: shooter(type),
         target: unit,
         stats: { damage: 10, fireRate: 500, accuracy: 10000, attackRange: 1 },
         state,
@@ -58,12 +69,12 @@ describe("voidlock-1nb7r: cause of death", () => {
       engine.applyCommand({
         type: CommandType.USE_ITEM,
         unitIds: [thrower.id],
-        itemId: "frag_grenade",
-        target: { x: Math.floor(victim.pos.x), y: Math.floor(victim.pos.y) },
+        itemId: asItemId("frag_grenade"),
+        target: asWorldPos({ x: Math.floor(victim.pos.x), y: Math.floor(victim.pos.y) }),
       });
     } else {
       const state = engine.getRawState();
-      state.mines.push({ id: "m1", pos: { ...victim.pos }, damage: 500, ownerId: thrower.id });
+      state.mines.push({ id: "m1", pos: { ...victim.pos }, damage: 500, radius: 1, ownerId: thrower.id });
       state.enemies.push(createMockEnemy({ pos: { ...victim.pos }, hp: 1000, maxHp: 1000, damage: 0 }));
     }
     while (engine.getRawState().t < 8000 && engine.getRawState().units[1].state !== UnitState.Dead) {
