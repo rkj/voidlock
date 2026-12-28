@@ -312,8 +312,7 @@ export class CampaignScreen extends BaseScreen {
     nodeEl.dataset.id = node.id;
     nodeEl.setAttribute("data-focus-id", `campaign-node-${node.id}`);
     nodeEl.title = t(I18nKeys.screen.campaign.node_tooltip, {
-      type: node.type,
-      difficulty: node.difficulty,
+      type: t(I18nKeys.screen.campaign.node_type[node.type]),
     });
     nodeEl.tabIndex = node.status === "Accessible" || isCurrent ? 0 : -1;
 

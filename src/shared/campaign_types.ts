@@ -33,9 +33,6 @@ export interface CampaignOverrides {
   deathRule?: "Iron" | "Clone" | "Simulation";
   allowTacticalPause?: boolean;
   mapGeneratorType?: MapGeneratorType;
-  /** Retired and ignored, as is `scarcity`. */
-  scaling?: number;
-  scarcity?: number;
   startingScrap?: number;
   mapGrowthRate?: number;
   baseEnemyCount?: number;

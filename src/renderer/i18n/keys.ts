@@ -201,6 +201,13 @@ export const I18nKeys = {
       loot_count_single: "screen.campaign.loot_count_single",
       loot_count_plural: "screen.campaign.loot_count_plural",
       node_tooltip: "screen.campaign.node_tooltip",
+      node_type: {
+        Combat: "screen.campaign.node_type.combat",
+        Elite: "screen.campaign.node_type.elite",
+        Shop: "screen.campaign.node_type.shop",
+        Event: "screen.campaign.node_type.event",
+        Boss: "screen.campaign.node_type.boss",
+      },
       node_bonus_loot: "screen.campaign.node_bonus_loot",
       wizard: {
         title: "screen.campaign.wizard.title",
@@ -234,8 +241,6 @@ export const I18nKeys = {
         gen_dense: "screen.campaign.wizard.gen_dense",
         gen_tree: "screen.campaign.wizard.gen_tree",
         gen_procedural: "screen.campaign.wizard.gen_procedural",
-        scaling_label: "screen.campaign.wizard.scaling_label",
-        scarcity_label: "screen.campaign.wizard.scarcity_label",
         death_rule_label: "screen.campaign.wizard.death_rule_label",
         death_rule_default: "screen.campaign.wizard.death_rule_default",
         death_rule_simulation: "screen.campaign.wizard.death_rule_simulation",

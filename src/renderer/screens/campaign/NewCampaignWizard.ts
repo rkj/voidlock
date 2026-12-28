@@ -25,8 +25,6 @@ interface WizardFormElements {
   skipPrologueCheck: HTMLInputElement;
   seedInput: HTMLInputElement;
   genSelect: HTMLSelectElement;
-  scalingSlider: HTMLInputElement;
-  scarcitySlider: HTMLInputElement;
   deathSelect: HTMLSelectElement;
   startBtn: HTMLButtonElement;
 }
@@ -158,13 +156,13 @@ export class NewCampaignWizard {
     skipPrologueGroup.appendChild(skipPrologueLabel);
     form.appendChild(skipPrologueGroup);
 
-    const { advancedWrapper, seedInput, genSelect, scalingSlider, scarcitySlider, deathSelect } = this.buildAdvancedOptions();
+    const { advancedWrapper, seedInput, genSelect, deathSelect } = this.buildAdvancedOptions();
     form.appendChild(advancedWrapper);
 
     const startBtn = document.createElement("button");
     startBtn.textContent = t(I18nKeys.screen.campaign.wizard.initialize_btn);
 
-    return { form, pauseCheck, skipPrologueCheck, seedInput, genSelect, scalingSlider, scarcitySlider, deathSelect, startBtn } as { form: HTMLElement } & WizardFormElements;
+    return { form, pauseCheck, skipPrologueCheck, seedInput, genSelect, deathSelect, startBtn } as { form: HTMLElement } & WizardFormElements;
   }
 
   private buildGlobalStatusGroup(): HTMLElement {
@@ -325,11 +323,11 @@ export class NewCampaignWizard {
       if (e.key === "Enter" || e.key === " ") { toggleAdvanced(); e.preventDefault(); e.stopPropagation(); }
     };
 
-    const { seedInput, genSelect, scalingSlider, scarcitySlider, deathSelect } = this.buildAdvancedInputs(advancedContent);
+    const { seedInput, genSelect, deathSelect } = this.buildAdvancedInputs(advancedContent);
 
     advancedWrapper.appendChild(advancedToggle);
     advancedWrapper.appendChild(advancedContent);
-    return { advancedWrapper, seedInput, genSelect, scalingSlider, scarcitySlider, deathSelect };
+    return { advancedWrapper, seedInput, genSelect, deathSelect };
   }
 
   private buildAdvancedInputs(container: HTMLElement) {
@@ -362,44 +360,6 @@ export class NewCampaignWizard {
     genGroup.appendChild(genLabel);
     genGroup.appendChild(genSelect);
     container.appendChild(genGroup);
-
-    const scalingGroup = document.createElement("div");
-    scalingGroup.className = "flex-col gap-5";
-    const scalingLabel = document.createElement("label");
-    scalingLabel.innerHTML = `${t(I18nKeys.screen.campaign.wizard.scaling_label, { value: '<span id="scaling-val">100</span>' })}`;
-    scalingLabel.style.fontSize = "0.7em";
-    scalingLabel.style.color = "var(--color-text-dim)";
-    const scalingSlider = document.createElement("input");
-    scalingSlider.type = "range";
-    scalingSlider.min = "50";
-    scalingSlider.max = "200";
-    scalingSlider.value = "100";
-    scalingSlider.oninput = () => {
-      const valEl = document.getElementById("scaling-val");
-      if (valEl) valEl.textContent = scalingSlider.value;
-    };
-    scalingGroup.appendChild(scalingLabel);
-    scalingGroup.appendChild(scalingSlider);
-    container.appendChild(scalingGroup);
-
-    const scarcityGroup = document.createElement("div");
-    scarcityGroup.className = "flex-col gap-5";
-    const scarcityLabel = document.createElement("label");
-    scarcityLabel.innerHTML = `${t(I18nKeys.screen.campaign.wizard.scarcity_label, { value: '<span id="scarcity-val">100</span>' })}`;
-    scarcityLabel.style.fontSize = "0.7em";
-    scarcityLabel.style.color = "var(--color-text-dim)";
-    const scarcitySlider = document.createElement("input");
-    scarcitySlider.type = "range";
-    scarcitySlider.min = "50";
-    scarcitySlider.max = "200";
-    scarcitySlider.value = "100";
-    scarcitySlider.oninput = () => {
-      const valEl = document.getElementById("scarcity-val");
-      if (valEl) valEl.textContent = scarcitySlider.value;
-    };
-    scarcityGroup.appendChild(scarcityLabel);
-    scarcityGroup.appendChild(scarcitySlider);
-    container.appendChild(scarcityGroup);
 
     const deathGroup = document.createElement("div");
     deathGroup.className = "flex-col gap-5";
@@ -434,11 +394,11 @@ export class NewCampaignWizard {
     economyGroup.appendChild(economySelect);
     container.appendChild(economyGroup);
 
-    return { seedInput, genSelect, scalingSlider, scarcitySlider, deathSelect };
+    return { seedInput, genSelect, deathSelect };
   }
 
   private buildFooter(elements: WizardFormElements): HTMLElement {
-    const { startBtn, pauseCheck, skipPrologueCheck, seedInput, genSelect, scalingSlider, scarcitySlider, deathSelect } = elements;
+    const { startBtn, pauseCheck, skipPrologueCheck, seedInput, genSelect, deathSelect } = elements;
     startBtn.onclick = () => {
       ConfigManager.clearCampaign();
       ConfigManager.saveGlobal({ ...ConfigManager.loadGlobal() });
@@ -456,8 +416,6 @@ export class NewCampaignWizard {
 
       if (seedInput.value) overrides.customSeed = parseInt(seedInput.value);
       if (genSelect.value) overrides.mapGeneratorType = genSelect.value as MapGeneratorType;
-      if (scalingSlider.value !== "100") overrides.scaling = parseInt(scalingSlider.value) / 100;
-      if (scarcitySlider.value !== "100") overrides.scarcity = 100 / parseInt(scarcitySlider.value);
       if (deathSelect.value) overrides.deathRule = deathSelect.value as "Simulation" | "Clone" | "Iron";
 
       this.options.onStartCampaign(Date.now(), this.selectedDifficulty, overrides);

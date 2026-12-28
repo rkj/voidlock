@@ -43,7 +43,9 @@ describe("CampaignManager Advanced Rules (voidlock-a6i8)", () => {
   });
 
   it("ignores the retired scaling and scarcity settings (voidlock-rii7c)", () => {
-    manager.startNewCampaign(12345, "Standard", { scaling: 1.5, scarcity: 0.5 });
+    // Fields that CampaignOverrides no longer declares, as an old caller would send them.
+    const retired = { allowTacticalPause: true, scaling: 1.5, scarcity: 0.5 };
+    manager.startNewCampaign(12345, "Standard", retired);
     const state = manager.getState();
     expect(state?.rules.difficultyScaling).toBeUndefined();
     expect(state?.rules.resourceScarcity).toBeUndefined();
