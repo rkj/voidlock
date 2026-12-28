@@ -16,8 +16,11 @@ export class TouchGestureRecognizer {
   public handleTouchStart(e: TouchEvent): boolean {
     if (this.config.isDebriefing()) return false;
     const target = e.target as HTMLElement;
-    if (target.id !== "game-canvas" && !target.closest("#game-container"))
+    if (target.id !== "game-canvas" && !target.closest("#game-container")) {
+      // A swipe on a panel is not a continuation of the last touch on the map.
+      this.forget();
       return false;
+    }
 
     if (e.touches.length === 1) {
       const touch = e.touches[0];
@@ -99,15 +102,20 @@ export class TouchGestureRecognizer {
           clientX: this.lastTouchPos.x,
           clientY: this.lastTouchPos.y,
         });
+        this.forget();
         this.config.handleCanvasClick(mouseEvent);
         return true;
       }
     }
 
+    this.forget();
+    return false;
+  }
+
+  private forget() {
     this.lastTouchPos = null;
     this.lastTouchDistance = null;
     this.lastTouchCenter = null;
-    return false;
   }
 
   private getTouchDistance(touches: TouchList): number {
