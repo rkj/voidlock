@@ -165,6 +165,7 @@ describe("Renderer", () => {
     renderer.setOverlay([
       {
         id: "opt1",
+        key: "1",
         pos: { x: 2, y: 2 },
         label: "Option 1",
         // @ts-ignore

@@ -91,7 +91,7 @@ describe("MenuController Room Mapping Regression (09cn)", () => {
     expect(roomOptions[1].label).toBe("2. Room 2");
   });
 
-  it("should use A-Z after 1-9", () => {
+  it("should use the letters no other control takes after 1-9", () => {
     const manyRoomsState: GameState = {
       ...mockState,
       map: {
@@ -123,8 +123,8 @@ describe("MenuController Room Mapping Regression (09cn)", () => {
     expect(roomOptions.length).toBe(15);
     expect(roomOptions[0].key).toBe("1");
     expect(roomOptions[8].key).toBe("9");
-    expect(roomOptions[9].key).toBe("A");
-    expect(roomOptions[10].key).toBe("B");
-    expect(roomOptions[14].key).toBe("F");
+    expect(roomOptions[9].key).toBe("B");
+    expect(roomOptions[10].key).toBe("C");
+    expect(roomOptions[14].key).toBe("H");
   });
 });
