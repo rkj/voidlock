@@ -6,6 +6,7 @@
  */
 import {
   CommandType,
+  EnemyType,
   ItemLibrary,
   MissionType,
   UnitState,
@@ -13,6 +14,7 @@ import {
 import type {
   Command,
   Door,
+  Enemy,
   GameState,
   Objective,
   Unit,
@@ -45,6 +47,7 @@ const EXIT_HOLD_PATH = 2;
 /** How far ahead of a walking VIP the screen goes, in path cells. */
 const SCREEN_AHEAD = 3;
 const RESCUERS = 2;
+const SIEGE_SHOOTERS = 2;
 
 const key = (c: Vector2) => `${c.x},${c.y}`;
 
@@ -62,6 +65,10 @@ export class PlanPlayer extends TacticalPlayer {
   private usedMine = false;
   /** Who searches while the carriers follow. */
   private scoutId: Unit["id"] | null = null;
+  /** The hive once it has been seen, and whoever is sent against it. */
+  private hive: { id: Enemy["id"]; pos: Vector2 } | null = null;
+  private hiveInView = false;
+  private besiegers = new Map<Unit["id"], Vector2>();
 
   public constructor(private readonly tactics: Tactics = {}) {
     super();
@@ -70,6 +77,92 @@ export class PlanPlayer extends TacticalPlayer {
   public override decide(state: GameState): Command | null {
     this.fields.clear();
     return super.decide(state);
+  }
+
+  /**
+   * Remembers the hive and picks the two nearest available shooters, each with
+   * the closest discovered cell from which their weapon reaches it.
+   */
+  private aimAtHive(state: GameState): void {
+    const grid = this.grid;
+    const seen = this.visibleEnemies(state).find(
+      (e) => e.type === EnemyType.Hive,
+    );
+    this.hiveInView = !!seen;
+    if (seen) this.hive = { id: seen.id, pos: seen.pos };
+    const killed = state.objectives.some(
+      (o) => o.kind === "Kill" && o.state === "Completed",
+    );
+    const held = [...this.besiegers.keys()];
+    this.besiegers.clear();
+    const hive = this.hive;
+    if (!grid || !hive || killed || this.retreating) return;
+    const shooters = this.soldiers(state)
+      .filter(
+        (u) =>
+          !occupied(u) && !this.rescuing(state, u) && !u.carriedObjectiveId,
+      )
+      .sort(
+        (a, b) =>
+          Number(held.includes(b.id)) - Number(held.includes(a.id)) ||
+          this.path(state, a.pos, hive.pos) - this.path(state, b.pos, hive.pos),
+      );
+    for (const unit of shooters) {
+      if (this.besiegers.size >= SIEGE_SHOOTERS) break;
+      const cell = this.firingCell(state, unit, hive.pos);
+      if (cell) this.besiegers.set(unit.id, cell);
+    }
+  }
+
+  private firingCell(
+    state: GameState,
+    unit: Unit,
+    target: Vector2,
+  ): Vector2 | null {
+    const range = unit.stats.attackRange;
+    const hiveCell = cellOf(target);
+    let best: { cell: Vector2; steps: number } | null = null;
+    for (const cell of this.map?.cells ?? []) {
+      const at = cellCenter(cell);
+      if (distance(at, target) > range) continue;
+      if (MathUtils.sameCellPosition(cell, hiveCell)) continue;
+      // Only discovered cells that the squad has a way to are in the field
+      const steps = this.field(state, unit.pos).get(key(cell));
+      if (steps === undefined || (best && steps >= best.steps)) continue;
+      if (!this.sees(state, at, target)) continue;
+      best = { cell: { x: cell.x, y: cell.y }, steps };
+    }
+    return best?.cell ?? null;
+  }
+
+  /** Walk each shooter to their firing cell and hold them there. */
+  private siege(state: GameState): Command | null {
+    for (const unit of this.soldiers(state)) {
+      const cell = this.besiegers.get(unit.id);
+      if (!cell) continue;
+      this.posted.add(unit.id);
+      const order = MathUtils.sameCellPosition(unit.pos, cell)
+        ? this.stop(unit)
+        : this.moveTo(unit, cell);
+      if (order) return order;
+    }
+    return null;
+  }
+
+  protected override regroup(state: GameState): Command | null {
+    return super.regroup(this.withoutBesiegers(state));
+  }
+
+  protected override overwatch(state: GameState): Command | null {
+    return super.overwatch(this.withoutBesiegers(state));
+  }
+
+  private withoutBesiegers(state: GameState): GameState {
+    if (this.besiegers.size === 0) return state;
+    return {
+      ...state,
+      units: state.units.filter((u) => !this.besiegers.has(u.id)),
+    };
   }
 
   /**
@@ -183,7 +276,9 @@ export class PlanPlayer extends TacticalPlayer {
 
   /** A job: its own orders stand and nothing else is given. */
   private busy(state: GameState, u: Unit): boolean {
-    return occupied(u) || this.rescuing(state, u);
+    return (
+      occupied(u) || this.rescuing(state, u) || this.besiegers.has(u.id)
+    );
   }
 
   /** Never give up the last artifact, or a VIP, that can still be brought out. */
@@ -246,6 +341,8 @@ export class PlanPlayer extends TacticalPlayer {
         o.kind === "Recover" &&
         o.visible &&
         o.targetCell &&
+        // No new disk orders while the hive is in view
+        !this.hiveInView &&
         !this.taken(state, o),
     );
     if (floor.length === 0) return null;
@@ -295,8 +392,9 @@ export class PlanPlayer extends TacticalPlayer {
     if (this.retreating) return null;
     const vip = this.freedVip(state);
     if (vip) return this.escort(state, vip);
+    if (this.tactics.rushHive) this.aimAtHive(state);
     // Fetching and rescuing outrank covering the way home
-    return this.objectives(state) ?? this.haul(state);
+    return this.siege(state) ?? this.objectives(state) ?? this.haul(state);
   }
 
   protected override convoying(state: GameState): boolean {

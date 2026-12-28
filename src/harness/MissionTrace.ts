@@ -2,7 +2,9 @@
  * What happened during a mission, for the balance reports: how far the
  * objectives got, who died on the way out and what the Director spawned.
  */
-import { UnitState } from "@src/shared/types";
+import { EnemyType, UnitState } from "@src/shared/types";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import { isCellVisible } from "@src/shared/VisibilityUtils";
 import type { GameState, Objective, Unit } from "@src/shared/types";
 
 /** Simulated seconds at which the living enemies are counted. */
@@ -29,6 +31,9 @@ export interface TraceData {
   /** When each carried item was taken out, by objective id. */
   deliveryMs: Record<string, number>;
   hiveKilledMs: number | null;
+  /** When the squad first saw a hive, and when one was first hurt. */
+  hiveSeenMs: number | null;
+  hiveHurtMs: number | null;
 }
 
 const alive = (u: Unit) => u.hp > 0 && u.state !== UnitState.Dead;
@@ -61,6 +66,8 @@ export class MissionTrace {
   private pickupMs: Record<string, number> = {};
   private deliveryMs: Record<string, number> = {};
   private hiveKilledMs: number | null = null;
+  private hiveSeenMs: number | null = null;
+  private hiveHurtMs: number | null = null;
 
   /** Call with the engine's own state after every tick. */
   public observe(state: GameState): void {
@@ -71,6 +78,7 @@ export class MissionTrace {
       this.firstSpawnMs[enemy.type] ??= state.t;
     }
     this.observeObjectives(state);
+    this.observeHives(state);
     ALIVE_AT_SECONDS.forEach((seconds, i) => {
       if (this.aliveAt[i] !== null || state.t < seconds * 1000) return;
       this.aliveAt[i] = state.enemies.filter((e) => e.hp > 0).length;
@@ -82,6 +90,15 @@ export class MissionTrace {
       this.deadAtWalk = deadMarines(state);
     } else if (secured > 0) {
       this.progress = "some";
+    }
+  }
+
+  private observeHives(state: GameState): void {
+    for (const enemy of state.enemies) {
+      if (enemy.type !== EnemyType.Hive) continue;
+      const { x, y } = MathUtils.toCellCoord(enemy.pos);
+      if (isCellVisible(state, x, y)) this.hiveSeenMs ??= state.t;
+      if (enemy.hp < enemy.maxHp) this.hiveHurtMs ??= state.t;
     }
   }
 
@@ -119,6 +136,8 @@ export class MissionTrace {
       pickupMs: this.pickupMs,
       deliveryMs: this.deliveryMs,
       hiveKilledMs: this.hiveKilledMs,
+      hiveSeenMs: this.hiveSeenMs,
+      hiveHurtMs: this.hiveHurtMs,
     };
   }
 }

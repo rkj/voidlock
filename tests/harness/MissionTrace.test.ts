@@ -54,6 +54,8 @@ describe("MissionTrace (voidlock-s803n)", () => {
       pickupMs: { one: 31000, two: 1000 },
       deliveryMs: {},
       hiveKilledMs: null,
+      hiveSeenMs: null,
+      hiveHurtMs: null,
     });
   });
 
@@ -88,6 +90,8 @@ describe("MissionTrace (voidlock-s803n)", () => {
       pickupMs: { "artifact-0": 2000 },
       deliveryMs: { "artifact-0": 9000 },
       hiveKilledMs: 9000,
+      hiveSeenMs: null,
+      hiveHurtMs: null,
     });
 
     const lost = new MissionTrace();

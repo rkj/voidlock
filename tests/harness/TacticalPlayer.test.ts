@@ -309,6 +309,26 @@ describe("TacticalPlayer (voidlock-s803n)", () => {
     });
   });
 
+  it("sends two shooters to firing cells once the hive is seen", () => {
+    const gun = { speed: 20, attackRange: 4 } as Unit["stats"];
+    const units = [
+      soldier("a", 0, { stats: gun }),
+      soldier("b", 1, { stats: gun }),
+      soldier("c", 0, { stats: gun }),
+    ];
+    const enemies = [enemy("hive", 8, EnemyType.Hive)];
+    const player = createPlayer("tactical", undefined, undefined, {
+      rushHive: true,
+    });
+    // The first order goes to one of the two nearest, to the range limit
+    const squadInventory = { frag_grenade: 0 };
+    expect(player.decide(state({ units, enemies, squadInventory }))).toEqual({
+      type: CommandType.MOVE_TO,
+      unitIds: ["a"],
+      target: cellCenter({ x: 4, y: 0 }),
+    });
+  });
+
   it("does not extract while an artifact is on the floor", () => {
     const units = [
       soldier("a", 2, { carriedObjectiveId: "artifact-0" }),
