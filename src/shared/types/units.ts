@@ -147,6 +147,7 @@ export enum EnemyType {
   Lurker = "lurker",
   AcidMarksman = "acid-marksman",
   BroodTender = "brood-tender",
+  Breacher = "breacher",
 }
 
 export { EnemyArchetypeLibrary } from "@src/content/libraries";
@@ -192,6 +193,21 @@ export type HealChannel = {
   hp: number;
 };
 
+/** A Breacher breaking a door down; the screen draws it. */
+export type BreachState = {
+  doorId: string;
+  startedAt: number;
+  /** Game time the door gives way, unless it is opened first. */
+  completesAt: number;
+};
+
+export type BreacherState = {
+  /** Where a soldier was last seen, until the Breacher has got there. */
+  quarry?: Vector2;
+  /** Game time it can next start on a door. */
+  readyAt?: number;
+};
+
 export type Enemy = Entity & {
   id: EnemyId;
   type: EnemyType;
@@ -216,6 +232,8 @@ export type Enemy = Entity & {
   healChannel?: HealChannel;
   /** Game time the Tender can next start a heal. */
   healReadyAt?: number;
+  breacher?: BreacherState;
+  breach?: BreachState;
 };
 
 export type SquadSoldierConfig = EquipmentState & {

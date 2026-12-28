@@ -17,6 +17,7 @@ import { RangedKiteAI } from "@src/engine/ai/RangedKiteAI";
 import { LurkerAI } from "@src/engine/ai/LurkerAI";
 import { MarksmanAI } from "@src/engine/ai/MarksmanAI";
 import { BroodTenderAI } from "@src/engine/ai/BroodTenderAI";
+import { BreacherAI } from "@src/engine/ai/BreacherAI";
 import { isTargetable } from "@src/engine/ai/targeting";
 import type { CombatManager } from "./CombatManager";
 import type { MovementManager } from "./MovementManager";
@@ -34,11 +35,12 @@ export interface EnemyUpdateParams {
   prng: PRNG;
   combatManager: CombatManager;
   doors: Map<string, Door>;
+  destroyDoor?: (doorId: string) => void;
 }
 
 export class EnemyManager {
   private ai: Record<
-    "Melee" | "Ranged" | "Ambush" | "Marksman" | "Tender",
+    "Melee" | "Ranged" | "Ambush" | "Marksman" | "Tender" | "Breach",
     IEnemyAI
   >;
   private heals: { targetId: Enemy["id"]; amount: number }[] = [];
@@ -51,6 +53,7 @@ export class EnemyManager {
       Ambush: new LurkerAI(),
       Marksman: new MarksmanAI(),
       Tender: new BroodTenderAI(),
+      Breach: new BreacherAI(),
     };
     this.movementManager = movementManager;
   }
@@ -118,7 +121,7 @@ export class EnemyManager {
   }
 
   private updateEnemy(enemy: Enemy, params: EnemyUpdateParams): Enemy {
-    const { state, dt, gameGrid, pathfinder, los, prng, combatManager, doors } = params;
+    const { state, dt, gameGrid, pathfinder, los, prng, combatManager, doors, destroyDoor } = params;
     const currentEnemy = { ...enemy };
 
     const arch =
@@ -130,7 +133,7 @@ export class EnemyManager {
     if (currentEnemy.type !== EnemyType.Hive) {
       const heal = (targetId: Enemy["id"], amount: number) =>
         this.heals.push({ targetId, amount });
-      ai.think({ enemy: currentEnemy, state, grid: gameGrid, pathfinder, los, prng, doors, heal });
+      ai.think({ enemy: currentEnemy, state, grid: gameGrid, pathfinder, los, prng, doors, heal, destroyDoor });
     }
 
     const unitsInRange = state.units.filter(

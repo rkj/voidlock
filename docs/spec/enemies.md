@@ -25,6 +25,9 @@ These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_
 | Lurker        | 2    | 70 | 36    | 25     | 900           | 75       | 1     | 2         | 30          | 1         |
 | Acid Marksman | 3    | 90 | 20    | 45     | 2200          | 85       | 8     | 3         | 40          | 1         |
 | Brood Tender  | 3    | 80 | 25    | 10     | 1200          | 60       | 3     | 4         | 50          | 1         |
+| Breacher      | 4    | 220 | 20   | 40     | 1400          | 80       | 1     | 5, or Elite | 60        | 1         |
+
+The Breacher also appears at an Elite node of any rank.
 
 ### 1.3 Placed by missions, or not spawned
 
@@ -53,6 +56,7 @@ These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_
 - Enemies roam autonomously when no targets are in Line of Sight (LOS).
 - Active spawns during a mission emerge from the map's spawn points (vents).
 - An enemy standing in either cell of a door opens it, unless it is locked.
+- Only the Breacher destroys doors (4.4). A destroyed door is an open passage for the rest of the mission: it cannot be closed or locked, and sight, fire and paths go through it.
 
 **2.3 Combat Logic:**
 
@@ -94,3 +98,13 @@ All of their state is on the enemy itself, so it travels with snapshots to the c
 - **Interrupt:** Any damage to the Tender ends the channel with nothing restored; it has to start again. So does losing the patient: dead, out of sight or out of reach.
 - **Otherwise:** It attacks a soldier within range, and failing that follows the nearest alien that fights. With none left it goes after soldiers itself.
 - **Counters:** Kill it first, keep shooting it, or split the aliens with doors.
+
+### 4.4 Breacher (`enemy.breach`, `enemy.breacher`)
+
+- **Hunting:** It remembers where it last saw a soldier and goes there, through shut and locked doors. It forgets when it arrives and nobody is in sight, or when there is no way there.
+- **Breaking:** A shut or locked door in its way is not opened. It winds up for 2 s in front of it (`enemy.breach`: door, start and completion time), then the door is destroyed. It does not move or attack during the windup, and damage does not stop it.
+- **Recovery:** For 12 s after a breach it opens unlocked doors like other aliens, goes round locked ones if it can, and waits at them if it cannot.
+- **Cancel:** The windup ends if the door is opened first, or the Breacher dies.
+- **Not hunting:** It roams and opens doors like other aliens.
+- **In sight:** A winding-up Breacher is shown to the player when either cell of its door is visible, although the door itself hides it.
+- **Counters:** Open the door and shoot before it gives way, set up beyond it, or move elsewhere during the windup.

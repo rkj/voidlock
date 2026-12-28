@@ -197,6 +197,11 @@ export const GAMEPLAY_CONSTANTS = {
     /** How close it keeps to the ally it follows. */
     FOLLOW_RANGE: 1.5,
   },
+  BREACHER: {
+    WINDUP_MS: 2000,
+    /** After a door gives way, how long before it can start on another. */
+    COOLDOWN_MS: 12000,
+  },
   MOVEMENT: {
     CENTER_OFFSET: 0.5,
     ARRIVAL_THRESHOLD: 0.05,
@@ -215,6 +220,7 @@ export const MOVEMENT = GAMEPLAY_CONSTANTS.MOVEMENT;
 export const LURKER = GAMEPLAY_CONSTANTS.LURKER;
 export const MARKSMAN = GAMEPLAY_CONSTANTS.MARKSMAN;
 export const TENDER = GAMEPLAY_CONSTANTS.TENDER;
+export const BREACHER = GAMEPLAY_CONSTANTS.BREACHER;
 export const MISSION_SCALING = GAMEPLAY_CONSTANTS.MISSION_SCALING;
 export const AI = GAMEPLAY_CONSTANTS.AI;
 export const MIN_UNIT_SPEED = GAMEPLAY_CONSTANTS.ENGINE.MIN_UNIT_SPEED;

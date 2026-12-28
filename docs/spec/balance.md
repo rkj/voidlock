@@ -176,7 +176,7 @@ file records them. The sweep also takes `--loadout mine=2,medkit=1`.
 | `campaign.<KEY>`                                        | recruit, revive and heal prices, roster sizes                                                                                                                                                                      |
 | `item.<id>.<k>`, `weapon.<id>.<k>`                      | prices and numbers of items and weapons                                                                                                                                                                            |
 | `enemy.<type>.<k>`, `archetype.<id>.<k>`                | enemy and soldier numbers, such as `enemy.xeno-mite.hp`                                                                                                                                                            |
-| `introduction.<type>.<k>`, `roster.<type>=1`            | when the newer enemies (`lurker`, `acid-marksman`, `brood-tender`) may spawn, and whether they do                                                                                                                  |
+| `introduction.<type>.<k>`, `roster.<type>=1`            | when the newer enemies (`lurker`, `acid-marksman`, `brood-tender`, `breacher`) may spawn, and whether they do                                                                                                                  |
 
 These `DIRECTOR` switches (ai.md, section 3) are off at their defaults:
 

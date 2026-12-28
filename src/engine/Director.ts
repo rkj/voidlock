@@ -23,6 +23,7 @@ import {
   DIRECTOR_EXPANSION_ROSTER,
   EnemyIntroductionRules,
 } from "@src/content/libraries";
+import type { CampaignNodeType } from "@src/shared/campaign_types";
 
 export interface DirectorDeps {
   spawnPoints: SpawnPoint[];
@@ -35,6 +36,7 @@ export interface DirectorDeps {
   missionType?: MissionType;
   /** Campaign rank of this mission, zero-based. */
   rank?: number;
+  nodeType?: CampaignNodeType;
   /** The newer enemies that may spawn, each under its introduction rule. */
   roster?: readonly EnemyType[];
   countAlive?: (type: EnemyType) => number;
@@ -58,6 +60,7 @@ export class Director implements IDirector {
   private startingPoints: number;
   private missionType: MissionType;
   private rank: number;
+  private nodeType?: CampaignNodeType;
   private roster: readonly EnemyType[];
   private countAlive: (type: EnemyType) => number;
   private objectivesSecured: () => boolean;
@@ -75,6 +78,7 @@ export class Director implements IDirector {
     startingPoints = DIRECTOR.STARTING_POINTS,
     missionType = MissionType.Default,
     rank = 0,
+    nodeType,
     roster = DIRECTOR_EXPANSION_ROSTER,
     countAlive = () => 0,
     objectivesSecured = () => false,
@@ -89,6 +93,7 @@ export class Director implements IDirector {
     this.startingPoints = startingPoints;
     this.missionType = missionType;
     this.rank = rank;
+    this.nodeType = nodeType;
     this.roster = roster;
     this.countAlive = countAlive;
     this.objectivesSecured = objectivesSecured;
@@ -342,7 +347,8 @@ export class Director implements IDirector {
       const rule = EnemyIntroductionRules[type];
       if (
         rule &&
-        this.rank >= rule.minRank &&
+        (this.rank >= rule.minRank ||
+          (rule.elite && this.nodeType === "Elite")) &&
         threat >= rule.minThreat &&
         this.countAlive(type) < rule.maxAlive
       ) {

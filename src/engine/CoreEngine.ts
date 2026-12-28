@@ -244,6 +244,7 @@ export class CoreEngine {
       startingPoints: effectiveStartingPoints,
       missionType: p.missionType,
       rank: p.missionDepth,
+      nodeType: this.state.nodeType,
       countAlive: (type) =>
         this.state.enemies.filter((e) => e.type === type && e.hp > 0).length,
       objectivesSecured: () => objectivesSecured(this.state),
@@ -484,7 +485,7 @@ export class CoreEngine {
     const copy: GameState = {
       ...state,
       units: [...state.units],
-      enemies: this.pruneByVisibility(state.enemies, state, shouldPrune, 1),
+      enemies: this.visibleEnemies(state, shouldPrune),
       loot: this.pruneByVisibility(state.loot, state, shouldPrune, 3),
       mines: this.pruneByVisibility(state.mines, state, shouldPrune, 1),
       turrets: this.pruneByVisibility(state.turrets, state, shouldPrune, 1),
@@ -526,6 +527,23 @@ export class CoreEngine {
 
   public getDebugSnapshots(): boolean {
     return this.state.settings.debugSnapshots;
+  }
+
+  /** A Breacher shows through the door it is breaking, if that is in sight. */
+  private visibleEnemies(state: GameState, shouldPrune: boolean): Enemy[] {
+    const inSight = new Set(
+      this.pruneByVisibility(state.enemies, state, shouldPrune, 1),
+    );
+    return state.enemies.filter((enemy) => {
+      if (inSight.has(enemy)) return true;
+      const door =
+        enemy.breach && this.doorManager.getDoors().get(enemy.breach.doorId);
+      if (!door) return false;
+      const sides = door.segment.map((cell) => ({
+        pos: MathUtils.getCellCenter(cell),
+      }));
+      return this.pruneByVisibility(sides, state, true, 1).length > 0;
+    });
   }
 
   private pruneByVisibility<T extends { pos: { x: number; y: number } }>(
@@ -690,6 +708,7 @@ export class CoreEngine {
         prng: this.prng,
         combatManager: this.unitManager.getCombatManager(),
         doors: this.doorManager.getDoors(),
+        destroyDoor: (doorId) => this.doorManager.destroy(doorId),
       });
 
       // 7. Turrets

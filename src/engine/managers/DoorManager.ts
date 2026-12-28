@@ -2,6 +2,7 @@ import type { GameState, Door} from "@src/shared/types";
 import { UnitState, BoundaryType } from "@src/shared/types";
 import type { GameGrid } from "@src/engine/GameGrid";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { wantsToBreach } from "@src/engine/ai/breaching";
 
 export class DoorManager {
   private doors: Map<string, Door>;
@@ -80,6 +81,21 @@ export class DoorManager {
     this.doors.set(id, newDoor);
   }
 
+  /** Broken for the rest of the mission: an opening nothing can shut. */
+  public destroy(id: string) {
+    const door = this.doors.get(id);
+    if (!door) return;
+    const wreck: Door = {
+      ...door,
+      state: "Destroyed",
+      hp: 0,
+      openTimer: undefined,
+      targetState: undefined,
+    };
+    this.updateDoorBoundary(wreck);
+    this.doors.set(id, wreck);
+  }
+
   public updateDoorBoundary(door: Door) {
     this.doorsVersion++;
     const graph = this.gameGrid.getGraph();
@@ -120,6 +136,8 @@ export class DoorManager {
             enemy.hp > 0 &&
             // A Lurker lying in wait does not give itself away
             enemy.ambush?.phase !== "Waiting" &&
+            // A Breacher with a door to break does not open it
+            !wantsToBreach(enemy, state.t) &&
             MathUtils.sameCellPosition(enemy.pos, adjCell),
         )
       ) {

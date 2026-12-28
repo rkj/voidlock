@@ -1140,6 +1140,7 @@ class ForcedSpawner {
       if (e.healChannel) {
         this.acted.add(`${e.id}:${e.healChannel.startedAt}`);
       }
+      if (e.breach) this.acted.add(`${e.id}:${e.breach.startedAt}`);
     }
 
     const vents = this.map.spawnPoints ?? [];
@@ -1148,7 +1149,10 @@ class ForcedSpawner {
     const rule = EnemyIntroductionRules[this.type];
     // Two alive, so that each also meets another of its kind, except where
     // the design allows only one
-    const cap = this.type === EnemyType.BroodTender ? 1 : 2;
+    const cap =
+      this.type === EnemyType.BroodTender || this.type === EnemyType.Breacher
+        ? 1
+        : 2;
     const alive = state.enemies.filter((e) => e.type === this.type).length;
     if (alive >= cap) return;
 

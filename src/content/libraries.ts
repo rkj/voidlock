@@ -210,6 +210,16 @@ const rawEnemyArchetypeLibrary = {
     speed: 25,
     ai: "Tender" as const,
   },
+  [EnemyType.Breacher]: {
+    type: EnemyType.Breacher,
+    hp: 220,
+    damage: 40,
+    fireRate: 1400,
+    accuracy: 80,
+    attackRange: 1,
+    speed: 20,
+    ai: "Breach" as const,
+  },
   // Added 4 missing entries
   [EnemyType.Boss]: {
     type: EnemyType.Boss,
@@ -535,7 +545,7 @@ export const EnemyArchetypeLibrary = rawEnemyArchetypeLibrary as {
     accuracy: number;
     attackRange: number;
     speed: number;
-    ai: "Melee" | "Ranged" | "Ambush" | "Marksman" | "Tender";
+    ai: "Melee" | "Ranged" | "Ambush" | "Marksman" | "Tender" | "Breach";
   };
 };
 /**
@@ -548,6 +558,8 @@ export type EnemyIntroductionRule = {
   minRank: number;
   minThreat: number;
   maxAlive: number;
+  /** Also appears at Elite nodes, whatever the rank. */
+  elite?: boolean;
 };
 
 export const EnemyIntroductionRules: {
@@ -556,6 +568,13 @@ export const EnemyIntroductionRules: {
   [EnemyType.Lurker]: { cost: 2, minRank: 2, minThreat: 30, maxAlive: 1 },
   [EnemyType.AcidMarksman]: { cost: 3, minRank: 3, minThreat: 40, maxAlive: 1 },
   [EnemyType.BroodTender]: { cost: 3, minRank: 4, minThreat: 50, maxAlive: 1 },
+  [EnemyType.Breacher]: {
+    cost: 4,
+    minRank: 5,
+    minThreat: 60,
+    maxAlive: 1,
+    elite: true,
+  },
 };
 
 /**

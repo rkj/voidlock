@@ -471,6 +471,7 @@ export const I18nKeys = {
       lurker: "enemy.name.lurker",
       acid_marksman: "enemy.name.acid_marksman",
       brood_tender: "enemy.name.brood_tender",
+      breacher: "enemy.name.breacher",
     },
   },
   units: {

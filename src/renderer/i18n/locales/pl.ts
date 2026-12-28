@@ -313,6 +313,7 @@ export const pl = {
   [I18nKeys.enemy.name.lurker]: "Czyhacz",
   [I18nKeys.enemy.name.acid_marksman]: "Kwasowy strzelec",
   [I18nKeys.enemy.name.brood_tender]: "Opiekun lęgu",
+  [I18nKeys.enemy.name.breacher]: "Wyłamywacz",
   [I18nKeys.units.archetype.assault]: "Szturmowiec",
   [I18nKeys.units.archetype.medic]: "Medyk",
   [I18nKeys.units.archetype.scout]: "Zwiadowca",

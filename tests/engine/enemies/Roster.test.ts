@@ -3,6 +3,7 @@ import { Director } from "@src/engine/Director";
 import { PRNG } from "@src/shared/PRNG";
 import { EnemyType, MissionType } from "@src/shared/types";
 import type { Enemy } from "@src/shared/types";
+import type { CampaignNodeType } from "@src/shared/campaign_types";
 import {
   EnemyIntroductionRules,
 } from "@src/content/libraries";
@@ -15,6 +16,7 @@ function spawns(options: {
   waves?: number;
   seed?: number;
   missionType?: MissionType;
+  nodeType?: CampaignNodeType;
 }): { enemy: Enemy; turn: number }[] {
   const found: { enemy: Enemy; turn: number }[] = [];
   let turn = 0;
@@ -26,6 +28,7 @@ function spawns(options: {
     roster: options.roster,
     rank: options.rank ?? 9,
     missionType: options.missionType,
+    nodeType: options.nodeType,
     countAlive: (type) => found.filter((f) => f.enemy.type === type).length,
   });
   director.preSpawn();
@@ -95,3 +98,32 @@ const describeRoster = (type: EnemyType) => {
 describeRoster(EnemyType.Lurker);
 describeRoster(EnemyType.AcidMarksman);
 describeRoster(EnemyType.BroodTender);
+describeRoster(EnemyType.Breacher);
+
+describe("Director roster: the Breacher at Elite nodes", () => {
+  const breachers = (nodeType: CampaignNodeType) =>
+    Array.from({ length: 30 }, (_, i) =>
+      spawns({
+        roster: [EnemyType.Breacher],
+        rank: 0,
+        nodeType,
+        seed: i + 1,
+      }),
+    )
+      .flat()
+      .filter((s) => s.enemy.type === EnemyType.Breacher);
+
+  it("is there whatever the rank", () => {
+    const found = breachers("Elite");
+    expect(found.length).toBeGreaterThan(0);
+    for (const s of found) {
+      expect(s.turn * DIRECTOR.THREAT_PER_TURN).toBeGreaterThanOrEqual(
+        EnemyIntroductionRules[EnemyType.Breacher]!.minThreat,
+      );
+    }
+  });
+
+  it("is not at an early ordinary fight", () => {
+    expect(breachers("Combat")).toEqual([]);
+  });
+});

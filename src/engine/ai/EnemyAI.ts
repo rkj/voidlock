@@ -16,6 +16,8 @@ export interface ThinkParams {
   doors?: Map<string, Door>;
   /** Gives an alien health back, once every alien has had its turn. */
   heal?: (targetId: Enemy["id"], amount: number) => void;
+  /** Breaks a door for good. */
+  destroyDoor?: (doorId: string) => void;
 }
 
 export interface IEnemyAI {

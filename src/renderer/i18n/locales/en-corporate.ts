@@ -313,6 +313,7 @@ export const enCorporate = {
   [I18nKeys.enemy.name.lurker]: "Lurker",
   [I18nKeys.enemy.name.acid_marksman]: "Acid Marksman",
   [I18nKeys.enemy.name.brood_tender]: "Brood Tender",
+  [I18nKeys.enemy.name.breacher]: "Breacher",
   [I18nKeys.units.archetype.assault]: "Assault Asset",
   [I18nKeys.units.archetype.medic]: "Medic Asset",
   [I18nKeys.units.archetype.scout]: "Scout Asset",
