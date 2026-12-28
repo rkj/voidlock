@@ -4,14 +4,16 @@
   100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
 }
 
-.tutorial-highlight {
+.tutorial-highlight,
+.command-item[data-lesson-target] {
   /* Room for the frame when the control is scrolled into view. */
   scroll-margin-block: 12px;
   position: relative !important;
   z-index: 1000 !important;
 }
 
-.tutorial-highlight::after {
+.tutorial-highlight::after,
+.command-item[data-lesson-target]::after {
   content: '';
   position: absolute;
   top: -5px;

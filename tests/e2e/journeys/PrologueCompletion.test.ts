@@ -311,10 +311,7 @@ async function playPrologue(name: string, viewport: Viewport) {
   await order("2", "1", "1");
 
   await readMessage("The recovery target is located");
-  // The asset walks on by itself; pausing to give the order, as the tutorial
-  // has just taught, keeps it from arriving before the order is given.
-  if (touch) await pressOn("#btn-pause-toggle");
-  else await page.keyboard.press("Space");
+  // The asset stands until ordered, so the order is given with the feed running.
   await banner("move");
   await order("1", "1");
   const target = await until("the target square", (seen) => !!seen.cell);
@@ -325,13 +322,13 @@ async function playPrologue(name: string, viewport: Viewport) {
     target.entries.map((e) => e.name).join(" | "),
     "the square has a number in the list",
   ).toMatch(/\d\. Objective/);
+  // The list marks the same place as the map.
+  expect(
+    await page.$eval(".command-item[data-lesson-target]", (e) => e.textContent),
+  ).toContain("Objective");
   await press(target.cell!);
   await sleep(500);
   await order("1");
-  await until("the resume hint", (seen) =>
-    seen.banner.includes("The feed is slowed"),
-  );
-  await pauseButton("Space");
 
   await banner("pickup");
   await order("4", "1", "1");

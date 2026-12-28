@@ -555,13 +555,26 @@ export class MenuController {
       ) {
         result.error = t(I18nKeys.menu.error_no_poi);
       } else {
+        // The Move lesson marks its square's entry as it marks the square.
+        const lesson =
+          this.selection.pendingAction === CommandType.MOVE_TO
+            ? this.tutorialManager?.lessonTarget?.()
+            : undefined;
         result.options = options
           .filter((opt) => opt.key.startsWith(this.targetPrefix))
-          .map((opt) => ({
-            key: opt.key,
-            label: `${opt.key}. ${opt.label}`,
-            dataAttributes: { index: opt.key, key: opt.key },
-          }));
+          .map((opt) => {
+            const asked =
+              !!lesson && opt.pos?.x === lesson.x && opt.pos.y === lesson.y;
+            return {
+              key: opt.key,
+              label: `${opt.key}. ${opt.label}`,
+              dataAttributes: {
+                index: opt.key,
+                key: opt.key,
+                ...(asked ? { "lesson-target": "true" } : {}),
+              },
+            };
+          });
       }
       result.options.push({
         key: "0",
