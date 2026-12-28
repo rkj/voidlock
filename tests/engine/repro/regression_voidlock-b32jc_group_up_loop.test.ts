@@ -3,6 +3,7 @@ import { makeEngine } from "@tests/helpers/EngineFactory";
 import { makeFloorMap } from "@tests/helpers/MapFactory";
 import { createMockEnemy, createMockUnit } from "@tests/helpers/MockFactory";
 import { AIProfile, EnemyType, MissionType } from "@src/shared/types";
+import { asUnitId } from "@src/shared/types/ids";
 
 // An alien waits down a side corridor, in sight only from the junction. A lone
 // soldier who turns back to the squad loses sight of it, walks on to explore,
@@ -28,14 +29,14 @@ function run() {
   engine.clearEnemies();
   engine.addUnit(
     createMockUnit({
-      id: "lone",
+      id: asUnitId("lone"),
       aiProfile: AIProfile.RETREAT,
       pos: { x: 6.5, y: 0.5 },
     }),
   );
   engine.addUnit(
     createMockUnit({
-      id: "mate",
+      id: asUnitId("mate"),
       pos: { x: 0.5, y: 0.5 },
       aiEnabled: false,
     }),
