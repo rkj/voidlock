@@ -3,8 +3,45 @@
   "bossSeeds": 25,
   "arms": [
     {
+      "name": "before-extract-fire",
+      "overrides": [],
+      "commit": "9c2a3788"
+    },
+    {
       "name": "control",
-      "overrides": []
+      "overrides": [],
+      "accept": [
+        [
+          {
+            "metric": "deadAfterSecured",
+            "where": {
+              "difficulty": ["Standard"]
+            },
+            "relative": true,
+            "atMost": -0.3
+          }
+        ],
+        [
+          {
+            "metric": "winWithSurvivor",
+            "where": {
+              "mission": ["RecoverIntel"],
+              "stage": ["middle", "late"]
+            },
+            "atLeast": 10
+          }
+        ],
+        [
+          {
+            "metric": "winWithSurvivor",
+            "where": {
+              "mission": ["DestroyHive"],
+              "stage": ["middle", "late"]
+            },
+            "atLeast": 10
+          }
+        ]
+      ]
     },
     {
       "name": "burden",

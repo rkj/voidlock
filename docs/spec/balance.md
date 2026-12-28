@@ -77,8 +77,14 @@ type, as the equipment screen allows).
   1. Explore.
 
 `--override player.rules=0` brings back the earlier rules for items and the
-VIP (the "convoy": one soldier leads, everyone escorts the leader, carriers
-under an extract order ignore enemies, mine and sentry together).
+VIP (the "convoy": one soldier leads, everyone escorts the leader, the player
+tells a carrier under an extract order to ignore enemies, and it lays a mine
+and sets a sentry together).
+
+Since commit `34a4ce65` (`voidlock-qe3p6`) a soldier under an extract order
+fires by their engagement policy, as under a move order. A channelling soldier
+does not fire. Baselines before it measured an extract order as a sprint
+without fire.
 
 The sweep's default squad carries only medkits and grenades, so the mine,
 sentry and stimpack rules act only with `--loadout` or in a campaign.
