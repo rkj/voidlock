@@ -20,6 +20,7 @@ import { LineOfSight } from "@src/engine/LineOfSight";
 import { Logger, LogLevel } from "@src/shared/Logger";
 import { PRNG, PRNG_VERSION } from "@src/shared/PRNG";
 import { AI, ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
+import { isVipLost } from "@src/engine/ai/behaviors/BehaviorUtils";
 import { findAnchor } from "@src/engine/ai/carryDuty";
 import { fallBackTo } from "@src/engine/ai/woundedDuty";
 import {
@@ -883,7 +884,10 @@ class Monitor {
   private checkWinnable(state: GameState): void {
     const living = state.units.filter(isAlive);
     for (const o of state.objectives) {
-      if (o.state === "Failed" && state.status === "Playing") {
+      // A VIP's death fails the escort and the mission runs on until the squad
+      // is out (voidlock-xegcf)
+      const vipDeath = o.kind === "Escort" && isVipLost(state);
+      if (o.state === "Failed" && state.status === "Playing" && !vipDeath) {
         this.report({
           kind: "unwinnable",
           t: state.t,
