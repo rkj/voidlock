@@ -112,7 +112,8 @@ const rawArchetypeLibrary = {
 const rawEnemyArchetypeLibrary = {
   [EnemyType.Tutorial]: {
     type: EnemyType.Tutorial,
-    hp: 20,
+    // Ten rifle hits: the fight lasts long enough to be paused and watched
+    hp: 200,
     damage: 5,
     fireRate: 1000,
     accuracy: 30,

@@ -6,6 +6,7 @@ import type {
   Door,
   Turret,
 } from "@src/shared/types";
+import { EnemyType } from "@src/shared/types";
 import type { Pathfinder } from "@src/engine/Pathfinder";
 import type { PRNG } from "@src/shared/PRNG";
 import type { LineOfSight } from "@src/engine/LineOfSight";
@@ -139,7 +140,8 @@ export abstract class BaseEnemyAI implements IEnemyAI {
 
     if (targetSoldier) {
       this.handleEngage(enemy, targetSoldier, grid, pathfinder, state);
-    } else {
+    } else if (enemy.type !== EnemyType.Tutorial) {
+      // The tutorial's alien stays where the lesson put it (voidlock-2vv9u)
       this.roam(enemy, grid, pathfinder, prng);
     }
   }

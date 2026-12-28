@@ -63,7 +63,7 @@ describe("Prologue Honest Difficulty & Scripted Rescue", () => {
     const tutorialEnemy = state.enemies.find(e => e.type === EnemyType.Tutorial);
     
     expect(tutorialEnemy).toBeDefined();
-    expect(tutorialEnemy?.maxHp).toBe(20);
+    expect(tutorialEnemy?.maxHp).toBe(200);
     expect(tutorialEnemy?.damage).toBe(5);
     expect(tutorialEnemy?.accuracy).toBe(30);
   });

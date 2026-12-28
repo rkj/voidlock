@@ -12,8 +12,9 @@ describe('Prologue Map Generation & Validation', () => {
             { x: 1, y: 5, roomId: "start" },
             { x: 1, y: 4, roomId: "corridor" },
             { x: 1, y: 3, roomId: "corridor" },
-            { x: 2, y: 3, roomId: "interaction" },
+            { x: 2, y: 3, roomId: "corridor" },
             { x: 3, y: 3, roomId: "interaction" },
+            { x: 4, y: 3, roomId: "interaction" },
             { x: 3, y: 2, roomId: "objective" },
             { x: 3, y: 1, roomId: "objective" },
             { x: 4, y: 1, roomId: "extraction" },
@@ -62,7 +63,7 @@ describe('Prologue Map Generation & Validation', () => {
         };
 
         // Note: x,y in addDoor refers to the Top-Left cell of the pair
-        addDoor(1, 3, "Vertical");   // (1,3)-(2,3)
+        addDoor(2, 3, "Vertical");   // (2,3)-(3,3)
         addDoor(3, 2, "Horizontal"); // (3,2)-(3,3)
         addDoor(3, 1, "Vertical");   // (3,1)-(4,1)
 
@@ -122,7 +123,7 @@ describe('Prologue Map Generation & Validation', () => {
             cells,
             walls,
             doors,
-            spawnPoints: [{ id: "enemy-1", pos: { x: 1, y: 3 }, radius: 0 }],
+            spawnPoints: [{ id: "enemy-1", pos: { x: 4, y: 3 }, radius: 0 }],
             squadSpawn: { x: 1, y: 5 },
             squadSpawns: [{ x: 1, y: 5 }],
             extraction: { x: 5, y: 1 },

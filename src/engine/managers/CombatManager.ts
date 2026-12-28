@@ -7,6 +7,7 @@ import type {
 import {
   UnitState,
   CommandType,
+  MissionType,
   WeaponLibrary
 } from "@src/shared/types";
 import type { LineOfSight } from "@src/engine/LineOfSight";
@@ -83,7 +84,7 @@ export class CombatManager {
       targetEnemy &&
       (policy === "ENGAGE" ||
         policy === "AVOID" ||
-        isLockedInMelee ||
+        (isLockedInMelee && !this.holdsFireInMelee(currentUnit, state)) ||
         currentUnit.activeCommand?.type === CommandType.OVERWATCH_POINT)
     ) {
       if (this.los.hasLineOfFire(currentUnit.pos, targetEnemy.pos)) {
@@ -92,6 +93,23 @@ export class CombatManager {
     }
 
     return { unit: currentUnit, isAttacking: false };
+  }
+
+  /**
+   * The tutorial teaches that Ignore stops the firing, so a player's Ignore
+   * holds there even with the alien in the soldier's cell, and while the AI
+   * holds fire on top of it (voidlock-2vv9u).
+   */
+  private holdsFireInMelee(unit: Unit, state: GameState): boolean {
+    if (state.missionType !== MissionType.Prologue) return false;
+    const ordered =
+      unit.engagementPolicySource === "Autonomous"
+        ? unit.heldPolicy
+        : {
+            policy: unit.engagementPolicy,
+            source: unit.engagementPolicySource,
+          };
+    return ordered?.policy === "IGNORE" && ordered.source === "Manual";
   }
 
   private getVisibleEnemiesInRange(unit: Unit, state: GameState): Enemy[] {

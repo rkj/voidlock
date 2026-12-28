@@ -14,8 +14,9 @@ The player is thrown directly into a scripted tactical scenario. The first sever
 
 - **Entry**: Starting a new campaign skips the Sector Map and Equipment Screen entirely. The player immediately enters the Mission 1 Tactical View.
 - **Single Soldier**: The prologue deploys exactly one soldier. This eliminates Unit Select complexity (auto-selects the only unit). Slots 2-4 are restricted.
-- **The Map**: A prescribed, hardcoded tutorial map (not procedurally generated). Linear layout: Start Room -> Corridor -> Door -> Combat Room -> Medkit -> Objective Room -> Extraction. 7-8 walkable cells total.
+- **The Map**: A prescribed, hardcoded tutorial map (not procedurally generated). Linear layout: Start Room -> Corridor -> Door -> Combat Room -> Objective Room -> Extraction. 10 walkable cells: the door is far enough from the start that the soldier has moved two cells before it opens.
 - **Director Suppression**: The Director MUST NOT spawn additional enemies during the prologue. The only enemy is the one pre-placed on the map.
+- **The Tutorial Enemy**: Stands in the combat room, out of sight from the start, and does not move or open a door until it sees the soldier. With no player input the soldier moves, a door opens, and the fight begins.
 
 ### 2.2 HUD & Highlight System
 
@@ -32,7 +33,7 @@ During each tutorial step, only the relevant action is interactive. Other contro
 
 ### 2.4 Honest Difficulty
 
-No invulnerability. The tutorial enemy has reduced stats (20 HP, 5 damage, 30% accuracy) so the soldier wins easily but takes visible damage. If the soldier would die, a scripted rescue occurs (Advisor heals to 50% HP with a narrative message) instead of invisible HP clamping.
+No invulnerability. The tutorial enemy has a weak attack (5 damage, 30% accuracy) and 200 HP (ten rifle hits), so the soldier wins but the fight lasts long enough to be paused and watched. A player's Ignore order holds here even with the enemy in the soldier's cell, where on other missions the soldier would fight back. If the soldier would die, a scripted rescue occurs (Advisor heals to 50% HP with a narrative message) instead of invisible HP clamping.
 
 ### 2.5 Scripted Step Sequence (Desktop)
 
