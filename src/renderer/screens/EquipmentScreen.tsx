@@ -711,7 +711,7 @@ export class EquipmentScreen extends BaseScreen {
     
     if (this.isStoreLocked) {
       items.push(
-        <div class="locked-store-message" style={{ color: "var(--color-danger)", padding: "20px", textAlign: "center", border: "1px solid var(--color-danger)", borderRadius: "4px", marginBottom: "20px" }}>
+        <div class="locked-store-message" style={{ color: "var(--color-info)", padding: "20px", textAlign: "center", border: "1px solid var(--color-info)", borderRadius: "4px", marginBottom: "20px" }}>
           <div style={{ fontSize: "1.5em", marginBottom: "10px" }}>🔒</div>
           <div style={{ fontWeight: "bold", marginBottom: "5px" }}>{t(I18nKeys.screen.equipment.terminal_offline)}</div>
           <div style={{ fontSize: "0.8em", opacity: "0.8" }}>{t(I18nKeys.screen.equipment.terminal_offline_desc)}</div>

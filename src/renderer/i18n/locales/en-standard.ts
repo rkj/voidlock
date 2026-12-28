@@ -425,7 +425,7 @@ export const enStandard = {
   [I18nKeys.screen.equipment.deallocate_roster]: "Remove from Squad",
   [I18nKeys.screen.equipment.no_deceased_msg]: "No dead soldiers to revive.",
   [I18nKeys.screen.equipment.terminal_offline]: "Armory Offline",
-  [I18nKeys.screen.equipment.terminal_offline_desc]: "Tutorial in progress. Default equipment only.",
+  [I18nKeys.screen.equipment.terminal_offline_desc]: "Tutorial in progress. Default equipment only. Launch the mission to continue.",
   [I18nKeys.screen.equipment.global_supplies]: "Armory Store",
   [I18nKeys.screen.equipment.max_reached_tooltip]: "Maximum reached",
   [I18nKeys.screen.equipment.credits_reserved_tooltip]: "These Credits are needed to field a soldier.",

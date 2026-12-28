@@ -425,7 +425,7 @@ export const pl = {
   [I18nKeys.screen.equipment.deallocate_roster]: "Usuń z Drużyny",
   [I18nKeys.screen.equipment.no_deceased_msg]: "Brak poległych żołnierzy do ożywienia.",
   [I18nKeys.screen.equipment.terminal_offline]: "Zbrojownia Offline",
-  [I18nKeys.screen.equipment.terminal_offline_desc]: "Trwa samouczek. Tylko domyślny ekwipunek.",
+  [I18nKeys.screen.equipment.terminal_offline_desc]: "Trwa samouczek. Tylko domyślny ekwipunek. Rozpocznij misję, aby kontynuować.",
   [I18nKeys.screen.equipment.global_supplies]: "Sklep Zbrojowni",
   [I18nKeys.screen.equipment.max_reached_tooltip]: "Osiągnięto limit",
   [I18nKeys.screen.equipment.credits_reserved_tooltip]: "Te kredyty są potrzebne, aby wystawić żołnierza.",

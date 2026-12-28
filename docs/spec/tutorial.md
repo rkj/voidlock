@@ -50,7 +50,7 @@ Directives are quoted in the `en-corporate` words.
 | 5 | UI Tour | "Tactical feed overview: Asset telemetry (Top), Command Terminal and Recovery Targets (Right)." with a message naming squad cards, command panel and objectives | None | The message's Continue button. The mission stays paused | None |
 | 6 | Ignore | "Test Remote Intervention: Press [2] Engagement > [2] Ignore > [1] your asset." | Each menu entry in turn | Engagement policy set to Ignore | SET_ENGAGEMENT |
 | 7 | Resume | "Press [Space] (or click Resume) to resume, and watch your asset hold fire." then, while running, "Your asset is holding fire. Watch the feed." | Resume button while paused | The mission has run unpaused for 2 s of game time | Resume |
-| 8 | Engage | "Weapon lockout active. Press [2] Engagement > [1] Engage > [1] your asset." | Each menu entry in turn | Policy set to Engage and the enemy is dead. If it died earlier, the policy alone | SET_ENGAGEMENT |
+| 8 | Engage | "Asset is set to Ignore. Press [2] Engagement > [1] Engage > [1] your asset." | Each menu entry in turn | Policy set to Engage and the enemy is dead. If it died earlier, the policy alone | SET_ENGAGEMENT |
 | 9 | Move | "Redirect asset to recovery target: Press [1] Orders > [1] Move To Room > click the highlighted square (or press the number on it) > [1] your asset." | Menu entries, then the target square | Soldier is in the objective's cell; skipped if already there. Any other square is refused with the wrong-choice words and sends no order | MOVE_TO |
 | 10 | Pickup | "Initiate collection: Press [4] Pickup > [1] Collect Objective > [1] your asset." | Each menu entry in turn | Objective carried | PICKUP |
 | 11 | Extract | "Asset secured. Press [5] Extract > [1] your asset to initiate retrieval.", then while it is carried out "Your asset is extracting. Wait for the bar above it to fill." | Each menu entry in turn | Mission Won | EXTRACT |
@@ -68,7 +68,7 @@ A phone plays the same steps in the same order; only the words for the input cha
 | 5 | UI Tour | "Interface Overview: 'Roster' holds asset telemetry, 'Targets' the recovery info." |
 | 6 | Ignore | "Test Remote Intervention: Tap 'Engagement' > 'Ignore' > your asset." |
 | 7 | Resume | "Tap 'Resume' and watch your asset hold fire." |
-| 8 | Engage | "Weapon lockout active. Tap 'Engagement' > 'Engage' > your asset." |
+| 8 | Engage | "Asset is set to Ignore. Tap 'Engagement' > 'Engage' > your asset." |
 | 9 | Move | "Redirect asset: Tap 'Orders' > 'Move To Room' > the highlighted square > your asset." |
 | 10 | Pickup | "Initiate collection: Tap 'Pickup' > 'Collect Objective' > your asset." |
 | 11 | Extract | "Asset secured. Tap 'Extract' > your asset to initiate retrieval." |

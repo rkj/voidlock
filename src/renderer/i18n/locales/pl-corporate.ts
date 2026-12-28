@@ -425,7 +425,7 @@ export const plCorporate = {
   [I18nKeys.screen.equipment.deallocate_roster]: "Usuń z Alokacji",
   [I18nKeys.screen.equipment.no_deceased_msg]: "Brak zneutralizowanych zasobów do odzyskania.",
   [I18nKeys.screen.equipment.terminal_offline]: "Terminal Magazynu Offline",
-  [I18nKeys.screen.equipment.terminal_offline_desc]: "Tryb orientacji. Tylko ekwipunek domyślny.",
+  [I18nKeys.screen.equipment.terminal_offline_desc]: "Tryb orientacji. Tylko ekwipunek domyślny. Autoryzuj operację, aby kontynuować.",
   [I18nKeys.screen.equipment.global_supplies]: "Punkt Pozyskiwania Zasobów",
   [I18nKeys.screen.equipment.max_reached_tooltip]: "Limit Alokacji Osiągnięty",
   [I18nKeys.screen.equipment.credits_reserved_tooltip]: "Te kredyty są potrzebne, aby wystawić zasób.",

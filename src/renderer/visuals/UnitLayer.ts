@@ -58,6 +58,10 @@ export class UnitLayer implements RenderLayer {
 
       const x = unit.pos.x * cellSize;
       const y = unit.pos.y * cellSize;
+      // The number on the soldier's card. An escorted VIP has none, and would
+      // otherwise take the first soldier's (voidlock-qgsvv).
+      const label =
+        unit.archetypeId === "vip" ? "VIP" : String(unit.tacticalNumber || index + 1);
 
       const sprite = this.assets.getUnitSprite(unit.archetypeId);
 
@@ -81,9 +85,9 @@ export class UnitLayer implements RenderLayer {
         ctx.textBaseline = "middle";
         ctx.strokeStyle = this.theme.getColor("--color-black");
         ctx.lineWidth = 4;
-        ctx.strokeText((index + 1).toString(), x, y);
+        ctx.strokeText(label, x, y);
         ctx.fillStyle = this.theme.getColor("--color-white");
-        ctx.fillText((index + 1).toString(), x, y);
+        ctx.fillText(label, x, y);
       } else {
         this.renderActivityRing(ctx, { x, y, state: unit.state });
 
@@ -100,7 +104,7 @@ export class UnitLayer implements RenderLayer {
         ctx.font = `bold ${this.iconFontSize()}px monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText((index + 1).toString(), x, y);
+        ctx.fillText(label, x, y);
       }
 
       if (unit.carriedObjectiveId) {

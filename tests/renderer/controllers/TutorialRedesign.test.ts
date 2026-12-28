@@ -179,7 +179,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       listener(state);
 
       // Step 8: engagement_engage
-      expect(directiveText()).toContain("Weapon lockout active");
+      expect(directiveText()).toContain("Asset is set to Ignore");
       
       // Complete Step 8: engagement_engage
       state.units[0].engagementPolicy = "ENGAGE";

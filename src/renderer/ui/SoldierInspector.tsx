@@ -104,7 +104,7 @@ export class SoldierInspector {
           </div>
         )}
         {this.isLocked && (
-          <div class="w-full dead-warning">
+          <div class="w-full locked-notice">
             {t(I18nKeys.screen.inspector.terminal_offline)}
           </div>
         )}
