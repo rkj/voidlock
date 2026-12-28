@@ -258,11 +258,11 @@ export class MenuController {
     );
   }
 
-  private handleActionSelect(key: string, _gameState: GameState) {
+  private handleActionSelect(key: string, gameState: GameState) {
     const config = MENU_CONFIG.ACTION_SELECT;
     const option = config.options.find((o) => o.key.toString() === key);
 
-    if (option) {
+    if (option && !this.isOptionDisabled(option, gameState)) {
       if (option.type === "TRANSITION") {
         this.transitionTo(option.nextState || "ACTION_SELECT", t(option.labelKey));
       } else if (option.type === "ACTION" && option.commandType) {
@@ -283,11 +283,11 @@ export class MenuController {
     }
   }
 
-  private handleOrdersSelect(key: string, _gameState: GameState) {
+  private handleOrdersSelect(key: string, gameState: GameState) {
     const config = MENU_CONFIG.ORDERS_SELECT;
     const option = config.options.find((o) => o.key.toString() === key);
 
-    if (option) {
+    if (option && !this.isOptionDisabled(option, gameState)) {
       if (option.type === "ACTION" && option.commandType) {
         this.selection.pendingAction = option.commandType;
         if (option.nextState) {
@@ -317,6 +317,10 @@ export class MenuController {
     if (!isNaN(num) && num > 0 && num <= items.length) {
       const itemId = items[num - 1][0];
       const item = ItemLibrary[itemId];
+      // As greyed out in the list: nothing to throw a grenade at.
+      if (item?.action === "Grenade" && !this.hasVisibleEnemies(gameState)) {
+        return;
+      }
       this.selection.pendingItemId = itemId;
 
       if (item?.action === "Heal") {
@@ -481,11 +485,7 @@ export class MenuController {
         const item = ItemLibrary[itemId];
         let disabled = false;
         if (item?.action === "Grenade") {
-          const hasVisibleEnemies = gameState.enemies.some((e) => {
-            const cell = MathUtils.toCellCoord(e.pos);
-            return isCellVisible(gameState, cell.x, cell.y);
-          });
-          disabled = !hasVisibleEnemies;
+          disabled = !this.hasVisibleEnemies(gameState);
         }
 
         if (this.tutorialManager && !this.tutorialManager.isActionAllowed(CommandType.USE_ITEM)) {
@@ -697,6 +697,13 @@ export class MenuController {
     this._cachedOverlayOptions = this.selection.overlayOptions;
   }
 
+  private hasVisibleEnemies(gameState: GameState): boolean {
+    return gameState.enemies.some((e) => {
+      const cell = MathUtils.toCellCoord(e.pos);
+      return isCellVisible(gameState, cell.x, cell.y);
+    });
+  }
+
   private isOptionDisabled(
     option: MenuOptionDefinition,
     gameState: GameState,
@@ -711,10 +718,7 @@ export class MenuController {
           if (count <= 0) return false;
           const item = ItemLibrary[itemId];
           if (item?.action === "Grenade") {
-            return gameState.enemies.some((e) => {
-              const cell = MathUtils.toCellCoord(e.pos);
-              return isCellVisible(gameState, cell.x, cell.y);
-            });
+            return this.hasVisibleEnemies(gameState);
           }
           return true;
         },

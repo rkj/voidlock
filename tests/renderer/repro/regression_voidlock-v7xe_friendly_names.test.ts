@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { asUnitId } from "@src/shared/types/ids";
 import { MenuController } from "@src/renderer/MenuController";
 import { GameState, UnitState, MissionType } from "@src/shared/types";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
@@ -125,6 +126,8 @@ describe("Regression v7xe: Friendly Names in Command Menu", () => {
   it("should use 'Name (N)' format for friendly units in TARGET_SELECT", () => {
     // Navigate to TARGET_SELECT (Orders -> Escort)
     mockState.units[0].archetypeId = "vip";
+    // Escort is offered only with someone else to do the escorting.
+    mockState.units.push({ ...mockState.units[0], id: asUnitId("soldier_1"), archetypeId: "assault" });
     controller.handleMenuInput("1", mockState); // Orders
     controller.handleMenuInput("4", mockState); // Escort -> TARGET_SELECT
 

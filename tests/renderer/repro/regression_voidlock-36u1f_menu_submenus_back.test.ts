@@ -11,9 +11,16 @@ import {
   createMockUnit,
 } from "@tests/helpers/MockFactory";
 import { asUnitId } from "@src/shared/types/ids";
+import { DISCOVERED_BIT } from "@src/shared/VisibilityUtils";
+
+// Extract is offered only once the exit has been found.
+const gridState = new Uint8Array(100);
+gridState[0] = DISCOVERED_BIT;
 
 const gameState = createMockGameState({
   status: "Playing",
+  map: { width: 10, height: 10, cells: [], extraction: { x: 0, y: 0 } },
+  gridState,
   units: [createMockUnit({ id: asUnitId("s1") })],
   squadInventory: { medkit: 1, mine: 1 },
 });
