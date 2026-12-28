@@ -10,6 +10,7 @@ import {
 } from "@src/shared/types";
 import type { Command } from "@src/shared/types";
 import { asUnitId } from "@src/shared/types/ids";
+import { cellCenter } from "@src/shared/types/geometry";
 
 // A fleeing soldier holds fire to get away. A player's order during the walk
 // took the soldier from the AI, which was the only thing that would have given
@@ -67,7 +68,7 @@ function fleeing() {
 const move: Command = {
   type: CommandType.MOVE_TO,
   unitIds: [HURT],
-  target: { x: 1.5, y: 0.5 },
+  target: cellCenter({ x: 1, y: 0 }),
 };
 const extract: Command = { type: CommandType.EXTRACT, unitIds: [HURT] };
 
