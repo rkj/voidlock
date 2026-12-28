@@ -39,6 +39,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
     };
     const menuController = {
       menuState: "ACTION_SELECT",
+      reset: vi.fn(),
       pendingAction: null,
     };
     selectedUnitId = null;

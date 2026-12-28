@@ -217,9 +217,10 @@ describe("Pause and Speed Synchronization Repro", () => {
         getRenderableState: vi.fn(() => ({ title: "Actions", options: [] }))
     };
 
+    let step = "observe";
     const hudManager = new HUDManager({
       menuController: mockMenuController as any,
-      tutorialManager: { getCurrentStepId: () => null } as any,
+      tutorialManager: { getCurrentStepId: () => step } as any,
       onUnitClick: () => {},
       onAbortMission: () => {},
       onMenuInput: () => {},
@@ -258,7 +259,11 @@ describe("Pause and Speed Synchronization Repro", () => {
     hudManager.update({ ...baseState, missionType: MissionType.Prologue, stats: { ...baseState.stats, threatLevel: 5 } }, null);
     expect(threatContainer.style.visibility).toBe("visible");
     expect(threatContainer.classList.contains("tutorial-dimmed")).toBe(false);
-    expect(speedControl.classList.contains("tutorial-dimmed")).toBe(true); // Speed still dimmed in Mission 1
+    expect(speedControl.classList.contains("tutorial-dimmed")).toBe(true);
+    // From the step that asks for the Pause button on, it is at full strength.
+    step = "pause";
+    hudManager.update({ ...baseState, missionType: MissionType.Prologue, stats: { ...baseState.stats, threatLevel: 6 } }, null);
+    expect(speedControl.classList.contains("tutorial-dimmed")).toBe(false);
 
     // 4. Mission 1 (Prologue), Hostile Contact (Aliens Killed): Threat undims
     hudManager.update({ ...baseState, missionType: MissionType.Prologue, stats: { ...baseState.stats, aliensKilled: 1, threatLevel: 0 } }, null);

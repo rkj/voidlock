@@ -215,6 +215,7 @@ export class AppServiceRegistry {
       menuController: this.menuController,
       modalService: this.modalService,
       uiOrchestrator: this.uiOrchestrator,
+      tutorialManager: this.tutorialManager,
     });
 
     this.inputOrchestrator = new InputOrchestrator({

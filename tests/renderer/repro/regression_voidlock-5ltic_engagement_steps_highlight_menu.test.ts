@@ -45,7 +45,7 @@ function sendPlaying() {
 }
 
 describe("voidlock-5ltic: the engagement steps", () => {
-  it("highlight the command menu", async () => {
+  it("highlight the Engagement entry of the command menu", async () => {
     app = await newApp();
     click("#btn-menu-custom");
     click("#btn-launch-mission");
@@ -63,7 +63,8 @@ describe("voidlock-5ltic: the engagement steps", () => {
       );
 
       expect(
-        document.querySelector(".command-menu")?.classList,
+        document.querySelector(".command-menu .command-item[data-index='2']")
+          ?.classList,
       ).toContain("tutorial-highlight");
     }
   });

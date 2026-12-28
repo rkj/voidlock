@@ -23,6 +23,13 @@
   z-index: 1001;
 }
 
+/* Added when a step has waited for input: point at the control it names. */
+.tutorial-point::before {
+  content: "\25B6  ";
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
 .tutorial-cell-highlight {
   position: fixed;
   width: 40px; /* Will be updated by JS to match cell size */

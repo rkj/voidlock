@@ -28,7 +28,7 @@ const soldier = (id: string, status: "Healthy" | "Dead", extracted: boolean) =>
   }) as Partial<SoldierMissionResult> as SoldierMissionResult;
 
 /** Heading and subheading of the debrief for a lost mission. */
-function lost(soldiers: SoldierMissionResult[]) {
+function lost(soldiers: SoldierMissionResult[], squadRestored = false) {
   stubCanvasGetContext();
   document.body.innerHTML = '<div id="screen-debrief"></div>';
   const nothing = vi.fn();
@@ -50,7 +50,7 @@ function lost(soldiers: SoldierMissionResult[]) {
     timeSpent: 100,
     soldierResults: soldiers,
   };
-  screen.show(report);
+  screen.show(report, undefined, true, squadRestored);
   return [
     document.querySelector(".debrief-header")?.textContent,
     document.querySelector(".debrief-subheader")?.textContent,
@@ -67,7 +67,15 @@ describe("voidlock-pynjh: the heading of a lost mission", () => {
   it("keeps Total Asset Loss for a loss nobody survived", () => {
     const [header, sub] = lost([soldier("a", "Dead", false), soldier("b", "Dead", false)]);
     expect(header).toContain("Total Asset Loss");
-    expect(sub).toContain("Roster wiped");
+    expect(sub).toBe("No asset came back from this operation.");
+  });
+
+  it("says nothing was lost where the squad is restored (voidlock-79gay)", () => {
+    const [header, sub] = lost([soldier("a", "Healthy", false)], true);
+    expect(header).toBe("MISSION FAILED");
+    expect(sub).toBe(
+      "Nothing is written off: your assets are restored and the operation can be repeated.",
+    );
   });
 
   it("is no total loss where the simulation restores a squad that did not get out", () => {

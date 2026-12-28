@@ -26,6 +26,7 @@ describe("Tutorial Resilience Regression (TutorialManager)", () => {
     };
     const menuController = {
       menuState: "ACTION_SELECT",
+      reset: vi.fn(),
       pendingAction: null,
     };
     manager = new TutorialManager({

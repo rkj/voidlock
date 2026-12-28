@@ -1,5 +1,9 @@
 import type { TutorialManager, TutorialSelection } from "./TutorialManager";
 import { GameState } from "@src/shared/types";
+import { CommandType, type Command } from "@src/shared/types";
+import type { Vector2 } from "@src/shared/types/geometry";
+import { MathUtils } from "@src/shared/utils/MathUtils";
+import type { MenuState } from "@src/renderer/MenuConfig";
 import { t, getCurrentLocale } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 
@@ -36,7 +40,25 @@ export interface TutorialStep {
   /** Teaches a player action: never skipped because of what happened earlier. */
   requiresAction?: boolean;
   timeoutMs?: number;
+  /**
+   * Set on the steps that wait for the player: the same instruction put more
+   * plainly, shown after a while without any input.
+   */
+  reminder?: string;
+  reminderMobile?: string;
+  /** Whether an order the player gave is the one this step asked for. */
+  isAskedOrder?: (command: Command, state: GameState) => boolean;
+  /** The menus the order goes through; being in another one is a wrong turn. */
+  menuPath?: MenuState[];
 }
+
+function isAtObjective(state: GameState, target: Vector2): boolean {
+  const cell = state.objectives.find(o => o.id === "prologue-disk" || o.kind === "Recover")?.targetCell;
+  return !!cell && MathUtils.getDistance(target, cell) < 1.5;
+}
+
+/** Point at the menu entry to use next: the order, then its mode or target. */
+const menuItem = (index: number) => ({ selector: `.command-item[data-index='${index}']` });
 
 let _cachedSteps: TutorialStep[] | null = null;
 let _cachedLocale: string | null = null;
@@ -84,6 +106,9 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "pause",
       directive: t(I18nKeys.tutorial.prologue.step_pause_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_pause_directive_mobile),
+      reminder: t(I18nKeys.tutorial.prologue.step_pause_reminder),
+      reminderMobile: t(I18nKeys.tutorial.prologue.step_pause_reminder_mobile),
+      highlightTarget: { selector: "#btn-pause-toggle" },
       condition: (state, manager) => manager.checkPauseToggled(state),
       requiresAction: true,
       inputGate: { allowedActions: ["TOGGLE_PAUSE"] }
@@ -115,7 +140,16 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "engagement_ignore",
       directive: t(I18nKeys.tutorial.prologue.step_engagement_ignore_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_engagement_ignore_directive_mobile),
-      highlightTarget: { selector: ".command-menu" },
+      reminder: t(I18nKeys.tutorial.prologue.step_engagement_ignore_reminder),
+      reminderMobile: t(I18nKeys.tutorial.prologue.step_engagement_ignore_reminder_mobile),
+      isAskedOrder: (command) => command.type === CommandType.SET_ENGAGEMENT && command.mode === "IGNORE",
+      menuPath: ["ACTION_SELECT", "MODE_SELECT", "UNIT_SELECT"],
+      highlightTarget: menuItem(2),
+      dynamicHighlight: (_state, menuState) => {
+        if (menuState === "MODE_SELECT") return menuItem(2);
+        if (menuState === "UNIT_SELECT") return menuItem(1);
+        return menuItem(2);
+      },
       condition: (state, manager) => manager.checkEngagementIgnore(state),
       requiresAction: true,
       message: {
@@ -131,7 +165,16 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "engagement_engage",
       directive: t(I18nKeys.tutorial.prologue.step_engagement_engage_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_engagement_engage_directive_mobile),
-      highlightTarget: { selector: ".command-menu" },
+      reminder: t(I18nKeys.tutorial.prologue.step_engagement_engage_reminder),
+      reminderMobile: t(I18nKeys.tutorial.prologue.step_engagement_engage_reminder_mobile),
+      isAskedOrder: (command) => command.type === CommandType.SET_ENGAGEMENT && command.mode === "ENGAGE",
+      menuPath: ["ACTION_SELECT", "MODE_SELECT", "UNIT_SELECT"],
+      highlightTarget: menuItem(2),
+      dynamicHighlight: (_state, menuState) => {
+        if (menuState === "MODE_SELECT") return menuItem(1);
+        if (menuState === "UNIT_SELECT") return menuItem(1);
+        return menuItem(2);
+      },
       condition: (state, manager) => manager.checkEngagementEngage(state) && manager.checkEnemyDied(state),
       requiresAction: true,
       inputGate: { allowedActions: ["SET_ENGAGEMENT", "SELECT_UNIT"] }
@@ -140,6 +183,10 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "move",
       directive: t(I18nKeys.tutorial.prologue.step_move_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_move_directive_mobile),
+      reminder: t(I18nKeys.tutorial.prologue.step_move_reminder),
+      reminderMobile: t(I18nKeys.tutorial.prologue.step_move_reminder_mobile),
+      isAskedOrder: (command, state) => command.type === CommandType.MOVE_TO && isAtObjective(state, command.target),
+      menuPath: ["ACTION_SELECT", "ORDERS_SELECT", "TARGET_SELECT", "UNIT_SELECT"],
       condition: (state, manager) => manager.checkReachedObjectiveRoom(state),
       message: {
         id: "objective_sighted",
@@ -155,7 +202,7 @@ export function getPrologueSteps(): TutorialStep[] {
           return { cell: { x: 3, y: 2 } };
         }
         if (menuState === "UNIT_SELECT" && selection.pendingAction === "MOVE_TO") {
-          return { selector: ".soldier-card" };
+          return menuItem(1);
         }
         return null;
       },
@@ -165,6 +212,10 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "pickup",
       directive: t(I18nKeys.tutorial.prologue.step_pickup_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_pickup_directive_mobile),
+      reminder: t(I18nKeys.tutorial.prologue.step_pickup_reminder),
+      reminderMobile: t(I18nKeys.tutorial.prologue.step_pickup_reminder_mobile),
+      isAskedOrder: (command) => command.type === CommandType.PICKUP,
+      menuPath: ["ACTION_SELECT", "TARGET_SELECT", "UNIT_SELECT"],
       highlightTarget: { cell: { x: 3, y: 2 } },
       condition: (state, manager) => manager.checkObjectiveCollected(state),
       dynamicHighlight: (state, menuState) => {
@@ -173,7 +224,7 @@ export function getPrologueSteps(): TutorialStep[] {
           const disk = state.objectives.find(o => o.id === "prologue-disk" || o.kind === "Recover");
           if (disk) return { cell: { x: 3, y: 2 } };
         }
-        if (menuState === "UNIT_SELECT") return { selector: ".soldier-card" };
+        if (menuState === "UNIT_SELECT") return menuItem(1);
         return null;
       },
       inputGate: { allowedActions: ["PICKUP", "SELECT_UNIT"] }
@@ -182,7 +233,16 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "extract",
       directive: t(I18nKeys.tutorial.prologue.step_extract_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_extract_directive_mobile),
+      reminder: t(I18nKeys.tutorial.prologue.step_extract_reminder),
+      reminderMobile: t(I18nKeys.tutorial.prologue.step_extract_reminder_mobile),
+      isAskedOrder: (command) => command.type === CommandType.EXTRACT,
+      menuPath: ["ACTION_SELECT", "UNIT_SELECT"],
       highlightTarget: { cell: { x: 5, y: 1 } },
+      dynamicHighlight: (_state, menuState) => {
+        if (menuState === "ACTION_SELECT") return menuItem(5);
+        if (menuState === "UNIT_SELECT") return menuItem(1);
+        return null;
+      },
       condition: (state) => state.status === "Won",
       message: {
         id: "objective_completed",

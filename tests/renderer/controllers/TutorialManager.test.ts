@@ -33,6 +33,7 @@ describe("TutorialManager", () => {
     };
     const menuController = {
       menuState: "ACTION_SELECT",
+      reset: vi.fn(),
       pendingAction: null,
     };
     const renderer = {
@@ -128,6 +129,7 @@ describe("TutorialManager", () => {
     
     const menuController = {
       menuState: "ACTION_SELECT",
+      reset: vi.fn(),
       pendingAction: null,
     };
     

@@ -78,38 +78,38 @@ describe("HUDManager Tutorial Dimming", () => {
     });
   });
 
-  it("should dim elements in prologue with no contact", () => {
-    const state = createMockState(MissionType.Prologue, 100, 0, 0);
-    hud.update(state, null);
+  const hudAtStep = (step: string) => {
+    const tutorial = (hud as unknown as { tutorialManager: { getCurrentStepId: () => string } });
+    tutorial.tutorialManager.getCurrentStepId = () => step;
+    hud.update(createMockState(MissionType.Prologue, 100, 0, 0), null);
+  };
+  const dimmed = (id: string) =>
+    document.getElementById(id)?.classList.contains("tutorial-dimmed");
 
-    const threat = document.getElementById("top-threat-container");
-    const speed = document.getElementById("speed-control");
-    const soldier = document.getElementById("soldier-panel");
-    const right = document.getElementById("right-panel");
+  it("should dim the panels while the tutorial only watches", () => {
+    hudAtStep("observe");
 
-    expect(threat?.classList.contains("tutorial-dimmed")).toBe(true);
-    expect(speed?.classList.contains("tutorial-dimmed")).toBe(true);
-    expect(soldier?.classList.contains("tutorial-dimmed")).toBe(true);
-    expect(right?.classList.contains("tutorial-dimmed")).toBe(true);
+    for (const id of ["top-threat-container", "speed-control", "soldier-panel", "right-panel"]) {
+      expect(dimmed(id), id).toBe(true);
+    }
   });
 
-  it("should undim threat and right panels when contact is made", () => {
-    const state = createMockState(MissionType.Prologue, 1000, 10, 0);
-    hud.update(state, null);
+  it.each(["pause", "engagement_ignore", "engagement_engage", "move", "pickup", "extract"])(
+    "should not dim a control the player is asked to use at the %s step",
+    (step) => {
+      hudAtStep("observe");
+      hudAtStep(step);
 
-    const threat = document.getElementById("top-threat-container");
-    const right = document.getElementById("right-panel");
+      for (const id of ["speed-control", "soldier-panel", "right-panel"]) {
+        expect(dimmed(id), id).toBe(false);
+      }
+    },
+  );
 
-    expect(threat?.classList.contains("tutorial-dimmed")).toBe(false);
-    expect(right?.classList.contains("tutorial-dimmed")).toBe(false);
-  });
+  it("should undim the threat meter when contact is made", () => {
+    hud.update(createMockState(MissionType.Prologue, 1000, 10, 0), null);
 
-  it("should undim soldier panel after initial delay", () => {
-    const state = createMockState(MissionType.Prologue, 600, 0, 0);
-    hud.update(state, null);
-
-    const soldier = document.getElementById("soldier-panel");
-    expect(soldier?.classList.contains("tutorial-dimmed")).toBe(false);
+    expect(dimmed("top-threat-container")).toBe(false);
   });
 
   it("should update data-step attribute based on tutorial step", () => {

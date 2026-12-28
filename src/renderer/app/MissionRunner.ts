@@ -9,6 +9,7 @@ import type { GameClient } from "@src/client/GameClient";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { HUDManager } from "@src/renderer/ui/HUDManager";
 import type { MenuController } from "@src/renderer/MenuController";
+import type { TutorialManager } from "@src/renderer/controllers/TutorialManager";
 import { Logger } from "@src/shared/Logger";
 import type { ModalService } from "@src/renderer/ui/ModalService";
 import { MapSchemaValidator } from "@src/shared/validation/MapSchemaValidator";
@@ -26,6 +27,7 @@ export interface MissionRunnerDependencies {
   hudManager: HUDManager;
   menuController: MenuController;
   modalService: ModalService;
+  tutorialManager?: TutorialManager;
 }
 
 export class MissionRunner {
@@ -73,6 +75,8 @@ export class MissionRunner {
 
     const isCampaign = !!this.deps.missionSetupManager.currentCampaignNode;
     if (!this.navigationOrchestrator.switchScreen("mission", isCampaign)) return;
+    // A tutorial mission launched again, as after an abort, is taught from the start.
+    if (config.missionType === MissionType.Prologue) this.deps.tutorialManager?.reset();
     this.uiOrchestrator.setMissionHUDVisible(true);
 
     try {
@@ -253,6 +257,7 @@ export class MissionRunner {
       report.scrapGained = 0;
       report.intelGained = 0;
     }
+    let squadRestored = lostPrologue;
 
     // Update campaign state via manager
     if (report.nodeId !== "custom" && !lostPrologue) {
@@ -261,6 +266,11 @@ export class MissionRunner {
       // A retried mission changes nothing: nobody is lost (voidlock-crz6t) and
       // nothing is used up.
       if (outcome !== "Retry") this.carryOverSquad(report, suppliesLeft);
+      else squadRestored = true;
+    }
+    // The debrief shows the squad as it now is, not as the mission left it.
+    if (squadRestored) {
+      report.soldierResults?.forEach((result) => (result.status = "Healthy"));
     }
 
     const replayData = this.deps.gameClient.getReplayData();
@@ -271,7 +281,12 @@ export class MissionRunner {
       isCampaign: false,
       updateHash: true,
       force: false,
-      showArgs: [report, replayData?.unitStyle || this.deps.missionSetupManager.unitStyle],
+      showArgs: [
+        report,
+        replayData?.unitStyle || this.deps.missionSetupManager.unitStyle,
+        true,
+        squadRestored,
+      ],
     });
   }
 

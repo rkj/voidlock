@@ -32,16 +32,19 @@ export class UIBinder {
    * Scans the DOM for data-bind-* attributes and initializes bindings.
    */
   public initialize(root: HTMLElement = document.body) {
-    // If scanning a sub-tree, remove any existing bindings within that root to prevent duplicates
+    // If scanning a sub-tree, remove any existing bindings within that root to prevent duplicates.
+    // The root keeps its own: its class attribute by now holds what a binding put
+    // there, and reading it again as the base class would make that permanent.
+    const rootIsBound = root !== document.body && this.bindings.some(b => b.element === root);
     if (root !== document.body) {
-      this.bindings = this.bindings.filter(b => !root.contains(b.element));
+      this.bindings = this.bindings.filter(b => b.element === root || !root.contains(b.element));
     } else {
       this.bindings = [];
     }
     
     const allElements = root.querySelectorAll("*");
     // Also check the root itself
-    const elementsToScan = [root, ...Array.from(allElements)];
+    const elementsToScan = [...(rootIsBound ? [] : [root]), ...Array.from(allElements)];
 
     elementsToScan.forEach(el => {
       if (!(el instanceof HTMLElement)) return;

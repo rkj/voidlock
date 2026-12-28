@@ -52,7 +52,7 @@ describe("regression voidlock-ls3tm: tutorial gates", () => {
           removeStateUpdateListener: vi.fn(),
         } as Partial<GameClient> as GameClient,
         campaignManager: { getState: () => null } as Partial<TutorialManagerConfig["campaignManager"]> as TutorialManagerConfig["campaignManager"],
-        menuController: { menuState: "ACTION_SELECT", selection: { pendingAction: null, pendingItemId: null, pendingTargetId: null, pendingMode: null } },
+        menuController: { menuState: "ACTION_SELECT", reset: vi.fn(), selection: { pendingAction: null, pendingItemId: null, pendingTargetId: null, pendingMode: null } },
         onMessage: (_msg, onDismiss) => onDismiss?.(),
         getRenderer: () => null,
       });
@@ -77,20 +77,13 @@ describe("regression voidlock-ls3tm: tutorial gates", () => {
       tick();
     };
 
-    it("waits for a new pause when the game was already paused", () => {
+    it("skips the pause step when the game is already paused", () => {
       tick();
       state.settings.isPaused = true;
       state.units[0].pos = { x: 5.5, y: 1.5 };
       tick();
       state.t += 200;
       tick();
-      tick();
-      expect(manager.getCurrentStepId()).toBe("pause");
-
-      state.settings.isPaused = false;
-      tick();
-      expect(manager.getCurrentStepId()).toBe("pause");
-      state.settings.isPaused = true;
       tick();
       expect(manager.getCurrentStepId()).toBe("doors");
     });

@@ -283,6 +283,7 @@ export class ObjectivesPanel {
       objectivesDiv.className = "objectives-status";
       objectivesDiv.innerHTML = `<h3>${t(I18nKeys.hud.objectives_title)}</h3><div class='obj-list'></div>`;
       container.appendChild(objectivesDiv);
+      this.lastHash = null;
     }
     const list = objectivesDiv.querySelector(".obj-list") as HTMLElement;
     if (list) {
@@ -390,6 +391,7 @@ export class EnemyIntelPanel {
       intelDiv = document.createElement("div");
       intelDiv.className = "enemy-intel";
       container.appendChild(intelDiv);
+      this.lastHash = null;
     }
     const visibleEnemies = state.enemies.filter((e) => {
       const cell = MathUtils.toCellCoord(e.pos);

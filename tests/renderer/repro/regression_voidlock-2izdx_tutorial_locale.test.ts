@@ -14,6 +14,7 @@ const mockCampaignManager = {
 };
 const mockMenuController = {
   menuState: "ACTION_SELECT",
+  reset: vi.fn(),
   pendingAction: null,
 };
 const mockOnMessage = vi.fn();

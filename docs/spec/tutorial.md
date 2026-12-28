@@ -20,7 +20,8 @@ The player is thrown directly into a scripted tactical scenario. The first sever
 
 ### 2.2 HUD & Highlight System
 
-- **Always-Visible HUD**: The HUD (soldier panel, command buttons, objectives, threat meter) MUST be visible from the start. UI elements are never hidden with `display: none`. Non-relevant elements MAY be dimmed (reduced opacity) but must remain visible.
+- **Always-Visible HUD**: The HUD (soldier panel, command buttons, objectives, threat meter) MUST be visible from the start. UI elements are never hidden with `display: none`. While the tutorial only watches (Observe, UI Tour), panels MAY be dimmed (reduced opacity) but must remain visible; from the first step that asks for input they are drawn at full strength.
+- **Named Control**: The control a directive names is highlighted and never dimmed or disabled, and scrolled into view. On the pause step that is the Pause button; Space and a click on it both complete the step, wherever keyboard focus is.
 - **Highlight System**: Relevant UI elements and map cells pulse/glow to direct the player's attention. The highlight is visually distinct (animated border, arrow indicator).
 - **Follow-Along Highlighting**: During multi-step menu commands (e.g., Move To Room), the highlight tracks the player's position in the menu hierarchy and moves to the next expected input.
 
@@ -88,7 +89,12 @@ To prevent soft-locks and account for game state divergence, the tutorial system
 
 - **Auto-Skip Pre-conditions**: Before entering any step, the system checks if the completion condition is *already* met. If so, the step is immediately marked as completed without being displayed.
 - **Global Forward-Completion**: The system periodically scans *all future steps*. If a future step's condition is met (e.g., player performs a later task early), the tutorial jumps forward to the step immediately following the highest met condition. Jumps are forward-only.
-- **Required Actions**: Pause, Ignore and Engage teach a player action. While the mission runs they are neither skipped nor jumped over, and only an action taken after the step began completes them. The pause step is skipped when the campaign rules forbid pausing.
+- **Required Actions**: Pause, Ignore and Engage teach a player action. While the mission runs they are neither skipped nor jumped over, and Ignore and Engage are completed only by an action taken after the step began. The pause step is skipped when the mission is already paused or the campaign rules forbid pausing.
+- **Reminder**: A step that waits for the player and has seen no key, click or touch for 20 s says its instruction again more plainly, naming the key or button, with a marker on the control.
+- **Paused Mission**: Pausing runs the mission at a tenth of its speed, so a step that needs it to run says to resume and highlights the Pause button: every watching step, and a command step once the order it asked for is given.
+- **Banner Words**: A directive names every key or tap the order takes, up to choosing the soldier, in the words on the buttons.
+- **Wrong Turns**: A command step starts at the first menu. In a menu its order does not go through, the banner says to press 0 (Back) and highlights it; after another order it says that was not the one asked for.
+- **Retry**: A tutorial mission launched again, after Abort or failure, starts at the first step. The debrief of an aborted or lost tutorial, and of any mission the Simulation rules repeat, says the squad is restored; it does not report asset loss.
 - **Unconditional Cancel**: Input gating never blocks a menu's Back keys.
 - **Recovery Timeouts**: Passive steps (Observe, UI Tour, Doors, etc.) have a maximum duration. If the trigger doesn't fire within the timeout (e.g., unit gets stuck), the tutorial advances anyway to maintain momentum.
 - **State Integrity Enforcement**: If the mission is lost or all units are dead, the tutorial shows a specialized "Mission Failed" advisor message with a "Restart Tutorial" button instead of the standard failure screen.

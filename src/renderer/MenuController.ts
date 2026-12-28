@@ -796,6 +796,7 @@ export class MenuController {
 
     if (command) {
       this.client.applyCommand(command);
+      this.tutorialManager?.noteOrder(command);
     }
 
     this.reset();

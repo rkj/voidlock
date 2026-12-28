@@ -36,6 +36,7 @@ export class DebriefScreen extends BaseScreen {
   private scrubber: HTMLInputElement | null = null;
   private unitStyle: UnitStyle = UnitStyle.TacticalIcons;
   private outcomeRecorded = true;
+  private squadRestored = false;
 
   constructor(config: DebriefScreenConfig) {
     super(config.containerId, config.inputDispatcher, "debrief");
@@ -78,10 +79,12 @@ export class DebriefScreen extends BaseScreen {
     report?: MissionReport,
     unitStyle: UnitStyle = UnitStyle.TacticalIcons,
     outcomeRecorded = true,
+    squadRestored = false,
   ) {
     if (report) {
       this.report = report;
       this.outcomeRecorded = outcomeRecorded;
+      this.squadRestored = squadRestored;
     }
     if (!this.report) {
       throw new Error("DebriefScreen: report not set.");
@@ -158,7 +161,7 @@ export class DebriefScreen extends BaseScreen {
     const header = document.createElement("h1");
     header.textContent = isWon
       ? t(I18nKeys.screen.debrief.header_success)
-      : t(someoneLeft ? I18nKeys.screen.debrief.header_partial : I18nKeys.screen.debrief.header_failed);
+      : t(someoneLeft || this.squadRestored ? I18nKeys.screen.debrief.header_partial : I18nKeys.screen.debrief.header_failed);
     header.className = `debrief-header ${isWon ? "success" : "failed"}`;
     if (!this.outcomeRecorded) {
       header.textContent = t(I18nKeys.screen.debrief.header_unknown);
@@ -172,6 +175,9 @@ export class DebriefScreen extends BaseScreen {
       : someoneLeft
         ? t(I18nKeys.screen.debrief.subheader_partial, { count: gotOut })
         : t(I18nKeys.screen.debrief.subheader_failed);
+    if (!isWon && this.squadRestored) {
+      subHeader.textContent = t(I18nKeys.screen.debrief.subheader_restored);
+    }
     if (!this.outcomeRecorded) {
       subHeader.textContent = t(I18nKeys.screen.debrief.subheader_unknown);
     }

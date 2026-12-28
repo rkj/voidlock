@@ -30,6 +30,7 @@ describe("Tutorial State Persistence Repro", () => {
     };
     const menuController = {
       menuState: "ACTION_SELECT",
+      reset: vi.fn(),
       pendingAction: null,
     };
     
@@ -101,6 +102,7 @@ describe("Tutorial State Persistence Repro", () => {
     };
     const menuController = {
       menuState: "ACTION_SELECT",
+      reset: vi.fn(),
       pendingAction: null,
     };
     const newManager = new TutorialManager({
