@@ -271,6 +271,25 @@
   flex-shrink: 0;
 }
 
+/* The counters and the storage status do not fit one line on a phone in any
+   language, so they wrap (voidlock-j8amr). */
+@media (max-width: 767px) {
+  .campaign-footer.flex-row {
+    height: auto;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    row-gap: 2px;
+  }
+
+  .campaign-footer > .flex-grow {
+    display: none;
+  }
+
+  .campaign-footer .sync-status {
+    margin-left: auto;
+  }
+}
+
 .footer-stat-label {
   letter-spacing: 1px;
   opacity: 0.7;
