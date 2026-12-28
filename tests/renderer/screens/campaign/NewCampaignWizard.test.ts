@@ -23,6 +23,8 @@ vi.mock("@src/renderer/ConfigManager", () => ({
     loadCampaign: vi.fn().mockReturnValue(null),
     saveCampaign: vi.fn(),
     clearCampaign: vi.fn(),
+    loadLastDifficulty: vi.fn(),
+    saveLastDifficulty: vi.fn(),
   },
 }));
 

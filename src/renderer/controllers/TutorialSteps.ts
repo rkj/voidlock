@@ -6,6 +6,7 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
 import type { MenuState } from "@src/renderer/MenuConfig";
 import { t, getCurrentLocale } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { isTouchScreen } from "@src/renderer/utils/isTouchScreen";
 
 export interface AdvisorAction {
   label: string;
@@ -39,11 +40,16 @@ export interface TutorialStep {
   forceDisplay?: boolean;
   /** What to say while the order asked for is being carried out. */
   directiveUnderway?: string;
+  /** The same once the progress bar is up, where it differs. */
+  directiveChanneling?: string;
+  /** The game is meant to be paused here, so there is nothing to say about it. */
+  pausedByDesign?: boolean;
+  /** The message's text, where it depends on the mission's rules. */
+  messageText?: (manager: TutorialManager, state: GameState) => string;
   /** The marked control is out of view on a phone. */
   desktopHighlightOnly?: boolean;
   /** Read and closed with Continue: the step ends with its message. */
   completesOnDismiss?: boolean;
-  messageTextMobile?: string;
   /** For a step that waits for a resume: what to say once the game runs. */
   directiveWhileRunning?: string;
   /** What to say instead when the alien is dead and there is nothing to watch. */
@@ -105,14 +111,14 @@ export function getPrologueSteps(): TutorialStep[] {
     },
     {
       id: "doors",
-      directive: t(I18nKeys.tutorial.prologue.step_doors_directive),
+      directive: t(I18nKeys.tutorial.prologue.step_observe_directive),
       condition: (state, manager) => manager.checkDoorOpened(state),
       inputGate: { allowedActions: [] },
       timeoutMs: 20000,
     },
     {
       id: "combat",
-      directive: t(I18nKeys.tutorial.prologue.step_combat_directive),
+      directive: t(I18nKeys.tutorial.prologue.step_observe_directive),
       condition: (state, manager) => manager.checkEnemyTookDamage(state),
       onEnter: (manager) => {
         manager.highlightElement("#top-threat-container");
@@ -139,6 +145,7 @@ export function getPrologueSteps(): TutorialStep[] {
       highlightTarget: { selector: "#btn-pause-toggle" },
       condition: (state, manager) => manager.checkPauseToggled(state),
       requiresAction: true,
+      pausedByDesign: true,
       inputGate: { allowedActions: ["TOGGLE_PAUSE"] }
     },
     {
@@ -153,7 +160,16 @@ export function getPrologueSteps(): TutorialStep[] {
         portrait: "logo_gemini",
         blocking: true,
       },
-      messageTextMobile: t(I18nKeys.tutorial.prologue.step_ui_tour_text_mobile),
+      messageText: (_manager, state) => {
+        const tour = isTouchScreen()
+          ? t(I18nKeys.tutorial.prologue.step_ui_tour_text_mobile)
+          : t(I18nKeys.tutorial.prologue.step_ui_tour_text);
+        // Nothing teaches Pause where the rules forbid it.
+        return state.settings.allowTacticalPause === false
+          ? tour
+          : `${t(I18nKeys.tutorial.prologue.step_ui_tour_pause)} ${tour}`;
+      },
+      pausedByDesign: true,
       completesOnDismiss: true,
       inputGate: { allowedActions: [] },
       forceDisplay: true,
@@ -174,6 +190,7 @@ export function getPrologueSteps(): TutorialStep[] {
       },
       condition: (state, manager) => manager.checkEngagementIgnore(state),
       requiresAction: true,
+      pausedByDesign: true,
       message: {
         id: "first_command",
         title: t(I18nKeys.tutorial.prologue.step_engagement_ignore_title),
@@ -248,6 +265,7 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "pickup",
       directive: t(I18nKeys.tutorial.prologue.step_pickup_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_pickup_directive_mobile),
+      directiveUnderway: t(I18nKeys.tutorial.prologue.step_pickup_underway),
       reminder: t(I18nKeys.tutorial.prologue.step_pickup_reminder),
       reminderMobile: t(I18nKeys.tutorial.prologue.step_pickup_reminder_mobile),
       isAskedOrder: (command) => command.type === CommandType.PICKUP,
@@ -266,7 +284,8 @@ export function getPrologueSteps(): TutorialStep[] {
       id: "extract",
       directive: t(I18nKeys.tutorial.prologue.step_extract_directive),
       directiveMobile: t(I18nKeys.tutorial.prologue.step_extract_directive_mobile),
-      directiveUnderway: t(I18nKeys.tutorial.prologue.step_extract_underway),
+      directiveUnderway: t(I18nKeys.tutorial.prologue.step_extract_moving),
+      directiveChanneling: t(I18nKeys.tutorial.prologue.step_extract_underway),
       reminder: t(I18nKeys.tutorial.prologue.step_extract_reminder),
       reminderMobile: t(I18nKeys.tutorial.prologue.step_extract_reminder_mobile),
       isAskedOrder: (command) => command.type === CommandType.EXTRACT,
@@ -285,6 +304,8 @@ export function getPrologueSteps(): TutorialStep[] {
         portrait: "logo_gemini",
         blocking: true,
       },
+      messageText: (manager) =>
+        [t(I18nKeys.tutorial.prologue.step_extract_text), manager.lossReminder()].join(" ").trim(),
       inputGate: { allowedActions: ["EXTRACT", "SELECT_UNIT"] }
     }
   ];

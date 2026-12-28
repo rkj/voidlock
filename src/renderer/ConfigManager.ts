@@ -11,6 +11,7 @@ export type GlobalConfig = z.infer<typeof GlobalConfigSchema>;
 const CUSTOM_STORAGE_KEY = "voidlock_custom_config";
 const CAMPAIGN_STORAGE_KEY = "voidlock_campaign_config";
 const GLOBAL_STORAGE_KEY = "voidlock_global_config";
+const DIFFICULTY_STORAGE_KEY = "voidlock_last_difficulty";
 const CAMPAIGN_PAID_KEY = "voidlock_campaign_paid_supplies";
 
 export class ConfigManager {
@@ -26,6 +27,24 @@ export class ConfigManager {
       this.saveGlobal(global);
     }
     this.save(CAMPAIGN_STORAGE_KEY, config);
+  }
+
+  /** The difficulty the last campaign was started on. */
+  public static loadLastDifficulty(): string | null {
+    try {
+      return localStorage.getItem(DIFFICULTY_STORAGE_KEY);
+    } catch (e) {
+      Logger.warn("Failed to load the last difficulty", e);
+      return null;
+    }
+  }
+
+  public static saveLastDifficulty(difficulty: string) {
+    try {
+      localStorage.setItem(DIFFICULTY_STORAGE_KEY, difficulty);
+    } catch (e) {
+      Logger.warn("Failed to save the last difficulty", e);
+    }
   }
 
   public static saveGlobal(config: GlobalConfig) {

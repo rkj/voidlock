@@ -135,7 +135,7 @@
   margin: 0;
   padding-left: 15px;
   font-size: 0.8em;
-  color: var(--color-text-dim);
+  color: var(--color-text-muted);
 }
 
 /* Campaign Summary Screen */

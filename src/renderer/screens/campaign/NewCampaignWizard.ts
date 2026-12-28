@@ -32,13 +32,17 @@ interface WizardFormElements {
 export class NewCampaignWizard {
   private container: HTMLElement;
   private options: NewCampaignWizardOptions;
-  private selectedDifficulty = "Standard";
+  private selectedDifficulty: string;
   private isAdvancedShown = false;
   private selectedUnitStyle: UnitStyle = ConfigManager.loadGlobal().unitStyle;
 
   constructor(container: HTMLElement, options: NewCampaignWizardOptions) {
     this.container = container;
     this.options = options;
+    // Someone who has never finished the tutorial is offered the mode for it.
+    this.selectedDifficulty = options.metaStats.prologueCompleted
+      ? (ConfigManager.loadLastDifficulty() ?? "Standard")
+      : "Simulation";
   }
 
   public render() {
@@ -87,6 +91,22 @@ export class NewCampaignWizard {
     scrollContainer.appendChild(content);
     contentWrapper.appendChild(scrollContainer);
     contentWrapper.appendChild(this.buildFooter(formElements));
+    this.showSelectedCard(scrollContainer);
+  }
+
+  /** On a phone the chosen card may lie below the fold. */
+  private showSelectedCard(scrollContainer: HTMLElement) {
+    // Once laid out: the screen may still be hidden while it is built.
+    requestAnimationFrame(() => {
+      const card = scrollContainer.querySelector(".difficulty-card.selected");
+      if (!card) return;
+      // Only this list is scrolled: scrollIntoView would move the page too.
+      const view = scrollContainer.getBoundingClientRect();
+      const box = card.getBoundingClientRect();
+      if (box.top < view.top || box.bottom > view.bottom) {
+        scrollContainer.scrollTop += box.top - view.top - Math.max(0, (view.height - box.height) / 2);
+      }
+    });
   }
 
   private buildForm() {
@@ -203,6 +223,17 @@ export class NewCampaignWizard {
     return globalStatusGroup;
   }
 
+  /** Ironman has no pause to offer. */
+  private applyPauseRule(pauseCheck: HTMLInputElement, pauseLabel: HTMLLabelElement) {
+    const ironman = this.selectedDifficulty === "Ironman";
+    const tooltip = ironman ? t(I18nKeys.screen.campaign.wizard.ironman_pause_tooltip) : "";
+    pauseCheck.checked = !ironman;
+    pauseCheck.disabled = ironman;
+    pauseCheck.title = tooltip;
+    pauseLabel.title = tooltip;
+    pauseLabel.style.opacity = ironman ? "0.5" : "1";
+  }
+
   private buildDifficultyCards(container: HTMLElement, pauseCheck: HTMLInputElement, pauseLabel: HTMLLabelElement) {
     const keys = I18nKeys.screen.campaign.wizard;
     const gone = t(keys.rule_death_permanent);
@@ -275,21 +306,7 @@ export class NewCampaignWizard {
           economySelect.value = rulesForDifficulty(diff.id).economyMode ?? "Open";
         }
 
-        // Ironman logic
-        if (this.selectedDifficulty === "Ironman") {
-          pauseCheck.checked = false;
-          pauseCheck.disabled = true;
-          const tooltip = t(I18nKeys.screen.campaign.wizard.ironman_pause_tooltip);
-          pauseCheck.title = tooltip;
-          pauseLabel.title = tooltip;
-          pauseLabel.style.opacity = "0.5";
-        } else {
-          pauseCheck.disabled = false;
-          pauseCheck.title = "";
-          pauseLabel.title = "";
-          pauseLabel.style.opacity = "1";
-          pauseCheck.checked = true;
-        }
+        this.applyPauseRule(pauseCheck, pauseLabel);
       };
 
       card.addEventListener("click", selectCard);
@@ -298,6 +315,7 @@ export class NewCampaignWizard {
       };
       cards.push(card);
       container.appendChild(card);
+      if (diff.id === this.selectedDifficulty) this.applyPauseRule(pauseCheck, pauseLabel);
     });
   }
 
@@ -416,6 +434,7 @@ export class NewCampaignWizard {
     startBtn.onclick = () => {
       ConfigManager.clearCampaign();
       ConfigManager.saveGlobal({ ...ConfigManager.loadGlobal() });
+      ConfigManager.saveLastDifficulty(this.selectedDifficulty);
 
       const overrides: CampaignOverrides = {
         allowTacticalPause: pauseCheck.checked,

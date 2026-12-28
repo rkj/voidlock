@@ -331,7 +331,7 @@ export function DebriefSoldier(props: {
       <div class="debrief-xp-container">
         <div class="flex-row justify-between xp-text">
           <span>
-            {t(I18nKeys.units.xp_gained, { xp: res.xpBefore, xpGained: res.xpGained })}
+            {t(I18nKeys.units.xp_gained, { xpAfter, xpGained: res.xpGained })}
           </span>
           <span>
             {t(I18nKeys.units.xp_progress, { xpAfter, nextLevelThreshold })}

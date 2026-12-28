@@ -124,9 +124,9 @@ function read(page: Page): Promise<Seen> {
 
 /** What the banner must say on each step, with a keyboard and on a phone. */
 const BANNERS: Record<string, [string, string]> = {
-  observe: ["ASSET DEPLOYMENT INITIALIZED", "ASSET DEPLOYMENT INITIALIZED"],
-  doors: ["Structural boundaries", "Structural boundaries"],
-  combat: ["HOSTILE CONTACT", "HOSTILE CONTACT"],
+  observe: ["ASSET DEPLOYED", "ASSET DEPLOYED"],
+  doors: ["ASSET DEPLOYED", "ASSET DEPLOYED"],
+  combat: ["ASSET DEPLOYED", "ASSET DEPLOYED"],
   pause: ["Press [Space] (or click Pause) to slow", "Tap 'Pause' to slow"],
   engagement_ignore: [
     "Press [2] Engagement > [2] Ignore > [1] your asset",

@@ -133,7 +133,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       state.t = 16;
       listener(state);
       expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "start" }), expect.any(Function));
-      expect(directiveText()).toContain("ASSET DEPLOYMENT INITIALIZED");
+      expect(directiveText()).toContain("ASSET DEPLOYED");
       onMessage.mockClear();
       
       // Complete Step 1: observe
@@ -141,12 +141,14 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       listener(state);
       
       // Step 2: doors
-      expect(directiveText()).toContain("Structural boundaries");
+      expect(manager.getCurrentStepId()).toBe("doors");
+      expect(directiveText()).toContain("ASSET DEPLOYED");
       state.map.doors = [{ id: "door-1", segment: [{ x: 2, y: 3 }], state: "Open" } as any];
       listener(state);
 
       // Step 3: combat, the advisor speaks at the first damage
-      expect(directiveText()).toContain("HOSTILE CONTACT");
+      expect(manager.getCurrentStepId()).toBe("combat");
+      expect(directiveText()).toContain("ASSET DEPLOYED");
       expect(onMessage).not.toHaveBeenCalled();
       state.enemies = [{ id: "e1", pos: { x: 5, y: 5 }, hp: 5, maxHp: 10, type: EnemyType.Tutorial } as any];
       markCellVisible(state, 5, 5);

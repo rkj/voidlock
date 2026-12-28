@@ -167,7 +167,8 @@ export class CampaignScreen extends BaseScreen {
     abandonBtn.style.bottom = "20px";
     abandonBtn.style.right = "20px";
     abandonBtn.style.fontSize = "0.7em";
-    abandonBtn.style.opacity = "0.5";
+    // The map art runs under the button: it needs its own ground to be read.
+    abandonBtn.style.background = "var(--color-surface-elevated)";
     abandonBtn.addEventListener("click", () => {
       void (async () => {
         if (

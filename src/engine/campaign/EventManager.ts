@@ -91,7 +91,7 @@ export class EventManager {
       outcomeText += this.applyRewards(state, choice.reward, prng);
     }
 
-    if (outcomeText === "") outcomeText = "Nothing happened.";
+    if (outcomeText === "") outcomeText = "Nothing was gained and nothing was lost.";
 
     // 4. Advance campaign
     if (!ambushOccurred) {

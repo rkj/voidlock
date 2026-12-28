@@ -383,7 +383,14 @@ export class EquipmentScreen extends BaseScreen {
     for (let i = 0; i < 4; i++) {
       const soldier = this.config.soldiers[i];
       if (soldier) {
-        const item = SoldierWidget.render(soldier, {
+        // The squad's setup has no rank or experience: the roster does.
+        const enlisted = this.isCampaign
+          ? this.manager.getState()?.roster.find((s) => s.id === soldier.id)
+          : undefined;
+        const shown = enlisted
+          ? { ...soldier, level: enlisted.level, xp: enlisted.xp }
+          : soldier;
+        const item = SoldierWidget.render(shown, {
           context: "roster",
           selected: this.selectedSoldierIndex === i,
           prefix: `${i + 1}. `,
@@ -514,7 +521,7 @@ export class EquipmentScreen extends BaseScreen {
         <button
           class="menu-button w-full"
           data-focus-id="recruit-btn-large"
-          disabled={state.scrap < 100}
+          disabled={this.isPrologue || state.scrap < 100}
           onClick={() => {
             this.recruitMode = true;
             this.reviveMode = false;

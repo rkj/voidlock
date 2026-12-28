@@ -86,12 +86,12 @@ describe("Tutorial State Persistence Repro", () => {
     // 1. Enter Step 1: observe
     state.t = 16;
     listener(state);
-    expect(directiveText()).toContain("ASSET DEPLOYMENT INITIALIZED");
+    expect(directiveText()).toContain("ASSET DEPLOYED");
 
     // 2. Complete Step 1: observe -> Move to Step 2: doors
     state.units[0].pos = { x: 3, y: 1 }; // moved > 1.5 distance
     listener(state);
-    expect(directiveText()).toContain("Structural boundaries");
+    expect(manager.getCurrentStepId()).toBe("doors");
 
     // 3. Simulate "Refresh" (re-enable manager)
     manager.disable();
@@ -120,8 +120,7 @@ describe("Tutorial State Persistence Repro", () => {
     state.t = 32;
     newListener(state);
     
-    // FIX VERIFICATION: It should NOT revert to "ASSET DEPLOYMENT INITIALIZED"
-    expect(directiveText()).not.toContain("ASSET DEPLOYMENT INITIALIZED");
-    expect(directiveText()).toContain("Structural boundaries");
+    // FIX VERIFICATION: It should NOT revert to the first step
+    expect(newManager.getCurrentStepId()).toBe("doors");
   });
 });

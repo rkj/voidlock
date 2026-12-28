@@ -146,7 +146,7 @@ describe("voidlock-e95ef: the pause step", () => {
 
     state.settings.isPaused = false;
     update(state);
-    expect(banner()).toBe(t(prologue.step_doors_directive));
+    expect(banner()).toBe(t(prologue.step_observe_directive));
     expect(marked()).toBeUndefined();
   });
 
@@ -239,7 +239,8 @@ describe("voidlock-e95ef: the pause step", () => {
     update(state);
     expect(marked()).toBeUndefined();
     vi.advanceTimersByTime(25000);
-    expect(banner()).toBe(t(prologue.step_pickup_directive));
+    // The banner says what is going on, not what to press (voidlock-1albp).
+    expect(banner()).toBe(t(prologue.step_pickup_underway));
 
     // Stopped without the item: the player is needed again.
     state.units[0].state = UnitState.Idle;
@@ -251,8 +252,12 @@ describe("voidlock-e95ef: the pause step", () => {
 
   it("asks for a resume once the order asked for waits for the paused mission", () => {
     atStep("pickup", { paused: true });
-    // Nothing ordered yet: the order is still what the banner asks for.
-    expect(banner()).toBe(t(prologue.step_pickup_directive));
+    // Nothing ordered yet: the order is still what the banner asks for, and a
+    // stray pause says how to get out of it (voidlock-7c2g6).
+    expect(banner()).toBe(
+      `${t(prologue.step_pickup_directive)} ${t(prologue.step_resume_hint)}`,
+    );
+    expect(marked()).toBe("entry-4");
 
     manager.noteOrder({ type: CommandType.PICKUP } as Command);
     update(state);
@@ -344,5 +349,58 @@ describe("voidlock-pf1qu: the extraction under way", () => {
 
     expect(banner()).toBe(t(prologue.step_extract_underway));
     expect(marked()).toBeUndefined();
+  });
+});
+
+describe("voidlock-run3: the banners keep step with the mission", () => {
+  const soldier = (unitState: UnitState) =>
+    [{ id: "u1", state: unitState, pos: { x: 0, y: 0 }, engagementPolicy: "ENGAGE" }] as GameState["units"];
+
+  it("says the asset is collecting while the pickup runs (voidlock-1albp)", () => {
+    atStep("pickup");
+    state.units = soldier(UnitState.Channeling);
+    manager.noteOrder({ type: CommandType.PICKUP } as Command);
+    update(state);
+    expect(banner()).toBe(t(prologue.step_pickup_underway));
+  });
+
+  it("speaks of the bar only once it is there (voidlock-1albp)", () => {
+    atStep("extract");
+    state.units = soldier(UnitState.Moving);
+    manager.noteOrder({ type: CommandType.EXTRACT } as Command);
+    update(state);
+    expect(banner()).toBe(t(prologue.step_extract_moving));
+
+    state.units[0].state = UnitState.Channeling;
+    update(state);
+    expect(banner()).toBe(t(prologue.step_extract_underway));
+  });
+
+  it("says nothing of a pause the step asked for (voidlock-7c2g6)", () => {
+    atStep("engagement_ignore", { paused: true });
+    expect(banner()).toBe(t(prologue.step_engagement_ignore_directive));
+  });
+
+  it.each([
+    [true, true],
+    [false, false],
+  ])("teaches Pause in the briefing only where there is one (voidlock-s4pu7)", (allowed, taught) => {
+    state.settings.allowTacticalPause = allowed;
+    const messageText = getPrologueSteps().find((s) => s.id === "ui_tour")!.messageText!;
+    const text = messageText(manager, state);
+    expect(text.startsWith(t(prologue.step_ui_tour_pause))).toBe(taught);
+    expect(text).toContain(t(prologue.step_ui_tour_text));
+  });
+
+  it.each([
+    ["Simulation", prologue.step_extract_loss_simulation],
+    ["Clone", prologue.step_extract_loss_clone],
+    ["Iron", prologue.step_extract_loss_iron],
+  ])("states what leaving an asset costs under %s (voidlock-3vbnx)", (deathRule, key) => {
+    const rules = new TutorialManager({
+      campaignManager: { getState: () => ({ rules: { deathRule } }) },
+    } as unknown as TutorialManagerConfig);
+    const messageText = getPrologueSteps().find((s) => s.id === "extract")!.messageText!;
+    expect(messageText(rules, state)).toBe(`${t(prologue.step_extract_text)} ${t(key)}`);
   });
 });

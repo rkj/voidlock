@@ -29,6 +29,8 @@ export interface HUDManagerConfig {
   onStartMission: () => void;
   onDeployUnit: (unitId: string, x: number, y: number) => void;
   getAssetUrl?: (logicalName: string) => string | null;
+  /** The mission belongs to an Ironman campaign, which has no pause. */
+  isIronman?: () => boolean;
 }
 
 
@@ -37,6 +39,7 @@ export class HUDManager {
   private currentState: GameState | null = null;
   private selectedUnitId: string | null = null;
 
+  private isIronman: () => boolean;
   private menuController: MenuController;
   private tutorialManager: { getCurrentStepId(): string | null } | null;
   private onUnitClick: (unit: Unit, shiftHeld?: boolean) => void;
@@ -56,6 +59,7 @@ export class HUDManager {
   private gameOverPanel: GameOverPanel;
 
   constructor(config: HUDManagerConfig) {
+    this.isIronman = config.isIronman ?? (() => false);
     this.menuController = config.menuController;
     this.tutorialManager = config.tutorialManager;
     this.onUnitClick = config.onUnitClick;
@@ -204,7 +208,9 @@ export class HUDManager {
     this.binder.registerTransformer("pauseText", (settings) => {
       const s = settings as { isPaused: boolean; allowTacticalPause?: boolean };
       // Without a pause to give back, the button never offers to resume.
-      if (s.allowTacticalPause === false) return t(I18nKeys.hud.pause_disabled);
+      if (s.allowTacticalPause === false) {
+        return t(this.isIronman() ? I18nKeys.hud.pause_disabled_ironman : I18nKeys.hud.pause_disabled);
+      }
       return s.isPaused ? t(I18nKeys.hud.resume) : t(I18nKeys.hud.pause);
     });
 
@@ -244,7 +250,13 @@ export class HUDManager {
 
     this.binder.sync(state);
     const pauseButton = document.getElementById("btn-pause-toggle") as HTMLButtonElement | null;
-    if (pauseButton) pauseButton.disabled = state.settings.allowTacticalPause === false;
+    if (pauseButton) {
+      const off = state.settings.allowTacticalPause === false;
+      pauseButton.disabled = off;
+      pauseButton.title = off
+        ? t(this.isIronman() ? I18nKeys.hud.pause_disabled_ironman_tooltip : I18nKeys.hud.pause_disabled_tooltip)
+        : "";
+    }
     this.updateTopBar(state);
     this.updateRightPanel(state);
     this.soldierListPanel.update(state, selectedUnitId);

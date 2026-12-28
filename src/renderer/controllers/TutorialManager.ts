@@ -557,6 +557,17 @@ export class TutorialManager {
       return false;
   }
 
+  /** What leaving an asset behind costs under the campaign's rules. */
+  public lossReminder(): string {
+      const rule = this.campaignManager.getState()?.rules?.deathRule;
+      if (!rule) return "";
+      return t({
+          Simulation: I18nKeys.tutorial.prologue.step_extract_loss_simulation,
+          Clone: I18nKeys.tutorial.prologue.step_extract_loss_clone,
+          Iron: I18nKeys.tutorial.prologue.step_extract_loss_iron,
+      }[rule]);
+  }
+
   /** Told about every order the player gives, to say when it was not the one asked for. */
   public noteOrder(command: Command) {
       const step = this.prologueSteps[this.currentStepIndex];
@@ -584,20 +595,24 @@ export class TutorialManager {
           ? pick(step.directiveAlienDead, step.directiveAlienDeadMobile)
           : pick(step.directive, step.directiveMobile);
       const underway = this.isUnderway(state);
-      let text = underway && step.directiveUnderway
-          ? step.directiveUnderway
+      const channeling = state.units.some(u => u.state === UnitState.Channeling);
+      const underwayText = (channeling && step.directiveChanneling) || step.directiveUnderway;
+      let text = underway && underwayText
+          ? underwayText
           : this.isReminding && step.reminder && !underway
               ? pick(step.reminder, step.reminderMobile)
               : directive;
-      if (this.isHeldByPause(state, step)) {
-          text = `${text} ${resumeHint}`;
-      } else if (this.isWrongTurn(step)) {
+      if (this.isWrongTurn(step)) {
           text = `${pick(
               t(I18nKeys.tutorial.prologue.step_wrong_menu),
               t(I18nKeys.tutorial.prologue.step_wrong_menu_mobile),
           )} ${text}`;
       } else if (this.order === "other") {
           text = `${t(I18nKeys.tutorial.prologue.step_wrong_order)} ${text}`;
+      }
+      // A stray pause in any other step: say how to get out of it.
+      if (this.isPaused(state) && !step.pausedByDesign && !step.directiveWhileRunning) {
+          text = `${text} ${resumeHint}`;
       }
       this.showDirective(text);
   }
@@ -731,7 +746,7 @@ export class TutorialManager {
 
       // Last: a message with no one to show it to closes at once.
       if (step.message) {
-          const text = (isTouchScreen() && step.messageTextMobile) || step.message.text;
+          const text = step.messageText?.(this, state) ?? step.message.text;
           this.announce({ ...step.message, text }, () => {
               if (step.completesOnDismiss && this.getCurrentStepId() === step.id) {
                   this.advanceStep(this.lastState ?? state);

@@ -204,6 +204,9 @@ export class AppServiceRegistry {
       onStartMission: config.onStartMission,
       onDeployUnit: config.onDeployUnit,
       getAssetUrl: (name) => this.themeManager.getAssetUrl(name),
+      isIronman: () =>
+        !!this.missionSetupManager.currentCampaignNode &&
+        this.campaignManager.getState()?.rules.difficulty === "Ironman",
     });
 
     this.missionRunner = new MissionRunner({
