@@ -102,13 +102,13 @@ export class EnemyManager {
 
         state.enemies.forEach((e) => {
           if (MathUtils.sameCellPosition(e.pos, mine.pos)) {
-            e.hp -= mine.damage;
+            e.hp = Math.max(0, e.hp - mine.damage);
           }
         });
 
         state.units.forEach((u) => {
           if (MathUtils.sameCellPosition(u.pos, mine.pos)) {
-            u.hp -= mine.damage;
+            u.hp = Math.max(0, u.hp - mine.damage);
           }
         });
       }

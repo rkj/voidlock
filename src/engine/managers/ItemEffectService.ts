@@ -70,14 +70,14 @@ export class ItemEffectService implements ItemEffectHandler {
     state.enemies.forEach((e) => {
       if (e.state === UnitState.Dead) return;
       if (MathUtils.sameCellPosition(e.pos, targetPos)) {
-        e.hp -= ITEMS.GRENADE_DAMAGE;
+        e.hp = Math.max(0, e.hp - ITEMS.GRENADE_DAMAGE);
       }
     });
 
     state.units.forEach((u) => {
       if (u.state === UnitState.Dead || u.state === UnitState.Extracted) return;
       if (MathUtils.sameCellPosition(u.pos, targetPos)) {
-        u.hp -= ITEMS.GRENADE_DAMAGE;
+        u.hp = Math.max(0, u.hp - ITEMS.GRENADE_DAMAGE);
       }
     });
   }
