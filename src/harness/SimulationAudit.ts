@@ -224,12 +224,21 @@ export function parseCase(text: string): AuditCase {
 
 const SQUAD_ARCHETYPES = ["assault", "medic", "heavy", "scout"];
 
-function buildSquad(size: number): SquadConfig {
+/** What every audit squad carries; the random player uses any of it. */
+const SQUAD_INVENTORY = {
+  medkit: 2,
+  frag_grenade: 2,
+  scanner: 1,
+  mine: 1,
+  autocannon: 1,
+};
+
+export function buildSquad(size: number): SquadConfig {
   return {
     soldiers: SQUAD_ARCHETYPES.slice(0, size).map((archetypeId) => ({
       archetypeId,
     })),
-    inventory: { medkit: 2, frag_grenade: 2, scanner: 1, mine: 1, sentry: 1 },
+    inventory: { ...SQUAD_INVENTORY },
   };
 }
 
@@ -332,13 +341,7 @@ export class OrderPlayer {
       }
       case 5: {
         const enemy = this.pick(state.enemies);
-        const itemId = this.pick([
-          "medkit",
-          "frag_grenade",
-          "scanner",
-          "mine",
-          "sentry",
-        ]);
+        const itemId = this.pick(Object.keys(SQUAD_INVENTORY));
         if (!itemId) return [];
         return [
           {
@@ -1236,7 +1239,7 @@ class ForcedSpawner {
       (u) => u.hp > 0 && u.state !== UnitState.Extracted,
     );
     if (!holder || state.turrets.length > 0 || this.sentries >= 3) return;
-    const item = ItemLibrary["sentry_mk1"];
+    const item = ItemLibrary["autocannon"];
     state.turrets = [
       {
         id: `forced-sentry-${this.sentries++}`,
