@@ -113,15 +113,51 @@ function gearOnSale(state: CampaignState): string[] {
 }
 
 /**
+ * Supplies at full price, which is what the game charges for them both in the
+ * ready room and at a Supply Depot.
+ */
+export function buySupplies(
+  manager: CampaignManager,
+  supplies: Record<string, number>,
+  spent: Spending,
+): void {
+  const state = manager.getState();
+  if (!state) return;
+  const wanted = [
+    ...Object.entries(LOADOUT).map(([id, limit]) => ({ id, limit, keep: 0 })),
+    ...gearOnSale(state).map((id) => ({
+      id,
+      limit: 2,
+      keep: CAMPAIGN_DEFAULTS.RECRUIT_COST,
+    })),
+  ];
+  for (const { id: itemId, limit, keep } of wanted) {
+    const cost = ItemLibrary[itemId].cost;
+    while (
+      (supplies[itemId] ?? 0) < limit &&
+      manager.canSpend(cost) &&
+      state.scrap - cost >= keep
+    ) {
+      const before = state.scrap;
+      manager.spendScrap(cost);
+      spent.supplies += before - state.scrap;
+      supplies[itemId] = (supplies[itemId] ?? 0) + 1;
+    }
+  }
+}
+
+/**
  * The spending policy: keep four fit soldiers (heal the wounded first, then
  * recruit; on Clone revive a promoted soldier if that leaves the money to
  * fill the other empty places),
  * then top grenades and medkits up to two each while the manager allows it,
  * then mines and stimpacks while the price of a recruit is left.
+ * `sells` is false where the ready room sells nothing (a Limited economy).
  */
 export function spend(
   manager: CampaignManager,
   supplies: Record<string, number>,
+  sells = true,
 ): Spending {
   const spent: Spending = { heal: 0, recruit: 0, revive: 0, supplies: 0 };
   const state = manager.getState();
@@ -144,8 +180,7 @@ export function spend(
     // Reviving must not leave another place in the squad empty
     const others = SQUAD_SIZE - fitSoldiers(state).length - 1;
     const needed =
-      CAMPAIGN_DEFAULTS.REVIVE_COST +
-      others * CAMPAIGN_DEFAULTS.RECRUIT_COST;
+      CAMPAIGN_DEFAULTS.REVIVE_COST + others * CAMPAIGN_DEFAULTS.RECRUIT_COST;
     if (veteran && state.scrap >= needed) {
       if (pay("revive", () => manager.reviveSoldier(veteran.id))) continue;
     }
@@ -154,28 +189,7 @@ export function spend(
       DEFAULT_ARCHETYPES[state.roster.length % DEFAULT_ARCHETYPES.length];
     if (!pay("recruit", () => manager.recruitSoldier(archetype))) break;
   }
-  const wanted = [
-    ...Object.entries(LOADOUT).map(([id, limit]) => ({ id, limit, keep: 0 })),
-    ...gearOnSale(state).map((id) => ({
-      id,
-      limit: 2,
-      keep: CAMPAIGN_DEFAULTS.RECRUIT_COST,
-    })),
-  ];
-  for (const { id: itemId, limit, keep } of wanted) {
-    const cost = ItemLibrary[itemId].cost;
-    while (
-      (supplies[itemId] ?? 0) < limit &&
-      manager.canSpend(cost) &&
-      state.scrap - cost >= keep
-    ) {
-      pay("supplies", () => {
-        manager.spendScrap(cost);
-        return true;
-      });
-      supplies[itemId] = (supplies[itemId] ?? 0) + 1;
-    }
-  }
+  if (sells) buySupplies(manager, supplies, spent);
   return spent;
 }
 
@@ -272,13 +286,18 @@ export function playCampaign(
   growth = 1.0,
   maxSimMs = DEFAULT_MAX_SIM_MS,
   overrides = NO_OVERRIDES,
+  economy: "preset" | "open" = "preset",
 ): CampaignResult {
   const storage = new MockStorageProvider();
   const manager = new CampaignManager(storage, new MetaManager(storage));
   manager.startNewCampaign({
     seed: c.seed,
     difficulty: c.difficulty,
-    overrides: { skipPrologue: true, ...ruleValues(c.difficulty, overrides) },
+    overrides: {
+      skipPrologue: true,
+      ...ruleValues(c.difficulty, overrides),
+      ...(economy === "open" ? { economyMode: "Open" as const } : {}),
+    },
     mapGrowthRate: growth,
   });
   const supplies = { ...STARTING_SUPPLIES };
@@ -292,7 +311,11 @@ export function playCampaign(
 
   while (state.status === "Active" && cause === "none") {
     const creditsBefore = state.scrap;
-    const spent = spend(manager, supplies);
+    const spent = spend(
+      manager,
+      supplies,
+      state.rules.economyMode !== "Limited",
+    );
     const node = pickNode(manager, fitSoldiers(state).length);
     if (!node || !manager.selectNode(node.id)) {
       cause = "stuck";
@@ -315,6 +338,7 @@ export function playCampaign(
     if (node.type === "Shop" || node.type === "Event") {
       const paid = state.scrap;
       if (node.type === "Shop") {
+        buySupplies(manager, supplies, record.spent);
         manager.advanceCampaignWithoutMission(node.id, 0, 0);
       } else if (resolveEvent(manager, node).ambush) {
         // The node is now a fight and is picked again on the next turn
@@ -412,6 +436,8 @@ export interface CampaignFile {
   commit: string;
   growth: number;
   overrides?: string[];
+  /** "open" where --economy open replaced every preset's own economy. */
+  economy?: "preset" | "open";
   results: CampaignResult[];
 }
 
@@ -436,6 +462,7 @@ function main(): void {
       players: { type: "string" },
       shard: { type: "string" },
       override: { type: "string", multiple: true },
+      economy: { type: "string" },
       merge: { type: "boolean" },
       commit: { type: "string" },
       out: { type: "string" },
@@ -451,8 +478,9 @@ function main(): void {
       return parsed;
     });
     if (
-      new Set(files.map((f) => JSON.stringify([f.commit, f.overrides])))
-        .size !== 1
+      new Set(
+        files.map((f) => JSON.stringify([f.commit, f.overrides, f.economy])),
+      ).size !== 1
     )
       throw new Error("Shards of different commits");
     writeJson(
@@ -473,14 +501,18 @@ function main(): void {
     const { index, count } = parseShard(values.shard);
     cases = cases.filter((_, i) => i % count === index);
   }
+  const economy = values.economy ?? "preset";
+  if (economy !== "preset" && economy !== "open")
+    throw new Error(`Invalid --economy: ${economy}`);
   const overrides = applyOverrides(values.override);
   writeJson(
     {
       commit: commitHash(values.commit),
       growth,
       overrides: overrides.list,
+      economy,
       results: cases.map((c) =>
-        playCampaign(c, growth, DEFAULT_MAX_SIM_MS, overrides),
+        playCampaign(c, growth, DEFAULT_MAX_SIM_MS, overrides, economy),
       ),
     },
     values.out,

@@ -127,6 +127,11 @@ Whole short campaigns through the real campaign manager, prologue skipped.
   every other empty place); then top grenades and medkits up to two while the
   manager allows the purchase; then mines and stimpacks, if unlocked, while a
   recruit's price is left over. No sentries: with mines they lose missions.
+- **Economy:** the preset's. Where it is Limited (Ironman) the runner buys no
+  supplies before a mission, only at a Supply Depot it happens to visit, at full
+  price; it does not route towards depots. `--economy open` lets every
+  difficulty buy before each mission, which is what the ready room's supply list
+  did at commit `e9196d92` whatever the setting.
 - **Events:** take a free reward; answer a distress call only with four fit.
 - **Simulation retries:** new dice on the same map; the campaign is given up
   after 12 losses of one mission.
@@ -176,7 +181,7 @@ file records them. The sweep also takes `--loadout mine=2,medkit=1`.
 | `campaign.<KEY>`                                        | recruit, revive and heal prices, roster sizes                                                                                                                                                                      |
 | `item.<id>.<k>`, `weapon.<id>.<k>`                      | prices and numbers of items and weapons                                                                                                                                                                            |
 | `enemy.<type>.<k>`, `archetype.<id>.<k>`                | enemy and soldier numbers, such as `enemy.xeno-mite.hp`                                                                                                                                                            |
-| `introduction.<type>.<k>`, `roster.<type>=1`            | when the newer enemies (`lurker`, `acid-marksman`, `brood-tender`, `breacher`, `signal-leech`) may spawn, and whether they do                                                                                                                  |
+| `introduction.<type>.<k>`, `roster.<type>=1`            | when the newer enemies (`lurker`, `acid-marksman`, `brood-tender`, `breacher`, `signal-leech`) may spawn, and whether they do                                                                                      |
 
 These `DIRECTOR` switches (ai.md, section 3) are off at their defaults:
 
