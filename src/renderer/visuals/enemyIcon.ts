@@ -30,7 +30,8 @@ function polygon(sides: number, radius: number): Point[] {
  *
  * The newer enemies have to read apart from the others when a cell is only a
  * few pixels wide: claws for the Lurker, a dart for the Marksman, a medic's
- * cross for the Tender.
+ * cross for the Tender, a ram's head for the Breacher and a horseshoe magnet
+ * for the Signal Leech.
  */
 const ENEMY_OUTLINES: Partial<Record<string, readonly Point[]>> = {
   [EnemyType.XenoMite]: [[0, -1], [1, 1], [-1, 1]],
@@ -48,6 +49,14 @@ const ENEMY_OUTLINES: Partial<Record<string, readonly Point[]>> = {
     [-0.55, -1.5], [0.55, -1.5], [0.55, -0.55], [1.5, -0.55],
     [1.5, 0.55], [0.55, 0.55], [0.55, 1.5], [-0.55, 1.5],
     [-0.55, 0.55], [-1.5, 0.55], [-1.5, -0.55], [-0.55, -0.55],
+  ],
+  [EnemyType.Breacher]: [
+    [-1.8, -1.5], [1.8, -1.5], [1.8, 0.4], [0.75, 0.4],
+    [0.75, 1.9], [-0.75, 1.9], [-0.75, 0.4], [-1.8, 0.4],
+  ],
+  [EnemyType.SignalLeech]: [
+    [-1.7, -1.8], [-0.6, -1.8], [-0.6, -0.5], [0.6, -0.5], [0.6, -1.8],
+    [1.7, -1.8], [1.7, 0.9], [0.9, 1.7], [-0.9, 1.7], [-1.7, 0.9],
   ],
 };
 

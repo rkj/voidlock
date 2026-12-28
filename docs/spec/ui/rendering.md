@@ -50,8 +50,10 @@ Colour says whose side a symbol is on; outlines and lines say what it is doing.
   - **Cyan ring:** the soldier is channeling (collecting or extracting). A progress bar shows how far.
   - **Dashed path:** where a moving soldier is going.
   - The map has no selected soldier (see `mission.md`). Dead and extracted soldiers are not drawn.
-- **Aliens:** red, black-outlined shapes with a letter. The shape is the type: triangle (Xeno Mite), diamond (Warrior Drone), octagon (Acid Spitter), hexagon (Praetorian Guard), claw star (Lurker), dart (Acid Marksman), cross (Brood Tender), circle (any other). The Hive is a square in the hive colour. The Hostile Contact Metrics list shows each type's symbol beside its name.
-- **Alien cues:** orange rays when a Lurker starts to pursue; a dashed red line filling towards its target while an Acid Marksman aims; a green link from a Brood Tender to the alien it is healing, and a green ring when the heal lands.
+- **Aliens:** red, black-outlined shapes with a letter. The shape is the type: triangle (Xeno Mite), diamond (Warrior Drone), octagon (Acid Spitter), hexagon (Praetorian Guard), claw star (Lurker), dart (Acid Marksman), cross (Brood Tender), ram's head like a T (Breacher), horseshoe magnet (Signal Leech), circle (any other). The Hive is a square in the hive colour. The Hostile Contact Metrics list shows each type's symbol beside its name.
+- **Alien cues:** orange rays when a Lurker starts to pursue; a dashed red line filling towards its target while an Acid Marksman aims; a green link from a Brood Tender to the alien it is healing, and a green ring when the heal lands; an orange bar with a red rim filling over a door that a Breacher is breaking (shown with the door, even when the Breacher is out of sight); an orange zigzag running from a sentry to the Signal Leech that is shooting it.
+- **Sentries:** a disc in the theme's information colour with a "T", in the middle of its cell. Once damaged it has a health bar, green above half and red below; a destroyed sentry is gone.
+- **Doors:** a closed door is two yellow leaves in the wall and a locked one red. An open door is a gap between its two wall stubs. A destroyed door is that gap with torn, rust-orange stumps and pieces on the floor; it cannot be closed or locked.
 
 ______________________________________________________________________
 

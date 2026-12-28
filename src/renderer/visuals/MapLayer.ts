@@ -1,6 +1,6 @@
 import type { RenderLayer } from "./RenderLayer";
 import type { SharedRendererState } from "./SharedRendererState";
-import type { GameState, Door } from "@src/shared/types";
+import type { GameState, Door, Vector2 } from "@src/shared/types";
 import { CellType, BoundaryType } from "@src/shared/types";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { isCellDiscovered, countDiscoveredCells } from "@src/shared/VisibilityUtils";
@@ -257,6 +257,70 @@ export class MapLayer implements RenderLayer {
       ctx.moveTo(strut2_sx, strut2_sy);
       ctx.lineTo(strut2_ex, strut2_ey);
       ctx.stroke();
+    } else {
+      this.renderWreck(ctx, {
+        ends: [
+          { x: startX, y: startY },
+          { x: endX, y: endY },
+        ],
+        struts: [
+          [strut1_sx, strut1_sy, strut1_ex, strut1_ey],
+          [strut2_sx, strut2_sy, strut2_ex, strut2_ey],
+        ],
+      });
+    }
+  }
+
+  /**
+   * A door broken down: its frame still stands, torn stumps of the leaves bend
+   * out of it and pieces lie on both sides. An open door has none of these.
+   */
+  private renderWreck(
+    ctx: CanvasRenderingContext2D,
+    door: {
+      ends: [Vector2, Vector2];
+      struts: [number, number, number, number][];
+    },
+  ) {
+    const cellSize = this.sharedState.cellSize;
+    const [from, to] = door.ends;
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    /** A point `along` the gap and `out` to one side, both as parts of it. */
+    const at = (along: number, out: number): [number, number] => [
+      from.x + (to.x - from.x) * along - ((to.y - from.y) / length) * out * length,
+      from.y + (to.y - from.y) * along + ((to.x - from.x) / length) * out * length,
+    ];
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = this.theme.getColor("--color-wall");
+    ctx.beginPath();
+    for (const [x1, y1, x2, y2] of door.struts) {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+
+    ctx.lineWidth = Math.max(2, cellSize / 14);
+    ctx.strokeStyle = this.theme.getColor("--color-door-destroyed");
+    ctx.beginPath();
+    ctx.moveTo(...at(0, 0));
+    ctx.lineTo(...at(0.2, 0.3));
+    ctx.lineTo(...at(0.12, 0.45));
+    ctx.moveTo(...at(1, 0));
+    ctx.lineTo(...at(0.78, -0.28));
+    ctx.lineTo(...at(0.9, -0.5));
+    ctx.stroke();
+
+    const piece = Math.max(2, cellSize / 16);
+    ctx.fillStyle = this.theme.getColor("--color-door-destroyed");
+    for (const [along, out] of [
+      [0.45, 0.55],
+      [0.8, 0.4],
+      [0.25, -0.45],
+      [0.55, -0.7],
+    ]) {
+      const [x, y] = at(along, out);
+      ctx.fillRect(x - piece / 2, y - piece / 2, piece, piece);
     }
   }
 

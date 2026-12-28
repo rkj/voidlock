@@ -1,6 +1,7 @@
 import type { RenderLayer } from "./RenderLayer";
 import type { SharedRendererState } from "./SharedRendererState";
-import type { Enemy, GameState, Unit, Vector2 } from "@src/shared/types";
+import type { Door, Enemy, GameState, Unit, Vector2 } from "@src/shared/types";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 import { UnitState } from "@src/shared/types";
 import { isCellVisible } from "@src/shared/VisibilityUtils";
 
@@ -10,13 +11,19 @@ const CUE_MS = 600;
 const LINK_STEP = 0.1;
 /** Half the width of an icon, in cells: a filling link starts past it. */
 const ICON_REACH = 0.3;
+/** The Leech's link: length of one zig and its reach to the side, in cells. */
+const ZIG_STEP = 0.18;
+const ZIG_REACH = 0.1;
+/** Game time the zigzag takes to travel one full wave towards the Leech. */
+const ZIG_WAVE_MS = 600;
 
 type Timed = { startedAt: number; completesAt: number };
 
 /**
  * What the newer enemies are about to do or have just done: the Marksman's aim,
- * the Tender's heal and the Lurker's spring. Drawn under the units so the
- * icons stay readable.
+ * the Tender's heal, the Lurker's spring, the Breacher's windup on its door and
+ * the Signal Leech's drain on a sentry. Drawn under the units so the icons stay
+ * readable.
  */
 export class EnemyCueLayer implements RenderLayer {
   private get theme() {
@@ -35,8 +42,11 @@ export class EnemyCueLayer implements RenderLayer {
       this.drawAim(ctx, state, enemy);
       this.drawHealLink(ctx, state, enemy);
       this.drawSpring(ctx, state, enemy);
+      this.drawDrain(ctx, state, enemy);
     }
     this.drawLandedHeals(ctx, state);
+    // From the door itself: the Breacher behind it may be out of sight
+    for (const door of state.map.doors ?? []) this.drawBreach(ctx, state, door);
   }
 
   public destroy(): void {
@@ -108,6 +118,62 @@ export class EnemyCueLayer implements RenderLayer {
     if (length <= ICON_REACH * 2) return { from, to };
     const share = ICON_REACH / length;
     return { from: this.between(from, to, share), to: this.between(from, to, 1 - share) };
+  }
+
+  /** A bar over the door that fills until the door gives way. */
+  private drawBreach(ctx: CanvasRenderingContext2D, state: GameState, door: Door) {
+    if (!door.breach || door.state === "Destroyed" || door.segment.length !== 2) return;
+
+    const cellSize = this.sharedState.cellSize;
+    const [a, b] = door.segment;
+    const x = ((a.x + b.x) / 2 + 0.5) * cellSize;
+    const y = ((a.y + b.y) / 2 + 0.5) * cellSize;
+    const length = cellSize * 0.7;
+    const thickness = Math.max(6, cellSize * 0.18);
+    const upright = door.orientation === "Vertical";
+    const width = upright ? thickness : length;
+    const height = upright ? length : thickness;
+    const left = x - width / 2;
+    const top = y - height / 2;
+    const filled = length * this.progress(state, door.breach);
+
+    ctx.fillStyle = this.theme.getColor("--color-black");
+    ctx.fillRect(left, top, width, height);
+    ctx.fillStyle = this.theme.getColor("--color-warning");
+    ctx.fillRect(left, top, upright ? width : filled, upright ? filled : height);
+    ctx.strokeStyle = this.theme.getColor("--color-danger");
+    ctx.lineWidth = this.width(32);
+    ctx.strokeRect(left, top, width, height);
+  }
+
+  /** A zigzag from a sentry to the Leech that is draining it. */
+  private drawDrain(ctx: CanvasRenderingContext2D, state: GameState, enemy: Enemy) {
+    const leech = enemy.leech;
+    if (!leech?.firing || !this.inSight(state, enemy.pos)) return;
+    const turret = state.turrets?.find((t) => t.id === leech.turretId);
+    if (!turret) return;
+
+    const cellSize = this.sharedState.cellSize;
+    const gap = this.clearOfIcons(MathUtils.getCellCenter(turret.pos), enemy.pos);
+    const dx = gap.to.x - gap.from.x;
+    const dy = gap.to.y - gap.from.y;
+    const length = Math.hypot(dx, dy);
+    if (length === 0) return;
+    const side = { x: -dy / length, y: dx / length };
+    const phase = (state.t % ZIG_WAVE_MS) / ZIG_WAVE_MS;
+
+    ctx.strokeStyle = this.theme.getColor("--color-warning");
+    ctx.lineWidth = this.width(20);
+    ctx.beginPath();
+    ctx.moveTo(gap.from.x * cellSize, gap.from.y * cellSize);
+    const zigs = Math.max(2, Math.round(length / ZIG_STEP));
+    for (let i = 1; i < zigs; i++) {
+      const at = this.between(gap.from, gap.to, i / zigs);
+      const reach = ZIG_REACH * Math.sin((i / 2 - phase) * 2 * Math.PI + Math.PI / 4);
+      ctx.lineTo((at.x + side.x * reach) * cellSize, (at.y + side.y * reach) * cellSize);
+    }
+    ctx.lineTo(gap.to.x * cellSize, gap.to.y * cellSize);
+    ctx.stroke();
   }
 
   private drawSpring(ctx: CanvasRenderingContext2D, state: GameState, enemy: Enemy) {

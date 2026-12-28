@@ -202,7 +202,7 @@ export class ThemeManager {
       "--color-grid": "#222222",
       "--color-door-closed": "#aaaaaa",
       "--color-door-locked": "#ff0000",
-      "--color-door-destroyed": "#550000",
+      "--color-door-destroyed": "#d2691e",
       "--color-los-soldier": "rgba(0, 255, 0, 0.4)",
       "--color-los-enemy": "rgba(255, 0, 0, 0.4)",
       "--color-fog-discovered": "rgba(0, 0, 0, 0.6)",

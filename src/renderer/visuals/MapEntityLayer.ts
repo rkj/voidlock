@@ -53,9 +53,11 @@ export class MapEntityLayer implements RenderLayer {
     const cellSize = this.sharedState.cellSize;
 
     state.turrets?.forEach((turret) => {
-      const x = turret.pos.x * cellSize;
-      const y = turret.pos.y * cellSize;
+      // The engine places it at the centre of a cell, and the drawing below
+      // works from the cell's corner
       const cell = MathUtils.toCellCoord(turret.pos);
+      const x = cell.x * cellSize;
+      const y = cell.y * cellSize;
       const isVisible = isCellVisible(state, cell.x, cell.y);
 
       if (!isVisible && !state.settings.debugOverlayEnabled) return;
@@ -80,16 +82,40 @@ export class MapEntityLayer implements RenderLayer {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("T", x + cellSize / 2, y + cellSize / 2);
+
+      if (turret.hp < turret.maxHp) {
+        this.renderSentryHealth(ctx, x, y, turret.hp / turret.maxHp);
+      }
     });
+  }
+
+  private renderSentryHealth(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    share: number,
+  ) {
+    const cellSize = this.sharedState.cellSize;
+    const width = cellSize * 0.7;
+    const height = Math.max(4, cellSize * 0.09);
+    const left = x + (cellSize - width) / 2;
+    const top = y + cellSize * 0.08;
+
+    ctx.fillStyle = this.theme.getColor("--color-black");
+    ctx.fillRect(left - 1, top - 1, width + 2, height + 2);
+    ctx.fillStyle = this.theme.getColor(
+      share > 0.5 ? "--color-success" : "--color-danger",
+    );
+    ctx.fillRect(left, top, width * Math.max(0, share), height);
   }
 
   private renderMines(ctx: CanvasRenderingContext2D, state: GameState) {
     const cellSize = this.sharedState.cellSize;
 
     state.mines?.forEach((mine) => {
-      const x = mine.pos.x * cellSize;
-      const y = mine.pos.y * cellSize;
       const cell = MathUtils.toCellCoord(mine.pos);
+      const x = cell.x * cellSize;
+      const y = cell.y * cellSize;
       const isVisible = isCellVisible(state, cell.x, cell.y);
 
       if (!isVisible && !state.settings.debugOverlayEnabled) return;

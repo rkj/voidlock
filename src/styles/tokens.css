@@ -68,7 +68,7 @@
   --color-door-closed: #ffd700;
   --color-door-locked: #f00;
   --color-door-locked-rgb: 255, 0, 0;
-  --color-door-destroyed: #550000;
+  --color-door-destroyed: #d2691e;
   --color-door-dim: #aa8800;
   --color-los-soldier: rgba(var(--color-primary-rgb), 0.4);
   --color-los-enemy: rgba(var(--color-door-locked-rgb), 0.4);
