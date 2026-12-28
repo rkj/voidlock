@@ -14,11 +14,16 @@ describe("BalanceSimulator (voidlock-k4lp6)", () => {
 
     it("parses flags", () => {
       const opts = parseOptions([
-        "--seed", "42",
-        "--iterations", "5",
-        "--size", "10",
-        "--mission", MissionType.DestroyHive,
-        "--timeout-minutes", "2",
+        "--seed",
+        "42",
+        "--iterations",
+        "5",
+        "--size",
+        "10",
+        "--mission",
+        MissionType.DestroyHive,
+        "--timeout-minutes",
+        "2",
         "--json",
       ]);
       expect(opts).toEqual({
@@ -58,5 +63,7 @@ describe("BalanceSimulator (voidlock-k4lp6)", () => {
     expect(a.runs[0].seed).toBe(7);
     expect(a.runs[0].result).toMatch(/^(Won|Lost|Timeout)$/);
     expect(a.wins + a.losses + a.timeouts).toBe(options.iterations);
-  });
+    // Two whole missions take a few seconds, more than vitest's 5 s on a loaded
+    // worker (voidlock-x0tzm)
+  }, 60_000);
 });
