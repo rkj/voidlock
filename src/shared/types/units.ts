@@ -103,6 +103,8 @@ export type Unit = Entity & EquipmentState & {
    * over.
    */
   backedOff?: Record<string, boolean>;
+  /** Enemies this unit has already run to the squad for when caught alone. */
+  groupedFor?: Record<string, true>;
   aiEnabled?: boolean;
   /**
    * Prologue only: set once the tutorial alien has been seen, when the soldier

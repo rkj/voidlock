@@ -282,7 +282,11 @@ function handleKite(params: SafetyActionParams): BehaviorResult | null {
 }
 
 function handleGroupUp(params: SafetyActionParams): BehaviorResult | null {
-  const { unit, state, context, director } = params;
+  const { unit, state, context, director, threats } = params;
+  // The alien has dropped out of sight: the run is finished all the same
+  if (threats.length === 0) return { unit, handled: true };
+  const groupedFor = { ...unit.groupedFor };
+  for (const t of threats) groupedFor[t.enemy.id] = true;
 
   const otherUnits = state.units.filter(
     (u) =>
@@ -310,13 +314,14 @@ function handleGroupUp(params: SafetyActionParams): BehaviorResult | null {
     updated = issueMoveCommand({ unit: updated, target: MathUtils.toCellCoord(closestAlly.pos), label: "Grouping Up", state, context, director });
     const dist = MathUtils.getDistance(unit.pos, closestAlly.pos);
     setMovingPlan({ unit: updated, goal: { ...closestAlly.pos }, behavior: "Grouping", dist, state });
-    return { unit: updated, handled: true };
+    return { unit: { ...updated, groupedFor }, handled: true };
   }
 
   const dist = MathUtils.getDistance(unit.pos, closestAlly.pos);
   refreshPlanCommitment(unit, dist, state);
-  if (unit.activePlan) return { unit, handled: true };
-  return { unit, handled: unit.state === UnitState.Moving };
+  const grouped = { ...unit, groupedFor };
+  if (grouped.activePlan) return { unit: grouped, handled: true };
+  return { unit: grouped, handled: grouped.state === UnitState.Moving };
 }
 
 // A badly wounded soldier backs away from an alien once; after that only
@@ -382,6 +387,16 @@ export class SafetyBehavior implements Behavior<AIContext> {
         MathUtils.getDistance(currentUnit.pos, u.pos) <= AI.ISOLATION_RADIUS,
     );
     const isIsolated = nearbyAllies.length === 0 && threats.length > 0;
+    // Alone, a soldier runs to the squad once for each alien and finishes the
+    // run. Without the once, one who loses sight of it on the way walks back,
+    // sees it and runs again for ever (voidlock-b32jc).
+    const isRunningToSquad =
+      currentUnit.activeCommand?.label === "Grouping Up" &&
+      !!currentUnit.targetPos;
+    const shouldGroupUp =
+      nearbyAllies.length === 0 &&
+      (isRunningToSquad ||
+        threats.some((t) => !currentUnit.groupedFor?.[t.enemy.id]));
     const isAvoidMode = currentUnit.engagementPolicy === "AVOID" && threats.length > 0;
 
     Logger.debug(`SafetyBehavior: unit=${currentUnit.id}, threats=${threats.length}, isLowHP=${isLowHP}, isIsolated=${isIsolated}, isAvoidMode=${isAvoidMode}`);
@@ -413,7 +428,7 @@ export class SafetyBehavior implements Behavior<AIContext> {
     } else if (isAvoidMode) {
       const result = handleKite(actionParams);
       if (result) return result;
-    } else if (isIsolated) {
+    } else if (shouldGroupUp) {
       const result = handleGroupUp(actionParams);
       if (result) return result;
     } else if (

@@ -34,6 +34,8 @@ Units operate on committed plans, not per-tick decisions. A plan is a behavior +
 - **Anti-Backtracking:** A unit MUST NOT select a goal that would require revisiting its recent path (last 4-6 cells), unless it is a transitory cell on an A\*-planned route to a distant goal, or the unit is cornered with no forward options.
 - **Backing Away:** Ranged soldiers step back from aliens that close within 2 cells, and the Medic and Scout (retreat profile) from aliens within 80% of weapon range. A soldier does this once per alien: the back-off ends when the alien is out of sight or the soldier sets off on something else, and afterwards only contact (1 cell) makes them step back from it again. Without this a soldier backs off, loses sight, walks on and backs off again for ever.
 
+- **Caught Alone:** A soldier with no squadmate within 5 cells who has an alien in sight runs to the nearest squadmate, holding fire. They do this once per alien, and finish the run even if the alien drops out of sight. Without the once a soldier loses sight, walks back, sees it and runs again for ever.
+
 **2.0.1 Carrying Artifacts Out (Search & Recover):**
 
 - Once an Artifact is in hand, autonomous soldiers stay together. The slowest carrier sets the pace; everyone else keeps within 3 cells of them, fights what comes near and does not leave for other loot.
