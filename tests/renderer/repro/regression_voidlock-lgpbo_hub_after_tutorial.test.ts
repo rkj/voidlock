@@ -21,7 +21,7 @@ vi.mock("@src/client/GameClient", () => ({
     removeStateUpdateListener: vi.fn(),
     init: vi.fn(), pause: vi.fn(), resume: vi.fn(),
     stop: vi.fn(),
-    freezeForDialog: vi.fn(), unfreezeFromDialog: vi.fn(),
+    freezeForDialog: vi.fn(), unfreezeAfterDialog: vi.fn(),
     getIsPaused: vi.fn().mockReturnValue(false),
     getTargetScale: vi.fn().mockReturnValue(1.0),
     setTimeScale: vi.fn(),
@@ -224,7 +224,9 @@ describe("voidlock-lgpbo: the hub after the tutorial", () => {
     await vi.advanceTimersByTimeAsync(50);
     expect(app.registry.missionSetupManager.currentSquad.soldiers.map((x) => x.id)).toEqual(["s1", "s2"]);
     expect(document.querySelector(".locked-store-message")).not.toBeNull();
-    // Chosen on the map, so it leads back there.
+    // Chosen on the map, so it leads back there, once the advisor's message
+    // about the armory is closed.
+    await click(".advisor-btn");
     await click('[data-focus-id="btn-back"]');
     expect(document.getElementById("screen-campaign")!.style.display).toBe("flex");
   });
