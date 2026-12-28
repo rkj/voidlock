@@ -109,6 +109,9 @@
 .deployment-unit-item {
   cursor: grab;
   margin-bottom: 4px;
+  /* Held by a finger it is picked up, not selected as text. */
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* The selected card is dark, so `button.active`'s dark text would vanish. */

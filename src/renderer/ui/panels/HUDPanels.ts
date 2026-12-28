@@ -162,6 +162,11 @@ export class DeploymentPanel {
           item.dataset.unitId = u.id;
           item.dataset.focusId = `keyboard-id-${u.id}`;
           item.draggable = true;
+          // A finger is followed by DeploymentDragController, which the
+          // browser's own drag would cut off.
+          item.addEventListener("pointerdown", (e) => {
+            item.draggable = e.pointerType !== "touch";
+          });
           // What the map's drop handler reads.
           item.addEventListener("dragstart", (e) => {
             e.dataTransfer?.setData("application/voidlock-unit", JSON.stringify({ id: u.id }));

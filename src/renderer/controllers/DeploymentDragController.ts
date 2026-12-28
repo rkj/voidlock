@@ -3,6 +3,12 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import type { InputManagerConfig } from "@src/renderer/InputManager";
 
+/** How long a finger rests on a roster card before the card comes away with it. */
+const HOLD_MS = 250;
+/** A finger that travels further than this first is scrolling the list. */
+const HOLD_SLOP = 8;
+const ROSTER_CARD = ".deployment-unit-item[data-unit-id]";
+
 export class DeploymentDragController {
   private draggingUnitId: string | null = null;
   private isDragging = false;
@@ -11,11 +17,18 @@ export class DeploymentDragController {
   private boundDragOver: (e: DragEvent) => void;
   private boundDrop: (e: DragEvent) => void;
   private boundContextMenu: (e: MouseEvent) => void;
+  private boundCardTouch: (e: TouchEvent) => void;
+  private boundCardMenu: (e: Event) => void;
 
   constructor(private config: InputManagerConfig) {
     this.boundDragOver = this.handleDragOver.bind(this);
     this.boundDrop = this.handleDrop.bind(this);
     this.boundContextMenu = (e: MouseEvent) => e.preventDefault();
+    this.boundCardTouch = this.handleCardTouch.bind(this);
+    // A long press is the drag, not the browser's menu.
+    this.boundCardMenu = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.(ROSTER_CARD)) e.preventDefault();
+    };
   }
 
   public get draggingId(): string | null {
@@ -31,6 +44,8 @@ export class DeploymentDragController {
   }
 
   public init() {
+    document.addEventListener("touchstart", this.boundCardTouch, { passive: true });
+    document.addEventListener("contextmenu", this.boundCardMenu);
     const canvas = document.getElementById("game-canvas");
     if (canvas) {
       canvas.addEventListener("dragover", this.boundDragOver);
@@ -40,6 +55,8 @@ export class DeploymentDragController {
   }
 
   public destroy() {
+    document.removeEventListener("touchstart", this.boundCardTouch);
+    document.removeEventListener("contextmenu", this.boundCardMenu);
     const canvas = document.getElementById("game-canvas");
     if (canvas) {
       canvas.removeEventListener("dragover", this.boundDragOver);
@@ -99,6 +116,68 @@ export class DeploymentDragController {
     setTimeout(() => {
       this.isDragging = false;
     }, 0);
+  }
+
+  private cancelDrag() {
+    this.removeDragGhost();
+    this.draggingUnitId = null;
+    this.isDragging = false;
+    const canvas = document.getElementById("game-canvas");
+    if (canvas) canvas.style.cursor = "default";
+  }
+
+  /**
+   * HTML5 drag does not work by touch: a roster card held for a moment comes
+   * away under the finger and is placed where it is let go (voidlock-qxw74).
+   */
+  private handleCardTouch(e: TouchEvent) {
+    if (e.touches.length !== 1) return;
+    if (this.config.currentGameState()?.status !== "Deployment") return;
+    const card = (e.target as Element | null)?.closest?.<HTMLElement>(ROSTER_CARD);
+    const unitId = card?.dataset.unitId;
+    if (!card || !unitId) return;
+
+    const { clientX, clientY } = e.touches[0];
+    let held = false;
+    const timer = window.setTimeout(() => {
+      held = true;
+      this.startDrag(unitId, clientX, clientY);
+    }, HOLD_MS);
+
+    const move = (ev: TouchEvent) => {
+      const touch = ev.touches[0];
+      if (!held) {
+        if (Math.hypot(touch.clientX - clientX, touch.clientY - clientY) > HOLD_SLOP) stop();
+        return;
+      }
+      // Neither the list nor the map scrolls under a card being carried.
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.updateDrag(touch.clientX, touch.clientY);
+    };
+    const end = (ev: TouchEvent) => {
+      stop();
+      if (!held) return;
+      // Nor is it a tap on the card.
+      ev.preventDefault();
+      ev.stopPropagation();
+      const touch = ev.changedTouches[0];
+      const over = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (ev.type === "touchend" && over?.id === "game-canvas") {
+        this.endDrag(touch.clientX, touch.clientY);
+      } else {
+        this.cancelDrag();
+      }
+    };
+    const stop = () => {
+      window.clearTimeout(timer);
+      card.removeEventListener("touchmove", move);
+      card.removeEventListener("touchend", end);
+      card.removeEventListener("touchcancel", end);
+    };
+    card.addEventListener("touchmove", move, { passive: false });
+    card.addEventListener("touchend", end);
+    card.addEventListener("touchcancel", end);
   }
 
   private handleDragOver(e: DragEvent) {
