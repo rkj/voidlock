@@ -174,3 +174,7 @@ The second is commit `1018dbe9`, in `baseline-1018dbe9/` beside it, with a
 case-by-case comparison. EscortVIP is usable there. ExtractArtifacts still is
 not (the convoy does worse than sprinting out), and mines and a sentry used
 together lose missions.
+
+The third is commit `c2a9450b` (`baseline-c2a9450b/`), on the engine with the
+new seed mixing. It adds when missions are lost, deaths after the objectives are
+secured (most deaths in won missions) and what the Director spawned.
