@@ -134,7 +134,7 @@ describe("Campaign Node Special Types", () => {
     expect(confirmBtnText).toBe("Exit Hub");
   });
 
-  it("should NOT list optional Recover objectives as primary in Default mission", async () => {
+  it("lists one primary Recover objective and no optional one in a Default mission", async () => {
     await page.goto(E2E_URL);
     
     const mockState = {
@@ -306,9 +306,11 @@ describe("Campaign Node Special Types", () => {
         return items.map(i => i.textContent?.toLowerCase() || "");
     });
 
-    // BUG: It SHOULD NOT contain "recover" but it DOES because of the bug
-    const hasRecover = objectiveTexts.some(t => t.includes("recover") || t.includes("artifact") || t.includes("intel") || t.includes("crate"));
-    
-    expect(hasRecover).toBe(false);
+    // One primary objective to recover (voidlock-t8hkh); the map's others stay
+    // optional loot, so the row carries no count.
+    const recoverRows = objectiveTexts.filter(t => t.includes("recover") || t.includes("artifact") || t.includes("intel") || t.includes("crate"));
+
+    expect(recoverRows).toHaveLength(1);
+    expect(recoverRows[0]).not.toContain("/");
   });
 });
