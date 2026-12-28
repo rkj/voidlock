@@ -11,6 +11,9 @@ import { isCellVisible } from "@src/shared/VisibilityUtils";
 import type { UIBinder } from "@src/renderer/ui/UIBinder";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enemyName } from "@src/renderer/i18n/enemyName";
+import { ConfigManager } from "@src/renderer/ConfigManager";
+import { enemyMapIcon } from "@src/renderer/visuals/enemyIcon";
 
 /**
  * Deployed from HUDManager as part of ADR 0052.
@@ -381,6 +384,10 @@ export class ObjectivesPanel {
 export class EnemyIntelPanel {
   private lastHash: string | null = null;
 
+  constructor(
+    private getAssetUrl?: (logicalName: string) => string | null,
+  ) {}
+
   public update(container: HTMLElement, state: GameState) {
     let intelDiv = container.querySelector(".enemy-intel") as HTMLElement;
     if (!intelDiv) {
@@ -403,14 +410,18 @@ export class EnemyIntelPanel {
     }
     const groups: { [type: string]: number } = {};
     visibleEnemies.forEach((e) => { groups[e.type] = (groups[e.type] || 0) + 1; });
-    const types = Object.keys(groups).sort();
+    const types = Object.keys(groups).sort((a, b) => enemyName(a).localeCompare(enemyName(b)));
+    const unitStyle = ConfigManager.loadGlobal().unitStyle;
       intelDiv.innerHTML = `<h3>${t(I18nKeys.hud.intel_title)}</h3>${  types.map(type => {
         const e = visibleEnemies.find(en => en.type === type);
         if (!e) return "";
         const fireRateVal = e.fireRate > 0 ? (1000 / e.fireRate).toFixed(1) : "0";
         return `
           <div class="intel-box" data-type="${type}">
-            <div class="intel-header"><strong class="intel-title">${type} x${groups[type]}</strong></div>
+            <div class="intel-header">
+              ${enemyMapIcon(type, { unitStyle, getAssetUrl: this.getAssetUrl, hiveImage: Icons.Hive })}
+              <strong class="intel-title">${enemyName(type)} x${groups[type]}</strong>
+            </div>
             <div class="intel-stats">
               ${StatDisplay.render(Icons.Speed, e.speed, t(I18nKeys.hud.stat.speed))}
               ${StatDisplay.render(Icons.Accuracy, e.accuracy, t(I18nKeys.hud.stat.accuracy))}

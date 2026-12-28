@@ -1,6 +1,7 @@
 import { Icons } from "@src/renderer/Icons";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
 import { Logger } from "@src/shared/Logger";
+import { ENEMY_SPRITE_MAP } from "./enemyIcon";
 
 export class AssetManager {
   
@@ -20,14 +21,6 @@ export class AssetManager {
     medic: "soldier_medic",
     scout: "soldier_scout",
     vip: "soldier_scout",
-  };
-
-  private readonly ENEMY_SPRITE_MAP: Record<string, string> = {
-    "xeno-mite": "xeno_swarmer_1",
-    "warrior-drone": "xeno_drone_2",
-    "praetorian-guard": "xeno_guard_3",
-    "spitter-acid": "xeno_spitter",
-    hive: "void",
   };
 
   private readonly MISC_SPRITE_MAP: Record<string, string> = {
@@ -64,7 +57,7 @@ export class AssetManager {
     });
 
     // Load Enemy Sprites
-    Object.values(this.ENEMY_SPRITE_MAP).forEach((logicalName) => {
+    Object.values(ENEMY_SPRITE_MAP).forEach((logicalName) => {
       if (this.enemySprites[logicalName]) return;
       const url = this.theme.getAssetUrl(logicalName);
       if (url) {
@@ -93,7 +86,7 @@ export class AssetManager {
   }
 
   public getEnemySprite(type: string): HTMLImageElement | null {
-    const logicalName = this.ENEMY_SPRITE_MAP[type];
+    const logicalName = ENEMY_SPRITE_MAP[type];
     return logicalName ? this.enemySprites[logicalName] : null;
   }
 

@@ -5,6 +5,8 @@ import type { MetaStats } from "@src/shared/campaign_types";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { difficultyName } from "@src/renderer/screens/campaign/difficultyName";
+import { rulesForDifficulty } from "@src/engine/campaign/DifficultyPresets";
+import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 
 export interface NewCampaignWizardOptions {
   onStartCampaign: (
@@ -204,44 +206,39 @@ export class NewCampaignWizard {
   }
 
   private buildDifficultyCards(container: HTMLElement, pauseCheck: HTMLInputElement, pauseLabel: HTMLLabelElement) {
-    const DIFFICULTIES = [
-      {
-        id: "Simulation" as const,
-        name: difficultyName("Simulation"),
-        rules: [
-          t(I18nKeys.screen.campaign.wizard.rule_permadeath_off),
-          t(I18nKeys.screen.campaign.wizard.rule_save_manual),
-          t(I18nKeys.screen.campaign.wizard.rule_pause_allowed),
+    const keys = I18nKeys.screen.campaign.wizard;
+    const gone = t(keys.rule_death_permanent);
+    const squadLost = t(keys.rule_loss_squad);
+    // Each card says what its preset does; the credits and whether the mission
+    // can be paused come from the preset itself.
+    const DIFFICULTIES = (
+      [
+        ["Simulation", t(keys.rule_death_return), t(keys.rule_loss_retry)],
+        [
+          "Clone",
+          t(keys.rule_death_revive, { cost: CAMPAIGN_DEFAULTS.REVIVE_COST }),
+          squadLost,
         ],
-      },
-      {
-        id: "Clone" as const,
-        name: difficultyName("Clone"),
+        ["Standard", gone, squadLost],
+        ["Ironman", gone, t(keys.rule_loss_campaign)],
+      ] as const
+    ).map(([id, death, loss]) => {
+      const preset = rulesForDifficulty(id);
+      return {
+        id,
+        name: difficultyName(id),
         rules: [
-          t(I18nKeys.screen.campaign.wizard.rule_permadeath_clone),
-          t(I18nKeys.screen.campaign.wizard.rule_save_manual),
-          t(I18nKeys.screen.campaign.wizard.rule_pause_allowed),
+          death,
+          t(keys.rule_credits, { credits: preset.startingScrap }),
+          loss,
+          t(
+            preset.allowTacticalPause
+              ? keys.rule_pause_allowed
+              : keys.rule_pause_disabled,
+          ),
         ],
-      },
-      {
-        id: "Standard" as const,
-        name: difficultyName("Standard"),
-        rules: [
-          t(I18nKeys.screen.campaign.wizard.rule_permadeath_on),
-          t(I18nKeys.screen.campaign.wizard.rule_save_manual),
-          t(I18nKeys.screen.campaign.wizard.rule_pause_allowed),
-        ],
-      },
-      {
-        id: "Ironman" as const,
-        name: difficultyName("Ironman"),
-        rules: [
-          t(I18nKeys.screen.campaign.wizard.rule_permadeath_on),
-          t(I18nKeys.screen.campaign.wizard.rule_save_auto),
-          t(I18nKeys.screen.campaign.wizard.rule_pause_disabled),
-        ],
-      },
-    ];
+      };
+    });
 
     const cards: HTMLElement[] = [];
     DIFFICULTIES.forEach((diff) => {

@@ -159,7 +159,7 @@ describe("HUDManager Stats & Hostile Contact Intel", () => {
     const intelDiv = document.querySelector(".enemy-intel");
     expect(intelDiv).not.toBeNull();
     expect(intelDiv?.innerHTML).toContain("Enemy Intel");
-    expect(intelDiv?.innerHTML).toContain("xeno-mite x1");
+    expect(intelDiv?.innerHTML).toContain("Xeno Mite x1");
     
     expect(intelDiv?.innerHTML).toContain('title="Speed"');
     expect(intelDiv?.innerHTML).toContain("30");

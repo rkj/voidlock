@@ -203,6 +203,7 @@ export class AppServiceRegistry {
       onForceLose: config.onForceLose,
       onStartMission: config.onStartMission,
       onDeployUnit: config.onDeployUnit,
+      getAssetUrl: (name) => this.themeManager.getAssetUrl(name),
     });
 
     this.missionRunner = new MissionRunner({

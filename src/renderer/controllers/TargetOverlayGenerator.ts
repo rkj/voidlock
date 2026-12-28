@@ -15,6 +15,7 @@ import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enemyName } from "@src/renderer/i18n/enemyName";
 
 export type OverlayType =
   | "CELL"
@@ -54,7 +55,7 @@ export class TargetOverlayGenerator {
     gameState.enemies.forEach((e) => {
       const cell = MathUtils.toCellCoord(e.pos);
       if (isCellVisible(gameState, cell.x, cell.y)) {
-        options.push({ key: this.getRoomKey(enemyCounter), label: `${e.type}`, pos: cell, id: e.id });
+        options.push({ key: this.getRoomKey(enemyCounter), label: enemyName(e.type), pos: cell, id: e.id });
         enemyCounter++;
       }
     });

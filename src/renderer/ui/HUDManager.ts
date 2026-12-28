@@ -28,6 +28,7 @@ export interface HUDManagerConfig {
   onForceLose: () => void;
   onStartMission: () => void;
   onDeployUnit: (unitId: string, x: number, y: number) => void;
+  getAssetUrl?: (logicalName: string) => string | null;
 }
 
 
@@ -86,7 +87,7 @@ export class HUDManager {
     });
 
     this.objectivesPanel = new ObjectivesPanel();
-    this.enemyIntelPanel = new EnemyIntelPanel();
+    this.enemyIntelPanel = new EnemyIntelPanel(config.getAssetUrl);
 
     this.soldierListPanel = new SoldierListPanel({
       onUnitClick: this.onUnitClick

@@ -144,8 +144,21 @@
 
 .intel-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 8px;
+}
+
+/* The type's map icon, in the colours the map uses. */
+.enemy-icon {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
+svg.enemy-icon {
+  fill: var(--color-danger);
+  stroke: var(--color-black);
+  stroke-width: 0.25;
 }
 
 .intel-title {
