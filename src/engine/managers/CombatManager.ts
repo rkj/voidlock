@@ -32,6 +32,20 @@ export interface HandleAttackParams {
   onKilled?: () => void;
 }
 
+/**
+ * Whether the alien's latest shot was at this soldier, where they still stand.
+ * Who is shooting at you is no secret, seen or not.
+ */
+function isShooting(enemy: Enemy, unit: Unit, t: number): boolean {
+  const aim = enemy.lastAttackTarget;
+  if (!aim || enemy.lastAttackTime === undefined) return false;
+  return (
+    aim.x === unit.pos.x &&
+    aim.y === unit.pos.y &&
+    t - enemy.lastAttackTime <= enemy.fireRate * 2
+  );
+}
+
 export class CombatManager {
   constructor(
     private los: LineOfSight,
@@ -120,7 +134,7 @@ export class CombatManager {
       if (distance > unit.stats.attackRange + COMBAT.RANGED_RANGE_BUFFER)
         return false;
       const cell = MathUtils.toCellCoord(enemy.pos);
-      return isCellVisible(state, cell.x, cell.y);
+      return isCellVisible(state, cell.x, cell.y) || isShooting(enemy, unit, state.t);
     });
   }
 
@@ -303,7 +317,7 @@ export class CombatManager {
     const visibleEnemies = state.enemies.filter((enemy) => {
       if (enemy.hp <= 0) return false;
       const cell = MathUtils.toCellCoord(enemy.pos);
-      return isCellVisible(state, cell.x, cell.y);
+      return isCellVisible(state, cell.x, cell.y) || isShooting(enemy, unit, state.t);
     });
 
     const rightWeapon = unit.rightHand
@@ -315,11 +329,16 @@ export class CombatManager {
 
     let targetWeaponId = unit.activeWeaponId || unit.rightHand || unit.leftHand;
 
+    // Only an alien that can be struck is worth drawing the blade for: one
+    // behind a wall or door must not take the rifle off a shooter.
     const enemiesInMelee = visibleEnemies.filter((e) => {
       const meleeRange =
         (leftWeapon?.type === "Melee" ? leftWeapon.range : 1) +
         COMBAT.MELEE_RANGE_BUFFER;
-      return MathUtils.getDistance(unit.pos, e.pos) <= meleeRange;
+      return (
+        MathUtils.getDistance(unit.pos, e.pos) <= meleeRange &&
+        this.los.hasLineOfFire(unit.pos, e.pos)
+      );
     });
 
     if (enemiesInMelee.length > 0 && leftWeapon?.type === "Melee") {
