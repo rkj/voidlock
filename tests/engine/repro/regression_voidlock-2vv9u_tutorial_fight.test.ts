@@ -19,10 +19,12 @@ import {
   MissionType,
   UnitState,
 } from "@src/shared/types";
+import { cellCenter } from "@src/shared/types/geometry";
+import { asLootId, asUnitId } from "@src/shared/types/ids";
 import { WeaponLibrary } from "@src/content/libraries";
 import prologueMap from "@src/content/maps/prologue.json";
 
-const ID = "soldier_0";
+const ID = asUnitId("soldier_0");
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
 
 /** The prologue with the settings the client sends. */
@@ -123,7 +125,11 @@ function ignoreEngageAndFinish(engine: CoreEngine): void {
   until(engine, () => killed(engine) > 0, 30);
 
   const target = engine.getState().objectives[0].targetCell!;
-  engine.applyCommand({ type: CommandType.MOVE_TO, unitIds: [ID], target });
+  engine.applyCommand({
+    type: CommandType.MOVE_TO,
+    unitIds: [ID],
+    target: cellCenter(target),
+  });
   until(
     engine,
     () =>
@@ -134,7 +140,7 @@ function ignoreEngageAndFinish(engine: CoreEngine): void {
   engine.applyCommand({
     type: CommandType.PICKUP,
     unitIds: [ID],
-    lootId: "obj-main",
+    lootId: asLootId("obj-main"),
   });
   until(engine, () => soldierOf(engine).carriedObjectiveId === "obj-main", 30);
   engine.applyCommand({ type: CommandType.EXTRACT, unitIds: [ID] });
