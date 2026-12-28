@@ -23,7 +23,11 @@ import { MapUtils } from "@src/shared/utils/MapUtils";
 import type { EnemyManager } from "./EnemyManager";
 import type { LootManager } from "./LootManager";
 import { PlacementValidator } from "@src/engine/generators/PlacementValidator";
-import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
+import {
+  isCellVisible,
+  isCellDiscovered,
+  markCellDiscovered,
+} from "@src/shared/VisibilityUtils";
 import { HIVE, SCRAP_REWARDS, MISSION_SCALING } from "@src/engine/config/GameConstants";
 import { isVipLost } from "@src/engine/ai/behaviors/BehaviorUtils";
 
@@ -706,6 +710,11 @@ export class MissionManager {
       );
     });
     if (!seen) return;
+
+    // A soldier who stops exploring never finds the way out, and Extract is
+    // offered only once the exit is known
+    const exit = state.map.extraction;
+    if (exit) markCellDiscovered(state, exit.x, exit.y);
 
     state.units = state.units.map((unit) => {
       if (unit.waitsForOrders !== undefined) return unit;

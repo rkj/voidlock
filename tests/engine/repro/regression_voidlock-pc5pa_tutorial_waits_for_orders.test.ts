@@ -3,13 +3,16 @@
  * objective alone, so the Move lesson was over before the player could act.
  *
  * From the moment the tutorial alien is seen, the soldier no longer explores by
- * itself: it fights, then stands until the player gives an order.
+ * itself: it fights, then stands until the player gives an order. It then never
+ * finds the exit, so the exit is made known at the same moment, or the player
+ * cannot order Extract: the menu offers it only once the exit is discovered.
  */
 import { describe, it, expect } from "vitest";
 import type { CoreEngine } from "@src/engine/CoreEngine";
 import { CommandType, UnitState } from "@src/shared/types";
 import { cellCenter } from "@src/shared/types/geometry";
 import { asLootId } from "@src/shared/types/ids";
+import { isCellDiscovered } from "@src/shared/VisibilityUtils";
 import {
   PROLOGUE_SOLDIER,
   startPrologue,
@@ -19,6 +22,12 @@ const ID = PROLOGUE_SOLDIER;
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
 
 const soldierOf = (engine: CoreEngine) => engine.getState().units[0];
+/** What the command menu asks before it offers Extract. */
+const exitIsKnown = (engine: CoreEngine) => {
+  const state = engine.getState();
+  const exit = state.map.extraction!;
+  return isCellDiscovered(state, exit.x, exit.y);
+};
 const cellOf = (engine: CoreEngine) => {
   const { pos } = soldierOf(engine);
   return { x: Math.floor(pos.x), y: Math.floor(pos.y) };
@@ -79,11 +88,13 @@ describe("voidlock-pc5pa: the tutorial soldier waits for orders after contact", 
 
   it.each(SEEDS)("seed %i: Move, Pickup and Extract win", (seed) => {
     const engine = afterTheFight(seed);
+    // Read now: the objective has no cell once the disk is picked up
+    const disk = engine.getState().objectives[0].targetCell!;
     moveToObjective(engine);
     // The Move order over, the soldier stays where it was sent
     run(engine, 10);
     expect(soldierOf(engine).state).toBe(UnitState.Idle);
-    expect(cellOf(engine)).toEqual(engine.getState().objectives[0].targetCell);
+    expect(cellOf(engine)).toEqual(disk);
 
     engine.applyCommand({
       type: CommandType.PICKUP,
@@ -91,8 +102,20 @@ describe("voidlock-pc5pa: the tutorial soldier waits for orders after contact", 
       lootId: asLootId("obj-main"),
     });
     until(engine, () => soldierOf(engine).carriedObjectiveId === "obj-main", 30);
+    // With the disk in hand and the exit known, it still waits to be told
+    run(engine, 10);
+    expect(soldierOf(engine).state).toBe(UnitState.Idle);
+    expect(cellOf(engine)).toEqual(disk);
+    expect(exitIsKnown(engine)).toBe(true);
     engine.applyCommand({ type: CommandType.EXTRACT, unitIds: [ID] });
     until(engine, () => engine.getState().status === "Won", 60);
+  });
+
+  it("knows the exit from the moment it sees the alien, not before", () => {
+    const engine = startPrologue(1);
+    expect(exitIsKnown(engine)).toBe(false);
+    until(engine, () => !!soldierOf(engine).waitsForOrders, 30);
+    expect(exitIsKnown(engine)).toBe(true);
   });
 
   it("explores again when the player orders it", () => {
