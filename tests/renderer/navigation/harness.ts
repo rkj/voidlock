@@ -26,6 +26,8 @@ vi.mock("@src/client/GameClient", () => ({
       getTimeScale: vi.fn().mockReturnValue(1),
       getReplayData: vi.fn().mockReturnValue(null),
       loadPersistedMissionState: vi.fn(() => worker.persistedMission),
+      // Returns what puts the mission's speed back.
+      holdForDialog: vi.fn().mockReturnValue(vi.fn()),
     };
     worker.calls = {};
     return new Proxy(client, {

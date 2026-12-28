@@ -603,6 +603,27 @@ export class GameClient {
     }
   }
 
+  /**
+   * Stops the mission outright while something irreversible is being confirmed:
+   * the pause of freezeForDialog() still creeps at 0.1x (voidlock-9sesy).
+   * The returned function puts the speed and the pause back.
+   */
+  public holdForDialog(): () => void {
+    const paused = this.isPaused;
+    const target = paused ? this.lastNonPausedScale : this.currentScale;
+    this.sendTargetTimeScaleToWorker(0);
+    this.isPaused = false;
+    this.currentScale = 0;
+    this.sendPausedToWorker(false);
+    return () => {
+      this.sendTargetTimeScaleToWorker(target);
+      this.lastNonPausedScale = target;
+      this.isPaused = paused;
+      this.currentScale = paused ? (this.allowTacticalPause ? 0.1 : 0) : target;
+      this.sendPausedToWorker(paused);
+    };
+  }
+
   public getTimeScale(): number {
     if (this.isPaused) {
       return this.allowTacticalPause ? 0.1 : 0.0;

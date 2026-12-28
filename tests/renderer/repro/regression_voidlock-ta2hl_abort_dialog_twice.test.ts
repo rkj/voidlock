@@ -9,6 +9,7 @@ import {
   click,
   nav,
   modalCount,
+  simulation,
 } from "../navigation/harness";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import type { GameApp } from "@src/renderer/app/GameApp";
@@ -30,6 +31,22 @@ describe("regression voidlock-ta2hl: abort could be asked twice or too late", ()
     press("Escape");
     await pause();
 
+    expect(modalCount()).toBe(0);
+  });
+
+  it("holds the mission while it asks, and keeps it on Space or Enter (voidlock-9sesy)", async () => {
+    await inMission();
+    const abort = vi.spyOn(app.registry.missionCoordinator, "abortMission");
+    void app.registry.missionRunner.abortMission();
+    const release = simulation.calls.holdForDialog.mock.results[0].value as () => void;
+
+    expect(release).not.toHaveBeenCalled();
+    expect(document.activeElement?.textContent).toBe("Cancel");
+    press("Enter");
+    await pause();
+
+    expect(release).toHaveBeenCalled();
+    expect(abort).not.toHaveBeenCalled();
     expect(modalCount()).toBe(0);
   });
 

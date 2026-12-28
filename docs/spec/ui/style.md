@@ -57,6 +57,7 @@ ______________________________________________________________________
 ## Modal System (System Notifications)
 
 - **No Native Dialogs**: The game MUST NOT use `alert()`, `confirm()`, or `prompt()`.
+- **Destructive Confirmations**: A dialog whose primary button destroys something opens with Cancel focused, and Enter and Space press only the focused button. Aborting a mission holds it completely (0.0x), not at the 0.1x of a pause, until the player answers.
 - **Custom Modals**: All notifications use a themed `ModalService` overlay.
 - **Style**: Dark, themed to match the CRT/terminal aesthetic.
 - **Use Cases**:

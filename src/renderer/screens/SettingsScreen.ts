@@ -552,6 +552,7 @@ export class SettingsScreen extends BaseScreen {
       const confirmed = await this.modalService.show<boolean>({
         title: t(I18nKeys.screen.settings.reset_confirm_title),
         message: t(I18nKeys.screen.settings.reset_confirm_msg),
+        destructive: true,
         buttons: [
           { label: t(I18nKeys.common.cancel), isCancel: true, onClick: (modal) => modal.close(false) },
           {
@@ -581,6 +582,7 @@ export class SettingsScreen extends BaseScreen {
         const confirmed = await this.modalService.show<boolean>({
           title: t(I18nKeys.screen.settings.cloud_delete_confirm_title),
           message: t(I18nKeys.screen.settings.cloud_delete_confirm_msg),
+          destructive: true,
           buttons: [
             { label: t(I18nKeys.common.cancel), isCancel: true, onClick: (modal) => modal.close(false) },
             {

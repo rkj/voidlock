@@ -182,6 +182,7 @@ export class MissionRunner {
   public async abortMission() {
     if (this.confirmingAbort) return;
     this.confirmingAbort = true;
+    const release = this.deps.gameClient.holdForDialog();
     const confirmed = await this.deps.modalService.confirm(
       t(
         this.abortKeepsSquad()
@@ -190,6 +191,7 @@ export class MissionRunner {
       ),
     );
     this.confirmingAbort = false;
+    release();
     // The mission may have ended while the dialog was open.
     if (!confirmed || this.deps.missionCoordinator.isMissionOver()) return;
 
@@ -258,6 +260,18 @@ export class MissionRunner {
       report.intelGained = 0;
     }
     let squadRestored = lostPrologue;
+
+    // Whoever survived the tutorial goes on to the next operation: a hurt
+    // soldier would be left out of the squad (voidlock-2so7y).
+    const wonPrologue =
+      report.result === "Won" &&
+      this.deps.missionSetupManager.currentCampaignNode?.missionType ===
+        MissionType.Prologue;
+    if (wonPrologue) {
+      report.soldierResults?.forEach((result) => {
+        if (result.status === "Wounded") result.status = "Healthy";
+      });
+    }
 
     // Update campaign state via manager
     if (report.nodeId !== "custom" && !lostPrologue) {

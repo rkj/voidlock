@@ -10,6 +10,11 @@ export interface ModalOptions {
   buttons?: ModalButton[];
   onClose?: () => void;
   zIndex?: number;
+  /**
+   * The primary button destroys something: the dialog opens on Cancel, and
+   * Enter and Space press only the button that has focus (voidlock-9sesy).
+   */
+  destructive?: boolean;
 }
 
 export interface ModalButton {
@@ -69,6 +74,7 @@ export class ModalService {
     return this.show({
       title,
       message,
+      destructive: true,
       buttons: [
         {
           label: t(I18nKeys.common.cancel),
@@ -237,6 +243,9 @@ export class ModalService {
     const input = modal.querySelector("input") as HTMLElement;
     if (input) {
       input.focus();
+    } else if (options.destructive) {
+      const cancel = options.buttons?.findIndex((b) => b.isCancel) ?? -1;
+      modal.querySelectorAll<HTMLButtonElement>(".modal-buttons button")[cancel]?.focus();
     } else {
       const primaryBtn = modal.querySelector(".primary-button") as HTMLElement;
       if (primaryBtn) {
@@ -271,14 +280,13 @@ export class ModalService {
     } if (e.key === "Enter") {
       // Enter on a focused non-primary button activates that button.
       const focused = document.activeElement;
-      if (
-        focused instanceof HTMLButtonElement &&
-        this.activeModal.element.contains(focused) &&
-        !focused.classList.contains("primary-button")
-      ) {
+      const onButton =
+        focused instanceof HTMLButtonElement && this.activeModal.element.contains(focused);
+      if (onButton && (options.destructive || !focused.classList.contains("primary-button"))) {
         focused.click();
         return true;
       }
+      if (options.destructive) return true;
       const primaryBtn = options.buttons?.find((b) => b.isPrimary);
       if (primaryBtn) {
         primaryBtn.onClick(instance);

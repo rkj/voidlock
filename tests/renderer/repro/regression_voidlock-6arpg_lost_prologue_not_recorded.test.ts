@@ -104,6 +104,18 @@ describe("voidlock-6arpg: a lost prologue", () => {
     },
   );
 
+  it("keeps the hurt soldier who won it in the squad (voidlock-2so7y)", async () => {
+    app = await newApp();
+    const soldierId = await launchPrologue();
+    const won = missionState("Won", soldierId);
+    won.units[0].hp = 40;
+
+    send(won);
+    await expectOn(app, "debrief");
+
+    expect(campaign(app).roster.find((s) => s.id === soldierId)?.status).toBe("Healthy");
+  });
+
   it("can be restarted, and still leads to the Ready Room lesson", async () => {
     app = await newApp();
     const soldierId = await launchPrologue();
