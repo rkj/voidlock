@@ -4,6 +4,8 @@ import { makeFloorMap } from "@tests/helpers/MapFactory";
 import { createMockEnemy, createMockUnit } from "@tests/helpers/MockFactory";
 import { ItemEffectService } from "@src/engine/managers/ItemEffectService";
 import { CommandType, MissionType, UnitState } from "@src/shared/types";
+import { cellCenter } from "@src/shared/types/geometry";
+import { asItemId } from "@src/shared/types/ids";
 
 // Damage past the last point of health left units and enemies on negative HP.
 
@@ -78,8 +80,8 @@ describe("voidlock-zvufd: HP stops at zero", () => {
     new ItemEffectService().handleUseItem(state, {
       type: CommandType.USE_ITEM,
       unitIds: [state.units[0].id],
-      itemId: "frag_grenade",
-      target: { x: 0, y: 0 },
+      itemId: asItemId("frag_grenade"),
+      target: cellCenter({ x: 0, y: 0 }),
     });
 
     expect(hps(state)).toEqual([0, 0]);

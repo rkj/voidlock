@@ -108,7 +108,7 @@ describe("ItemEffectService", () => {
         target: asWorldPos({ x: 2, y: 2 }),
       };
       service.handleUseItem(state, cmd);
-      expect(state.units[0].hp).toBe(50 - ITEMS.GRENADE_DAMAGE);
+      expect(state.units[0].hp).toBe(0);
     });
 
     it("should allow unit HP to drop below 1 in Prologue mission (rescue is handled in CoreEngine)", () => {
@@ -123,7 +123,7 @@ describe("ItemEffectService", () => {
       };
       service.handleUseItem(state, cmd);
       // ITEMS.GRENADE_DAMAGE is 100, so 10 - 100 = -90
-      expect(state.units[0].hp).toBe(10 - ITEMS.GRENADE_DAMAGE);
+      expect(state.units[0].hp).toBe(0);
     });
 
     it("should not damage dead enemies", () => {
