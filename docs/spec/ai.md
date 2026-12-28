@@ -103,11 +103,14 @@ The Director manages the threat level and spends "Points" to spawn enemies.
 
 - **Pre-spawning (Mission Start):**
   - The Director spends the `Starting Points` budget once.
+  - A campaign mission's budget is `baseEnemyCount + rank * enemyGrowthPerMission`, and none at rank 0. With `STARTING_POINTS_BY_MAP_WIDTH` set it is `floor(baseEnemyCount + enemyGrowthPerMission * clamp(mapWidth - 6, 0, 6))`, at rank 0 too. A budget stated for the mission, custom missions and the prologue are unaffected.
   - **Placement:** Enemies are placed randomly in **Rooms** only.
   - **Safety:** Enemies CANNOT spawn in the same map quadrant as the player.
 - **Active Spawning:**
   - Triggered at every 10% threat increment boundary (10%, 20%... 90%).
-  - **Formula:** `WaveBudget = floor(StartingPoints + (CurrentThreat/10 * PointGrowthRate))`.
+  - **Formula:** `WaveBudget = ceil(floor(CurrentThreat/10 * PointGrowthRate) / WAVE_BUDGET_DIVISOR)`, at most `WAVE_POINT_CAP`. The defaults (divisor 1, no cap) give n points at wave n.
+  - **Return relief:** While every objective is complete, carried by a living soldier or escorting a living rescued VIP, a wave offers at most `SECURED_WAVE_POINT_CAP` points (default: no limit). It is judged wave by wave, and withheld points are not saved up.
+  - **Boss hive:** With `BOSS_HIVE_ENDS_WAVES` set (default: off), no wave spawns once the boss hive is destroyed.
   - **Wave Cap (Burst Prevention):**
     - Regardless of the `WaveBudget`, the number of enemies spawned in a single wave **MUST NOT** exceed **5** (configurable constant).
     - If `WaveBudget` allows for more, the excess points are discarded or carried over (depending on difficulty tuning), but the wave size is clamped.

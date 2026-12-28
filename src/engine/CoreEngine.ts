@@ -25,6 +25,8 @@ import { GameGrid } from "./GameGrid";
 import { Pathfinder } from "./Pathfinder";
 import { LineOfSight } from "./LineOfSight";
 import { Director } from "./Director";
+import { objectivesSecured } from "./ai/behaviors/BehaviorUtils";
+import { DIRECTOR } from "./config/GameConstants";
 import type { IDirector } from "./interfaces/IDirector";
 import { ItemEffectService } from "./managers/ItemEffectService";
 import { MissionManager } from "./managers/MissionManager";
@@ -225,14 +227,12 @@ export class CoreEngine {
     enemyGrowthPerMission: number;
     missionDepth: number;
     startingPoints?: number;
+    campaignNodeId?: string;
     itemEffectService: ItemEffectService;
   }): IDirector {
     const spawnPoints = p.map.spawnPoints ?? [];
     const effectiveStartingPoints =
-      p.startingPoints ??
-      (p.missionDepth > 0
-        ? p.baseEnemyCount + p.missionDepth * p.enemyGrowthPerMission
-        : 0);
+      p.startingPoints ?? this.defaultStartingPoints(p);
 
     const director = new Director({
       spawnPoints,
@@ -246,9 +246,31 @@ export class CoreEngine {
       rank: p.missionDepth,
       countAlive: (type) =>
         this.state.enemies.filter((e) => e.type === type && e.hp > 0).length,
+      objectivesSecured: () => objectivesSecured(this.state),
+      bossHiveDestroyed: () =>
+        this.state.objectives.some(
+          (o) => o.targetEnemyId === "boss-hive" && o.state === "Completed",
+        ),
     });
     director.preSpawn();
     return director;
+  }
+
+  /** The opening enemy budget when the mission does not state one. */
+  private defaultStartingPoints(p: {
+    map: MapDefinition;
+    baseEnemyCount: number;
+    enemyGrowthPerMission: number;
+    missionDepth: number;
+    campaignNodeId?: string;
+  }): number {
+    if (DIRECTOR.STARTING_POINTS_BY_MAP_WIDTH && p.campaignNodeId) {
+      const steps = Math.min(6, Math.max(0, p.map.width - 6));
+      return Math.floor(p.baseEnemyCount + p.enemyGrowthPerMission * steps);
+    }
+    return p.missionDepth > 0
+      ? p.baseEnemyCount + p.missionDepth * p.enemyGrowthPerMission
+      : 0;
   }
 
   private setupSpawnsAndVisibility(p: {

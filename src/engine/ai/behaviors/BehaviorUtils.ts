@@ -87,6 +87,31 @@ export function isCarried(objectiveId: string, state: GameState): boolean {
   );
 }
 
+/**
+ * True while every objective is complete, carried by a living soldier, or is an
+ * escort whose VIP is alive and rescued. False with no objectives, or with one
+ * failed.
+ */
+export function objectivesSecured(state: GameState): boolean {
+  const objectives = state.objectives ?? [];
+  return (
+    objectives.length > 0 &&
+    objectives.every((o) => {
+      if (o.state === "Completed") return true;
+      if (o.state === "Failed") return false;
+      if (o.kind === "Escort") {
+        return state.units.some(
+          (u) =>
+            u.archetypeId === "vip" &&
+            u.state !== UnitState.Dead &&
+            !u.awaitingRescue,
+        );
+      }
+      return o.kind === "Recover" && isCarried(o.id, state);
+    })
+  );
+}
+
 /** A VIP that no soldier has reached yet. */
 export function isAwaitingRescue(unit: Unit): boolean {
   return (

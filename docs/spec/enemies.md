@@ -64,7 +64,7 @@ These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_
 ## 3. Director
 
 - A wave spawns every 10 s, which also raises the threat by 10.
-- The wave budget equals the turn number (1 point at threat 10, 2 at 20, and so on), and a wave holds at most 5 enemies.
+- The wave budget equals the turn number (1 point at threat 10, 2 at 20, and so on), and a wave holds at most 5 enemies. The balance switches that change the budget are listed in ai.md, section 3.
 - Each spawn is drawn at random from the types that the threat level allows and the remaining budget affords. Below threat 30 only Mites spawn.
 
 ## 4. Behaviour of the newer enemies

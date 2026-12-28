@@ -38,6 +38,9 @@ export interface DirectorDeps {
   /** The newer enemies that may spawn, each under its introduction rule. */
   roster?: readonly EnemyType[];
   countAlive?: (type: EnemyType) => number;
+  /** Every objective is complete or being brought home. */
+  objectivesSecured?: () => boolean;
+  bossHiveDestroyed?: () => boolean;
 }
 
 export class Director implements IDirector {
@@ -57,6 +60,8 @@ export class Director implements IDirector {
   private rank: number;
   private roster: readonly EnemyType[];
   private countAlive: (type: EnemyType) => number;
+  private objectivesSecured: () => boolean;
+  private bossHiveDestroyed: () => boolean;
 
   private itemEffectService: ItemEffectHandler;
 
@@ -72,6 +77,8 @@ export class Director implements IDirector {
     rank = 0,
     roster = DIRECTOR_EXPANSION_ROSTER,
     countAlive = () => 0,
+    objectivesSecured = () => false,
+    bossHiveDestroyed = () => false,
   }: DirectorDeps) {
     this.spawnPoints = spawnPoints ?? [];
     this.prng = prng;
@@ -84,6 +91,8 @@ export class Director implements IDirector {
     this.rank = rank;
     this.roster = roster;
     this.countAlive = countAlive;
+    this.objectivesSecured = objectivesSecured;
+    this.bossHiveDestroyed = bossHiveDestroyed;
 
     // Initialize turn and time based on starting threat level
     // Threat = (turn + progress) * 10
@@ -232,18 +241,13 @@ export class Director implements IDirector {
 
   private spawnWave() {
     if (this.spawnPoints.length === 0 || this.turn === 0) return;
-
-    // Formula: WaveBudget = floor((CurrentThreat/10 * PointGrowthRate))
+    if (DIRECTOR.BOSS_HIVE_ENDS_WAVES && this.bossHiveDestroyed()) return;
 
     // Use turn-based threat to ensure discrete scaling at every 10% boundary
 
     const currentThreat = this.turn * this.threatPerTurn;
 
-    const budget = Math.floor(
-      (currentThreat / 10) * DIRECTOR.POINT_GROWTH_RATE,
-    );
-
-    let remainingBudget = budget;
+    let remainingBudget = this.waveBudget(currentThreat);
 
     let spawnedInWave = 0;
 
@@ -273,6 +277,21 @@ export class Director implements IDirector {
 
       spawnedInWave++;
     }
+  }
+
+  /** Points offered by the wave at this threat. Unspent points are lost. */
+  private waveBudget(threat: number): number {
+    let points = Math.ceil(
+      Math.floor((threat / 10) * DIRECTOR.POINT_GROWTH_RATE) /
+        DIRECTOR.WAVE_BUDGET_DIVISOR,
+    );
+    if (DIRECTOR.WAVE_POINT_CAP >= 0) {
+      points = Math.min(points, DIRECTOR.WAVE_POINT_CAP);
+    }
+    if (DIRECTOR.SECURED_WAVE_POINT_CAP >= 0 && this.objectivesSecured()) {
+      points = Math.min(points, DIRECTOR.SECURED_WAVE_POINT_CAP);
+    }
+    return points;
   }
 
   private selectEnemyTypeForThreat(

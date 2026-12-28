@@ -70,6 +70,23 @@ export const GAMEPLAY_CONSTANTS = {
     SPAWN_OFFSET_BASE: 0.2,
     POINT_GROWTH_RATE: 1.0,
     WAVE_CAP: 5,
+    /**
+     * 1: a campaign mission opens with a point budget set by map width,
+     * floor(base + growth * clamp(width - 6, 0, 6)), at rank 0 too. 0: the
+     * budget is base + rank * growth, and none at rank 0.
+     */
+    STARTING_POINTS_BY_MAP_WIDTH: 0,
+    /** Wave n offers ceil(n / this) points. */
+    WAVE_BUDGET_DIVISOR: 1,
+    /** Most points a wave may offer; -1 for no cap. */
+    WAVE_POINT_CAP: -1,
+    /**
+     * Most points a wave may offer while every objective is complete or being
+     * brought home; -1 for no limit.
+     */
+    SECURED_WAVE_POINT_CAP: -1,
+    /** 1: no more waves once the boss hive is destroyed. */
+    BOSS_HIVE_ENDS_WAVES: 0,
   },
 
   // Items

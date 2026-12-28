@@ -178,10 +178,24 @@ file records them. The sweep also takes `--loadout mine=2,medkit=1`.
 | `enemy.<type>.<k>`, `archetype.<id>.<k>`                | enemy and soldier numbers, such as `enemy.xeno-mite.hp`                                                                                                                                                            |
 | `introduction.<type>.<k>`, `roster.<type>=1`            | when the newer enemies (`lurker`, `acid-marksman`, `brood-tender`) may spawn, and whether they do                                                                                                                  |
 
+These `DIRECTOR` switches (ai.md, section 3) are off at their defaults:
+
+| Key                                               | Default | Proposed |
+| ------------------------------------------------- | ------- | -------- |
+| `constants.DIRECTOR.STARTING_POINTS_BY_MAP_WIDTH` | 0       | 1        |
+| `constants.DIRECTOR.WAVE_BUDGET_DIVISOR`          | 1       | 2        |
+| `constants.DIRECTOR.WAVE_POINT_CAP`               | -1      | 5        |
+| `constants.DIRECTOR.SECURED_WAVE_POINT_CAP`       | -1      | 1        |
+| `constants.DIRECTOR.BOSS_HIVE_ENDS_WAVES`         | 0       | 1        |
+
+With the first one on, the proposed preset values are `rules.enemyGrowthPerMission=0.5`
+and `rules.<Difficulty>.baseEnemyCount` 0, 1, 2 and 3 for Simulation, Clone,
+Standard and Ironman.
+
 These cannot be changed without editing the game: which enemy types belong to
 which threat tier, the cost of an original enemy type on its own (only the three
-tier costs), the shape of the wave formula, no opening enemies at depth 0
-(except through `mission.startingPoints`), `constants.ENGINE.*`, event costs
+tier costs), the shape of the wave formula beyond the switches above,
+`constants.ENGINE.*`, event costs
 and rewards, the sector map's node mix, and the loot on a map.
 `resourceScarcity` has no effect in the game, and `difficultyScaling` changes
 only a node's shown difficulty.
