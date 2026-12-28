@@ -2,6 +2,7 @@ import type { GameState, Command} from "@src/shared/types";
 import { CommandType } from "@src/shared/types";
 import type { UnitManager } from "./UnitManager";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
+import { noteTutorialOrder } from "@src/engine/tutorialAlien";
 import { GlobalCommandRegistry } from "./commands/GlobalCommandRegistry";
 import { DeployUnitHandler } from "./commands/handlers/global/DeployUnitHandler";
 import { UndeployUnitHandler } from "./commands/handlers/global/UndeployUnitHandler";
@@ -64,5 +65,6 @@ export class CommandHandler {
     if (isDeploymentCommand !== (state.status === "Deployment")) return;
 
     this.registry.handle(state, cmd);
+    noteTutorialOrder(state, cmd);
   }
 }

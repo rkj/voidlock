@@ -1,3 +1,4 @@
+import { healthAfterHit } from "@src/engine/tutorialAlien";
 import type {
   GameState,
   Enemy,
@@ -109,7 +110,7 @@ export class EnemyManager {
 
         state.enemies.forEach((e) => {
           if (MathUtils.sameCellPosition(e.pos, mine.pos)) {
-            e.hp = Math.max(0, e.hp - mine.damage);
+            e.hp = healthAfterHit(e, mine.damage);
           }
         });
 

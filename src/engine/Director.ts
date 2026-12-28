@@ -161,7 +161,7 @@ export class Director implements IDirector {
           EnemyType.Tutorial,
           1,
         );
-        this.onSpawn(enemy);
+        this.onSpawn({ ...enemy, awaitsOrder: "IGNORE" });
       }
       return;
     }

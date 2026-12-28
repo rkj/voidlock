@@ -1,3 +1,4 @@
+import { healthAfterHit } from "@src/engine/tutorialAlien";
 import type {
   GameState,
   UseItemCommand,
@@ -70,7 +71,7 @@ export class ItemEffectService implements ItemEffectHandler {
     state.enemies.forEach((e) => {
       if (e.state === UnitState.Dead) return;
       if (MathUtils.sameCellPosition(e.pos, targetPos)) {
-        e.hp = Math.max(0, e.hp - ITEMS.GRENADE_DAMAGE);
+        e.hp = healthAfterHit(e, ITEMS.GRENADE_DAMAGE);
       }
     });
 

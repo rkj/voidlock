@@ -258,6 +258,8 @@ export type Enemy = Entity & {
   breacher?: BreacherState;
   breach?: BreachState;
   leech?: LeechState;
+  /** The tutorial alien only: the order it is still waiting for. */
+  awaitsOrder?: "IGNORE" | "ENGAGE";
 };
 
 export type SquadSoldierConfig = EquipmentState & {

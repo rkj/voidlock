@@ -35,7 +35,7 @@ During each tutorial step, only the relevant action is interactive. Other contro
 
 ### 2.4 Honest Difficulty
 
-No invulnerability. The tutorial enemy has a weak attack (5 damage, 30% accuracy) and 200 HP (ten rifle hits), so the soldier wins but the fight lasts long enough to be paused and watched. A player's Ignore order holds here even with the enemy in the soldier's cell, where on other missions the soldier would fight back. If the soldier would die, a scripted rescue occurs (Advisor heals to 50% HP with a narrative message) instead of invisible HP clamping.
+No invulnerability. The tutorial enemy has a weak attack (5 damage, 30% accuracy) and 200 HP (ten rifle hits), so the soldier wins but the fight lasts long enough to be paused and watched. A player's Ignore order holds here even with the enemy in the soldier's cell, where on other missions the soldier would fight back. The enemy cannot die before the player has ordered Ignore and then Engage: until then its health stops at 1, so the Ignore lesson always has an enemy to hold fire on (voidlock-rfg9e). If the soldier would die, a scripted rescue occurs (Advisor heals to 50% HP with a narrative message) instead of invisible HP clamping.
 
 ### 2.5 Scripted Step Sequence (Desktop)
 
@@ -50,7 +50,7 @@ Directives are quoted in the `en-corporate` words.
 | 5 | UI Tour | "Tactical feed overview: Asset telemetry (Top), Command Terminal and Recovery Targets (Right)." with a message naming squad cards, command panel and objectives | None | The message's Continue button. The mission stays paused | None |
 | 6 | Ignore | "Test Remote Intervention: Press [2] Engagement > [2] Ignore > [1] your asset." | Each menu entry in turn | Engagement policy set to Ignore | SET_ENGAGEMENT |
 | 7 | Resume | "Press [Space] (or click Resume) to resume, and watch your asset hold fire." then, while running, "Your asset is holding fire. Watch the feed." | Resume button while paused | The mission has run unpaused for 2 s of game time | Resume |
-| 8 | Engage | "Asset is set to Ignore. Press [2] Engagement > [1] Engage > [1] your asset." | Each menu entry in turn | Policy set to Engage and the enemy is dead. If it died earlier, the policy alone | SET_ENGAGEMENT |
+| 8 | Engage | "Asset is set to Ignore. Press [2] Engagement > [1] Engage > [1] your asset." | Each menu entry in turn | Policy set to Engage and the enemy is dead | SET_ENGAGEMENT |
 | 9 | Move | "Redirect asset to recovery target: Press [1] Orders > [1] Move To Room > click the highlighted square (or press the number on it) > [1] your asset." | Menu entries, then the target square | Soldier is in the objective's cell; skipped if already there. Any other square is refused with the wrong-choice words and sends no order | MOVE_TO |
 | 10 | Pickup | "Initiate collection: Press [4] Pickup > [1] Collect Objective > [1] your asset." | Each menu entry in turn | Objective carried | PICKUP |
 | 11 | Extract | "Asset secured. Press [5] Extract > [1] your asset to initiate retrieval.", then while it is carried out "Your asset is extracting. Wait for the bar above it to fill." | Each menu entry in turn | Mission Won | EXTRACT |

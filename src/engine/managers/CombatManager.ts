@@ -1,3 +1,4 @@
+import { healthAfterHit } from "@src/engine/tutorialAlien";
 import type {
   GameState,
   Unit,
@@ -237,7 +238,7 @@ export class CombatManager {
     );
 
     if (prng.next() <= hitChance) {
-      target.hp = Math.max(0, target.hp - stats.damage);
+      target.hp = healthAfterHit(target, stats.damage);
       // Taking a hit interrupts collection channeling (pickup/collect): a
       // channeling unit is defenseless and would otherwise be chewed to
       // death mid-channel without ever fighting back (voidlock-9yy6r).
