@@ -11,6 +11,7 @@
   "missions": [
     "Default",
     "RecoverIntel",
+    "DestroyHive",
     "EscortVIP"
   ],
   "arms": [
@@ -30,7 +31,8 @@
         "constants.DIRECTOR.SECURED_WAVE_POINT_CAP=1",
         "constants.DIRECTOR.BOSS_HIVE_ENDS_WAVES=1",
         "constants.MISSION_SCALING.OBJECTIVE_COUNT_DEFAULT=2",
-        "player.rushHive=1"
+        "player.rushHive=1",
+        "constants.MISSION_SCALING.SEARCH_PICKUPS_NEAR_EXTRACTION=1"
       ]
     }
   ]
