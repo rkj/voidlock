@@ -23,7 +23,7 @@ describe("VIP Mission Mechanics", () => {
   const getInternalState = (engine: CoreEngine): GameState =>
     engine.getRawState();
 
-  it("should fail immediately if a VIP dies", () => {
+  it("should fail once the squad is off if a VIP dies", () => {
     const engine = makeEngine({
       map: mockMap,
       squadConfig: { soldiers: [{ archetypeId: "assault" }], inventory: {} },
@@ -39,6 +39,12 @@ describe("VIP Mission Mechanics", () => {
     // Kill the VIP
     vip!.hp = 0;
 
+    engine.update(100);
+    expect(engine.getState().status).toBe("Playing");
+
+    getInternalState(engine)
+      .units.filter((u) => u.archetypeId !== "vip")
+      .forEach((u) => (u.state = UnitState.Extracted));
     engine.update(100);
 
     expect(engine.getState().status).toBe("Lost");
@@ -66,6 +72,13 @@ describe("VIP Mission Mechanics", () => {
     // Kill one of the VIPs
     getInternalState(engine).units.find((u: any) => u.id === "vip-2")!.hp = 0;
 
+    engine.update(100);
+    expect(engine.getState().status).toBe("Playing");
+
+    // The first VIP and the soldier leave
+    getInternalState(engine)
+      .units.filter((u) => u.id !== "vip-2")
+      .forEach((u) => (u.state = UnitState.Extracted));
     engine.update(100);
 
     expect(engine.getState().status).toBe("Lost");

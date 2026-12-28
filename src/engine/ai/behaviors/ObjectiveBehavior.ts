@@ -26,6 +26,7 @@ import type { GameGrid } from "@src/engine/GameGrid";
 import { mayFetch } from "@src/engine/ai/carryDuty";
 import {
   allObjectivesReady,
+  isVipLost,
   cannotCarryRest,
   canCollect,
   isAwaitingRescue,
@@ -424,9 +425,9 @@ export class ObjectiveBehavior implements Behavior<ObjContext> {
     // Use a mutable ctx object so sub-functions can update unit
     const ctx: ActionContext = { unit: currentUnit, state, context, director, gameGrid: this.gameGrid };
 
-    // A squad that cannot carry what is left goes straight home
-    // (voidlock-w4sqo)
-    if (!cannotCarryRest(state)) {
+    // A squad that cannot win any more goes straight home
+    // (voidlock-w4sqo, voidlock-xegcf)
+    if (!cannotCarryRest(state) && !isVipLost(state)) {
       if (handleLootCollection(ctx)) {
         return { unit: ctx.unit, handled: true };
       }

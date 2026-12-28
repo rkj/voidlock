@@ -83,7 +83,13 @@ describe("Regression voidlock-9uzl: Escort mission failure when soldiers extract
 
     vip.hp = 0;
     engine.update(16);
+    expect(engine.getState().status).toBe("Playing");
 
+    engine
+      .getRawState()
+      .units.filter((u) => u.archetypeId !== "vip")
+      .forEach((u) => (u.state = UnitState.Extracted));
+    engine.update(16);
     expect(engine.getState().status).toBe("Lost");
   });
 });

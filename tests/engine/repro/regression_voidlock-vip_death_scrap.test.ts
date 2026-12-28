@@ -6,6 +6,7 @@ import {
   CellType,
   SquadConfig,
   MissionType,
+  UnitState,
 } from "@src/shared/types";
 import { SCRAP_REWARDS } from "@src/engine/config/GameConstants";
 
@@ -45,6 +46,11 @@ describe("Regression: VIP Death Scrap Reward", () => {
     );
     vips.forEach((v: any) => (v.hp = 0));
 
+    engine.update(100);
+    // The soldier still has to get off the ship
+    getInternalState(engine).units.forEach((u: any) => {
+      if (u.archetypeId !== "vip") u.state = UnitState.Extracted;
+    });
     engine.update(100);
 
     const state = engine.getState();

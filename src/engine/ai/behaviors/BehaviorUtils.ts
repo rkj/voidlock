@@ -116,13 +116,22 @@ export function cannotCarryRest(state: GameState): boolean {
   );
 }
 
+/** True once a VIP has died, which loses the mission. */
+export function isVipLost(state: GameState): boolean {
+  return state.units.some(
+    (u) => u.archetypeId === "vip" && u.state === UnitState.Dead,
+  );
+}
+
 /**
  * True when the squad has nothing left to do on the map and can head to
  * extraction together: no VIP waits for rescue, and every other objective is
  * completed or being carried. A squad that cannot carry the rest leaves too,
- * whatever else is still open (voidlock-w4sqo).
+ * whatever else is still open (voidlock-w4sqo), and so does a squad that has
+ * lost its VIP (voidlock-xegcf).
  */
 export function allObjectivesReady(state: GameState): boolean {
+  if (isVipLost(state)) return true;
   if (state.units.some(isAwaitingRescue)) return false;
   if (cannotCarryRest(state)) return true;
 

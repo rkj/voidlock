@@ -20,6 +20,7 @@ import type { LootManager } from "./LootManager";
 import { PlacementValidator } from "@src/engine/generators/PlacementValidator";
 import { isCellVisible, isCellDiscovered } from "@src/shared/VisibilityUtils";
 import { HIVE, SCRAP_REWARDS, MISSION_SCALING } from "@src/engine/config/GameConstants";
+import { isVipLost } from "@src/engine/ai/behaviors/BehaviorUtils";
 
 export interface SetupMissionParams {
   state: GameState;
@@ -538,18 +539,6 @@ export class MissionManager {
   }
 
   public checkWinLoss(state: GameState) {
-    const vips = state.units.filter((u) => u.archetypeId === "vip");
-    const anyVipDead = vips.some((v) => v.state === UnitState.Dead);
-
-    // Any VIP death is an immediate loss in any mission type
-    if (anyVipDead) {
-      if (state.status !== "Lost") {
-        state.stats.scrapGained += SCRAP_REWARDS.MISSION_LOSS_CONSOLATION;
-        state.status = "Lost";
-      }
-      return;
-    }
-
     // Mission only ends when everyone is off the map (extracted or dead)
     // (voidlock-ocs91). A VIP nobody reached, with no soldier left and no order
     // to follow, will never move again and does not count (voidlock-ncgne).
@@ -565,9 +554,11 @@ export class MissionManager {
       return;
     }
 
-    const allObjectivesComplete = state.objectives.every(
-      (o) => o.state === "Completed",
-    );
+    // A VIP's death loses the mission, whatever else was done; the squad still
+    // has to get out (voidlock-xegcf)
+    const allObjectivesComplete =
+      !isVipLost(state) &&
+      state.objectives.every((o) => o.state === "Completed");
 
     const multiplier = this.getScrapMultiplier(state);
 

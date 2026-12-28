@@ -26,6 +26,13 @@ describe("Regression mqdp: VIP Death Mission Success", () => {
 
   const getInternalState = (engine: CoreEngine) => engine.getRawState();
 
+  const extractSoldiers = (engine: CoreEngine) => {
+    getInternalState(engine)
+      .units.filter((u) => u.archetypeId !== "vip")
+      .forEach((u) => (u.state = UnitState.Extracted));
+    engine.update(100);
+  };
+
   it("should definitely fail if VIP dies", () => {
     const engine = makeEngine({
       map: mockMap,
@@ -43,7 +50,9 @@ describe("Regression mqdp: VIP Death Mission Success", () => {
     vip.hp = 0;
 
     engine.update(100);
+    expect(engine.getState().status).toBe("Playing");
 
+    extractSoldiers(engine);
     expect(engine.getState().status).toBe("Lost");
   });
 
@@ -71,7 +80,9 @@ describe("Regression mqdp: VIP Death Mission Success", () => {
     internalVip.hp = 0;
 
     engine.update(100);
+    expect(engine.getState().status).toBe("Playing");
 
+    extractSoldiers(engine);
     expect(engine.getState().status).toBe("Lost");
   });
 

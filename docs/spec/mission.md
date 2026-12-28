@@ -32,7 +32,7 @@ A _Search & Recover_ mission requires only its Artifacts. A Data Disk on its map
 
 **3.2 Failure:**
 
-- **VIP Death:** Death of the VIP results in immediate failure.
+- **VIP Death:** Death of the VIP fails the escort objective for good and loses the mission. The mission does not end on the spot (3.3).
 - **Total Wipe (Pre-Objective):** All soldiers die before the objectives (Hives, Uploads, etc.) are completed.
 - **Total Wipe (Pre-Extraction):** For Search & Recover, all soldiers die while the Artifact is still on the ship.
 
@@ -42,7 +42,8 @@ A _Search & Recover_ mission requires only its Artifacts. A Data Disk on its map
 - When every living soldier carries an Artifact and another is still on the floor, the mission can no longer be won. An AI squad then leaves with what it has instead of finishing other objectives.
 - For _Recover Intel_ and _Extermination_ the objectives alone decide the result: once they are met the mission is a success even if nobody gets out. Soldiers lost on the way out are real casualties.
 - _Combat_, _Search & Recover_ and _Escort_ missions also need at least one soldier or VIP to have extracted.
-- A VIP's death ends the mission at once. A VIP whom no soldier reached does not hold the mission open once no soldier is left.
+- A VIP's death does not end the mission: it runs until every soldier is dead or extracted and then resolves as a loss. Soldiers who extract survive it, as on any lost mission, and an AI squad heads for extraction as soon as the VIP is dead.
+- A VIP whom no soldier reached does not hold the mission open once no soldier is left.
 
 ## 4. Mission Entities
 

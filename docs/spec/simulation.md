@@ -174,7 +174,7 @@ See **[Command System & AI Behaviors](commands.md)** for details on `ESCORT_UNIT
 
 ### Win/Loss Conditions Summary
 
-- **When it is decided:** once every soldier is dead or extracted (voidlock-ocs91). A VIP's death decides it at once. Soldiers lost on the way out are real casualties.
+- **When it is decided:** once every soldier is dead or extracted (voidlock-ocs91). A VIP's death loses it, but it is still decided only then. Soldiers lost on the way out are real casualties.
 - **Victory:**
   - **Recover Intel / Destroy Hive:** Objectives Complete (regardless of Squad Status).
   - **Search & Recover:** Objectives Complete AND >0 Units Extracted.

@@ -203,6 +203,10 @@ describe("MissionManager Expendable Win Logic", () => {
     ];
 
     manager.checkWinLoss(state);
+    expect(state.status).toBe("Playing");
+
+    state.units[0].state = UnitState.Extracted;
+    manager.checkWinLoss(state);
     expect(state.status).toBe("Lost");
   });
 

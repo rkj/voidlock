@@ -222,7 +222,7 @@ describe("Mission Win/Loss Conditions", () => {
       expect(engine.getState().status).toBe("Won");
     });
 
-    it("should lose EscortVIP immediately if VIP dies", () => {
+    it("should lose EscortVIP once the squad is off if the VIP dies", () => {
       const engine = makeEngine({
         map: mockMap,
         seed: 1,
@@ -233,6 +233,12 @@ describe("Mission Win/Loss Conditions", () => {
       getInternalState(engine).units.find(
         (u: Unit) => u.archetypeId === "vip",
       )!.hp = 0;
+      engine.update(100);
+      expect(engine.getState().status).toBe("Playing");
+
+      getInternalState(engine)
+        .units.filter((u: Unit) => u.archetypeId !== "vip")
+        .forEach((u: Unit) => (u.state = UnitState.Extracted));
       engine.update(100);
       expect(engine.getState().status).toBe("Lost");
     });
