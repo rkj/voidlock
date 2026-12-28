@@ -241,11 +241,12 @@ h1, h2, h3, .primary-text, .menu-button, .command-item, .stat-value, .panel-titl
   flex-direction: column;
 }
 
+/* MapCamera spaces and scrolls the canvas, so it starts at the corner. */
 #game-container {
   flex-grow: 1;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: flex-start;
+  align-items: flex-start;
   position: relative;
   overflow: hidden; /* Use custom panning */
   background-color: var(--color-black);

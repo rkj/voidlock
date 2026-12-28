@@ -78,9 +78,10 @@ export class InputOrchestrator {
       const cellSize = renderer.cellSize;
       const container = document.getElementById("game-container");
       if (container) {
+        const margin = this.mapMargin();
         container.scrollTo({
-          left: unit.pos.x * cellSize - container.clientWidth / 2,
-          top: unit.pos.y * cellSize - container.clientHeight / 2,
+          left: unit.pos.x * cellSize + margin.x - container.clientWidth / 2,
+          top: unit.pos.y * cellSize + margin.y - container.clientHeight / 2,
           behavior: "smooth",
         });
       }
@@ -140,8 +141,21 @@ export class InputOrchestrator {
       renderer.render(state);
     }
 
-    container.scrollLeft = (scrollX + localCX) * actualRatio - localCX;
-    container.scrollTop = (scrollY + localCY) * actualRatio - localCY;
+    // Keep the map point under the cursor where it is.
+    const margin = this.mapMargin();
+    container.scrollLeft =
+      (scrollX + localCX - margin.x) * actualRatio + margin.x - localCX;
+    container.scrollTop =
+      (scrollY + localCY - margin.y) * actualRatio + margin.y - localCY;
+  }
+
+  /** The blank space MapCamera puts around the map. */
+  private mapMargin() {
+    const style = document.getElementById("game-canvas")?.style;
+    return {
+      x: parseFloat(style?.marginLeft ?? "") || 0,
+      y: parseFloat(style?.marginTop ?? "") || 0,
+    };
   }
 
   public onUnitClick(unit: Unit | null, shiftHeld: boolean = false) {

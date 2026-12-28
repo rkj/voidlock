@@ -21,6 +21,7 @@ import type { ThemeManager } from "@src/renderer/ThemeManager";
 import type { AssetManager } from "@src/renderer/visuals/AssetManager";
 
 import { ConfigManager } from "@src/renderer/ConfigManager";
+import { MapCamera } from "@src/renderer/app/MapCamera";
 
 export interface MissionCoordinatorConfig {
   campaignShell: CampaignShell;
@@ -51,6 +52,7 @@ export interface AbortMissionParams {
 export class MissionCoordinator {
   private debriefShown = false;
   private renderer: Renderer | null = null;
+  private camera: MapCamera | null = null;
   private onFailure?: MissionFailureHandler;
   // One function for every launch, so a relaunch sends the same config.
   private reportStartFailure = (message: string) =>
@@ -177,10 +179,7 @@ export class MissionCoordinator {
     onFailure?: MissionFailureHandler,
   ) {
     this.onFailure = onFailure;
-    if (this.renderer) {
-      this.renderer.destroy();
-      this.renderer = null;
-    }
+    this.destroyRenderer();
     this.debriefShown = false;
     const rightPanel = document.getElementById("right-panel");
     if (rightPanel) rightPanel.innerHTML = "";
@@ -199,15 +198,9 @@ export class MissionCoordinator {
             themeManager: this.themeManager,
             assetManager: this.assetManager,
           });
-          let initialCellSize = 128;
-          if (container && state?.map) {
-            const fitWidth = container.clientWidth / state.map.width;
-            const fitHeight = container.clientHeight / state.map.height;
-            initialCellSize = Math.max(32, Math.min(fitWidth, fitHeight));
-            // Cap initial zoom to 128 so tiny maps don't look completely massive
-            initialCellSize = Math.min(initialCellSize, 128);
-          }
-          this.renderer.setCellSize(initialCellSize);
+          this.camera = container
+            ? new MapCamera(container, canvas, this.renderer)
+            : null;
           this.onRendererCreated(this.renderer);
         }
       }
@@ -219,6 +212,7 @@ export class MissionCoordinator {
           this.menuController.overlayOptions,
         );
         this.renderer.render(state);
+        this.camera?.frame(state);
       }
 
       // The engine gave up. That is no defeat, so the HUD is not told and no
@@ -242,10 +236,7 @@ export class MissionCoordinator {
           state.seed,
         );
         onMissionEnd(report, state);
-        if (this.renderer) {
-          this.renderer.destroy();
-          this.renderer = null;
-        }
+        this.destroyRenderer();
       }
       updateUI(state);
     });
@@ -356,10 +347,7 @@ export class MissionCoordinator {
     this.debriefShown = true;
     onAbortResolved(report);
 
-    if (this.renderer) {
-      this.renderer.destroy();
-      this.renderer = null;
-    }
+    this.destroyRenderer();
 
     this.gameClient.stop();
     this.gameClient.onStateUpdate(null);
@@ -469,5 +457,11 @@ export class MissionCoordinator {
         recoveryTime: 0,
       })),
     };
+  }
+  private destroyRenderer() {
+    this.camera?.destroy();
+    this.camera = null;
+    this.renderer?.destroy();
+    this.renderer = null;
   }
 }
