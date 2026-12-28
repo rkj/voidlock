@@ -44,9 +44,20 @@ function run(engine: CoreEngine, seconds: number): void {
   while (engine.getState().t < end) engine.update(16);
 }
 
-/** The fight, watched with no input. */
+/**
+ * The fight, with no order but the two of the engagement lesson: the alien
+ * cannot die without them (voidlock-rfg9e). Neither one moves the soldier.
+ */
 function afterTheFight(seed: number): CoreEngine {
   const engine = startPrologue(seed);
+  until(engine, () => !!soldierOf(engine).waitsForOrders, 30);
+  for (const mode of ["IGNORE", "ENGAGE"] as const) {
+    engine.applyCommand({
+      type: CommandType.SET_ENGAGEMENT,
+      unitIds: [ID],
+      mode,
+    });
+  }
   until(engine, () => engine.getState().stats.aliensKilled > 0, 30);
   run(engine, 1);
   return engine;

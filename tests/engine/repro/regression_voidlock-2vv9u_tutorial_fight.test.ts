@@ -191,16 +191,21 @@ describe("voidlock-2vv9u: the tutorial fight can be seen and taught", () => {
   );
 
   it.each(SEEDS)(
-    "seed %i: a player who never acts sees the alien die and lives",
+    "seed %i: a player who never acts sees a long fight and lives",
     (seed) => {
       const engine = startPrologue(seed);
-      const died = until(engine, () => killed(engine) > 0, 60);
+      // The alien waits at 1 health for the lessons (voidlock-rfg9e)
+      const spent = until(engine, () => alienOf(engine)?.hp === 1, 60);
       // Long enough to watch: rifle and knife take seconds to get through
-      expect(died).toBeGreaterThan(5000);
-      run(engine, 60);
+      expect(spent).toBeGreaterThan(5000);
+      const rescues = () => engine.getState().stats.prologueRescues ?? 0;
+      run(engine, 40);
+      expect(rescues()).toBe(0);
+      // Left there long enough, the scripted rescue keeps the soldier up
+      until(engine, () => rescues() > 0, 300);
+      expect(killed(engine)).toBe(0);
       expect(engine.getState().status).toBe("Playing");
       expect(soldierOf(engine).hp).toBeGreaterThan(0);
-      expect(engine.getState().stats.prologueRescues ?? 0).toBe(0);
     },
   );
 });
