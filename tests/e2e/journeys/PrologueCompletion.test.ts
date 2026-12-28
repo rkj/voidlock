@@ -148,7 +148,12 @@ const BANNERS: Record<string, [string, string]> = {
   extract: ["Press [5] Extract > [1] your asset", "Tap 'Extract' > your asset"],
 };
 
-async function playPrologue(name: string, viewport: Viewport) {
+async function playPrologue(
+  name: string,
+  viewport: Viewport,
+  /** How long the player does nothing when asked to pause. */
+  idleAtPauseMs = 0,
+) {
   const touch = !!viewport.hasTouch;
   const browser = await getBrowser();
   // A context of its own: empty storage, as for somebody new to the game.
@@ -287,6 +292,15 @@ async function playPrologue(name: string, viewport: Viewport) {
   await readMessage("Hostile biological contact detected");
 
   await banner("pause");
+  if (idleAtPauseMs) {
+    await sleep(idleAtPauseMs);
+    // The soldier has been fighting all along; the lesson must still be asked.
+    // By now the banner carries the reminder.
+    await until("the pause step, still asked", (seen) => {
+      return seen.step === "pause" && seen.banner.includes("Pause");
+    });
+    await capture("pause-after-waiting");
+  }
   // The message is closed and the mission runs: the button still says Pause.
   expect(
     await page.$eval("#btn-pause-toggle", (e) => e.textContent),
@@ -412,4 +426,18 @@ describe("the prologue can be finished", () => {
     },
     600000,
   );
+
+  // The soldier AI retreats and holds fire on its own while the player reads;
+  // that once completed the Ignore lesson and left Engage impossible to finish
+  // (voidlock-5qwjj).
+  it("by somebody who waits 100 s before pausing", async () => {
+    const { steps, errors } = await playPrologue(
+      "slow",
+      { width: 2000, height: 990 },
+      100000,
+    );
+
+    expect(steps.join(" > ")).toBe(Object.keys(BANNERS).join(" > "));
+    expect(errors).toEqual([]);
+  }, 600000);
 });

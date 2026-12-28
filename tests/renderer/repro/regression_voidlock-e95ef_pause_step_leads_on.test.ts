@@ -214,6 +214,7 @@ describe("voidlock-e95ef: the pause step", () => {
       },
     ] as GameState["units"];
     atStep("move");
+    manager.noteOrder({ type: CommandType.MOVE_TO, unitIds: ["u1"], target: { x: 3.5, y: 2.5 } } as Command);
     state.units[0].pos = { x: 3.5, y: 3.2 };
     update(state);
     expect(manager.getCurrentStepId()).toBe("move");

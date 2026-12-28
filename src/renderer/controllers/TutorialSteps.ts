@@ -240,7 +240,8 @@ export function getPrologueSteps(): TutorialStep[] {
       reminderMobile: t(I18nKeys.tutorial.prologue.step_move_reminder_mobile),
       isAskedOrder: (command, state) => command.type === CommandType.MOVE_TO && isAtObjective(state, command.target),
       menuPath: ["ACTION_SELECT", "ORDERS_SELECT", "TARGET_SELECT", "UNIT_SELECT"],
-      condition: (state, manager) => manager.checkReachedObjectiveRoom(state),
+      condition: (state, manager) => manager.checkSentToObjectiveRoom(state),
+      requiresAction: true,
       message: {
         id: "objective_sighted",
         title: t(I18nKeys.tutorial.prologue.step_move_title),

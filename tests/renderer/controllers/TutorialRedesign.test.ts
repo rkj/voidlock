@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { TutorialManager } from "../../../src/renderer/controllers/TutorialManager";
 import { setLocale } from "../../../src/renderer/i18n";
-import { GameState, MissionType, CommandType, UnitState, EnemyType } from "../../../src/shared/types";
+import { Command, GameState, MissionType, CommandType, UnitState, EnemyType } from "../../../src/shared/types";
 import { markCellVisible } from "../../../src/shared/VisibilityUtils";
 
 import { Director } from "../../../src/engine/Director";
@@ -196,6 +196,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       
       // Complete Step 9: move (reach objective room)
       state.objectives[0].targetCell = { x: 5, y: 5 };
+      manager.noteOrder({ type: CommandType.MOVE_TO, unitIds: ["u1"], target: { x: 5, y: 5 } } as Command);
       state.units[0].pos = { x: 5, y: 5 }; // Close to objective
       listener(state);
       
@@ -274,6 +275,7 @@ describe("Tutorial Redesign Regression Suite (ADR 0058)", () => {
       
       // Advance to step 8: pickup
       state.objectives[0].targetCell = { x: 5, y: 5 };
+      manager.noteOrder({ type: CommandType.MOVE_TO, unitIds: ["u1"], target: { x: 5, y: 5 } } as Command);
       state.units[0].pos = { x: 5, y: 5 };
       listener(state);
       expect(manager.isActionAllowed("PICKUP")).toBe(true);

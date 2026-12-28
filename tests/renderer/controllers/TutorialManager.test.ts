@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { TutorialManager } from "@src/renderer/controllers/TutorialManager";
-import { GameState, MissionType, EnemyType } from "@src/shared/types";
+import { Command, CommandType, GameState, MissionType, EnemyType } from "@src/shared/types";
 import { markCellVisible } from "@src/shared/VisibilityUtils";
 
 describe("TutorialManager", () => {
@@ -174,7 +174,10 @@ describe("TutorialManager", () => {
         state.units[0].engagementPolicy = "ENGAGE";
         state.stats.aliensKilled = 1;
       },
-      move: () => (state.units[0].pos = { x: 5, y: 5 }),
+      move: () => {
+        manager.noteOrder({ type: CommandType.MOVE_TO, unitIds: ["u1"], target: { x: 5, y: 5 } } as Command);
+        state.units[0].pos = { x: 5, y: 5 };
+      },
       pickup: () => (state.units[0].carriedObjectiveId = "obj-main"),
     };
     listener(state);

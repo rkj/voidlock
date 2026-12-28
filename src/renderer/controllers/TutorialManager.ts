@@ -1,5 +1,5 @@
 import type { GameClient } from "@src/client/GameClient";
-import type { Command, GameState } from "@src/shared/types";
+import type { Command, GameState, Unit } from "@src/shared/types";
 import { CommandType, MissionType, UnitState } from "@src/shared/types";
 import { isTouchScreen } from "@src/renderer/utils/isTouchScreen";
 import { t } from "@src/renderer/i18n";
@@ -43,6 +43,16 @@ const PAUSE_BUTTON = "#btn-pause-toggle";
 /** Game time the resume step lets the player watch before it goes on. */
 const RESUME_WATCH_MS = 2000;
 
+/**
+ * The engagement policy the player chose. A soldier that holds its own fire to
+ * get away has not been ordered to (voidlock-5qwjj): what it keeps is theirs.
+ */
+function playersPolicy(unit: Unit): Unit["engagementPolicy"] | undefined {
+  return unit.engagementPolicySource === "Autonomous"
+    ? unit.heldPolicy?.policy
+    : unit.engagementPolicy;
+}
+
 export class TutorialManager {
   private gameClient: GameClient;
   private campaignManager: CampaignManager;
@@ -75,6 +85,8 @@ export class TutorialManager {
   private lastState: GameState | null = null;
   /** The last order given in this step: the one asked for, another, or none. */
   private order: "none" | "asked" | "other" = "none";
+  /** The player gave the Move lesson's order. */
+  private sentToObjective = false;
   private ignoringUnitIds: Set<string> = new Set();
 
   
@@ -573,6 +585,7 @@ export class TutorialManager {
       const step = this.prologueSteps[this.currentStepIndex];
       if (!this.isPrologueActive || !step?.isAskedOrder || !this.lastState) return;
       this.order = step.isAskedOrder(command, this.lastState) ? "asked" : "other";
+      if (step.id === "move" && this.order === "asked") this.sentToObjective = true;
       if (this.order === "asked" && step.reminder) {
           this.isReminding = false;
           this.highlightedElement?.classList.remove("tutorial-point");
@@ -709,6 +722,7 @@ export class TutorialManager {
 
       this.clearReminder();
       this.order = "none";
+      this.sentToObjective = false;
       // The banner names keys from the first menu, so the step starts there.
       if (step.reminder) this.menuController.reset();
       this.ignoringUnitIds.clear();
@@ -854,7 +868,7 @@ export class TutorialManager {
 
   private observeActions(state: GameState) {
     for (const unit of state.units) {
-      if (unit.engagementPolicy === "IGNORE") this.ignoringUnitIds.add(unit.id);
+      if (playersPolicy(unit) === "IGNORE") this.ignoringUnitIds.add(unit.id);
     }
   }
 
@@ -876,7 +890,7 @@ export class TutorialManager {
   }
 
   public checkEngagementIgnore(state: GameState): boolean {
-      return state.units.some(u => u.engagementPolicy === "IGNORE");
+      return state.units.some(u => playersPolicy(u) === "IGNORE");
   }
 
   public checkEngagementEngage(state: GameState): boolean {
@@ -884,7 +898,7 @@ export class TutorialManager {
       // with none, as after a restart of the mission, has nothing to undo.
       const ignored = state.units.filter(u => this.ignoringUnitIds.has(u.id) && u.state !== "Dead");
       const candidates = ignored.length > 0 ? ignored : state.units;
-      return candidates.some(u => u.engagementPolicy === "ENGAGE");
+      return candidates.some(u => playersPolicy(u) === "ENGAGE");
   }
 
   public checkEnemyDied(state: GameState): boolean {
@@ -898,6 +912,11 @@ export class TutorialManager {
       // In the cell itself: one diagonally past it is still behind a door.
       return state.units.some(u =>
           Math.floor(u.pos.x) === targetCell.x && Math.floor(u.pos.y) === targetCell.y);
+  }
+
+  /** The soldier is there because it was sent: it may wander in by itself. */
+  public checkSentToObjectiveRoom(state: GameState): boolean {
+      return this.sentToObjective && this.checkReachedObjectiveRoom(state);
   }
 
   public checkObjectiveCollected(state: GameState): boolean {
