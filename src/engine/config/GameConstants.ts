@@ -71,6 +71,12 @@ export const GAMEPLAY_CONSTANTS = {
     POINT_GROWTH_RATE: 1.0,
     WAVE_CAP: 5,
     /**
+     * A custom mission's Base Wave Size and Wave Growth at which its waves are
+     * the standard ones.
+     */
+    CUSTOM_BASE_WAVE_SIZE: 3,
+    CUSTOM_WAVE_GROWTH: 1,
+    /**
      * 1: a campaign mission opens with a point budget set by map width,
      * floor(base + growth * clamp(width - 6, 0, 6)), at rank 0 too. 0: the
      * budget is base + rank * growth, and none at rank 0.

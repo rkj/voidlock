@@ -247,6 +247,11 @@ export class CoreEngine {
       rank: p.missionDepth,
       nodeType: this.state.nodeType,
       squadHasSentry: carriesSentry(this.state.squadInventory),
+      // A custom mission is one with no campaign behind it
+      customWaves:
+        p.campaignNodeId || p.missionDepth > 0
+          ? undefined
+          : { baseSize: p.baseEnemyCount, growth: p.enemyGrowthPerMission },
       countAlive: (type) =>
         this.state.enemies.filter((e) => e.type === type && e.hp > 0).length,
       objectivesSecured: () => objectivesSecured(this.state),

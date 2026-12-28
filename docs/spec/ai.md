@@ -111,6 +111,7 @@ The Director manages the threat level and spends "Points" to spawn enemies.
 - **Active Spawning:**
   - Triggered at every 10% threat increment boundary (10%, 20%... 90%).
   - **Formula:** `WaveBudget = ceil(floor(CurrentThreat/10 * PointGrowthRate) / WAVE_BUDGET_DIVISOR)`, at most `WAVE_POINT_CAP`. The defaults (divisor 1, no cap) give n points at wave n.
+  - **Custom missions:** Base Wave Size and Wave Growth shape the waves of a mission with no campaign behind it: wave n offers `max(0, floor(WaveBudget + (BaseWaveSize - 3) + (WaveGrowth - 1) * (n - 1)))` points. At the defaults, 3 and 1.0, the waves are the standard ones. The wave cap below still holds.
   - **Return relief:** While every objective is complete, carried by a living soldier or escorting a living rescued VIP, a wave offers at most `SECURED_WAVE_POINT_CAP` points (default: no limit). It is judged wave by wave, and withheld points are not saved up.
   - **Boss hive:** With `BOSS_HIVE_ENDS_WAVES` set (default: off), no wave spawns once the boss hive is destroyed.
   - **Wave Cap (Burst Prevention):**

@@ -38,6 +38,8 @@ export interface DirectorDeps {
   rank?: number;
   nodeType?: CampaignNodeType;
   squadHasSentry?: boolean;
+  /** A custom mission's wave settings. A campaign mission has none. */
+  customWaves?: { baseSize: number; growth: number };
   /** The newer enemies that may spawn, each under its introduction rule. */
   roster?: readonly EnemyType[];
   countAlive?: (type: EnemyType) => number;
@@ -63,6 +65,7 @@ export class Director implements IDirector {
   private rank: number;
   private nodeType?: CampaignNodeType;
   private squadHasSentry: boolean;
+  private customWaves?: { baseSize: number; growth: number };
   private roster: readonly EnemyType[];
   private countAlive: (type: EnemyType) => number;
   private objectivesSecured: () => boolean;
@@ -82,6 +85,7 @@ export class Director implements IDirector {
     rank = 0,
     nodeType,
     squadHasSentry = false,
+    customWaves,
     roster = DIRECTOR_EXPANSION_ROSTER,
     countAlive = () => 0,
     objectivesSecured = () => false,
@@ -98,6 +102,7 @@ export class Director implements IDirector {
     this.rank = rank;
     this.nodeType = nodeType;
     this.squadHasSentry = squadHasSentry;
+    this.customWaves = customWaves;
     this.roster = roster;
     this.countAlive = countAlive;
     this.objectivesSecured = objectivesSecured;
@@ -294,6 +299,9 @@ export class Director implements IDirector {
       Math.floor((threat / 10) * DIRECTOR.POINT_GROWTH_RATE) /
         DIRECTOR.WAVE_BUDGET_DIVISOR,
     );
+    if (this.customWaves) {
+      points = this.shapeCustomWave(points, threat / this.threatPerTurn);
+    }
     if (DIRECTOR.WAVE_POINT_CAP >= 0) {
       points = Math.min(points, DIRECTOR.WAVE_POINT_CAP);
     }
@@ -301,6 +309,21 @@ export class Director implements IDirector {
       points = Math.min(points, DIRECTOR.SECURED_WAVE_POINT_CAP);
     }
     return points;
+  }
+
+  /**
+   * Each point of Base Wave Size above the default adds a point to every wave,
+   * and Wave Growth is the points each later wave adds (voidlock-n1fx6,
+   * voidlock-a80gg). At the defaults the standard budget comes back unchanged.
+   */
+  private shapeCustomWave(points: number, wave: number): number {
+    const { baseSize, growth } = this.customWaves!;
+    const shaped =
+      points +
+      (baseSize - DIRECTOR.CUSTOM_BASE_WAVE_SIZE) +
+      (growth - DIRECTOR.CUSTOM_WAVE_GROWTH) * (wave - 1);
+    // Tenths of growth must not lose a point to rounding
+    return Math.max(0, Math.floor(shaped + 1e-9));
   }
 
   private selectEnemyTypeForThreat(
