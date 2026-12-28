@@ -10,6 +10,8 @@ export interface Marker {
   y: number;
   /** Width of the name in canvas pixels; absent when the marker has none. */
   labelWidth?: number;
+  /** The name only restates the number, as "Room 4" does on disc 4. */
+  repeatsKey?: boolean;
 }
 
 export interface Point {
@@ -44,7 +46,8 @@ const overlaps = (a: Box, b: Box) =>
 
 /**
  * Returns the centre of each marker's name, or null where there is no free
- * place for it; the side panel lists every name beside its number.
+ * place for it; the side panel lists every name beside its number. Names that
+ * say more than the number does, such as "Extraction", are placed first.
  */
 export function placeLabels(
   markers: readonly Marker[],
@@ -55,9 +58,15 @@ export function placeLabels(
     around(m.x, m.y, MARKER_RADIUS * 2, MARKER_RADIUS * 2),
   );
 
-  return markers.map((m) => {
+  const places: (Point | null)[] = markers.map(() => null);
+  const order = markers
+    .map((_, i) => i)
+    .sort((a, b) => +!!markers[a].repeatsKey - +!!markers[b].repeatsKey);
+
+  for (const i of order) {
+    const m = markers[i];
     const width = m.labelWidth;
-    if (width === undefined) return null;
+    if (width === undefined) continue;
     const half = width / 2;
     const beside = MARKER_RADIUS + GAP + half;
     const above = MARKER_RADIUS + GAP + LABEL_HEIGHT / 2;
@@ -75,8 +84,9 @@ export function placeLabels(
       if (box.top < 0 || box.bottom > canvasHeight) continue;
       if (taken.some((other) => overlaps(box, other))) continue;
       taken.push(box);
-      return { x, y: candidate.y };
+      places[i] = { x, y: candidate.y };
+      break;
     }
-    return null;
-  });
+  }
+  return places;
 }

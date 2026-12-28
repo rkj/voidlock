@@ -201,6 +201,7 @@ export class OverlayLayer implements RenderLayer {
           labelWidth: opt.label
             ? ctx.measureText(opt.label).width
             : undefined,
+          repeatsKey: opt.label?.endsWith(` ${opt.key}`),
         },
       ];
     });

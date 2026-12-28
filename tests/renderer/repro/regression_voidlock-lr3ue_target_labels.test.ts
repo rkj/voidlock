@@ -60,6 +60,23 @@ describe("target names on the map (voidlock-lr3ue)", () => {
     });
   });
 
+  it("give the free place to the name that says more than its number", () => {
+    // Extraction and room 4 are targets in the same corner cell, with a
+    // marker beside them: only one name fits.
+    const corner = { x: CELL / 2, y: CELL / 2 };
+    const places = placeLabels(
+      [
+        { ...corner, labelWidth: 145, repeatsKey: true },
+        { ...corner, labelWidth: 92 },
+        { x: CELL * 1.5, y: CELL / 2 },
+      ],
+      8 * CELL,
+      8 * CELL,
+    );
+    expect(places[1]).toEqual({ x: 46, y: CELL / 2 + 45 });
+    expect(places[0]).toBeNull();
+  });
+
   it("go below the marker when there is room", () => {
     const [place] = placeLabels(
       [{ x: 320, y: 100, labelWidth: 70 }],
