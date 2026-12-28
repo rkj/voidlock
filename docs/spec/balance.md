@@ -267,3 +267,23 @@ together lose missions.
 The third is commit `c2a9450b` (`baseline-c2a9450b/`), on the engine with the
 new seed mixing. It adds when missions are lost, deaths after the objectives are
 secured (most deaths in won missions) and what the Director spawned.
+
+The fourth (`tuning-arms-b510c329/`) measures the tuning plan's steps. Arms ran
+at `e9196d92` and at the commits they compare; the tuned result at `b510c329`.
+
+| Step                 | Thresholds                                          |
+| -------------------- | --------------------------------------------------- |
+| Player rules         | missed by 0.8 points on Escort; kept for every type |
+| VIP death timing     | met                                                 |
+| VIP unexposed        | met                                                 |
+| Extraction fire      | missed                                              |
+| Carry speed -3       | met                                                 |
+| Starting pressure    | missed (middle)                                     |
+| Praetorian cost 5    | met                                                 |
+| Wave budget          | missed                                              |
+| Return relief        | met                                                 |
+| Boss hive ends waves | met                                                 |
+
+With carry speed, Praetorian cost, return relief and boss waves on (none of them
+a default), the tactical player meets the opening targets except Simulation and
+falls short from the middle stage on, most at the boss.
