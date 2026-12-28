@@ -46,12 +46,8 @@ export class MobileControlsPanel {
         abortBtn.addEventListener("click", () => this.callbacks.onAbortMission());
       }
 
-      const deploymentDiv = container.querySelector(".deployment-summary");
-      if (deploymentDiv) {
-        container.insertBefore(controlsDiv, deploymentDiv);
-      } else {
-        container.appendChild(controlsDiv);
-      }
+      // After the deployment summary, if any: deploying comes first.
+      container.appendChild(controlsDiv);
 
       this.callbacks.getBinder().initialize(container);
     }
