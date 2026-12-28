@@ -103,6 +103,24 @@ export class CommandExecutor {
       currentUnit.aiEnabled = false;
     }
 
-    return this.registry.execute({ unit: currentUnit, cmd, state, isManual, director });
+    const result = this.registry.execute({
+      unit: currentUnit,
+      cmd,
+      state,
+      isManual,
+      director,
+    });
+
+    // The item of a UseItem channel is named by its order. An order that
+    // leaves the channel running leaves that order in place too, so the item
+    // is still used (voidlock-rmyj9).
+    if (
+      unit.channeling?.action === "UseItem" &&
+      result.channeling === unit.channeling
+    ) {
+      return { ...result, activeCommand: unit.activeCommand };
+    }
+
+    return result;
   }
 }
