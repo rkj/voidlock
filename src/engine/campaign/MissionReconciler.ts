@@ -9,6 +9,7 @@ import {
 import { XP_REWARDS } from "@src/engine/config/GameConstants";
 import { canStillFieldSoldier } from "./Bankruptcy";
 import { NodeProgression } from "./NodeProgression";
+import { fullHealth, restoreHealth } from "./SoldierHealth";
 
 /**
  * What a mission report did to the campaign.
@@ -148,6 +149,14 @@ export class MissionReconciler {
     if (soldier.status === "Wounded") {
       soldier.recoveryTime = 1;
       res.recoveryTime = 1;
+      soldier.woundCause = "Mission";
+      if (res.healthLost !== undefined) {
+        soldier.hp = Math.max(1, fullHealth(soldier) - res.healthLost);
+      }
+    } else if (soldier.status === "Healthy") {
+      restoreHealth(soldier);
+    } else {
+      delete soldier.woundCause;
     }
 
     if (res.status !== "Dead") {
@@ -166,8 +175,7 @@ export class MissionReconciler {
 
     // Handle death rules
     if (soldier.status === "Dead" && state.rules.deathRule === "Simulation") {
-      soldier.status = "Healthy";
-      soldier.hp = soldier.maxHp;
+      restoreHealth(soldier);
     }
   }
 

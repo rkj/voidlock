@@ -38,7 +38,10 @@ export class UnitUtils {
     let accuracy = arch.soldierAim;
 
     // Use current soldier values if they exist (for levels/campaign)
-    if ("maxHp" in soldier && soldier.maxHp !== undefined) {
+    // A mission unit's maxHp already counts its gear; its own is innateMaxHp.
+    if ("innateMaxHp" in soldier && typeof soldier.innateMaxHp === "number") {
+      maxHp = soldier.innateMaxHp;
+    } else if ("maxHp" in soldier && soldier.maxHp !== undefined) {
       maxHp = soldier.maxHp;
     }
     if ("soldierAim" in soldier && soldier.soldierAim !== undefined) {

@@ -73,6 +73,7 @@ export class EventManager {
           if (victim.hp <= 0) {
             victim.hp = 0;
             victim.status = "Wounded";
+            victim.woundCause = "Event";
             victim.recoveryTime = 2; // Extra recovery time for event injuries
             outcomeText += `${victim.name} was seriously injured! `;
           } else {

@@ -59,6 +59,8 @@ export const CampaignSoldierSchema = z.object({
   status: z.enum(["Healthy", "Wounded", "Dead"]).default("Healthy"),
   equipment: EquipmentStateSchema,
   recoveryTime: z.number().default(0),
+  // Why the soldier is Wounded and cannot deploy; unset when fit.
+  woundCause: z.enum(["Mission", "Event"]).optional(),
 });
 
 export const CampaignNodeTypeSchema = z.enum([
@@ -112,6 +114,8 @@ export const SoldierMissionResultSchema = z.object({
   recoveryTime: z.number().optional(),
   // Left the map alive. On a lost mission, a soldier with `false` here is dead.
   extracted: z.boolean().optional(),
+  // Health missing at the end of the mission.
+  healthLost: z.number().optional(),
 });
 
 export const MissionReportSchema = z.object({

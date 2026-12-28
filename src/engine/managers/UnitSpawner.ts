@@ -77,6 +77,8 @@ export class UnitSpawner {
         hp: 0,
         innateMaxHp: soldierConfig.maxHp ?? soldierConfig.hp ?? arch.baseHp,
         maxHp: 0,
+        level: soldierConfig.level,
+        xp: soldierConfig.xp,
         state: UnitState.Idle,
         stats: {
           damage: arch.damage,
@@ -107,7 +109,10 @@ export class UnitSpawner {
 
       const statsManager = new StatsManager();
       const updated = statsManager.recalculateStats(skeleton);
-      updated.hp = soldierConfig.hp ?? updated.maxHp;
+      // A soldier at their base health was never hurt: gear comes on top of it.
+      const unhurt =
+        soldierConfig.hp === undefined || soldierConfig.hp === updated.innateMaxHp;
+      updated.hp = unhurt ? updated.maxHp : (soldierConfig.hp ?? updated.maxHp);
       units.push(updated);
     });
 

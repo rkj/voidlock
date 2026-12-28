@@ -5,6 +5,7 @@ import { SectorMapGenerator } from "@src/engine/generators/SectorMapGenerator";
 import { canStillFieldSoldier } from "./Bankruptcy";
 import { rulesForDifficulty } from "./DifficultyPresets";
 import { RosterManager } from "./RosterManager";
+import { fullHealth } from "./SoldierHealth";
 
 /**
  * Why a stored campaign was not loaded.
@@ -81,7 +82,10 @@ export function readCampaign(data: unknown): ReadResult {
     return { state, migrated: repositionNodes(state) };
   }
   try {
-    return repairActiveCampaign(state);
+    const topped = addGearHealth(state);
+    const read = repairActiveCampaign(state);
+    if (topped && "state" in read) read.migrated = true;
+    return read;
   } catch (e) {
     // Rebuilding a roster throws on an archetype this game does not have.
     return { reason: "invalid", detail: String(e) };
@@ -97,6 +101,21 @@ function isSupportedVersion(version: unknown): boolean {
     major < SAVE_MAJOR ||
     (major === SAVE_MAJOR && Number(match[2]) <= SAVE_MINOR)
   );
+}
+
+/**
+ * Older saves left gear out of a fit soldier's current health, so that an
+ * armoured soldier looked hurt and started missions that way.
+ */
+function addGearHealth(state: CampaignState): boolean {
+  let changed = false;
+  for (const soldier of state.roster) {
+    if (soldier.status !== "Healthy" || soldier.hp !== soldier.maxHp) continue;
+    if (fullHealth(soldier) <= soldier.hp) continue;
+    soldier.hp = fullHealth(soldier);
+    changed = true;
+  }
+  return changed;
 }
 
 /** Fills what older saves did not store. */

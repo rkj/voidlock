@@ -135,6 +135,13 @@ A node pays out once. A cleared node, or one that was passed by, cannot be selec
 
 At most 12 soldiers can be living (healthy or wounded). The dead take no place, so losses never block recruiting. A clone cannot be revived while 12 soldiers are living.
 
+### 3.9 Injury
+
+- **Sitting out:** A soldier who ends a mission below full health is Wounded (shown as Damaged). They cannot deploy until one node has passed (two for an event injury that takes all their health), then return at full health. Healing them for 50 Credits makes them fit at once.
+- **Why:** The save records the cause (mission or event) and, for a mission, the health the soldier was left with.
+- **Full health:** A soldier's current health includes what their gear adds. Putting armour on or taking it off moves current and maximum health together.
+- **Events:** Damage from an event that leaves a soldier standing does not sideline them; they deploy with the health they have.
+
 ## 4. End Game Flow
 
 ### 4.1 Victory

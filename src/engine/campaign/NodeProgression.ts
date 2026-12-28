@@ -1,4 +1,5 @@
 import type { CampaignNode, CampaignState } from "@src/shared/campaign_types";
+import { restoreHealth } from "./SoldierHealth";
 
 /**
  * Moving along the sector map: spending a node, opening the next ones and
@@ -42,8 +43,7 @@ export class NodeProgression {
       if (s.recoveryTime && s.recoveryTime > 0) {
         s.recoveryTime--;
         if (s.recoveryTime === 0 && s.status === "Wounded") {
-          s.status = "Healthy";
-          s.hp = s.maxHp;
+          restoreHealth(s);
         }
       }
     });

@@ -4,6 +4,7 @@ import {
   CAMPAIGN_DEFAULTS,
 } from "@src/engine/config/CampaignDefaults";
 import { SoldierFactory } from "./SoldierFactory";
+import { fullHealth, restoreHealth } from "./SoldierHealth";
 import type { PRNG } from "@src/shared/PRNG";
 
 /**
@@ -108,8 +109,7 @@ export class RosterManager {
       return false;
     }
 
-    soldier.status = "Healthy";
-    soldier.hp = soldier.maxHp;
+    restoreHealth(soldier);
     state.scrap -= COST;
 
     return true;
@@ -146,8 +146,7 @@ export class RosterManager {
       return false;
     }
 
-    soldier.status = "Healthy";
-    soldier.hp = soldier.maxHp;
+    restoreHealth(soldier);
     state.scrap -= cost;
 
     return true;
@@ -162,8 +161,14 @@ export class RosterManager {
     equipment: Partial<CampaignSoldier["equipment"]>,
   ): void {
     const soldier = state.roster.find((s) => s.id === soldierId);
-    if (soldier) {
-      soldier.equipment = { ...soldier.equipment, ...equipment };
+    if (!soldier) return;
+
+    const before = fullHealth(soldier);
+    soldier.equipment = { ...soldier.equipment, ...equipment };
+    // Current health moves with what the gear adds, so a fit soldier stays fit.
+    if (soldier.hp > 0) {
+      const after = fullHealth(soldier);
+      soldier.hp = Math.min(after, Math.max(1, soldier.hp + after - before));
     }
   }
 }

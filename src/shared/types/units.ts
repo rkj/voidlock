@@ -117,6 +117,9 @@ export type Unit = Entity & EquipmentState & {
   channeling?: ChannelingState;
   archetypeId: string;
   innateMaxHp: number; // Max HP including level bonuses, excluding equipment
+  // The campaign soldier's rank and experience, for the screens.
+  level?: number;
+  xp?: number;
   carriedObjectiveId?: string;
   kills: number;
   damageDealt: number;
@@ -271,6 +274,8 @@ export type SquadSoldierConfig = EquipmentState & {
   maxHp?: number;
   soldierAim?: number;
   status?: "Healthy" | "Wounded" | "Dead";
+  level?: number;
+  xp?: number;
 };
 
 export type SquadConfig = {

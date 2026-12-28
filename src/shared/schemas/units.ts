@@ -10,6 +10,8 @@ export const SquadSoldierConfigSchema = EquipmentSlotsSchema.extend({
   maxHp: z.number().optional(),
   soldierAim: z.number().optional(),
   status: z.enum(["Healthy", "Wounded", "Dead"]).optional(),
+  level: z.number().optional(),
+  xp: z.number().optional(),
 });
 
 export const SquadConfigSchema = z.object({
