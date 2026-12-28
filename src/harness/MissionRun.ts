@@ -40,6 +40,13 @@ export interface MissionSpec {
   startingThreatLevel?: number;
   /** The difficulty's mission rules, when it sets any. */
   tuning?: MissionTuning;
+  /**
+   * The campaign node the mission is for. Some missions are known by it, such
+   * as the one after the tutorial. A balance node when absent.
+   */
+  nodeId?: string;
+  /** A custom mission: no campaign node at all. */
+  custom?: boolean;
   bonusLootCount: number;
   squad: SquadConfig;
   player: PlayerName;
@@ -98,8 +105,8 @@ export function runMission(
       squadConfig: structuredClone(spec.squad),
       agentControlEnabled: true,
       missionType: spec.mission,
-      nodeType: spec.node,
-      campaignNodeId: "balance-node",
+      nodeType: spec.custom ? undefined : spec.node,
+      campaignNodeId: spec.custom ? undefined : (spec.nodeId ?? "balance-node"),
       missionDepth: spec.depth,
       baseEnemyCount: spec.baseEnemyCount,
       enemyGrowthPerMission: spec.enemyGrowthPerMission,
