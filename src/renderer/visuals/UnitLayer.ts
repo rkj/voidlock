@@ -59,7 +59,7 @@ export class UnitLayer implements RenderLayer {
       const x = unit.pos.x * cellSize;
       const y = unit.pos.y * cellSize;
       // The number on the soldier's card. An escorted VIP has none, and would
-      // otherwise take the first soldier's (voidlock-qgsvv).
+      // otherwise take the first soldier's (voidlock-sbfi1).
       const label =
         unit.archetypeId === "vip" ? "VIP" : String(unit.tacticalNumber || index + 1);
 
