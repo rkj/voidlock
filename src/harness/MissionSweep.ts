@@ -157,6 +157,7 @@ export function missionSpec(
     ),
     player: c.player,
     playerRules: overrides.playerRules,
+    tactics: overrides.tactics,
   };
 }
 

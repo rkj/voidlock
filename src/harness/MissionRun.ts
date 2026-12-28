@@ -15,6 +15,7 @@ import type {
 } from "@src/shared/types";
 import { calculateSpawnPoints } from "@src/shared/campaign_types";
 import { MissionTrace, type TraceData } from "./MissionTrace";
+import type { Tactics } from "./overrides";
 import { createPlayer } from "./PlanPlayer";
 import { DECISION_MS, type PlayerName } from "./TacticalPlayer";
 
@@ -41,6 +42,7 @@ export interface MissionSpec {
   player: PlayerName;
   /** Which rules the tactical player follows (--override player.rules). */
   playerRules?: number;
+  tactics?: Tactics;
 }
 
 export type MissionResult = "Won" | "Lost" | "Timeout" | "Exception";
@@ -101,7 +103,12 @@ export function runMission(
       startingPoints: spec.startingPoints,
       startingThreatLevel: spec.startingThreatLevel,
     });
-    const player = createPlayer(spec.player, spec.mission, spec.playerRules);
+    const player = createPlayer(
+      spec.player,
+      spec.mission,
+      spec.playerRules,
+      spec.tactics,
+    );
     engine.applyCommand({ type: CommandType.START_MISSION });
     let nextDecision = 0;
     while (

@@ -40,6 +40,13 @@ export interface Overrides {
   rules: RuleOverride[];
   mission: { startingPoints?: number; startingThreatLevel?: number };
   playerRules?: number;
+  tactics?: Tactics;
+}
+
+/** Newer tactics of the reference player, each off unless asked for. */
+export interface Tactics {
+  /** Carriers stay with the search until every artifact is in hand. */
+  holdCarriers?: boolean;
 }
 
 export const NO_OVERRIDES: Overrides = { list: [], rules: [], mission: {} };
@@ -109,10 +116,12 @@ function applyOne(pair: string, into: Overrides): void {
     if (!name) throw new Error(`Unknown override: ${key}`);
     into.mission[name] = value;
   } else if (root === "player") {
-    if (path.join(".") !== "rules" || (value !== 0 && value !== 1)) {
-      throw new Error(`Unknown override: ${key} (player.rules=0|1)`);
+    const name = path.join(".");
+    if ((value !== 0 && value !== 1) || !["rules", "holdCarriers"].includes(name)) {
+      throw new Error(`Unknown override: ${key} (player.rules|holdCarriers=0|1)`);
     }
-    into.playerRules = value;
+    if (name === "rules") into.playerRules = value;
+    else into.tactics = { ...into.tactics, holdCarriers: value === 1 };
   } else if (root === "roster") {
     const type = Object.values(EnemyType).find((t) => t === path.join("."));
     if (!type || !EnemyIntroductionRules[type] || value !== 1) {

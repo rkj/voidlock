@@ -373,6 +373,7 @@ export function playCampaign(
           squad: squadFrom(squad, supplies),
           player: c.player,
           playerRules: overrides.playerRules,
+          tactics: overrides.tactics,
         },
         maxSimMs,
       );

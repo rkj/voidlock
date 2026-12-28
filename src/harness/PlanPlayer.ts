@@ -34,6 +34,7 @@ import {
   type PlayerName,
   type SingleDoorRoom,
 } from "./TacticalPlayer";
+import type { Tactics } from "./overrides";
 
 /** Visible enemies this close to a pickup are dealt with first. */
 const PICKUP_CLEAR_RANGE = 3;
@@ -59,6 +60,12 @@ export class PlanPlayer extends TacticalPlayer {
   /** Told to stand: the explore rule leaves them there. */
   private posted = new Set<Unit["id"]>();
   private usedMine = false;
+  /** Who searches while the carriers follow. */
+  private scoutId: Unit["id"] | null = null;
+
+  public constructor(private readonly tactics: Tactics = {}) {
+    super();
+  }
 
   public override decide(state: GameState): Command | null {
     this.fields.clear();
@@ -406,6 +413,33 @@ export class PlanPlayer extends TacticalPlayer {
   }
 
   /**
+   * Artifacts are still missing: one free soldier searches and everyone else,
+   * carriers included, stays with them. The searcher stops while nobody is
+   * within cover.
+   */
+  private search(
+    state: GameState,
+    soldiers: Unit[],
+    free: Unit[],
+  ): Command | null {
+    const scout =
+      free.find((u) => u.id === this.scoutId) ??
+      [...free].sort((a, b) => b.stats.speed - a.stats.speed)[0];
+    this.scoutId = scout.id;
+    const party = soldiers.filter((u) => u !== scout && !this.busy(state, u));
+    for (const u of party) this.posted.add(u.id);
+    const order = this.escortOrder(party, scout);
+    if (order) return order;
+    if (
+      party.length > 0 &&
+      party.every((u) => this.path(state, u.pos, scout.pos) > COVER_PATH)
+    ) {
+      return this.stop(scout);
+    }
+    return this.scout(scout);
+  }
+
+  /**
    * Rule 4: every carrier walks out at once. The one with the longest way
    * keeps a free gun beside them and waits for it and for nothing else.
    */
@@ -418,6 +452,13 @@ export class PlanPlayer extends TacticalPlayer {
     const free = soldiers.filter(
       (u) => !u.carriedObjectiveId && !this.busy(state, u),
     );
+    if (
+      this.tactics.holdCarriers &&
+      free.length > 0 &&
+      left.some((o) => o.carryRequired)
+    ) {
+      return this.search(state, soldiers, free);
+    }
     const lead = [...carriers].sort(
       (a, b) => this.homeTime(state, b) - this.homeTime(state, a),
     )[0];
@@ -536,8 +577,9 @@ export function createPlayer(
   name: PlayerName,
   mission: MissionType = MissionType.Default,
   rules?: number,
+  tactics: Tactics = {},
 ): AutomatedPlayer {
   if (name !== "tactical") return new AutonomousPlayer();
   const plan = rules ?? Number(PLAN_RULE_MISSIONS.includes(mission));
-  return plan ? new PlanPlayer() : new TacticalPlayer();
+  return plan ? new PlanPlayer(tactics) : new TacticalPlayer();
 }

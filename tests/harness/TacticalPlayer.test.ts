@@ -270,6 +270,45 @@ describe("TacticalPlayer (voidlock-s803n)", () => {
     });
   });
 
+  it("holds a carrier with the searcher until every artifact is in hand", () => {
+    const units = [
+      soldier("a", 3, {
+        carriedObjectiveId: "artifact-0",
+        stats: { speed: 20 } as Unit["stats"],
+      }),
+      soldier("b", 4, { stats: { speed: 20 } as Unit["stats"] }),
+      soldier("c", 5, { stats: { speed: 25 } as Unit["stats"] }),
+    ];
+    const artifact = (id: string): Objective => ({
+      id,
+      kind: "Recover",
+      state: "Pending",
+      carryRequired: true,
+    });
+    const objectives = [artifact("artifact-0"), artifact("artifact-1")];
+    const held = createPlayer("tactical", undefined, undefined, {
+      holdCarriers: true,
+    });
+    expect(held.decide(state({ units, objectives }))).toEqual({
+      type: CommandType.ESCORT_UNIT,
+      unitIds: ["a", "b"],
+      targetId: "c",
+    });
+    // With the last one in hand, everyone walks out
+    const loaded = [
+      units[0],
+      soldier("b", 4, {
+        carriedObjectiveId: "artifact-1",
+        stats: { speed: 20 } as Unit["stats"],
+      }),
+      units[2],
+    ];
+    expect(held.decide(state({ units: loaded, objectives }))).toMatchObject({
+      type: CommandType.ESCORT_UNIT,
+      unitIds: ["c"],
+    });
+  });
+
   it("does not extract while an artifact is on the floor", () => {
     const units = [
       soldier("a", 2, { carriedObjectiveId: "artifact-0" }),

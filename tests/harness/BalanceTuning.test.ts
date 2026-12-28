@@ -2,6 +2,9 @@ import { describe, it, expect, afterEach } from "vitest";
 import { DIRECTOR_EXPANSION_ROSTER, ItemLibrary } from "@src/content/libraries";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import { DIRECTOR } from "@src/engine/config/GameConstants";
+import { Director } from "@src/engine/Director";
+import type { ItemEffectHandler } from "@src/engine/interfaces/IDirector";
+import { PRNG } from "@src/shared/PRNG";
 import { beyondNoise, compareSweeps, pairUp } from "@src/harness/CompareReport";
 import type { SweepResult } from "@src/harness/MissionSweep";
 import {
@@ -37,6 +40,31 @@ describe("balance tuning options (voidlock-s803n)", () => {
     expect(DIRECTOR.WAVE_CAP).toBe(wave);
     expect(ItemLibrary["mine"].cost).toBe(price);
     expect(DIRECTOR_EXPANSION_ROSTER).toEqual([]);
+  });
+
+  // Tuning plan round two, step 2: the cap is checked apart from the divisor
+  it("offers 40 points through 120 s with the wave cap, 42 without", () => {
+    const offered = (custom?: { baseSize: number; growth: number }) => {
+      const director = new Director({
+        spawnPoints: [],
+        prng: new PRNG(1),
+        onSpawn: () => {},
+        itemEffectService: {} as ItemEffectHandler,
+        customWaves: custom,
+      });
+      const waves = 120_000 / DIRECTOR.TURN_DURATION_MS;
+      let sum = 0;
+      for (let turn = 1; turn <= waves; turn++) {
+        sum += director["waveBudget"](turn * DIRECTOR.THREAT_PER_TURN);
+      }
+      return sum;
+    };
+    applyOverrides(["constants.DIRECTOR.WAVE_BUDGET_DIVISOR=2"]);
+    expect(offered()).toBe(42);
+    applyOverrides(["constants.DIRECTOR.WAVE_POINT_CAP=5"]);
+    expect(offered()).toBe(40);
+    // The cap also binds a custom mission's waves, whatever its sliders say
+    expect(offered({ baseSize: 6, growth: 2 })).toBe(59);
   });
 
   it("refuses keys that would change nothing", () => {
