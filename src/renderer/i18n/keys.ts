@@ -591,6 +591,8 @@ export const I18nKeys = {
       rescue_text: "tutorial.prologue.rescue_text",
       failed_title: "tutorial.prologue.failed_title",
       failed_text: "tutorial.prologue.failed_text",
+      failed_reason_dead: "tutorial.prologue.failed_reason_dead",
+      failed_reason_incomplete: "tutorial.prologue.failed_reason_incomplete",
       restart_button: "tutorial.prologue.restart_button",
     },
     events: {

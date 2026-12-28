@@ -387,7 +387,11 @@ export class TutorialManager {
         this.onMessage({
             id: "tutorial_failed",
             title: t(I18nKeys.tutorial.prologue.failed_title),
-            text: t(I18nKeys.tutorial.prologue.failed_text),
+            text: `${t(
+                allUnitsDead
+                    ? I18nKeys.tutorial.prologue.failed_reason_dead
+                    : I18nKeys.tutorial.prologue.failed_reason_incomplete,
+            )} ${t(I18nKeys.tutorial.prologue.failed_text)}`,
             portrait: "logo_gemini",
             blocking: true,
             actions: [

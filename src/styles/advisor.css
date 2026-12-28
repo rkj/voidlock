@@ -191,3 +191,15 @@
   opacity: 0;
   transform: translateY(-20px);
 }
+
+/* A dialog that stops the game is solid: nothing behind it shows through. */
+.advisor-modal-backdrop .advisor-message {
+  background: var(--color-surface);
+  animation: none;
+}
+
+/* A failed tutorial can only be restarted. It takes the whole screen rather
+   than sit over half of the debrief's figures. */
+.advisor-modal-backdrop[data-msg-id="tutorial_failed"] {
+  background: var(--color-bg);
+}
