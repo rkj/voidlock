@@ -149,7 +149,18 @@ export interface CaseResult {
 }
 
 /** What the force-spawned type got up to, so a quiet run is not mistaken. */
+/** How the windups of forced Breachers ended; the rest were still running. */
+export interface BreachTally {
+  started: number;
+  destroyed: number;
+  /** The door was opened first, with a soldier beside it or without. */
+  openedBySoldier: number;
+  openedByAlien: number;
+  breacherDied: number;
+}
+
 export interface ForcedTally {
+  breaches?: BreachTally;
   spawned: number;
   /** Ambushes, aims, heals, door breaches or sentries gone after. */
   actions: number;
@@ -1125,6 +1136,14 @@ class ForcedSpawner {
   private count = 0;
   private sentries = 0;
   private acted = new Set<string>();
+  private windups = new Map<string, { enemyId: string; doorId: string }>();
+  private breaches: BreachTally = {
+    started: 0,
+    destroyed: 0,
+    openedBySoldier: 0,
+    openedByAlien: 0,
+    breacherDied: 0,
+  };
 
   constructor(
     private type: EnemyType,
@@ -1142,9 +1161,10 @@ class ForcedSpawner {
       if (e.healChannel) {
         this.acted.add(`${e.id}:${e.healChannel.startedAt}`);
       }
-      if (e.breach) this.acted.add(`${e.id}:${e.breach.startedAt}`);
+      if (e.breach) this.startWindup(e.id, e.breach);
       if (e.leech?.turretId) this.acted.add(`${e.id}:${e.leech.turretId}`);
     }
+    this.endWindups(engine);
 
     const vents = this.map.spawnPoints ?? [];
     if (state.t < this.nextAt || vents.length === 0) return;
@@ -1173,6 +1193,43 @@ class ForcedSpawner {
     );
   }
 
+  private startWindup(
+    enemyId: string,
+    breach: { doorId: string; startedAt: number },
+  ): void {
+    const key = `${enemyId}:${breach.startedAt}`;
+    if (this.acted.has(key)) return;
+    this.acted.add(key);
+    this.breaches.started++;
+    this.windups.set(key, { enemyId, doorId: breach.doorId });
+  }
+
+  private endWindups(engine: CoreEngine): void {
+    const state = engine.getRawState();
+    for (const [key, { enemyId, doorId }] of this.windups) {
+      const enemy = state.enemies.find((e) => e.id === enemyId && e.hp > 0);
+      if (enemy && `${enemyId}:${enemy.breach?.startedAt}` === key) continue;
+      this.windups.delete(key);
+      const door = engine.doors.get(doorId);
+      if (door?.state === "Destroyed") {
+        this.breaches.destroyed++;
+      } else if (!enemy) {
+        this.breaches.breacherDied++;
+      } else if (
+        state.units.some(
+          (u) =>
+            u.hp > 0 &&
+            u.state !== UnitState.Extracted &&
+            door?.segment.some((c) => MathUtils.sameCellPosition(u.pos, c)),
+        )
+      ) {
+        this.breaches.openedBySoldier++;
+      } else {
+        this.breaches.openedByAlien++;
+      }
+    }
+  }
+
   /** Something for the Leech to hunt: a sentry beside the squad. */
   private placeSentry(state: GameState): void {
     const holder = state.units.find(
@@ -1196,7 +1253,11 @@ class ForcedSpawner {
   }
 
   public tally(): ForcedTally {
-    return { spawned: this.count, actions: this.acted.size };
+    return {
+      spawned: this.count,
+      actions: this.acted.size,
+      ...(this.type === EnemyType.Breacher ? { breaches: this.breaches } : {}),
+    };
   }
 }
 
@@ -1432,9 +1493,26 @@ export function summarize(results: CaseResult[]): AuditSummary {
           forced: {
             spawned: results.reduce((n, r) => n + (r.forced?.spawned ?? 0), 0),
             actions: results.reduce((n, r) => n + (r.forced?.actions ?? 0), 0),
+            ...breachTotals(results),
           },
         }
       : {}),
+  };
+}
+
+function breachTotals(results: CaseResult[]): { breaches?: BreachTally } {
+  const tallies = results.flatMap((r) => r.forced?.breaches ?? []);
+  if (tallies.length === 0) return {};
+  const total = (key: keyof BreachTally) =>
+    tallies.reduce((n, t) => n + t[key], 0);
+  return {
+    breaches: {
+      started: total("started"),
+      destroyed: total("destroyed"),
+      openedBySoldier: total("openedBySoldier"),
+      openedByAlien: total("openedByAlien"),
+      breacherDied: total("breacherDied"),
+    },
   };
 }
 

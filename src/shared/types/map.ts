@@ -39,6 +39,11 @@ export type Door = {
   openDuration: number; // in seconds
   openTimer?: number; // Countdown for state change (ms)
   targetState?: "Open" | "Closed" | "Locked"; // State door is transitioning to
+  /**
+   * A Breacher's windup against this door. Only in the state handed to the
+   * client, and only for a door the player can see.
+   */
+  breach?: { startedAt: number; completesAt: number };
 };
 
 export const MapGeneratorType = {

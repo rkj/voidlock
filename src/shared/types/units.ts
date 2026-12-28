@@ -203,8 +203,8 @@ export type BreachState = {
 };
 
 export type BreacherState = {
-  /** Where a soldier was last seen, until the Breacher has got there. */
-  quarry?: Vector2;
+  /** There is no soldier it can get to, so it opens doors like other aliens. */
+  idle?: boolean;
   /** Game time it can next start on a door. */
   readyAt?: number;
 };

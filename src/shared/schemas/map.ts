@@ -38,6 +38,9 @@ export const DoorSchema = z.object({
   openDuration: z.number(),
   openTimer: z.number().optional(),
   targetState: z.enum(["Open", "Closed", "Locked"]).optional(),
+  breach: z
+    .object({ startedAt: z.number(), completesAt: z.number() })
+    .optional(),
 });
 
 export const SpawnPointSchema = z.object({

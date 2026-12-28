@@ -102,12 +102,12 @@ All of their state is on the enemy itself, so it travels with snapshots to the c
 
 ### 4.4 Breacher (`enemy.breach`, `enemy.breacher`)
 
-- **Hunting:** It remembers where it last saw a soldier and goes there, through shut and locked doors. It forgets when it arrives and nobody is in sight, or when there is no way there.
+- **Hunting:** From the moment it spawns it heads for the living soldier who is nearest to walk to, seen or not, through shut and locked doors. It keeps that soldier for 1 s, as other aliens keep their target, then picks again; ties go to the engine PRNG.
 - **Breaking:** A shut or locked door in its way is not opened. It winds up for 2 s in front of it (`enemy.breach`: door, start and completion time), then the door is destroyed. It does not move or attack during the windup, and damage does not stop it.
 - **Recovery:** For 12 s after a breach it opens unlocked doors like other aliens, goes round locked ones if it can, and waits at them if it cannot.
 - **Cancel:** The windup ends if the door is opened first, or the Breacher dies.
-- **Not hunting:** It roams and opens doors like other aliens.
-- **In sight:** A winding-up Breacher is shown to the player when either cell of its door is visible, although the door itself hides it.
+- **Nobody to get to:** With no soldier it can walk to, it roams and opens doors like other aliens.
+- **In sight:** The windup is on the door (`map.doors[].breach`: start and completion time), sent while it runs whenever either cell of the door is visible to the player. The Breacher itself follows the usual fog rule, so behind its door it is normally unseen; `enemy.breach` is there when it is seen.
 - **Counters:** Open the door and shoot before it gives way, set up beyond it, or move elsewhere during the windup.
 
 ### 4.5 Signal Leech (`enemy.leech`)

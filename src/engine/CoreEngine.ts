@@ -487,7 +487,7 @@ export class CoreEngine {
     const copy: GameState = {
       ...state,
       units: [...state.units],
-      enemies: this.visibleEnemies(state, shouldPrune),
+      enemies: this.pruneByVisibility(state.enemies, state, shouldPrune, 1),
       loot: this.pruneByVisibility(state.loot, state, shouldPrune, 3),
       mines: this.pruneByVisibility(state.mines, state, shouldPrune, 1),
       turrets: this.pruneByVisibility(state.turrets, state, shouldPrune, 1),
@@ -500,7 +500,7 @@ export class CoreEngine {
       stats: { ...state.stats },
       settings: { ...state.settings },
       squadInventory: { ...state.squadInventory },
-      map: this.buildMapPayload(state),
+      map: this.buildMapPayload(state, shouldPrune),
     };
 
     if (!this.sentMap && pruneForObservation) {
@@ -531,23 +531,6 @@ export class CoreEngine {
     return this.state.settings.debugSnapshots;
   }
 
-  /** A Breacher shows through the door it is breaking, if that is in sight. */
-  private visibleEnemies(state: GameState, shouldPrune: boolean): Enemy[] {
-    const inSight = new Set(
-      this.pruneByVisibility(state.enemies, state, shouldPrune, 1),
-    );
-    return state.enemies.filter((enemy) => {
-      if (inSight.has(enemy)) return true;
-      const door =
-        enemy.breach && this.doorManager.getDoors().get(enemy.breach.doorId);
-      if (!door) return false;
-      const sides = door.segment.map((cell) => ({
-        pos: MathUtils.getCellCenter(cell),
-      }));
-      return this.pruneByVisibility(sides, state, true, 1).length > 0;
-    });
-  }
-
   private pruneByVisibility<T extends { pos: { x: number; y: number } }>(
     items: T[],
     state: GameState,
@@ -562,7 +545,10 @@ export class CoreEngine {
     });
   }
 
-  private buildMapPayload(state: GameState): GameState["map"] {
+  private buildMapPayload(
+    state: GameState,
+    shouldPrune: boolean,
+  ): GameState["map"] {
     return {
       ...state.map,
       // Omit large static data after first send
@@ -577,10 +563,36 @@ export class CoreEngine {
         (state.map.squadSpawn ? [state.map.squadSpawn] : []),
       objectives: state.map.objectives ?? [],
       // Doors are dynamic, always send them
-      doors: Array.from(this.doorManager.getDoors().values()).map((d) => ({
-        ...d,
-      })),
+      doors: this.doorPayload(state, shouldPrune),
     };
+  }
+
+  /**
+   * A windup shows on its door, so that the alien behind it can stay unseen. It
+   * is read from the aliens each time, so that it cannot outlast the windup.
+   */
+  private doorPayload(state: GameState, shouldPrune: boolean): Door[] {
+    return Array.from(this.doorManager.getDoors().values()).map((d) => {
+      const door = { ...d };
+      // A door restored from a snapshot still carries the old one
+      delete door.breach;
+      const breach = state.enemies.find(
+        (e) => e.hp > 0 && e.breach?.doorId === d.id,
+      )?.breach;
+      const sides = d.segment.map((cell) => ({
+        pos: MathUtils.getCellCenter(cell),
+      }));
+      if (
+        breach &&
+        this.pruneByVisibility(sides, state, shouldPrune, 1).length > 0
+      ) {
+        door.breach = {
+          startedAt: breach.startedAt,
+          completesAt: breach.completesAt,
+        };
+      }
+      return door;
+    });
   }
 
   public applyCommand(cmd: Command) {
