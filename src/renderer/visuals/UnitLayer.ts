@@ -8,7 +8,10 @@ import {
   UnitState,
   UnitStyle
 } from "@src/shared/types";
-import { isCellVisible } from "@src/shared/VisibilityUtils";
+import {
+  isCellDiscovered,
+  isCellVisible,
+} from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { enemyOutline } from "./enemyIcon";
 
@@ -33,6 +36,17 @@ export class UnitLayer implements RenderLayer {
 
   private renderUnits(ctx: CanvasRenderingContext2D, state: GameState) {
     const cellSize = this.sharedState.cellSize;
+
+    // Paths first, so that no soldier's number is crossed out.
+    for (const unit of state.units) {
+      if (
+        unit.state === UnitState.Moving &&
+        unit.targetPos &&
+        unit.isDeployed !== false
+      ) {
+        this.renderMovementPath(ctx, state, unit);
+      }
+    }
 
     state.units.forEach((unit, index) => {
       if (
@@ -83,7 +97,7 @@ export class UnitLayer implements RenderLayer {
         ctx.stroke();
 
         ctx.fillStyle = this.theme.getColor("--color-black");
-        ctx.font = `bold ${Math.floor(cellSize / 8)}px monospace`;
+        ctx.font = `bold ${this.iconFontSize()}px monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText((index + 1).toString(), x, y);
@@ -104,11 +118,11 @@ export class UnitLayer implements RenderLayer {
           total: unit.channeling.totalDuration,
         });
       }
-
-      if (unit.state === UnitState.Moving && unit.targetPos) {
-        this.renderMovementPath(ctx, x, y, unit);
-      }
     });
+  }
+
+  private iconFontSize(): number {
+    return Math.max(9, Math.floor(this.sharedState.cellSize / 6));
   }
 
   /** A ring round a soldier who is firing (white) or working (cyan). */
@@ -166,7 +180,7 @@ export class UnitLayer implements RenderLayer {
           spriteSize,
         );
 
-        ctx.font = `bold ${Math.floor(cellSize / 10)}px monospace`;
+        ctx.font = `bold ${this.iconFontSize()}px monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.strokeStyle = this.theme.getColor("--color-black");
@@ -198,7 +212,7 @@ export class UnitLayer implements RenderLayer {
           }
           // Render indicator for Hive too
           ctx.fillStyle = this.theme.getColor("--color-text");
-          ctx.font = `bold ${Math.floor(cellSize / 10)}px monospace`;
+          ctx.font = `bold ${this.iconFontSize()}px monospace`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(indicator, x, y);
@@ -211,7 +225,7 @@ export class UnitLayer implements RenderLayer {
           ctx.stroke();
 
           ctx.fillStyle = this.theme.getColor("--color-text");
-          ctx.font = `bold ${Math.floor(cellSize / 10)}px monospace`;
+          ctx.font = `bold ${this.iconFontSize()}px monospace`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(indicator, x, y);
@@ -300,8 +314,7 @@ export class UnitLayer implements RenderLayer {
 
   private renderMovementPath(
     ctx: CanvasRenderingContext2D,
-    x: number,
-    y: number,
+    state: GameState,
     unit: Unit,
   ) {
     if (!unit.targetPos) return;
@@ -322,20 +335,24 @@ export class UnitLayer implements RenderLayer {
     ctx.lineWidth = 2;
     ctx.setLineDash([10, 10]);
 
-    let currX = x;
-    let currY = y;
+    // A planned route may run through rooms not yet found; drawing it there
+    // would give their layout away.
+    const known = (p: Vector2) => {
+      const cell = MathUtils.toCellCoord(p);
+      return isCellDiscovered(state, cell.x, cell.y);
+    };
+    let previous: Vector2 = unit.pos;
 
     pathPoints.forEach((p, idx) => {
-      const nextX = p.x * cellSize;
-      const nextY = p.y * cellSize;
+      const from = previous;
+      previous = p;
+      if (!known(from) || !known(p)) return;
       const alpha = Math.max(0.1, 1.0 - idx / Math.max(pathPoints.length, 5));
       ctx.globalAlpha = alpha;
       ctx.beginPath();
-      ctx.moveTo(currX, currY);
-      ctx.lineTo(nextX, nextY);
+      ctx.moveTo(from.x * cellSize, from.y * cellSize);
+      ctx.lineTo(p.x * cellSize, p.y * cellSize);
       ctx.stroke();
-      currX = nextX;
-      currY = nextY;
     });
 
     ctx.globalAlpha = 1.0;
