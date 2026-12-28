@@ -4,6 +4,7 @@
  *
  *   tsx --tsconfig ./tsconfig.json src/harness/CampaignRunner.ts --out c.json
  */
+import { missionTuning } from "@src/engine/campaign/DifficultyPresets";
 import { parseArgs } from "node:util";
 import { CampaignManager } from "@src/engine/campaign/CampaignManager";
 import { EventManager } from "@src/engine/campaign/EventManager";
@@ -307,6 +308,11 @@ export function playCampaign(
 
   const state = manager.getState();
   if (!state) throw new Error("No campaign");
+  // startNewCampaign drops the fields it does not name
+  Object.assign(
+    state.rules,
+    missionTuning(ruleValues(c.difficulty, overrides)),
+  );
   const ranks = Math.max(...state.nodes.map((n) => n.rank)) + 1;
 
   while (state.status === "Active" && cause === "none") {
@@ -368,6 +374,7 @@ export function playCampaign(
           generator: state.rules.mapGeneratorType,
           baseEnemyCount: state.rules.baseEnemyCount,
           enemyGrowthPerMission: state.rules.enemyGrowthPerMission,
+          tuning: missionTuning(state.rules),
           bonusLootCount: node.bonusLootCount,
           ...overrides.mission,
           squad: squadFrom(squad, supplies),

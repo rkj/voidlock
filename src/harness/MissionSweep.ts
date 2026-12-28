@@ -5,6 +5,7 @@
  *   tsx --tsconfig ./tsconfig.json src/harness/MissionSweep.ts --out m.json
  *   ... --shard 0/4 --out s0.json   and   ... --merge s0.json s1.json --out m.json
  */
+import { missionTuning } from "@src/engine/campaign/DifficultyPresets";
 import { parseArgs } from "node:util";
 import { RosterManager } from "@src/engine/campaign/RosterManager";
 import { calculateMapSize } from "@src/shared/campaign_types";
@@ -150,6 +151,7 @@ export function missionSpec(
     generator: rules.mapGeneratorType,
     baseEnemyCount: rules.baseEnemyCount,
     enemyGrowthPerMission: rules.enemyGrowthPerMission,
+    tuning: missionTuning(rules),
     bonusLootCount: 0,
     squad: squadFrom(
       RosterManager.generateInitialRoster(new PRNG(c.seed)),

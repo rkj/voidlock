@@ -23,6 +23,9 @@ const RULE_KEYS = [
   "baseEnemyCount",
   "enemyGrowthPerMission",
   "startingScrap",
+  "turnDurationMs",
+  "bossHiveHp",
+  "bossRoomMaxSteps",
 ] as const;
 type RuleKey = (typeof RULE_KEYS)[number];
 const MISSION_KEYS = ["startingPoints", "startingThreatLevel"] as const;
