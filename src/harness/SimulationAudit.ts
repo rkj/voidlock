@@ -392,10 +392,20 @@ export class OrderPlayer {
 /**
  * The prologue soldier stops exploring once it has seen the alien, and does not
  * pick up or extract on its own; the tutorial has the player order all three.
+ * Before those it has the player order Ignore and then Engage, without which
+ * the alien cannot die (voidlock-rfg9e).
  */
 function prologueOrders(state: GameState): Command[] {
   const orders: Command[] = [];
+  const lesson = state.enemies.find((e) => e.awaitsOrder)?.awaitsOrder;
   for (const unit of state.units) {
+    if (lesson && unit.waitsForOrders) {
+      orders.push({
+        type: CommandType.SET_ENGAGEMENT,
+        unitIds: [unit.id],
+        mode: lesson,
+      });
+    }
     if (unit.state !== UnitState.Idle || unit.activeCommand) continue;
     const open = state.objectives.find((o) => o.state === "Pending");
     if (!open) continue;
