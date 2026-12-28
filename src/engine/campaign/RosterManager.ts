@@ -83,8 +83,7 @@ export class RosterManager {
       throw new Error("Not enough Credits to recruit a soldier.");
     }
 
-    const soldierName = name ?? `Recruit ${state.roster.length + 1}`;
-    const soldier = RosterManager.addSoldier(state, archetypeId, prng, soldierName);
+    const soldier = RosterManager.addSoldier(state, archetypeId, prng, name);
     state.scrap -= COST;
 
     return soldier.id;

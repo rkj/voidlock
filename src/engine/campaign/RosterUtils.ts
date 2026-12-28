@@ -7,12 +7,17 @@ import type { PRNG } from "@src/shared/PRNG";
  */
 export class RosterUtils {
   /**
-   * Picks a random name from the curated list, avoiding duplicates if possible.
+   * Picks a random name from the curated list that nobody on the roster has.
+   * Once all are taken, a name is numbered: "Hicks 2".
    */
   public static getRandomName(roster: CampaignSoldier[], prng?: PRNG): string {
     const existingNames = new Set(roster.map((s) => s.name));
-    const availableNames = SOLDIER_NAMES.filter((n) => !existingNames.has(n));
-    const pool = availableNames.length > 0 ? availableNames : SOLDIER_NAMES;
+    let pool = SOLDIER_NAMES.filter((n) => !existingNames.has(n));
+    for (let number = 2; pool.length === 0; number++) {
+      pool = SOLDIER_NAMES.map((n) => `${n} ${number}`).filter(
+        (n) => !existingNames.has(n),
+      );
+    }
 
     if (!prng) {
       throw new Error("RosterUtils: PRNG is required for deterministic name generation.");
