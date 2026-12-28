@@ -121,8 +121,9 @@ export const GAMEPLAY_CONSTANTS = {
     WAVE_SIZE: 1,
     MAX_ALIVE: 2,
     /**
-     * What a mite's bite takes here. In melee a soldier changes to the knife,
-     * and one full-strength mite beats a lone soldier in under three seconds.
+     * What a mite's bite takes here. A full-strength mite that gets into a
+     * soldier's cell takes most of their health before it dies, and a lone
+     * soldier then falls to the next one.
      */
     MITE_DAMAGE: 5,
   },

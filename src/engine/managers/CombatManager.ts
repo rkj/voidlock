@@ -4,7 +4,8 @@ import type {
   Unit,
   Enemy,
   Attacker,
-  Turret} from "@src/shared/types";
+  Turret,
+  Weapon} from "@src/shared/types";
 import {
   UnitState,
   CommandType,
@@ -31,6 +32,32 @@ export interface HandleAttackParams {
   state: GameState;
   prng: PRNG;
   onKilled?: () => void;
+}
+
+/** The chance that an attack at this distance lands. */
+function hitChance(accuracy: number, range: number, distance: number): number {
+  const chance =
+    (accuracy / COMBAT.HIT_CHANCE_NORM) *
+    (range / Math.max(COMBAT.MIN_DISTANCE, distance));
+  return Math.max(
+    COMBAT.MIN_HIT_CHANCE,
+    Math.min(COMBAT.MAX_HIT_CHANCE, chance),
+  );
+}
+
+/**
+ * What the soldier can expect to do with this weapon at this distance, per
+ * unit of time. Their speed scales both weapons alike, so it is left out.
+ */
+function damageRate(unit: Unit, weapon: Weapon, distance: number): number {
+  const accuracy =
+    unit.stats.soldierAim +
+    weapon.accuracy +
+    unit.stats.equipmentAccuracyBonus;
+  return (
+    (hitChance(accuracy, weapon.range, distance) * weapon.damage) /
+    weapon.fireRate
+  );
 }
 
 /**
@@ -248,17 +275,8 @@ export class CombatManager {
   private performShot(params: HandleAttackParams): void {
     const { attacker, target, stats, state, prng, onKilled } = params;
     const distance = MathUtils.getDistance(attacker.pos, target.pos);
-    const S = stats.accuracy;
-    const R = stats.attackRange;
-    let hitChance =
-      (S / COMBAT.HIT_CHANCE_NORM) *
-      (R / Math.max(COMBAT.MIN_DISTANCE, distance));
-    hitChance = Math.max(
-      COMBAT.MIN_HIT_CHANCE,
-      Math.min(COMBAT.MAX_HIT_CHANCE, hitChance),
-    );
 
-    if (prng.next() <= hitChance) {
+    if (prng.next() <= hitChance(stats.accuracy, stats.attackRange, distance)) {
       target.hp = healthAfterHit(target, stats.damage);
       const shooter = state.enemies.find((e) => e.id === attacker.id);
       if (shooter && "archetypeId" in target) {
@@ -301,7 +319,8 @@ export class CombatManager {
 
   /**
    * Automatically switches the unit's active weapon based on the distance to visible enemies.
-   * Prioritizes melee weapons for adjacent enemies and ranged weapons for others.
+   * Against an adjacent enemy it takes the weapon that does more damage, and
+   * the ranged weapon for others.
    * @returns A new unit reference if the active weapon was changed, otherwise the original unit.
    */
   public updateActiveWeapon(unit: Unit, state: GameState): Unit {
@@ -335,7 +354,16 @@ export class CombatManager {
     });
 
     if (enemiesInMelee.length > 0 && leftWeapon?.type === "Melee") {
-      targetWeaponId = unit.leftHand;
+      const nearest = Math.min(
+        ...enemiesInMelee.map((e) => MathUtils.getDistance(unit.pos, e.pos)),
+      );
+      // The blade has no fixed claim: a gun that does more stays out
+      targetWeaponId =
+        rightWeapon &&
+        damageRate(unit, rightWeapon, nearest) >
+          damageRate(unit, leftWeapon, nearest)
+          ? unit.rightHand
+          : unit.leftHand;
     } else if (rightWeapon) {
       const enemiesInRanged = visibleEnemies.filter(
         (e) =>

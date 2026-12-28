@@ -76,6 +76,7 @@ Each soldier has specific equipment slots that define their combat performance:
 1. **Left Hand (Melee):** CQC weapon.
    - **Stats**: `Damage`, `ASP` (Attack Speed).
    - **ASP Formula**: Same as Firing Rate (Actions per 10s at Speed 30).
+   - **At arm's length** a soldier uses whichever of the two weapons does more expected damage per second against the alien there: hit chance x damage / time between attacks. A weapon's accuracy is added to the soldier's aim. So a flamer stays out, and a rifle or pistol gives way to the knife, which strikes more often.
 1. **Body (Armor):** Passive protection.
 1. **Feet (Shoes):** Passive mobility.
 

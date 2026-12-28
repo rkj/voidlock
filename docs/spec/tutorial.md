@@ -136,7 +136,7 @@ It must be winnable with no orders, with one soldier as well as two, and it take
 - **Map**: the size of any rank 1 mission.
 - **Objective**: Extract Artifacts with one artifact: pick it up and carry it out, as in the tutorial.
 - **Enemies**: one Xeno-Mite at the start. No wave before 60 s, then one Xeno-Mite every 20 s while fewer than two are alive. No other enemy type.
-- **Bite**: a mite here does 5 damage, not 15. In melee a soldier changes to the knife, and a full-strength mite beats a lone soldier in under three seconds.
+- **Bite**: a mite here does 5 damage, not 15. A full-strength mite that gets into a soldier's cell takes most of their health before it dies, and a lone soldier then falls to the next one.
 
 The node's id ends in `-intro`, which is how the engine, a resumed mission and a replay know it (`src/shared/campaign_types.ts`).
 
