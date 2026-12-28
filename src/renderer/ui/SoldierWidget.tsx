@@ -146,6 +146,12 @@ export function TacticalSoldier(props: {
   if (unit.commandQueue && unit.commandQueue.length > 0) {
     statusText += ` (+${unit.commandQueue.length})`;
   }
+  // The dead have no orders.
+  if (unit.state === UnitState.Dead) {
+    statusText = t(I18nKeys.units.status.dead);
+  }
+  // Damage can take the engine's hit points below zero.
+  const hp = Math.max(0, unit.hp);
 
   const hpPercent =
     unit.state === UnitState.Dead ? 0 : (unit.hp / unit.maxHp) * 100;
@@ -170,7 +176,7 @@ export function TacticalSoldier(props: {
           <span class="u-burden">{burdenIcon}</span>
         </div>
         <span class="u-hp">
-          {unit.hp}/{unit.maxHp}
+          {hp}/{unit.maxHp}
         </span>
       </div>
       <div class="soldier-base-stats">
@@ -376,7 +382,8 @@ export function RosterSoldier(props: {
   const equipmentText = `${rh} / ${lh}`;
 
   const xp = "xp" in data && typeof data.xp === "number" ? data.xp : 0;
-  const hp = "hp" in data && typeof data.hp === "number" ? data.hp : 0;
+  const hp =
+    "hp" in data && typeof data.hp === "number" ? Math.max(0, data.hp) : 0;
 
   const stats = UnitUtils.calculateEffectiveStats(data);
   const maxHp = stats.maxHp;
