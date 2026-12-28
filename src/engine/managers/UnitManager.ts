@@ -89,6 +89,8 @@ interface HandleMovingUnitParams {
 interface InvalidationContext {
   hasNewEnemy: boolean;
   allVisibleEnemiesGone: boolean;
+  /** Some of those went out of sight rather than died. */
+  lostSightOfSome: boolean;
   areaRevealed: boolean;
   objectiveChanged: Set<string>;
 }
@@ -260,6 +262,9 @@ export class UnitManager {
     }
 
     const allVisibleEnemiesGone = this.lastVisibleEnemyIds.size > 0 && currentVisibleIds.size === 0;
+    const lostSightOfSome =
+      allVisibleEnemiesGone &&
+      state.enemies.some((e) => e.hp > 0 && this.lastVisibleEnemyIds.has(e.id));
 
     // 1. Calculate currently claimed objectives (by units already pursuing them)
     const claimedObjectives = this.calculateClaimedObjectives(state);
@@ -308,7 +313,13 @@ export class UnitManager {
       director,
       aiContext,
       escortData,
-      invalidationCtx: { hasNewEnemy, allVisibleEnemiesGone, areaRevealed, objectiveChanged },
+      invalidationCtx: {
+        hasNewEnemy,
+        allVisibleEnemiesGone,
+        lostSightOfSome,
+        areaRevealed,
+        objectiveChanged,
+      },
     };
     const updatedUnits = state.units.map((unit) =>
       this.updateSingleUnit(endBackOffs(unit, currentVisibleIds), unitUpdateCtx),
@@ -401,8 +412,17 @@ export class UnitManager {
     // 1. New enemy enters LOS -> Triggered for: Exploration (4) and Objective (3) plans
     if (ctx.hasNewEnemy && priority >= 3) return true;
 
-    // 2. All visible enemies die/flee -> Triggered for: Combat (2), Safety (0)
-    if (ctx.allVisibleEnemiesGone && (priority === 0 || priority === 2)) return true;
+    // 2. All visible enemies die -> Triggered for: Combat (2), Safety (0).
+    // One that only drops out of sight does not cancel the walk: the walk
+    // itself can take it out of view, and turning back brings it in again for
+    // ever.
+    if (
+      ctx.allVisibleEnemiesGone &&
+      !ctx.lostSightOfSome &&
+      (priority === 0 || priority === 2)
+    ) {
+      return true;
+    }
 
     // 3. Unit HP drops below 25% -> Triggered for: Everything except Safety (priority > 0)
     if (unit.hp < unit.maxHp * 0.25 && priority > 0) return true;
@@ -413,8 +433,9 @@ export class UnitManager {
     // 5. Objective state changes -> Triggered for: Objective (3)
     if (ctx.objectiveChanged.size > 0 && priority === 3) return true;
 
-    // 6. Path blocked -> Triggered for: Everything
-    if (prevMovingState !== UnitState.WaitingForDoor && unit.state === UnitState.WaitingForDoor) return true;
+    // 6. Waiting at a door -> Triggered for: Objective (3) and Exploration (4).
+    // A walk to or from an alien goes on once the door opens.
+    if (priority >= 3 && prevMovingState !== UnitState.WaitingForDoor && unit.state === UnitState.WaitingForDoor) return true;
 
     // 7. Unit reaches plan goal (Natural completion)
     if (!unit.targetPos && unit.state !== UnitState.Moving && unit.state !== UnitState.WaitingForDoor) return true;
@@ -667,7 +688,7 @@ export class UnitManager {
 
     // 1. Reset plan committedUntil if waiting for door (ADR 0056)
     if (updated.state === UnitState.WaitingForDoor && originalUnit.state !== UnitState.WaitingForDoor) {
-      if (updated.activePlan) {
+      if (updated.activePlan && updated.activePlan.priority >= 3) {
         updated.activePlan = { ...updated.activePlan, committedUntil: 0 };
       }
     }

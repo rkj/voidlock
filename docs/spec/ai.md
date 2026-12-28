@@ -23,12 +23,12 @@ Units operate on committed plans, not per-tick decisions. A plan is a behavior +
 - **Commitment:** Once a unit commits to a plan (e.g., "explore cell X" or "retreat to cell Y"), it follows the full pathfound route without re-evaluating on each intermediate cell.
 - **Re-evaluation Triggers:** Plans are only reconsidered when a material world-state change occurs:
   - New enemy enters line of sight
-  - All visible enemies die or flee
+  - All visible enemies die. An alien that only drops out of sight does not cancel a walk: the walk itself can take it out of view, and turning back would bring it in again for ever
   - Unit HP drops below critical threshold (25%)
   - New area revealed (door opened, room entered)
   - Objective state changes (picked up by ally, new one discovered)
   - Unit reaches its plan goal (natural completion)
-  - Path becomes blocked
+  - Path becomes blocked, or a door has to be waited for. A walk to or from an alien is not dropped for a door that will open
   - Manual player command issued
 - **Priority Interrupts:** A higher-priority behavior (Safety > Interaction > Carry Group > Wounded > Combat > Objective > Exploration) can always interrupt a lower-priority plan. A same-or-lower priority behavior cannot override an active plan until the commitment expires or a re-evaluation trigger fires.
 - **Anti-Backtracking:** A unit MUST NOT select a goal that would require revisiting its recent path (last 4-6 cells), unless it is a transitory cell on an A\*-planned route to a distant goal, or the unit is cornered with no forward options.
