@@ -25,6 +25,7 @@ import { GameGrid } from "./GameGrid";
 import { Pathfinder } from "./Pathfinder";
 import { LineOfSight } from "./LineOfSight";
 import { Director } from "./Director";
+import { carriesSentry } from "./sentries";
 import { objectivesSecured } from "./ai/behaviors/BehaviorUtils";
 import { DIRECTOR } from "./config/GameConstants";
 import type { IDirector } from "./interfaces/IDirector";
@@ -245,6 +246,7 @@ export class CoreEngine {
       missionType: p.missionType,
       rank: p.missionDepth,
       nodeType: this.state.nodeType,
+      squadHasSentry: carriesSentry(this.state.squadInventory),
       countAlive: (type) =>
         this.state.enemies.filter((e) => e.type === type && e.hp > 0).length,
       objectivesSecured: () => objectivesSecured(this.state),

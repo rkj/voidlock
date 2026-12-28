@@ -49,6 +49,8 @@ describe("voidlock-jb45s [A52]: the last tick's events count", () => {
     engine.getRawState().turrets.push({
       id: "turret-1",
       pos: { ...hive.pos },
+      hp: 140,
+      maxHp: 140,
       damage: 100,
       fireRate: 100,
       accuracy: 1000,

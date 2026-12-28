@@ -1,7 +1,8 @@
 import type {
   GameState,
   Enemy,
-  Door} from "@src/shared/types";
+  Door,
+  Turret} from "@src/shared/types";
 import {
   EnemyType,
   EnemyArchetypeLibrary,
@@ -18,10 +19,12 @@ import { LurkerAI } from "@src/engine/ai/LurkerAI";
 import { MarksmanAI } from "@src/engine/ai/MarksmanAI";
 import { BroodTenderAI } from "@src/engine/ai/BroodTenderAI";
 import { BreacherAI } from "@src/engine/ai/BreacherAI";
+import { LeechAI } from "@src/engine/ai/LeechAI";
 import { isTargetable } from "@src/engine/ai/targeting";
 import type { CombatManager } from "./CombatManager";
 import type { MovementManager } from "./MovementManager";
 import {
+  LEECH,
   SCRAP_REWARDS,
 } from "@src/engine/config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
@@ -40,7 +43,7 @@ export interface EnemyUpdateParams {
 
 export class EnemyManager {
   private ai: Record<
-    "Melee" | "Ranged" | "Ambush" | "Marksman" | "Tender" | "Breach",
+    "Melee" | "Ranged" | "Ambush" | "Marksman" | "Tender" | "Breach" | "Leech",
     IEnemyAI
   >;
   private heals: { targetId: Enemy["id"]; amount: number }[] = [];
@@ -54,6 +57,7 @@ export class EnemyManager {
       Marksman: new MarksmanAI(),
       Tender: new BroodTenderAI(),
       Breach: new BreacherAI(),
+      Leech: new LeechAI(),
     };
     this.movementManager = movementManager;
   }
@@ -150,8 +154,12 @@ export class EnemyManager {
     );
     const isLockedInMelee = unitsInSameCell.length > 0;
 
+    const turret = ai.turretTarget?.(currentEnemy, state);
+    const isShootingSentry =
+      !!turret && this.attackTurret(currentEnemy, turret, combatManager, state, prng);
+
     const chosen = ai.fireTarget?.(currentEnemy, state);
-    const isAttacking = chosen !== null && this.tryEnemyAttack({
+    const isAttacking = isShootingSentry || (chosen !== null && this.tryEnemyAttack({
       chosen,
       los,
       enemy: currentEnemy,
@@ -161,10 +169,36 @@ export class EnemyManager {
       combatManager,
       state,
       prng,
-    });
+    }));
     if (isAttacking) ai.afterShot?.(currentEnemy, state);
 
     return this.handleEnemyMovement({ enemy: currentEnemy, isAttacking, isLockedInMelee, dt, doors });
+  }
+
+  /** A sentry that loses all its health is removed, and not refunded. */
+  private attackTurret(
+    enemy: Enemy,
+    turret: Turret,
+    combatManager: CombatManager,
+    state: GameState,
+    prng: PRNG,
+  ): boolean {
+    const shot = combatManager.handleAttack({
+      attacker: enemy,
+      target: turret,
+      stats: {
+        damage: LEECH.TURRET_DAMAGE,
+        fireRate: enemy.fireRate,
+        accuracy: enemy.accuracy,
+        attackRange: enemy.attackRange,
+      },
+      state,
+      prng,
+    });
+    if (turret.hp <= 0) {
+      state.turrets = state.turrets.filter((t) => t.id !== turret.id);
+    }
+    return shot;
   }
 
   private tryEnemyAttack(params: {

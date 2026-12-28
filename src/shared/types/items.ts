@@ -11,6 +11,9 @@ export type Mine = {
 export type Turret = {
   id: string;
   pos: Vector2;
+  /** Only the Signal Leech attacks sentries. At 0 it is gone for good. */
+  hp: number;
+  maxHp: number;
   damage: number;
   fireRate: number;
   accuracy: number;

@@ -17,6 +17,7 @@ function spawns(options: {
   seed?: number;
   missionType?: MissionType;
   nodeType?: CampaignNodeType;
+  squadHasSentry?: boolean;
 }): { enemy: Enemy; turn: number }[] {
   const found: { enemy: Enemy; turn: number }[] = [];
   let turn = 0;
@@ -29,6 +30,7 @@ function spawns(options: {
     rank: options.rank ?? 9,
     missionType: options.missionType,
     nodeType: options.nodeType,
+    squadHasSentry: options.squadHasSentry ?? true,
     countAlive: (type) => found.filter((f) => f.enemy.type === type).length,
   });
   director.preSpawn();
@@ -125,5 +127,24 @@ describe("Director roster: the Breacher at Elite nodes", () => {
 
   it("is not at an early ordinary fight", () => {
     expect(breachers("Combat")).toEqual([]);
+  });
+});
+describeRoster(EnemyType.SignalLeech);
+
+describe("Director roster: the Signal Leech and sentries", () => {
+  const leeches = (squadHasSentry: boolean) =>
+    Array.from({ length: 30 }, (_, i) =>
+      spawns({
+        roster: [EnemyType.SignalLeech],
+        squadHasSentry,
+        seed: i + 1,
+      }),
+    )
+      .flat()
+      .filter((s) => s.enemy.type === EnemyType.SignalLeech);
+
+  it("comes only when the squad carries a sentry", () => {
+    expect(leeches(true).length).toBeGreaterThan(0);
+    expect(leeches(false)).toEqual([]);
   });
 });

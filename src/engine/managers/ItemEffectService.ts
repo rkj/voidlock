@@ -147,6 +147,8 @@ export class ItemEffectService implements ItemEffectHandler {
       {
         id: `turret-${state.t}-${idNum}`,
         pos: { ...cmd.target },
+        hp: ITEMS.SENTRY_HP,
+        maxHp: ITEMS.SENTRY_HP,
         damage: item.damage || ITEMS.SENTRY_DEFAULT_DAMAGE,
         fireRate: item.fireRate || ITEMS.SENTRY_DEFAULT_FIRE_RATE,
         accuracy: item.accuracy || ITEMS.SENTRY_DEFAULT_ACCURACY,

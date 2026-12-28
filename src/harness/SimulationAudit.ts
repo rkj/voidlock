@@ -44,6 +44,7 @@ import type {
 import {
   CommandType,
   EnemyType,
+  ItemLibrary,
   MapGeneratorType,
   MissionType,
   UnitState,
@@ -150,7 +151,7 @@ export interface CaseResult {
 /** What the force-spawned type got up to, so a quiet run is not mistaken. */
 export interface ForcedTally {
   spawned: number;
-  /** Ambushes sprung, shots aimed or heals started. */
+  /** Ambushes, aims, heals, door breaches or sentries gone after. */
   actions: number;
 }
 
@@ -1122,6 +1123,7 @@ const FORCE_INTERVAL_MS = 10_000;
 class ForcedSpawner {
   private nextAt = 0;
   private count = 0;
+  private sentries = 0;
   private acted = new Set<string>();
 
   constructor(
@@ -1141,11 +1143,13 @@ class ForcedSpawner {
         this.acted.add(`${e.id}:${e.healChannel.startedAt}`);
       }
       if (e.breach) this.acted.add(`${e.id}:${e.breach.startedAt}`);
+      if (e.leech?.turretId) this.acted.add(`${e.id}:${e.leech.turretId}`);
     }
 
     const vents = this.map.spawnPoints ?? [];
     if (state.t < this.nextAt || vents.length === 0) return;
     this.nextAt += FORCE_INTERVAL_MS;
+    if (this.type === EnemyType.SignalLeech) this.placeSentry(state);
     const rule = EnemyIntroductionRules[this.type];
     // Two alive, so that each also meets another of its kind, except where
     // the design allows only one
@@ -1167,6 +1171,28 @@ class ForcedSpawner {
         difficulty: rule?.cost ?? 1,
       }),
     );
+  }
+
+  /** Something for the Leech to hunt: a sentry beside the squad. */
+  private placeSentry(state: GameState): void {
+    const holder = state.units.find(
+      (u) => u.hp > 0 && u.state !== UnitState.Extracted,
+    );
+    if (!holder || state.turrets.length > 0 || this.sentries >= 3) return;
+    const item = ItemLibrary["sentry_mk1"];
+    state.turrets = [
+      {
+        id: `forced-sentry-${this.sentries++}`,
+        pos: cellCenter(MathUtils.toCellCoord(holder.pos)),
+        hp: ITEMS.SENTRY_HP,
+        maxHp: ITEMS.SENTRY_HP,
+        damage: item.damage ?? ITEMS.SENTRY_DEFAULT_DAMAGE,
+        fireRate: item.fireRate ?? ITEMS.SENTRY_DEFAULT_FIRE_RATE,
+        accuracy: item.accuracy ?? ITEMS.SENTRY_DEFAULT_ACCURACY,
+        attackRange: item.range ?? ITEMS.SENTRY_DEFAULT_RANGE,
+        ownerId: holder.id,
+      },
+    ];
   }
 
   public tally(): ForcedTally {

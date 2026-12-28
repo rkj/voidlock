@@ -26,8 +26,9 @@ These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_
 | Acid Marksman | 3    | 90 | 20    | 45     | 2200          | 85       | 8     | 3         | 40          | 1         |
 | Brood Tender  | 3    | 80 | 25    | 10     | 1200          | 60       | 3     | 4         | 50          | 1         |
 | Breacher      | 4    | 220 | 20   | 40     | 1400          | 80       | 1     | 5, or Elite | 60        | 1         |
+| Signal Leech  | 2    | 65  | 34    | 12     | 700           | 70       | 2     | 5         | 60          | 2         |
 
-The Breacher also appears at an Elite node of any rank.
+The Breacher also appears at an Elite node of any rank. The Signal Leech comes only when the squad set out with a sentry, and its hits take 35 off a sentry instead of 12.
 
 ### 1.3 Placed by missions, or not spawned
 
@@ -108,3 +109,12 @@ All of their state is on the enemy itself, so it travels with snapshots to the c
 - **Not hunting:** It roams and opens doors like other aliens.
 - **In sight:** A winding-up Breacher is shown to the player when either cell of its door is visible, although the door itself hides it.
 - **Counters:** Open the door and shoot before it gives way, set up beyond it, or move elsewhere during the windup.
+
+### 4.5 Signal Leech (`enemy.leech`)
+
+- **Sentries:** A sentry has 140 health (`turrets[].hp`, `maxHp`). Only the Signal Leech attacks sentries; other aliens ignore them. A sentry at 0 is removed and not refunded.
+- **Target:** The nearest sentry within 7 tiles that it can see and walk to (`enemy.leech.turretId`), ties by the engine PRNG. It keeps to it until it is destroyed or given up.
+- **Attack:** It stops within 2 tiles with a line of fire and takes 35 per hit, four hits for a sentry. A soldier in its own cell is shot instead.
+- **Giving up:** After 3 s without sight of the sentry, or 3 s without getting closer, it leaves that sentry alone for 6 s.
+- **Otherwise:** It goes for the nearest soldier in sight and shoots from 2 tiles off.
+- **Counters:** Cover the sentry with soldiers, shoot the Leech (it is fragile), or leave a sentry where reaching it takes the Leech into the squad's fire.

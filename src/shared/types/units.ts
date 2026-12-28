@@ -148,6 +148,7 @@ export enum EnemyType {
   AcidMarksman = "acid-marksman",
   BroodTender = "brood-tender",
   Breacher = "breacher",
+  SignalLeech = "signal-leech",
 }
 
 export { EnemyArchetypeLibrary } from "@src/content/libraries";
@@ -208,6 +209,21 @@ export type BreacherState = {
   readyAt?: number;
 };
 
+/** A Signal Leech's hunt for a sentry. */
+export type LeechState = {
+  /** The sentry it is after; the screen draws the link. */
+  turretId?: string;
+  /** It is in place and shooting the sentry. */
+  firing?: boolean;
+  /** When it last saw the sentry, and last got closer to it. */
+  seenAt?: number;
+  progressAt?: number;
+  /** The fewest steps to the sentry it has been. */
+  bestSteps?: number;
+  /** Sentries it has given up on, until when. */
+  ignored?: { turretId: string; until: number }[];
+};
+
 export type Enemy = Entity & {
   id: EnemyId;
   type: EnemyType;
@@ -234,6 +250,7 @@ export type Enemy = Entity & {
   healReadyAt?: number;
   breacher?: BreacherState;
   breach?: BreachState;
+  leech?: LeechState;
 };
 
 export type SquadSoldierConfig = EquipmentState & {

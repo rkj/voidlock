@@ -1,4 +1,11 @@
-import type { GameState, Enemy, Unit, Grid, Door } from "@src/shared/types";
+import type {
+  GameState,
+  Enemy,
+  Unit,
+  Grid,
+  Door,
+  Turret,
+} from "@src/shared/types";
 import type { Pathfinder } from "@src/engine/Pathfinder";
 import type { PRNG } from "@src/shared/PRNG";
 import type { LineOfSight } from "@src/engine/LineOfSight";
@@ -29,6 +36,8 @@ export interface IEnemyAI {
    */
   fireTarget?(enemy: Enemy, state: GameState): Unit | null | undefined;
   afterShot?(enemy: Enemy, state: GameState): void;
+  /** The sentry to shoot this tick instead of a soldier, if any. */
+  turretTarget?(enemy: Enemy, state: GameState): Turret | undefined;
 }
 
 export abstract class BaseEnemyAI implements IEnemyAI {

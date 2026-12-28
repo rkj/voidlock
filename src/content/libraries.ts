@@ -220,6 +220,16 @@ const rawEnemyArchetypeLibrary = {
     speed: 20,
     ai: "Breach" as const,
   },
+  [EnemyType.SignalLeech]: {
+    type: EnemyType.SignalLeech,
+    hp: 65,
+    damage: 12,
+    fireRate: 700,
+    accuracy: 70,
+    attackRange: 2,
+    speed: 34,
+    ai: "Leech" as const,
+  },
   // Added 4 missing entries
   [EnemyType.Boss]: {
     type: EnemyType.Boss,
@@ -545,7 +555,7 @@ export const EnemyArchetypeLibrary = rawEnemyArchetypeLibrary as {
     accuracy: number;
     attackRange: number;
     speed: number;
-    ai: "Melee" | "Ranged" | "Ambush" | "Marksman" | "Tender" | "Breach";
+    ai: "Melee" | "Ranged" | "Ambush" | "Marksman" | "Tender" | "Breach" | "Leech";
   };
 };
 /**
@@ -560,6 +570,8 @@ export type EnemyIntroductionRule = {
   maxAlive: number;
   /** Also appears at Elite nodes, whatever the rank. */
   elite?: boolean;
+  /** Only comes when the squad carries a sentry. */
+  needsSentry?: boolean;
 };
 
 export const EnemyIntroductionRules: {
@@ -574,6 +586,13 @@ export const EnemyIntroductionRules: {
     minThreat: 60,
     maxAlive: 1,
     elite: true,
+  },
+  [EnemyType.SignalLeech]: {
+    cost: 2,
+    minRank: 5,
+    minThreat: 60,
+    maxAlive: 2,
+    needsSentry: true,
   },
 };
 

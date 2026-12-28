@@ -99,6 +99,8 @@ export const GAMEPLAY_CONSTANTS = {
     SENTRY_DEFAULT_FIRE_RATE: 500,
     SENTRY_DEFAULT_ACCURACY: 60,
     SENTRY_DEFAULT_RANGE: 6,
+    /** Four Signal Leech hits, the same for every sentry. */
+    SENTRY_HP: 140,
     BASE_USE_ITEM_TIME: 3000,
     BASE_PICKUP_TIME: 3000,
     BASE_COLLECT_TIME: 3000,
@@ -202,6 +204,15 @@ export const GAMEPLAY_CONSTANTS = {
     /** After a door gives way, how long before it can start on another. */
     COOLDOWN_MS: 12000,
   },
+  LEECH: {
+    /** What a hit does to a sentry; soldiers take the archetype's damage. */
+    TURRET_DAMAGE: 35,
+    /** How near a sentry has to be for it to notice. */
+    SEEK_RANGE: 7,
+    /** This long without sight of the sentry, or without getting closer. */
+    ABANDON_MS: 3000,
+    IGNORE_MS: 6000,
+  },
   MOVEMENT: {
     CENTER_OFFSET: 0.5,
     ARRIVAL_THRESHOLD: 0.05,
@@ -221,6 +232,7 @@ export const LURKER = GAMEPLAY_CONSTANTS.LURKER;
 export const MARKSMAN = GAMEPLAY_CONSTANTS.MARKSMAN;
 export const TENDER = GAMEPLAY_CONSTANTS.TENDER;
 export const BREACHER = GAMEPLAY_CONSTANTS.BREACHER;
+export const LEECH = GAMEPLAY_CONSTANTS.LEECH;
 export const MISSION_SCALING = GAMEPLAY_CONSTANTS.MISSION_SCALING;
 export const AI = GAMEPLAY_CONSTANTS.AI;
 export const MIN_UNIT_SPEED = GAMEPLAY_CONSTANTS.ENGINE.MIN_UNIT_SPEED;

@@ -17,6 +17,7 @@ const NAME_KEYS: Record<EnemyType, I18nKey> = {
   [EnemyType.AcidMarksman]: I18nKeys.enemy.name.acid_marksman,
   [EnemyType.BroodTender]: I18nKeys.enemy.name.brood_tender,
   [EnemyType.Breacher]: I18nKeys.enemy.name.breacher,
+  [EnemyType.SignalLeech]: I18nKeys.enemy.name.signal_leech,
 };
 
 /** The name a player reads for an enemy type; an unknown type keeps its id. */

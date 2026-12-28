@@ -37,6 +37,7 @@ export interface DirectorDeps {
   /** Campaign rank of this mission, zero-based. */
   rank?: number;
   nodeType?: CampaignNodeType;
+  squadHasSentry?: boolean;
   /** The newer enemies that may spawn, each under its introduction rule. */
   roster?: readonly EnemyType[];
   countAlive?: (type: EnemyType) => number;
@@ -61,6 +62,7 @@ export class Director implements IDirector {
   private missionType: MissionType;
   private rank: number;
   private nodeType?: CampaignNodeType;
+  private squadHasSentry: boolean;
   private roster: readonly EnemyType[];
   private countAlive: (type: EnemyType) => number;
   private objectivesSecured: () => boolean;
@@ -79,6 +81,7 @@ export class Director implements IDirector {
     missionType = MissionType.Default,
     rank = 0,
     nodeType,
+    squadHasSentry = false,
     roster = DIRECTOR_EXPANSION_ROSTER,
     countAlive = () => 0,
     objectivesSecured = () => false,
@@ -94,6 +97,7 @@ export class Director implements IDirector {
     this.missionType = missionType;
     this.rank = rank;
     this.nodeType = nodeType;
+    this.squadHasSentry = squadHasSentry;
     this.roster = roster;
     this.countAlive = countAlive;
     this.objectivesSecured = objectivesSecured;
@@ -350,6 +354,7 @@ export class Director implements IDirector {
         (this.rank >= rule.minRank ||
           (rule.elite && this.nodeType === "Elite")) &&
         threat >= rule.minThreat &&
+        (!rule.needsSentry || this.squadHasSentry) &&
         this.countAlive(type) < rule.maxAlive
       ) {
         availableTypes.push({ type, cost: rule.cost });

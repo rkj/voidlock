@@ -2,7 +2,8 @@ import type {
   GameState,
   Unit,
   Enemy,
-  Attacker} from "@src/shared/types";
+  Attacker,
+  Turret} from "@src/shared/types";
 import {
   UnitState,
   CommandType,
@@ -17,7 +18,7 @@ import { COMBAT } from "@src/engine/config/GameConstants";
 
 export interface HandleAttackParams {
   attacker: Attacker;
-  target: Unit | Enemy;
+  target: Unit | Enemy | Turret;
   stats: {
     damage: number;
     fireRate: number;
