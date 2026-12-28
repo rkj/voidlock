@@ -282,6 +282,7 @@ export function buildEngineConfig(
 export class OrderPlayer {
   private prng: PRNG;
   private nextAt: number;
+  private sentryOrdered = false;
 
   constructor(seed: number, prngVersion?: number) {
     this.prng = new PRNG(seed * 7919 + 17, prngVersion);
@@ -307,7 +308,23 @@ export class OrderPlayer {
     const resume: Command = { type: CommandType.EXPLORE, unitIds };
     const queue = this.prng.next() < 0.25;
 
-    switch (this.prng.nextInt(0, 9)) {
+    const verb = this.prng.nextInt(0, 9);
+    // A random far cell almost never gets a sentry built, so the first order
+    // puts one down where a soldier stands
+    if (!this.sentryOrdered) {
+      this.sentryOrdered = true;
+      return [
+        {
+          type: CommandType.USE_ITEM,
+          unitIds,
+          itemId: asItemId("autocannon"),
+          target: cellCenter(MathUtils.toCellCoord(unit.pos)),
+        },
+        { ...resume, queue: true },
+      ];
+    }
+
+    switch (verb) {
       case 0:
         return [{ type: CommandType.MOVE_TO, unitIds, target, queue }];
       case 1:
