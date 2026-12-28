@@ -174,8 +174,9 @@ file records them. The sweep also takes `--loadout mine=2,medkit=1`.
 
 | Key                                                     | Reaches                                                                                                                                                                                                            |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `rules.<k>` or `rules.<Difficulty>.<k>`                 | `baseEnemyCount`, `enemyGrowthPerMission`, `startingScrap` (campaigns)                                                                                                                                             |
+| `rules.<k>` or `rules.<Difficulty>.<k>`                 | `baseEnemyCount`, `enemyGrowthPerMission`, `startingScrap` (campaigns), `turnDurationMs`, `bossHiveHp`, `bossRoomMaxSteps`                                                                                         |
 | `player.rules`                                          | 0 for the convoy rules, 1 for the current ones (section 2)                                                                                                                                                         |
+| `player.holdCarriers`, `player.rushHive`                | 1 turns on a newer tactic: carriers stay with the search; two shooters go to a firing position on a seen hive                                                                                                      |
 | `mission.startingPoints`, `mission.startingThreatLevel` | the opening enemy budget and threat, also at depth 0                                                                                                                                                               |
 | `constants.<GROUP>.<KEY>`                               | `GameConstants`: `DIRECTOR` (turn length, threat per turn, wave budget growth and cap, tier thresholds, tier costs), `SCRAP_REWARDS`, `XP_REWARDS`, `ITEMS`, `MISSION_SCALING`, `HIVE`, `COMBAT`, `AI`, `MOVEMENT` |
 | `campaign.<KEY>`                                        | recruit, revive and heal prices, roster sizes                                                                                                                                                                      |
@@ -287,3 +288,25 @@ at `e9196d92` and at the commits they compare; the tuned result at `b510c329`.
 With carry speed, Praetorian cost, return relief and boss waves on (none of them
 a default), the tactical player meets the opening targets except Simulation and
 falls short from the middle stage on, most at the boss.
+
+The fifth (`all-steps-b510c329/`, `round2-206bf257/`, `round2-958965c6/`) is the
+second tuning round, December 28, 2026. None of it is a default.
+
+| Step                                    | Result                                                              |
+| --------------------------------------- | ------------------------------------------------------------------- |
+| 1 starting pressure                     | kept                                                                |
+| 2 smaller waves (divisor 2, cap 5)      | kept                                                                |
+| 3 `player.holdCarriers`                 | rejected: Search 48% to 26%                                         |
+| 4 `OBJECTIVE_COUNT_DEFAULT=2`           | kept: Search 48% to 74%                                             |
+| 5 `SEARCH_PICKUPS_NEAR_EXTRACTION=1`    | kept on the pooled gap (59% closed); two late cells alone miss      |
+| 6 `player.rushHive`                     | kept: boss 60% to 74%                                               |
+| 7 turn length 13000/11500/10000/9000 ms | not kept: opening curve stays flat, though boss and casualties gain |
+| 8 boss room walking limit               | not tried: its condition is not met                                 |
+| 9 Simulation boss hive health           | not kept: 700, 600 and 500 all win 77-78%                           |
+| 10 data disks and Escort                | not tried: Intel does not trail and Escort is within its margin     |
+
+The accepted settings are the arm in `round2-clock-control-boss.json` under
+`src/harness/arms/`. With them (64 seeds a regular cell, 128 bosses, 64 campaigns
+a preset), Standard and Ironman are too easy from the middle stage on and finish
+86% and 52% of campaigns, Simulation's boss is 5 points short, and late Search &
+Recover still trails in Simulation, Clone and Standard.
