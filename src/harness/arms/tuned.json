@@ -1,0 +1,15 @@
+{
+  "seeds": 32,
+  "bossSeeds": 64,
+  "players": ["tactical"],
+  "arms": [
+    {
+      "name": "tuned",
+      "overrides": [
+        "item.artifact_heavy.speedBonus=-3",
+        "constants.DIRECTOR.DIFFICULTY_HARD=5",
+        "constants.DIRECTOR.SECURED_WAVE_POINT_CAP=1"
+      ]
+    }
+  ]
+}

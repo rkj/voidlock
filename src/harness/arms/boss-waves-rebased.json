@@ -1,0 +1,47 @@
+{
+  "bossSeeds": 128,
+  "stages": ["boss"],
+  "players": ["tactical"],
+  "arms": [
+    {
+      "name": "accepted",
+      "overrides": [
+        "item.artifact_heavy.speedBonus=-3",
+        "constants.DIRECTOR.DIFFICULTY_HARD=5",
+        "constants.DIRECTOR.SECURED_WAVE_POINT_CAP=1"
+      ]
+    },
+    {
+      "name": "boss-waves-rebased",
+      "overrides": ["constants.DIRECTOR.BOSS_HIVE_ENDS_WAVES=1"],
+      "accept": [
+        [
+          {
+            "metric": "winHiveFirst",
+            "where": {
+              "stage": ["boss"]
+            },
+            "atLeast": 10
+          },
+          {
+            "metric": "deadHiveFirst",
+            "where": {
+              "stage": ["boss"]
+            },
+            "atMost": -0.5
+          }
+        ],
+        [
+          {
+            "metric": "hiveKilled",
+            "where": {
+              "stage": ["boss"]
+            },
+            "atLeast": -3,
+            "atMost": 3
+          }
+        ]
+      ]
+    }
+  ]
+}
