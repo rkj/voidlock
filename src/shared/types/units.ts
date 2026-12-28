@@ -85,6 +85,11 @@ export type Unit = Entity & EquipmentState & {
   activeWeaponId?: string;
   engagementPolicy?: EngagementPolicy;
   engagementPolicySource?: "Manual" | "Autonomous";
+  /** What to give back once the AI stops holding this unit's fire. */
+  heldPolicy?: {
+    policy?: EngagementPolicy;
+    source?: "Manual" | "Autonomous";
+  };
   aiProfile: AIProfile;
   commandQueue: Command[];
   lastAttackTarget?: Vector2;

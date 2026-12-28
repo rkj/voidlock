@@ -6,6 +6,7 @@ import {
   CommandType
 } from "@src/shared/types";
 import type { Pathfinder } from "@src/engine/Pathfinder";
+import { releaseHoldFire } from "@src/engine/ai/holdFire";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 import { UnitCommandRegistry } from "./commands/UnitCommandRegistry";
 import { MoveToHandler } from "./commands/handlers/MoveToHandler";
@@ -80,10 +81,7 @@ export class CommandExecutor {
       currentUnit.activePlan = undefined;
       currentUnit.explorationTarget = undefined;
       // The AI held fire to get away; its walk is over (voidlock-fxg8l)
-      if (currentUnit.engagementPolicySource === "Autonomous") {
-        currentUnit.engagementPolicy = "ENGAGE";
-        currentUnit.engagementPolicySource = undefined;
-      }
+      Object.assign(currentUnit, releaseHoldFire(currentUnit));
     }
 
     if (

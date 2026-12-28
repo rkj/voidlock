@@ -60,7 +60,7 @@ A soldier under 25% HP who is acting on their own does not go on alone.
 
 **2.1 Engagement Policies:**
 
-Fire held while getting away (**Flee Once**, or running to the nearest squadmate when caught alone) is the AI's own choice, not a policy the player set: a player's order ends it and the soldier returns to ENGAGE.
+Fire held while getting away (**Flee Once**, or running to the nearest squadmate when caught alone) is the AI's own choice, not a policy the player set. When it ends, or when a player's order ends it, the soldier is back on the policy they had before: the AI never turns IGNORE or AVOID into ENGAGE.
 
 - **ENGAGE (Default):**
   - **Behavior:** Unit stops current movement/task to engage visible hostiles.

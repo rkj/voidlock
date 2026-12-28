@@ -20,6 +20,7 @@ import type { GameGrid } from "@src/engine/GameGrid";
 import { Logger } from "@src/shared/Logger";
 import { calculateTravelTimeMs, walkableFrom } from "./BehaviorUtils";
 import { AI } from "@src/engine/config/GameConstants";
+import { holdFire, releaseHoldFire } from "@src/engine/ai/holdFire";
 
 interface ThreatEntry {
   enemy: Enemy;
@@ -127,7 +128,7 @@ function handleRetreat(params: SafetyActionParams): BehaviorResult | null {
     MathUtils.sameCellPosition(unit.targetPos, closestSafe);
 
   if (!isSameTarget) {
-    let updated: Unit = { ...unit, engagementPolicy: "IGNORE" as const, engagementPolicySource: "Autonomous" as const };
+    let updated: Unit = holdFire(unit);
     updated = issueMoveCommand({ unit: updated, target: { x: closestSafe.x, y: closestSafe.y }, label: "Retreating", state, context, director });
     setMovingPlan({ unit: updated, goal: { x: closestSafe.x + 0.5, y: closestSafe.y + 0.5 }, behavior: "Retreating", dist: closestSafe.dist, state });
     return { unit: updated, handled: updated.state === UnitState.Moving };
@@ -305,7 +306,7 @@ function handleGroupUp(params: SafetyActionParams): BehaviorResult | null {
     MathUtils.sameCellPosition(unit.targetPos, closestAlly.pos);
 
   if (!isSameTarget) {
-    let updated: Unit = { ...unit, engagementPolicy: "IGNORE" as const, engagementPolicySource: "Autonomous" as const };
+    let updated: Unit = holdFire(unit);
     updated = issueMoveCommand({ unit: updated, target: MathUtils.toCellCoord(closestAlly.pos), label: "Grouping Up", state, context, director });
     const dist = MathUtils.getDistance(unit.pos, closestAlly.pos);
     setMovingPlan({ unit: updated, goal: { ...closestAlly.pos }, behavior: "Grouping", dist, state });
@@ -327,10 +328,7 @@ function handleFlight(params: SafetyActionParams): BehaviorResult | null {
     return { unit: params.unit, handled: true };
   }
   // Fire is held only while getting away
-  const unit: Unit =
-    params.unit.engagementPolicySource === "Autonomous"
-      ? { ...params.unit, engagementPolicy: "ENGAGE", engagementPolicySource: undefined }
-      : params.unit;
+  const unit = releaseHoldFire(params.unit);
   const flees = threats.some(
     (t) =>
       unit.backedOff?.[t.enemy.id] === undefined ||
@@ -424,7 +422,7 @@ export class SafetyBehavior implements Behavior<AIContext> {
       currentUnit.state === UnitState.Idle &&
       currentUnit.commandQueue.length === 0
     ) {
-      currentUnit = { ...currentUnit, engagementPolicy: "ENGAGE", engagementPolicySource: undefined };
+      currentUnit = releaseHoldFire(currentUnit);
     }
 
     return { unit: currentUnit, handled: false };
