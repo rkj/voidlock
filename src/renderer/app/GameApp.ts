@@ -250,7 +250,6 @@ export class GameApp {
       inputDispatcher: this.registry.inputDispatcher,
       onContinue: () =>
         this.registry.navigationOrchestrator.continueFromDebrief(),
-      onReplay: () => this.registry.missionRunner.launchMission(),
       onExport: () =>
         this.registry.uiOrchestrator.exportReplay(
           this.debriefScreen.getRecordedReport(),

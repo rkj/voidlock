@@ -24,7 +24,6 @@ export interface SoldierInspectorOptions {
   manager: CampaignManager;
   onUpdate: () => void;
   onRecruit?: (soldierId: string) => void;
-  onRevive?: (soldierId: string) => void;
   modalService: ModalService;
 }
 
@@ -40,7 +39,6 @@ export class SoldierInspector {
   private manager: CampaignManager;
   private onUpdate: () => void;
   private onRecruit?: (soldierId: string) => void;
-  private onRevive?: (soldierId: string) => void;
   private modalService: ModalService;
 
   private soldier: CampaignSoldier | SquadSoldierConfig | null = null;
@@ -52,7 +50,6 @@ export class SoldierInspector {
     this.manager = options.manager;
     this.onUpdate = options.onUpdate;
     this.onRecruit = options.onRecruit;
-    this.onRevive = options.onRevive;
     this.modalService = options.modalService;
   }
 
@@ -82,10 +79,6 @@ export class SoldierInspector {
 
   private handleRecruit() {
     if (this.onRecruit) this.onRecruit("");
-  }
-
-  private handleRevive() {
-    if (this.onRevive) this.onRevive("");
   }
 
   public renderDetails(): HTMLElement | DocumentFragment {
@@ -165,15 +158,6 @@ export class SoldierInspector {
                 <div class="btn-sub">{t(I18nKeys.common.cost_credits, { cost: 100 })}</div>
               </button>
             )}
-            <button
-              class={`menu-button w-full revive-btn-large ${state.scrap < 250 ? "disabled" : ""}`}
-              data-focus-id="revive-btn-large"
-              disabled={state.scrap < 250}
-              onClick={() => this.handleRevive()}
-            >
-              <div class="btn-label">{t(I18nKeys.screen.equipment.restore_lost)}</div>
-              <div class="btn-sub">{t(I18nKeys.common.cost_credits, { cost: 250 })}</div>
-            </button>
           </div>
         )}
       </div>

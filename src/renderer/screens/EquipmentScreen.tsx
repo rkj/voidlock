@@ -98,15 +98,6 @@ export class EquipmentScreen extends BaseScreen {
         ) as HTMLElement;
         if (first) first.focus();
       },
-      onRevive: () => {
-        this.reviveMode = true;
-        this.recruitMode = false;
-        this.render();
-        const first = this.container.querySelector(
-          ".armory-panel .clickable:not(.disabled)",
-        ) as HTMLElement;
-        if (first) first.focus();
-      },
     });
     this.inspector.setShop(this.isShop);
     this.inspector.setCampaign(this.isCampaign);
@@ -467,31 +458,55 @@ export class EquipmentScreen extends BaseScreen {
     const state = this.manager.getState();
     if (!state?.roster) return null;
 
-    // Persistent Recruit button to allow recruiting even when squad is full (regression_tkzi)
-    if (this.manager.hasRosterSpace()) {
-      return (
-        <div class="roster-actions" style={{ padding: "10px", borderTop: "1px solid var(--color-border-strong)", backgroundColor: "var(--color-surface-elevated)" }}>
-          <button
-            class="menu-button w-full"
-            data-focus-id="recruit-btn-large"
-            disabled={state.scrap < 100}
-            onClick={() => {
-              this.recruitMode = true;
-              this.reviveMode = false;
-              this.render();
-              const first = this.container.querySelector(
-                ".armory-panel .clickable:not(.disabled)",
-              ) as HTMLElement;
-              if (first) first.focus();
-            }}
-          >
-            <div class="btn-label">{t(I18nKeys.screen.equipment.acquire_new)}</div>
-            <div class="btn-sub">{t(I18nKeys.common.cost_credits, { cost: 100 })}</div>
-          </button>
-        </div>
-      );
-    }
-    return null;
+    // Recruit and restore stay at the foot of the panel whichever slot is
+    // selected, so a full squad can still reach them (regression_tkzi). The
+    // dead take no place on the roster: both need a free one.
+    if (!this.manager.hasRosterSpace()) return null;
+
+    const canRevive = state.rules?.deathRule === "Clone" && state.roster.some((s) => s.status === "Dead");
+    const reviveCost = CAMPAIGN_DEFAULTS.REVIVE_COST;
+    const canAffordRevive = typeof this.manager.canAffordRevive === "function"
+      ? this.manager.canAffordRevive()
+      : state.scrap >= reviveCost;
+
+    return (
+      <div class="roster-actions flex-col gap-10" style={{ padding: "10px", borderTop: "1px solid var(--color-border-strong)", backgroundColor: "var(--color-surface-elevated)" }}>
+        {canRevive && (
+          <div class="flex-col gap-10">
+            <h3 class="stat-label" style={{ color: "var(--color-danger)", margin: "0" }}>{t(I18nKeys.screen.equipment.personnel_losses)}</h3>
+            <button
+              class="menu-button w-full revive-button"
+              disabled={!canAffordRevive}
+              data-focus-id="btn-revive-large"
+              onClick={() => {
+                this.reviveMode = true;
+                this.render();
+              }}
+            >
+              <div class="btn-label">{t(I18nKeys.screen.equipment.restore_lost)}</div>
+              <div class="btn-sub">{t(I18nKeys.common.cost_credits, { cost: reviveCost })}</div>
+            </button>
+          </div>
+        )}
+        <button
+          class="menu-button w-full"
+          data-focus-id="recruit-btn-large"
+          disabled={state.scrap < 100}
+          onClick={() => {
+            this.recruitMode = true;
+            this.reviveMode = false;
+            this.render();
+            const first = this.container.querySelector(
+              ".armory-panel .clickable:not(.disabled)",
+            ) as HTMLElement;
+            if (first) first.focus();
+          }}
+        >
+          <div class="btn-label">{t(I18nKeys.screen.equipment.acquire_new)}</div>
+          <div class="btn-sub">{t(I18nKeys.common.cost_credits, { cost: 100 })}</div>
+        </button>
+      </div>
+    );
   }
 
   private renderRosterPickerItems() {
@@ -500,7 +515,6 @@ export class EquipmentScreen extends BaseScreen {
 
     const squadIds = new Set(this.config.soldiers.map((s) => s.id).filter(Boolean));
     const available = state.roster.filter((s) => s.status === "Healthy" && !squadIds.has(s.id));
-    const deadSoldiers = state.roster.filter(s => s.status === "Dead");
 
     const items: (HTMLElement | DocumentFragment)[] = available.map((soldier) => {
       const item = SoldierWidget.render(soldier, {
@@ -527,30 +541,6 @@ export class EquipmentScreen extends BaseScreen {
     });
 
     items.push(...this.renderWoundedItems(state.roster.filter((s) => s.status === "Wounded")));
-
-    if (deadSoldiers.length > 0 && state.rules.deathRule === "Clone") {
-        const cost = CAMPAIGN_DEFAULTS.REVIVE_COST;
-        const canAfford = typeof this.manager.canAffordRevive === "function"
-            ? this.manager.canAffordRevive()
-            : state.scrap >= cost;
-        items.push(
-            <div class="flex-col gap-10" style={{ marginTop: "20px", borderTop: "1px solid var(--color-border)", paddingTop: "10px" }}>
-                <h3 class="stat-label" style={{ color: "var(--color-danger)", margin: "0" }}>{t(I18nKeys.screen.equipment.personnel_losses)}</h3>
-                <button 
-                    class="menu-button w-full revive-button" 
-                    disabled={!canAfford}
-                    data-focus-id="btn-revive-large"
-                    onClick={() => {
-                        this.reviveMode = true;
-                        this.render();
-                    }}
-                >
-                    <div class="btn-label">{t(I18nKeys.screen.equipment.restore_lost)}</div>
-                    <div class="btn-sub">{t(I18nKeys.common.cost_credits, { cost })}</div>
-                </button>
-            </div>
-        );
-    }
 
     if (items.length === 0) {
       return (

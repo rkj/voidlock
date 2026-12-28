@@ -72,8 +72,10 @@ describe("EquipmentScreen - Squad Management Refactor", () => {
     expect(items.length).toBe(4);
   });
 
-  it("should show Recruit/Revive options in the inspector when an empty slot is selected", () => {
+  it("offers one Restore button, only when someone is lost, at the price charged", () => {
     manager.startNewCampaign(123, "normal");
+    const restoreButtons = () =>
+      Array.from(container.querySelectorAll("button")).filter((b) => b.textContent?.includes("Restore Lost Asset"));
     const screen = new EquipmentScreen({
       inputDispatcher: mockInputDispatcher as any,
       containerId: "screen-equipment",
@@ -94,7 +96,15 @@ describe("EquipmentScreen - Squad Management Refactor", () => {
 
     const inspector = container.querySelector(".soldier-equipment-panel");
     expect(inspector?.textContent).toContain("Acquire New Asset");
-    expect(inspector?.textContent).toContain("Restore Lost Asset");
+    expect(restoreButtons()).toHaveLength(0);
+
+    const state = manager.getState()!;
+    state.rules.deathRule = "Clone";
+    state.roster[1].status = "Dead";
+    screen.show();
+
+    expect(restoreButtons()).toHaveLength(1);
+    expect(restoreButtons()[0].textContent).toContain("200");
   });
 
   it("should show available roster soldiers in the Right Panel when an empty slot is selected", () => {

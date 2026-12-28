@@ -87,10 +87,12 @@ function focusAlong(
  * which stays true when the container is resized.
  *
  * Until the player pans or zooms, the camera fits the map to the container and
- * keeps the known rooms and the squad centred.
+ * keeps the known rooms and the squad centred, following the squad when the
+ * known rooms do not fit.
  */
 export class MapCamera {
   private followsMission = true;
+  private status: GameState["status"] | null = null;
   private view = "";
   private framed = "";
   private left = 0;
@@ -129,11 +131,21 @@ export class MapCamera {
     if (!width || !height || !state.map.width || !state.map.height) return;
 
     this.noticePlayer();
+    // Picking a soldier to place moves the view. The mission starts by
+    // following the squad again.
+    if (this.status === "Deployment" && state.status === "Playing") {
+      this.followsMission = true;
+      this.framed = "";
+    }
+    this.status = state.status;
 
     const view = `${width}x${height}`;
     const resized = view !== this.view;
     const known = knownBounds(state);
-    const framed = `${view} ${known.left},${known.top},${known.right},${known.bottom}`;
+    const squad = squadCentre(state);
+    // The squad's cell too: a map wider than the view has to follow it.
+    const squadCell = squad ? `${Math.floor(squad.x)},${Math.floor(squad.y)}` : "";
+    const framed = `${view} ${known.left},${known.top},${known.right},${known.bottom} ${squadCell}`;
     if (framed === this.framed) return;
     this.view = view;
     this.framed = framed;
@@ -152,7 +164,6 @@ export class MapCamera {
     }
 
     const cell = this.renderer.cellSize;
-    const squad = squadCentre(state);
     this.container.scrollLeft =
       focusAlong(known.left, known.right, squad?.x, width / cell) * cell;
     this.container.scrollTop =

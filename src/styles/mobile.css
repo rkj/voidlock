@@ -478,10 +478,28 @@
     gap: 8px;
   }
 
-  #mobile-action-panel:has(.deployment-summary) .mission-controls h3,
-  #mobile-action-panel:has(.deployment-summary) .mission-controls label,
-  #mobile-action-panel:has(.deployment-summary) .mobile-speed-slider {
+  /* Abort moves to the top bar, as on desktop: under the squad list it needed
+     scrolling to reach. */
+  #mobile-action-panel:has(.deployment-summary) .mission-controls {
     display: none;
+  }
+
+  /* The reason does not fit on one line beside the other three. */
+  .top-bar #btn-pause-toggle:disabled {
+    white-space: normal;
+    max-width: 88px;
+    font-size: 0.75em;
+    line-height: 1.15;
+  }
+
+  .debrief-container .debrief-button {
+    letter-spacing: normal;
+  }
+
+  #screen-mission:has(.deployment-summary) #btn-give-up {
+    display: block;
+    margin-left: auto;
+    white-space: nowrap;
   }
 
   #screen-mission:has(.deployment-summary) .drawer-toggle {

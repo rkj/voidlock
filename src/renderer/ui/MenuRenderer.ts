@@ -37,8 +37,13 @@ export class MenuRenderer {
         }
       }
 
-      const tabIndex = opt.disabled ? -1 : 0;
+      // A disabled entry with a reason can still be focused, to read it.
+      const tabIndex = opt.disabled && !opt.reason ? -1 : 0;
       let dataAttrs = ` role="menuitem" tabindex="${tabIndex}"`;
+      if (opt.disabled) {
+        dataAttrs += ` aria-disabled="true"`;
+        if (opt.reason) dataAttrs += ` data-reason="${this.escapeHtml(opt.reason)}"`;
+      }
       if (opt.dataAttributes) {
         Object.entries(opt.dataAttributes).forEach(([k, v]) => {
           dataAttrs += ` data-${k}="${this.escapeHtml(v)}"`;
@@ -49,7 +54,8 @@ export class MenuRenderer {
     });
 
     if (state.footer) {
-      html += `<p class="menu-footer-text">${this.escapeHtml(state.footer)}</p>`;
+      const footer = this.escapeHtml(state.footer);
+      html += `<p class="menu-footer-text" data-footer="${footer}">${footer}</p>`;
     }
 
     return html;

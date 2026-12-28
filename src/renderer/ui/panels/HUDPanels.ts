@@ -125,11 +125,15 @@ export class DeploymentPanel {
       startBtn.textContent = t(I18nKeys.hud.start_mission);
       startBtn.className = "primary-button";
       startBtn.style.width = "100%";
-      startBtn.style.marginBottom = "20px";
+      startBtn.style.marginBottom = "8px";
       startBtn.addEventListener("click", () => this.callbacks.onStartMission());
 
       deploymentDiv.appendChild(autoFillBtn);
       deploymentDiv.appendChild(startBtn);
+
+      const startHint = document.createElement("p");
+      startHint.className = "deployment-start-hint";
+      deploymentDiv.appendChild(startHint);
       container.appendChild(deploymentDiv);
 
       autoFillBtn.focus();
@@ -158,6 +162,10 @@ export class DeploymentPanel {
           item.dataset.unitId = u.id;
           item.dataset.focusId = `keyboard-id-${u.id}`;
           item.draggable = true;
+          // What the map's drop handler reads.
+          item.addEventListener("dragstart", (e) => {
+            e.dataTransfer?.setData("application/voidlock-unit", JSON.stringify({ id: u.id }));
+          });
           squadList.appendChild(item);
         }
 
@@ -205,6 +213,13 @@ export class DeploymentPanel {
       });
       startBtn.disabled = !allDeployed || !allOnValidTiles;
       startBtn.classList.toggle("disabled", startBtn.disabled);
+
+      const hint = deploymentDiv.querySelector(".deployment-start-hint");
+      const missing = aliveUnits.length - deployedUnits.length;
+      const why = !allDeployed
+        ? t(I18nKeys.hud.start_blocked_unplaced, { count: missing })
+        : !allOnValidTiles ? t(I18nKeys.hud.start_blocked_tiles) : "";
+      if (hint && hint.textContent !== why) hint.textContent = why;
     }
   }
 
@@ -219,6 +234,7 @@ export class DeploymentPanel {
 
 export class CommandMenuPanel {
   private lastMenuHtml = "";
+  private hintIndex: string | null = null;
   private mobileControls: MobileControlsPanel;
 
   constructor(
@@ -248,12 +264,23 @@ export class CommandMenuPanel {
       menuDiv.setAttribute("role", "menu");
       menuDiv.addEventListener("click", (e) => {
         const target = e.target as HTMLElement;
-        const clickable = target.closest(".menu-item.clickable") as HTMLElement;
-        if (clickable) {
-          const idxStr = clickable.dataset.index;
+        // A disabled entry is passed on too: the controller answers with why.
+        const pressed = target.closest(".menu-item.clickable, .menu-item[data-reason]") as HTMLElement;
+        if (pressed) {
+          const idxStr = pressed.dataset.index;
           if (idxStr !== undefined) this.callbacks.onMenuInput(idxStr, e.shiftKey);
         }
       });
+      const hint = (e: Event, entering: boolean) => {
+        const entry = (e.target as HTMLElement).closest<HTMLElement>(".menu-item[data-reason]");
+        if (!entry) return;
+        this.hintIndex = entering ? entry.dataset.index ?? null : null;
+        this.showHint(menuDiv);
+      };
+      menuDiv.addEventListener("pointerover", (e) => hint(e, true));
+      menuDiv.addEventListener("pointerout", (e) => hint(e, false));
+      menuDiv.addEventListener("focusin", (e) => hint(e, true));
+      menuDiv.addEventListener("focusout", (e) => hint(e, false));
       container.appendChild(menuDiv);
       this.lastMenuHtml = "";
     }
@@ -265,7 +292,18 @@ export class CommandMenuPanel {
     if (menuHtml !== this.lastMenuHtml) {
       menuDiv.innerHTML = menuHtml;
       this.lastMenuHtml = menuHtml;
+      this.showHint(menuDiv);
     }
+  }
+
+  /** The hint line says why the entry pointed at is disabled. */
+  private showHint(menuDiv: HTMLElement) {
+    const line = menuDiv.querySelector<HTMLElement>(".menu-footer-text");
+    if (!line) return;
+    const reason = this.hintIndex === null
+      ? undefined
+      : menuDiv.querySelector<HTMLElement>(`.menu-item[data-reason][data-index="${this.hintIndex}"]`)?.dataset.reason;
+    line.textContent = reason ?? line.dataset.footer ?? "";
   }
 
   public reset() {

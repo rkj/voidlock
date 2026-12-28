@@ -27,6 +27,7 @@ const mockGameClient = {
   getTimeScale: vi.fn().mockReturnValue(1.0),
   setTimeScale: vi.fn(),
   togglePause: vi.fn(),
+  seek: vi.fn(),
   toggleDebugOverlay: vi.fn(),
   toggleLosOverlay: vi.fn(),
   getReplayData: vi.fn().mockReturnValue({ seed: 12345, commands: [] }),
@@ -185,7 +186,7 @@ describe("Replay Button Flow Integration", () => {
     document.dispatchEvent(new Event("DOMContentLoaded"));
   });
 
-  it("should show Replay Mission button in custom mode and relaunch mission when clicked", async () => {
+  it("should show Replay Mission button in custom mode and play the replay again when clicked", async () => {
     // 1. Start custom mission
     const btnCustom = document.getElementById("btn-menu-custom");
     btnCustom?.click();
@@ -196,8 +197,6 @@ describe("Replay Button Flow Integration", () => {
     // 2. Launch
     document.getElementById("btn-launch-mission")?.click();
     await vi.advanceTimersByTimeAsync(50);
-
-    const firstCallConfig = mockGameClient.init.mock.calls[0][0];
 
     // 3. Complete mission
     if (stateUpdateCallback) {
@@ -229,8 +228,9 @@ describe("Replay Button Flow Integration", () => {
     replayBtn.click();
     await vi.advanceTimersByTimeAsync(100);
 
-    // Verify it relaunched with the same config (same seed)
-    expect(mockGameClient.init).toHaveBeenCalledTimes(2);
-    expect(mockGameClient.init.mock.calls[1][0]).toStrictEqual(firstCallConfig);
+    // The replay starts over on the debrief; no new mission is begun
+    expect(mockGameClient.seek).toHaveBeenCalledWith(0);
+    expect(mockGameClient.init).toHaveBeenCalledTimes(1);
+    expect(document.getElementById("screen-debrief")?.style.display).toBe("flex");
   });
 });

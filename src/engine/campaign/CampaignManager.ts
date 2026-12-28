@@ -266,6 +266,7 @@ export class CampaignManager {
     this.loadResult = { status: "loaded", migrated: false };
 
     this.save();
+    this.metaManager.recordCampaignStarted();
   }
 
   public getRulesForDifficulty(difficulty: string): GameRules {

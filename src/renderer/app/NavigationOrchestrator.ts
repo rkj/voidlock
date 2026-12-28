@@ -537,9 +537,13 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     );
     const isMission2Tutorial = isCampaign && isReadyRoomTutorial(state);
 
+    // A Supply Depot right after the prologue is a node the player spends: it
+    // opens, or there would be nothing to do on it.
+    const locked = isPrologue || (isMission2Tutorial && node?.type !== "Shop");
+
     this.screens.equipment.setPrologue(isPrologue);
-    this.screens.equipment.setStoreLocked(isMission2Tutorial || isPrologue);
-    this.screens.equipment.setSquadSelectionLocked(isMission2Tutorial || isPrologue);
+    this.screens.equipment.setStoreLocked(locked);
+    this.screens.equipment.setSquadSelectionLocked(locked);
     this.screens.equipment.setShop(node?.type === "Shop");
     this.screens.equipment.setHasNodeSelected(!!node);
     this.screens.equipment.updateConfig(this.missionSetupManager.currentSquad);
@@ -549,11 +553,12 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
         ? {
             mode: "campaign",
             tab: "ready-room",
-            missionType: isPrologue || isMission2Tutorial ? MissionType.Prologue : null,
+            missionType: locked ? MissionType.Prologue : null,
           }
         : { mode: "custom", tab: "setup" },
       after: () => {
-        if (isMission2Tutorial) {
+        // Its text says the armory is restricted, which a Supply Depot is not.
+        if (isMission2Tutorial && locked) {
           this.tutorialManager.triggerEvent("ready_room_intro");
         }
         if (isCampaign && state?.history?.length === 2 && !state?.rules.skipPrologue) {

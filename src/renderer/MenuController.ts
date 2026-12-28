@@ -34,6 +34,8 @@ export interface RenderableMenuState {
     key: string;
     label: string;
     disabled?: boolean;
+    /** Shown in the hint line when a disabled entry is pointed at or pressed. */
+    reason?: string;
     isBack?: boolean;
     dataAttributes?: Record<string, string>;
   }[];
@@ -51,6 +53,8 @@ export class MenuController {
   private lastState: GameState | null = null;
   /** The part typed so far of a two-character target key. */
   private targetPrefix = "";
+  /** The disabled entry last pressed, whose reason the hint line shows. */
+  private refusedKey: string | null = null;
   private _cachedOverlayKey: string | null = null;
   private _cachedOverlayOptions: OverlayOption[] = [];
 
@@ -85,6 +89,7 @@ export class MenuController {
   }
 
   private clearOverlayCache() {
+    this.refusedKey = null;
     this.targetPrefix = "";
     this._cachedOverlayKey = null;
     this._cachedOverlayOptions = [];
@@ -92,6 +97,7 @@ export class MenuController {
   }
 
   public reset() {
+    this.refusedKey = null;
     this.targetPrefix = "";
     this.stateMachine.reset();
     this.selection.reset();
@@ -122,6 +128,15 @@ export class MenuController {
     // pending command can always be cancelled.
     if (["0", "q", "Q", "Escape"].includes(key)) {
       if (this.stateMachine.state !== "ACTION_SELECT") this.goBack();
+      return;
+    }
+
+    this.refusedKey = null;
+    const refused = this.getRenderableState(gameState).options.find(
+      (o) => o.key === key && o.disabled,
+    );
+    if (refused) {
+      this.refusedKey = key;
       return;
     }
 
@@ -444,6 +459,7 @@ export class MenuController {
   }
 
   public transitionTo(state: MenuState, breadcrumb: string) {
+    this.refusedKey = null;
     this.stateMachine.push(state, breadcrumb);
   }
 
@@ -477,6 +493,7 @@ export class MenuController {
         label: opt.key === 0 ? `0. ${t(opt.labelKey)}` : `${opt.key}. ${t(opt.labelKey)}`,
         isBack: opt.key === 0,
         disabled: this.isOptionDisabled(opt, gameState),
+        reason: this.disabledReason(opt, gameState) ?? undefined,
         dataAttributes: { index: opt.key.toString() },
       }));
 
@@ -493,19 +510,20 @@ export class MenuController {
       );
       result.options = items.map(([itemId, count], idx) => {
         const item = ItemLibrary[itemId];
-        let disabled = false;
-        if (item?.action === "Grenade") {
-          disabled = !this.hasVisibleEnemies(gameState);
+        let reason: string | undefined;
+        if (item?.action === "Grenade" && !this.hasVisibleEnemies(gameState)) {
+          reason = t(I18nKeys.menu.reason_no_hostile);
         }
 
         if (this.tutorialManager && !this.tutorialManager.isActionAllowed(CommandType.USE_ITEM)) {
-          disabled = true;
+          reason = t(I18nKeys.menu.reason_lesson);
         }
 
         return {
           key: (idx + 1).toString(),
           label: `${idx + 1}. ${item?.name || itemId} (${count})`,
-          disabled,
+          disabled: reason !== undefined,
+          reason,
           dataAttributes: { index: (idx + 1).toString(), "item-id": itemId },
         };
       });
@@ -564,6 +582,7 @@ export class MenuController {
           key: key.toString(),
           label: `${key}. ${displayName} (${tacticalNumber})`,
           disabled,
+          reason: disabled ? t(I18nKeys.menu.reason_lesson) : undefined,
           dataAttributes: { index: key.toString(), "unit-id": u.id },
         });
       });
@@ -581,6 +600,7 @@ export class MenuController {
           key: allUnitsKey.toString(),
           label: `${allUnitsKey}. ${t(I18nKeys.menu.all_units)}`,
           disabled,
+          reason: disabled ? t(I18nKeys.menu.reason_lesson) : undefined,
           dataAttributes: { index: allUnitsKey.toString(), "unit-id": "ALL" },
         });
       }
@@ -593,6 +613,9 @@ export class MenuController {
       });
       result.footer = t(I18nKeys.menu.footer_select_unit);
     }
+
+    const refused = result.options.find((o) => o.key === this.refusedKey && o.disabled);
+    if (refused?.reason) result.footer = refused.reason;
 
     return result;
   }
@@ -723,46 +746,49 @@ export class MenuController {
     option: MenuOptionDefinition,
     gameState: GameState,
   ): boolean {
+    return this.disabledReason(option, gameState) !== null;
+  }
+
+  /** Why an entry cannot be used, or null when it can. */
+  private disabledReason(
+    option: MenuOptionDefinition,
+    gameState: GameState,
+  ): string | null {
     if (this.tutorialManager && !this.isActionAllowedInTutorial(option)) {
-      return true;
+      return t(I18nKeys.menu.reason_lesson);
     }
 
     if (option.commandType === CommandType.USE_ITEM) {
-      const availableItems = Object.entries(gameState.squadInventory).filter(
-        ([itemId, count]) => {
-          if (count <= 0) return false;
-          const item = ItemLibrary[itemId];
-          if (item?.action === "Grenade") {
-            return this.hasVisibleEnemies(gameState);
-          }
-          return true;
-        },
+      const held = Object.entries(gameState.squadInventory).filter(
+        ([_, count]) => count > 0,
       );
-      return availableItems.length === 0;
+      if (held.length === 0) return t(I18nKeys.menu.reason_no_items);
+      const usable = held.some(
+        ([itemId]) => ItemLibrary[itemId]?.action !== "Grenade" || this.hasVisibleEnemies(gameState),
+      );
+      return usable ? null : t(I18nKeys.menu.reason_no_hostile);
     }
 
     if (option.commandType === CommandType.ESCORT_UNIT) {
       const activeUnits = gameState.units.filter(
         (u) => u.state !== UnitState.Dead && u.state !== UnitState.Extracted,
       );
-      if (activeUnits.length < 2) return true;
+      if (activeUnits.length < 2) return t(I18nKeys.menu.reason_escort_alone);
 
-      const validTargets = activeUnits.filter(
+      const hasTarget = activeUnits.some(
         (u) => u.archetypeId === "vip" || !!u.carriedObjectiveId,
       );
-      return validTargets.length === 0;
+      return hasTarget ? null : t(I18nKeys.menu.reason_escort_nobody);
     }
 
     if (option.commandType === CommandType.EXTRACT) {
-      if (!gameState.map.extraction) return true;
-      return !isCellDiscovered(
-        gameState,
-        gameState.map.extraction.x,
-        gameState.map.extraction.y,
-      );
+      const ext = gameState.map.extraction;
+      return ext && isCellDiscovered(gameState, ext.x, ext.y)
+        ? null
+        : t(I18nKeys.menu.reason_no_extraction);
     }
 
-    return false;
+    return null;
   }
 
   private isActionAllowedInTutorial(option: MenuOptionDefinition): boolean {

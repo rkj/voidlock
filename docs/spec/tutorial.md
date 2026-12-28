@@ -121,6 +121,7 @@ After surviving the prologue, the player returns to the ship.
   - Non-essential tabs in the `CampaignShell` (Engineering, Statistics, Settings) are DISABLED or HIDDEN.
   - The Equipment Store is LOCKED.
   - The squad is pre-filled with the surviving soldier(s) from Mission 1.
+- **Supply Depot**: If the second node is a Supply Depot, its store and squad selection are OPEN and the Ready Room message is not shown. Choosing a node spends it, so it must offer something.
 - **Launch**: The primary action button is "Launch Mission", sending the player to Mission 2 (a simple generated map).
 
 ## 4. Mission 3: The Sector Map (Campaign Navigation)

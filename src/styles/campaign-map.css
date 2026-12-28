@@ -213,3 +213,11 @@
   box-sizing: border-box;
   background: var(--color-surface-elevated);
 }
+
+/* On a wide, short window the whole form fits above the footer. */
+@media (min-width: 768px) and (max-height: 1050px) {
+  .campaign-setup-wizard .wizard-content,
+  .campaign-setup-wizard .wizard-content > .gap-20 {
+    gap: 12px;
+  }
+}

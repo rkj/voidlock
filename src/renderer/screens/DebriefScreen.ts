@@ -17,7 +17,6 @@ export interface DebriefScreenConfig {
   assetManager: AssetManager;
   inputDispatcher: InputDispatcher;
   onContinue: () => void;
-  onReplay?: () => void;
   onExport?: () => void;
 }
 
@@ -26,7 +25,6 @@ export class DebriefScreen extends BaseScreen {
   private themeManager: ThemeManager;
   private assetManager: AssetManager;
   private onContinue: () => void;
-  private onReplay?: () => void;
   private onExport?: () => void;
   private report: MissionReport | null = null;
   private replayController: ReplayController;
@@ -44,7 +42,6 @@ export class DebriefScreen extends BaseScreen {
     this.themeManager = config.themeManager;
     this.assetManager = config.assetManager;
     this.onContinue = config.onContinue;
-    this.onReplay = config.onReplay;
     this.onExport = config.onExport;
     this.replayController = new ReplayController({
       gameClient: this.gameClient,
@@ -240,12 +237,16 @@ export class DebriefScreen extends BaseScreen {
     continueBtn.addEventListener("click", () => this.onContinue());
     footer.appendChild(continueBtn);
 
-    if (this.report.nodeId === "custom" && this.onReplay) {
-      const replayFn = this.onReplay;
+    // A mission given up before it began has nothing to show.
+    if (this.report.nodeId === "custom" && this.report.timeSpent > 0 && this.replayController.hasReplay()) {
       const replayBtn = document.createElement("button");
       replayBtn.textContent = t(I18nKeys.screen.debrief.analyze);
       replayBtn.className = "debrief-button";
-      replayBtn.addEventListener("click", () => replayFn());
+      replayBtn.addEventListener("click", () => {
+        this.replayController.restart();
+        this.updatePlaybackUI();
+        this.canvas?.scrollIntoView?.({ block: "nearest" });
+      });
       footer.appendChild(replayBtn);
     }
 

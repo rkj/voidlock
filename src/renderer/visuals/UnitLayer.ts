@@ -104,9 +104,16 @@ export class UnitLayer implements RenderLayer {
       }
 
       if (unit.carriedObjectiveId) {
+        // Under the soldier: above are the health and progress bars.
+        const labelY = y + cellSize / 6 + Math.max(8, cellSize / 12);
+        ctx.font = `bold ${Math.max(9, Math.floor(cellSize / 9))}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.strokeStyle = this.theme.getColor("--color-black");
+        ctx.lineWidth = 3;
+        ctx.strokeText("Burdened", x, labelY);
         ctx.fillStyle = this.theme.getColor("--color-danger");
-        ctx.font = `bold ${Math.floor(cellSize / 10)}px monospace`;
-        ctx.fillText("Burdened", x, y - cellSize / 4);
+        ctx.fillText("Burdened", x, labelY);
       }
 
       this.renderHealthBar(ctx, { x, y, hp: unit.hp, maxHp: unit.maxHp });

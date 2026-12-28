@@ -56,6 +56,33 @@ describe("MapCamera (voidlock-m8eo0)", () => {
     expect([container.scrollLeft, container.scrollTop]).toEqual([135, 450]);
   });
 
+  it("follows the squad across a map wider than the view", () => {
+    const { container, camera } = view(64, 720);
+    const state = mission();
+    camera.frame(state);
+    const before = container.scrollLeft;
+
+    // No new room is found, the squad walks to the other end of the known ones.
+    state.units[0].pos.x = 2.5;
+    camera.frame(state);
+    expect(container.scrollLeft).toBeGreaterThan(before);
+  });
+
+  it("follows the squad again when the mission starts", () => {
+    const { container, camera } = view(960, 720);
+    const state = mission();
+    state.status = "Deployment";
+    camera.frame(state);
+    const framed = container.scrollLeft;
+
+    // Selecting a soldier's card moves the view.
+    container.scrollLeft += 100;
+    camera.frame(state);
+    state.status = "Playing";
+    camera.frame(state);
+    expect(container.scrollLeft).toBe(framed);
+  });
+
   it("leaves the view alone once the player has panned", () => {
     const { container, renderer, size, camera } = view(960, 720);
     const state = mission();

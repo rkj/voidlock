@@ -40,7 +40,7 @@ describe("difficulty cards (voidlock-bt74y)", () => {
         "Fallen soldiers: gone for good",
         "Starting Credits: 200",
         "Lost mission: the campaign ends",
-        "Tactical Pause: Disabled",
+        "Tactical Pause: Disabled (briefings still hold the game)",
       ],
     ]);
   });

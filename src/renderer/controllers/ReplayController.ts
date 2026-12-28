@@ -60,6 +60,18 @@ export class ReplayController {
     this.gameClient.setTimeScale(ReplayController.INITIAL_SPEED);
   }
 
+  /** Whether there is a recording being played on this screen. */
+  public hasReplay(): boolean {
+    return this.isReplaying;
+  }
+
+  /** Plays the recording from its first moment. */
+  public restart() {
+    if (!this.isReplaying) return;
+    this.gameClient.seek(0);
+    if (this.gameClient.getIsPaused()) this.gameClient.togglePause();
+  }
+
   public stopReplay() {
     if (!this.isReplaying) return;
     this.isReplaying = false;

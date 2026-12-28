@@ -201,7 +201,12 @@ export class HUDManager {
     this.binder.registerTransformer("rightPanelDimmed", (_, state) =>
       onlyWatching(state) ? "tutorial-dimmed" : "");
 
-    this.binder.registerTransformer("pauseText", (isPaused) => (isPaused as boolean) ? t(I18nKeys.hud.resume) : t(I18nKeys.hud.pause));
+    this.binder.registerTransformer("pauseText", (settings) => {
+      const s = settings as { isPaused: boolean; allowTacticalPause?: boolean };
+      // Without a pause to give back, the button never offers to resume.
+      if (s.allowTacticalPause === false) return t(I18nKeys.hud.pause_disabled);
+      return s.isPaused ? t(I18nKeys.hud.resume) : t(I18nKeys.hud.pause);
+    });
 
     const tutorial = this.tutorialManager;
     this.binder.registerTransformer("tutorialStepId", () => {
@@ -238,6 +243,8 @@ export class HUDManager {
     }
 
     this.binder.sync(state);
+    const pauseButton = document.getElementById("btn-pause-toggle") as HTMLButtonElement | null;
+    if (pauseButton) pauseButton.disabled = state.settings.allowTacticalPause === false;
     this.updateTopBar(state);
     this.updateRightPanel(state);
     this.soldierListPanel.update(state, selectedUnitId);

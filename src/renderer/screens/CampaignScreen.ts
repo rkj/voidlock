@@ -280,6 +280,10 @@ export class CampaignScreen extends BaseScreen {
       setTimeout(() => {
         const currentEl = mapContent.querySelector(`[data-id="${state.currentNodeId}"]`) as HTMLElement;
         if (currentEl) {
+          // Where the map overflows, as on a phone, the current node sits left
+          // of the middle so that the next ones show.
+          container.scrollLeft = currentEl.offsetLeft - container.clientWidth * 0.2;
+          container.scrollTop = currentEl.offsetTop + currentEl.offsetHeight / 2 - container.clientHeight / 2;
           try {
             currentEl.focus({ preventScroll: true });
           } catch {
