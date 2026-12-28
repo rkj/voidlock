@@ -707,6 +707,16 @@ class Monitor {
     });
   }
 
+  /** Whether a soldier is walking to take the artifact at another's feet. */
+  private fetchesFrom(state: GameState, fetcher: Unit, at: Unit): boolean {
+    const cmd = fetcher.activeCommand;
+    if (fetcher.state === UnitState.Idle || cmd?.type !== CommandType.PICKUP) {
+      return false;
+    }
+    const cell = state.objectives.find((o) => o.id === cmd.lootId)?.targetCell;
+    return !!cell && MathUtils.sameCellPosition(at.pos, cell);
+  }
+
   /** Idle because keeping to a squadmate is the job in hand. */
   private standsWithSquad(unit: Unit, state: GameState): boolean {
     // An escort standing with the carrier it covers is doing its job; the
@@ -729,7 +739,9 @@ class Monitor {
                 (u.state === UnitState.Channeling ||
                   u.activeCommand?.type === CommandType.PICKUP)) ||
                 (u.state !== UnitState.Idle &&
-                  u.activeCommand?.label === "Covering")),
+                  u.activeCommand?.label === "Covering") ||
+                // On the way to the artifact the carrier stands on
+                this.fetchesFrom(state, u, unit)),
           )))
     );
   }

@@ -5,6 +5,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MissionType } from "@src/shared/types";
+import { asEnemyId } from "@src/shared/types/ids";
 import { makeEngine } from "@tests/helpers/EngineFactory";
 import { makeFloorMap } from "@tests/helpers/MapFactory";
 import { createMockEnemy } from "@tests/helpers/MockFactory";
@@ -34,7 +35,7 @@ function setup() {
   });
   engine.clearEnemies();
   engine.addEnemy(
-    createMockEnemy({ id: "hive-1", pos: { x: 14.5, y: 1.5 }, hp: 1000 }),
+    createMockEnemy({ id: asEnemyId("hive-1"), pos: { x: 14.5, y: 1.5 }, hp: 1000 }),
   );
   const state = engine.getRawState();
   const [carrier, escort] = state.units;
