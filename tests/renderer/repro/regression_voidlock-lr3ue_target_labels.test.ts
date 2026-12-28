@@ -20,9 +20,9 @@ function boxes(markers: Marker[], places: (Point | null)[]) {
     p
       ? [
           [
-            p.x - markers[i].labelWidth / 2,
+            p.x - markers[i].labelWidth! / 2,
             p.y - LABEL_HEIGHT / 2,
-            p.x + markers[i].labelWidth / 2,
+            p.x + markers[i].labelWidth! / 2,
             p.y + LABEL_HEIGHT / 2,
           ],
         ]

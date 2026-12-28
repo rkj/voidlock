@@ -22,7 +22,7 @@ export class OverlayLayer implements RenderLayer {
       this.renderLOSOverlay(ctx, state);
     }
     this.renderDeploymentPhase(ctx, state);
-    this.renderOverlay(ctx);
+    this.renderOverlay(ctx, state);
   }
 
   public destroy(): void {
@@ -177,7 +177,7 @@ export class OverlayLayer implements RenderLayer {
     });
   }
 
-  private renderOverlay(ctx: CanvasRenderingContext2D) {
+  private renderOverlay(ctx: CanvasRenderingContext2D, state: GameState) {
     if (this.sharedState.overlayOptions.length === 0) return;
     const cellSize = this.sharedState.cellSize;
 
@@ -198,11 +198,18 @@ export class OverlayLayer implements RenderLayer {
           label: opt.label,
           x: drawX * cellSize,
           y: drawY * cellSize,
-          labelWidth: opt.label ? ctx.measureText(opt.label).width : 0,
+          labelWidth: opt.label
+            ? ctx.measureText(opt.label).width
+            : undefined,
         },
       ];
     });
-    const places = placeLabels(shown, ctx.canvas.width, ctx.canvas.height);
+    // The canvas is exactly the size of the map.
+    const places = placeLabels(
+      shown,
+      state.map.width * cellSize,
+      state.map.height * cellSize,
+    );
 
     shown.forEach((marker) => {
       ctx.fillStyle = this.theme.getColor("--color-warning");

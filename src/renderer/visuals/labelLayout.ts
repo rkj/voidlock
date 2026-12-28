@@ -8,8 +8,8 @@ export interface Marker {
   /** Centre of the numbered disc. */
   x: number;
   y: number;
-  /** Width of the name in canvas pixels, or 0 when the marker has none. */
-  labelWidth: number;
+  /** Width of the name in canvas pixels; absent when the marker has none. */
+  labelWidth?: number;
 }
 
 export interface Point {
@@ -56,8 +56,9 @@ export function placeLabels(
   );
 
   return markers.map((m) => {
-    if (!m.labelWidth) return null;
-    const half = m.labelWidth / 2;
+    const width = m.labelWidth;
+    if (width === undefined) return null;
+    const half = width / 2;
     const beside = MARKER_RADIUS + GAP + half;
     const above = MARKER_RADIUS + GAP + LABEL_HEIGHT / 2;
     const candidates: Point[] = [
@@ -70,7 +71,7 @@ export function placeLabels(
     for (const candidate of candidates) {
       // A name centred near an edge slides inwards rather than being cut off.
       const x = Math.max(half, Math.min(canvasWidth - half, candidate.x));
-      const box = around(x, candidate.y, m.labelWidth, LABEL_HEIGHT);
+      const box = around(x, candidate.y, width, LABEL_HEIGHT);
       if (box.top < 0 || box.bottom > canvasHeight) continue;
       if (taken.some((other) => overlaps(box, other))) continue;
       taken.push(box);
