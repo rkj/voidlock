@@ -550,7 +550,8 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
 
     this.screens.equipment.setPrologue(isPrologue);
     this.screens.equipment.setStoreLocked(locked);
-    this.screens.equipment.setSquadSelectionLocked(locked);
+    // The mission after the tutorial takes two.
+    this.screens.equipment.setOpenSlots(!locked ? 4 : isPrologue ? 1 : 2);
     this.screens.equipment.setShop(node?.type === "Shop");
     this.screens.equipment.setHasNodeSelected(!!node);
     this.screens.equipment.setOpenedFromMap(this.hubOpenedFromMap);

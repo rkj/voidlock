@@ -52,7 +52,7 @@ export class EquipmentScreen extends BaseScreen {
   private isPrologue: boolean = false;
   private isStoreLocked: boolean = false;
   private isOpenedFromMap: boolean = false;
-  private isSquadSelectionLocked: boolean = false;
+  private openSlots: number = 4;
   private hasNodeSelected: boolean = false;
   /** Set between show() and hide(): only then does this screen own the squad. */
   private active: boolean = false;
@@ -136,9 +136,24 @@ export class EquipmentScreen extends BaseScreen {
     this.render();
   }
 
-  public setSquadSelectionLocked(locked: boolean) {
-    this.isSquadSelectionLocked = locked;
+  /**
+   * How many of the four slots the squad may use. While fewer than four, slot 1
+   * holds the survivor and stays as it is.
+   */
+  public setOpenSlots(count: number) {
+    this.openSlots = count;
     this.render();
+  }
+
+  private canChangeSlot(i: number): boolean {
+    return i < this.openSlots && (i > 0 || this.openSlots === 4);
+  }
+
+  /** Where a new or restored soldier goes: the selected slot, if it may change. */
+  private slotForNewSoldier(): number | null {
+    if (this.canChangeSlot(this.selectedSoldierIndex)) return this.selectedSoldierIndex;
+    const open = [0, 1, 2, 3].filter((i) => this.canChangeSlot(i));
+    return open.find((i) => !this.config.soldiers[i]) ?? open[0] ?? null;
   }
 
   public setHasNodeSelected(hasNodeSelected: boolean) {
@@ -229,7 +244,7 @@ export class EquipmentScreen extends BaseScreen {
   }
 
   private autoAdvanceSlot() {
-    for (let i = this.selectedSoldierIndex + 1; i < 4; i++) {
+    for (let i = this.selectedSoldierIndex + 1; i < this.openSlots; i++) {
       if (!this.config.soldiers[i]) {
         this.selectedSoldierIndex = i;
         return;
@@ -381,7 +396,7 @@ export class EquipmentScreen extends BaseScreen {
         });
         item.setAttribute("data-focus-id", `soldier-slot-${i}`);
 
-        if (!this.isSquadSelectionLocked) {
+        if (this.canChangeSlot(i)) {
           const removeBtn = (
             <button
               class="remove-soldier-btn slot-remove"
@@ -401,15 +416,16 @@ export class EquipmentScreen extends BaseScreen {
         items.push(item);
       } else {
         const activeClass = this.selectedSoldierIndex === i ? "active" : "";
-        const disabledClass = this.isSquadSelectionLocked ? "disabled" : "";
+        const locked = !this.canChangeSlot(i);
+        const disabledClass = locked ? "disabled" : "";
         items.push(
           <div
             class={`menu-item clickable ${activeClass} ${disabledClass}`}
             data-focus-id={`soldier-slot-${i}`}
-            tabindex={this.isSquadSelectionLocked ? -1 : 0}
+            tabindex={locked ? -1 : 0}
             style={{ marginBottom: "8px", padding: "8px 12px" }}
             onClick={() => {
-              if (this.isSquadSelectionLocked) return;
+              if (locked) return;
               this.selectedSoldierIndex = i;
               this.recruitMode = false;
               this.reviveMode = false;
@@ -422,7 +438,7 @@ export class EquipmentScreen extends BaseScreen {
               }
             }}
             onKeyDown={(e: KeyboardEvent) => {
-              if (!this.isSquadSelectionLocked && (e.key === "Enter" || e.key === " ")) {
+              if (!locked && (e.key === "Enter" || e.key === " ")) {
                 this.selectedSoldierIndex = i;
                 this.recruitMode = false;
                 this.reviveMode = false;
@@ -435,7 +451,7 @@ export class EquipmentScreen extends BaseScreen {
               {i + 1}. {t(I18nKeys.screen.equipment.empty_slot)}
             </div>
             <div style={{ fontSize: "0.75em", color: "var(--color-text-muted)", marginTop: "2px" }}>
-              {this.isSquadSelectionLocked ? t(I18nKeys.screen.equipment.slot_restricted) : t(I18nKeys.screen.equipment.click_to_allocate)}
+              {locked ? t(I18nKeys.screen.equipment.slot_restricted) : t(I18nKeys.screen.equipment.click_to_allocate)}
             </div>
           </div>
         );
@@ -606,8 +622,10 @@ export class EquipmentScreen extends BaseScreen {
           const id = this.manager.recruitSoldier(archId);
           const newState = this.manager.getState();
           const soldier = newState?.roster.find((s) => s.id === id);
-          if (soldier) {
-            this.config.soldiers[this.selectedSoldierIndex] = {
+          const slot = this.slotForNewSoldier();
+          if (soldier && slot !== null) {
+            this.selectedSoldierIndex = slot;
+            this.config.soldiers[slot] = {
               id: soldier.id,
               name: soldier.name,
               archetypeId: soldier.archetypeId,
@@ -657,8 +675,10 @@ export class EquipmentScreen extends BaseScreen {
           this.manager.reviveSoldier(soldier.id);
           const newState = this.manager.getState();
           const revived = newState?.roster.find((s) => s.id === soldier.id);
-          if (revived) {
-            this.config.soldiers[this.selectedSoldierIndex] = {
+          const slot = this.slotForNewSoldier();
+          if (revived && slot !== null) {
+            this.selectedSoldierIndex = slot;
+            this.config.soldiers[slot] = {
               id: revived.id,
               name: revived.name,
               archetypeId: revived.archetypeId,

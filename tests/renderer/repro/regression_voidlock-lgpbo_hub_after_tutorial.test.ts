@@ -224,6 +224,18 @@ describe("voidlock-lgpbo: the hub after the tutorial", () => {
     await vi.advanceTimersByTimeAsync(50);
     expect(app.registry.missionSetupManager.currentSquad.soldiers.map((x) => x.id)).toEqual(["s1", "s2"]);
     expect(document.querySelector(".locked-store-message")).not.toBeNull();
+    // The survivor stays, slot 2 is the player's, the rest are closed
+    // (voidlock-opz7l).
+    const slot = (selector: string) => document.querySelector<HTMLElement>(`[data-focus-id="${selector}"]`);
+    expect(slot("remove-soldier-0")).toBeNull();
+    expect(slot("remove-soldier-1")).not.toBeNull();
+    expect(slot("soldier-slot-2")!.classList.contains("disabled")).toBe(true);
+    await click('[data-focus-id="remove-soldier-1"]');
+    expect(slot("soldier-slot-1")!.classList.contains("disabled")).toBe(false);
+    await click('[data-focus-id="soldier-slot-1"]');
+    await click('[data-focus-id="roster-s3"]');
+    expect(slot("remove-soldier-1")).not.toBeNull();
+    expect(slot("soldier-slot-2")!.classList.contains("disabled")).toBe(true);
     // Chosen on the map, so it leads back there, once the advisor's message
     // about the armory is closed.
     await click(".advisor-btn");

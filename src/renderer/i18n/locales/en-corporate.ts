@@ -597,7 +597,7 @@ export const enCorporate = {
   [I18nKeys.tutorial.prologue.failed_reason_incomplete]: "Cause: operation closed before its objective was secured.",
   [I18nKeys.tutorial.prologue.restart_button]: "Restart Tutorial",
   [I18nKeys.tutorial.events.ready_room_title]: "Asset Management Hub",
-  [I18nKeys.tutorial.events.ready_room_text]: "Unit retrieval complete. Welcome to the local management hub. \n\nReview current asset integrity and authorize loadout adjustments. Note: Armory access is currently restricted during mandatory post-operation diagnostics. Deployed roster has been auto-populated with surviving biological assets. \n\nInitiate launch sequence when roster status is confirmed.",
+  [I18nKeys.tutorial.events.ready_room_text]: "Unit retrieval complete. Welcome to the local management hub. \n\nReview current asset integrity and authorize loadout adjustments. Note: Armory access is currently restricted during mandatory post-operation diagnostics. Slot 1 holds the surviving biological asset; a second has been assigned to slot 2 and may be replaced. \n\nInitiate launch sequence when roster status is confirmed.",
   [I18nKeys.tutorial.events.sector_map_title]: "CONTRACT OPERATIONS: Sector Map",
   [I18nKeys.tutorial.events.sector_map_text]: "The derelict is divided into operational sectors. Navigate through nodes to secure high-value core technology. \n\nCombat nodes [Crossed Swords] indicate confirmed hostile biological presence and salvage opportunities. Logistics hubs [Shop] facilitate procurement and asset replacement. Event nodes [?] indicate unscheduled operational variables. \n\nPlan your path carefully. Every transition must be authorized via the terminal.",
   [I18nKeys.tutorial.events.squad_selection_title]: "Asset Roster Allocation",
