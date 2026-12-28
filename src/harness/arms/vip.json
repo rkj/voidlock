@@ -1,0 +1,62 @@
+{
+  "seeds": 96,
+  "difficulties": ["Standard", "Clone"],
+  "stages": ["opening", "middle", "late"],
+  "missions": ["EscortVIP"],
+  "players": ["tactical"],
+  "arms": [
+    {
+      "name": "before-vip",
+      "overrides": [],
+      "commit": "743bbc74"
+    },
+    {
+      "name": "vip-death-timing",
+      "overrides": [],
+      "commit": "3d2e2b6d",
+      "accept": [
+        [
+          {
+            "metric": "win",
+            "atLeast": -3,
+            "atMost": 3
+          }
+        ],
+        [
+          {
+            "metric": "activeAtEnd",
+            "value": 0
+          }
+        ],
+        [
+          {
+            "metric": "survivorsPerVipLoss",
+            "atLeast": 1
+          }
+        ]
+      ]
+    },
+    {
+      "name": "vip-unexposed",
+      "overrides": [],
+      "commit": "d02dab77",
+      "accept": [
+        [
+          {
+            "metric": "vipDiedBeforeRescue",
+            "value": 0
+          }
+        ],
+        [
+          {
+            "metric": "win",
+            "where": {
+              "stage": ["middle", "late"]
+            },
+            "atLeast": 20
+          }
+        ]
+      ]
+    }
+  ]
+}

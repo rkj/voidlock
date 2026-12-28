@@ -234,12 +234,18 @@ with the rest.
 
 A check names a metric (`win`, `winWithSurvivor`, `securedAll`,
 `winAfterRescue`, `deadPerAttempt`, `deadAfterSecured`, `carrySeconds`,
-`praetorians`, `praetorianBefore50s`, `aliveAt60`), optionally `where`
+`praetorians`, `praetorianBefore50s`, `aliveAt60`, `activeAtEnd`,
+`survivorsPerVipLoss`, `vipDiedBeforeRescue`, `winAfterSecured`, `hiveKilled`,
+`winHiveFirst`, `deadHiveFirst`), optionally `where`
 (difficulty, stage, mission with `Boss` for the boss, player; the tactical
 player if unsaid) and a bound on the change (`atLeast`, `atMost`, in points or
 units, or a share with `relative`) or on the new `value`. Each group of checks
 must hold, and one check in a group is enough. `carrySeconds` counts only items
 both arms delivered.
+
+`TargetReport --missions m.json --campaigns c.json --out t.md` holds a sweep and
+a campaign run against the targets of section 1.1, cell by cell. The arms files
+in `src/harness/arms/` hold the tuning plan's steps and their thresholds.
 
 ## Baselines
 

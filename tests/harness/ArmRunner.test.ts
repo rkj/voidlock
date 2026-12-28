@@ -8,6 +8,7 @@ import {
   type RunFile,
 } from "@src/harness/ArmRunner";
 import type { SweepResult } from "@src/harness/MissionSweep";
+import { against } from "@src/harness/TargetReport";
 
 function result(seed: number, extra: Partial<SweepResult> = {}): SweepResult {
   return {
@@ -104,5 +105,13 @@ describe("ArmRunner", () => {
       mergeRuns([shard(1), shard(2)]).arms.control.results.map((r) => r.seed),
     ).toEqual([1, 2]);
     expect(() => mergeRuns([shard(1), shard(2, "def")])).toThrow();
+  });
+});
+
+describe("TargetReport", () => {
+  it("says how far a value is outside its range", () => {
+    expect(against(93, [89, 95])).toBe("93 (89–95) ok");
+    expect(against(60, [89, 95])).toBe("60 (89–95) -29");
+    expect(against(1.86, [0.4, 0.65], 2)).toBe("1.86 (0.4–0.65) +1.21");
   });
 });

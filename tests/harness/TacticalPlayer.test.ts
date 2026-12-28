@@ -15,6 +15,7 @@ import type {
   Objective,
   Unit,
 } from "@src/shared/types";
+import { cellCenter } from "@src/shared/types/geometry";
 import { asEnemyId, asUnitId } from "@src/shared/types/ids";
 
 const WIDTH = 10;
@@ -543,7 +544,7 @@ describe("PlanPlayer (tuning plan rules 1 to 5)", () => {
       activeCommand: {
         type: CommandType.MOVE_TO,
         unitIds: [squad[0].id],
-        target: { x: 8.5, y: 0.5 },
+        target: cellCenter({ x: 8, y: 0 }),
       },
     };
     expect(

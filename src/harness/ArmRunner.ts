@@ -43,6 +43,13 @@ export const METRICS = [
   "praetorians",
   "praetorianBefore50s",
   "aliveAt60",
+  "activeAtEnd",
+  "survivorsPerVipLoss",
+  "vipDiedBeforeRescue",
+  "winAfterSecured",
+  "hiveKilled",
+  "winHiveFirst",
+  "deadHiveFirst",
 ] as const;
 export type Metric = (typeof METRICS)[number];
 
@@ -184,8 +191,17 @@ function median(values: number[]): number | null {
 
 /** Whether a metric is a share of missions, shown and compared as percent. */
 const isRate = (m: Metric) =>
-  ["win", "winWithSurvivor", "securedAll", "winAfterRescue"].includes(m) ||
-  m === "praetorianBefore50s";
+  [
+    "win",
+    "winWithSurvivor",
+    "securedAll",
+    "winAfterRescue",
+    "praetorianBefore50s",
+    "vipDiedBeforeRescue",
+    "winAfterSecured",
+    "hiveKilled",
+    "winHiveFirst",
+  ].includes(m);
 
 export interface Measured {
   value: number | null;
@@ -202,7 +218,34 @@ export function measure(metric: Metric, rs: SweepResult[]): Measured {
     n: of.length,
   });
   const won = (r: SweepResult) => r.result === "Won";
+  /** The hive died before anyone picked up anything. */
+  const hiveFirst = () =>
+    rs.filter(
+      (r) =>
+        typeof r.hiveKilledMs === "number" &&
+        r.hiveKilledMs < Math.min(...Object.values(r.pickupMs ?? {}), Infinity),
+    );
   switch (metric) {
+    case "activeAtEnd":
+      return each(rs, (r) => r.marines - r.deadMarines - r.extractedMarines);
+    case "survivorsPerVipLoss":
+      return each(
+        rs.filter((r) => !won(r) && r.vipDied),
+        (r) => r.extractedMarines,
+      );
+    case "vipDiedBeforeRescue":
+      return share(rs, (r) => !!r.vipDiedBeforeRescue);
+    case "winAfterSecured":
+      return share(
+        rs.filter((r) => r.progress === "all"),
+        won,
+      );
+    case "hiveKilled":
+      return share(rs, (r) => typeof r.hiveKilledMs === "number");
+    case "winHiveFirst":
+      return share(hiveFirst(), won);
+    case "deadHiveFirst":
+      return each(hiveFirst(), (r) => r.deadMarines);
     case "win":
       return share(rs, won);
     case "winWithSurvivor":

@@ -3,48 +3,11 @@
   "bossSeeds": 25,
   "arms": [
     {
-      "name": "before-extract-fire",
-      "overrides": [],
-      "commit": "9c2a3788"
-    },
-    {
       "name": "control",
-      "overrides": [],
-      "accept": [
-        [
-          {
-            "metric": "deadAfterSecured",
-            "where": {
-              "difficulty": ["Standard"]
-            },
-            "relative": true,
-            "atMost": -0.3
-          }
-        ],
-        [
-          {
-            "metric": "winWithSurvivor",
-            "where": {
-              "mission": ["RecoverIntel"],
-              "stage": ["middle", "late"]
-            },
-            "atLeast": 10
-          }
-        ],
-        [
-          {
-            "metric": "winWithSurvivor",
-            "where": {
-              "mission": ["DestroyHive"],
-              "stage": ["middle", "late"]
-            },
-            "atLeast": 10
-          }
-        ]
-      ]
+      "overrides": []
     },
     {
-      "name": "burden",
+      "name": "carry-speed",
       "overrides": ["item.artifact_heavy.speedBonus=-3"],
       "accept": [
         [
@@ -64,6 +27,39 @@
             },
             "relative": true,
             "atMost": -0.25
+          }
+        ]
+      ]
+    },
+    {
+      "name": "starting-pressure",
+      "overrides": [
+        "constants.DIRECTOR.STARTING_POINTS_BY_MAP_WIDTH=1",
+        "rules.enemyGrowthPerMission=0.5",
+        "rules.Simulation.baseEnemyCount=0",
+        "rules.Clone.baseEnemyCount=1",
+        "rules.Standard.baseEnemyCount=2",
+        "rules.Ironman.baseEnemyCount=3"
+      ],
+      "accept": [
+        [
+          {
+            "metric": "securedAll",
+            "where": {
+              "difficulty": ["Standard"],
+              "stage": ["middle"]
+            },
+            "atLeast": 10
+          }
+        ],
+        [
+          {
+            "metric": "securedAll",
+            "where": {
+              "difficulty": ["Standard"],
+              "stage": ["late"]
+            },
+            "atLeast": 15
           }
         ]
       ]
@@ -92,6 +88,62 @@
           {
             "metric": "win",
             "atLeast": -3
+          }
+        ]
+      ]
+    },
+    {
+      "name": "wave-budget",
+      "overrides": [
+        "constants.DIRECTOR.WAVE_BUDGET_DIVISOR=2",
+        "constants.DIRECTOR.WAVE_POINT_CAP=5"
+      ],
+      "accept": [
+        [
+          {
+            "metric": "win",
+            "where": {
+              "stage": ["late"]
+            },
+            "atLeast": 10
+          }
+        ],
+        [
+          {
+            "metric": "win",
+            "where": {
+              "stage": ["boss"]
+            },
+            "atLeast": 15
+          }
+        ],
+        [
+          {
+            "metric": "aliveAt60",
+            "relative": true,
+            "atMost": -0.25
+          }
+        ]
+      ]
+    },
+    {
+      "name": "return-relief",
+      "overrides": ["constants.DIRECTOR.SECURED_WAVE_POINT_CAP=1"],
+      "accept": [
+        [
+          {
+            "metric": "deadAfterSecured",
+            "relative": true,
+            "atMost": -0.3
+          }
+        ],
+        [
+          {
+            "metric": "winAfterSecured",
+            "where": {
+              "mission": ["ExtractArtifacts"]
+            },
+            "atLeast": 10
           }
         ]
       ]
