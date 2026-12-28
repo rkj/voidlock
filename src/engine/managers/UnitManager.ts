@@ -638,15 +638,13 @@ export class UnitManager {
       return this.postProcessUnitMovement(moved, unit);
     }
 
-    // If we are RUSHing, RETREATing, EXTRACTing, or in IGNORE mode, we SHOULD be allowed to move while attacking
+    // If we are RUSHing, RETREATing or in IGNORE mode, we SHOULD be allowed to move while attacking
     const canMoveWhileAttacking =
       unit.aiProfile === "RUSH" ||
       unit.aiProfile === "RETREAT" ||
       unit.engagementPolicy === "IGNORE" ||
       unit.engagementPolicy === "AVOID" ||
       unit.activeCommand?.type === CommandType.ESCORT_UNIT ||
-      unit.activeCommand?.type === CommandType.EXTRACT ||
-      unit.activeCommand?.label === "Extracting" ||
       // A wounded soldier shoots on the way back to the squad
       unit.activeCommand?.label === "Falling Back";
 

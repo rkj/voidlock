@@ -81,6 +81,8 @@ Certain actions require the unit to remain stationary and focus for a duration.
 
 - **PICKUP:** Moves to a World Item. Upon arrival, performs Timed Action (3.0s). Adds item to inventory.
 - **EXTRACT:** Command executes immediately. Unit starts moving to the Extraction Zone at once; on arrival, it performs the Timed Action (5.0s). Unit is then removed from map (Saved).
+  - **Combat on the way:** The order does not change the unit's engagement policy, and the walk is fought as under a move order: in `ENGAGE` the unit stops to fire at enemies in range and then goes on; in `IGNORE` it holds fire and runs. This holds whether the player or the AI gave the order, for a soldier carrying an Artifact and for a wounded soldier leaving alone.
+  - **Channel:** A unit does not fire during the Timed Action. Neither damage nor an enemy in contact interrupts it.
 
 ### 3.5 Hold Position (`HOLD`)
 

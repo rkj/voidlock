@@ -33,6 +33,8 @@ All AI refactors must pass the following canonical scenarios:
 
 #### A. The "Burning Building" (Extraction Discipline)
 
+Amended by voidlock-qe3p6: an extract order no longer holds fire (see [commands.md](../spec/commands.md)), so this scenario runs under `IGNORE`.
+
 - **Scenario:** A unit is ordered to `EXTRACT`. An enemy is spawned *behind* them or to the side, dealing damage.
 - **Map:** 1x10 Corridor. Unit at `(0,0)`, Extraction at `(9,0)`. Enemy at `(0,2)`.
 - **Success Condition:**

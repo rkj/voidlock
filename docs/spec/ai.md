@@ -38,7 +38,7 @@ Units operate on committed plans, not per-tick decisions. A plan is a behavior +
 
 - Once an Artifact is in hand, autonomous soldiers stay together. The slowest carrier sets the pace; everyone else keeps within 3 cells of them, fights what comes near and does not leave for other loot.
 - While an Artifact is still on the floor, that carrier walks to it if it is in sight (or explores for it), and a free soldier beside them picks it up.
-- Once every Artifact is held, or nobody has free hands, the group walks to extraction.
+- Once every Artifact is held, or nobody has free hands, the group walks to extraction, fighting by each soldier's engagement policy.
 - Manual orders override all of this.
 
 **2.0.2 Giving Out Objectives:**
@@ -54,7 +54,7 @@ A soldier under 25% HP who is acting on their own does not go on alone.
 - **Fall Back:** They walk to the nearest living squadmate and stay within 2 cells of them (a moving squadmate may be one cell further ahead), shooting on the way. They explore, pursue objectives and pick up distant items no more. Keeping to an Artifact carrier (2.0.1) comes first.
 - **Flee Once:** A visible threat sends them a few cells away once per alien, holding fire while they get there, as in **Backing Away**; afterwards only contact (1 cell) moves them again.
 - **Nobody Fit:** When every soldier left is badly wounded, the least hurt one carries on and the others fall back to them.
-- **Alone:** With no squadmate left on the map, they walk to extraction and leave: a soldier who extracts survives a lost mission.
+- **Alone:** With no squadmate left on the map, they walk to extraction and leave: a soldier who extracts survives a lost mission. They fight on the way by their engagement policy (see [commands.md](commands.md)).
 - The Heavy does not wait for a soldier who is falling back to take an Artifact.
 - Manual orders override all of this. The prologue's single soldier follows the script instead.
 

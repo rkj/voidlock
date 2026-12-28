@@ -44,7 +44,7 @@ describe("AI Discipline (Extraction)", () => {
       },
       aiProfile: AIProfile.STAND_GROUND,
       commandQueue: [],
-      engagementPolicy: "ENGAGE",
+      engagementPolicy: "IGNORE",
       archetypeId: "scout",
       rightHand: "pulse_rifle",
       kills: 0,
@@ -89,9 +89,8 @@ describe("AI Discipline (Extraction)", () => {
         state = engine.getState();
         u1 = state.units[0];
         
-        // Unit should keep moving towards extraction
-        // Even if it sees the enemy and shoots at it.
-        // If it stops to shoot, distance will stay same, which is a failure of discipline.
+        // Holding fire, the unit keeps moving towards extraction; under
+        // ENGAGE it would stop to shoot (voidlock-qe3p6)
         // @ts-ignore
         expect(u1.activeCommand?.type).toBe(CommandType.EXTRACT, `Failed at tick ${i}`);
         expect(u1.state).toMatch(/Moving|Attacking/); // It can be attacking but MUST also be moving

@@ -73,7 +73,10 @@ describe("low-health retreat", () => {
 
   it("does not divert a soldier ordered to extract", () => {
     const enemy = { x: 6.5, y: 0.5 };
-    const engine = setup(open(), { x: 3.5, y: 2.5 }, enemy);
+    // IGNORE: under ENGAGE they would stop to shoot (voidlock-qe3p6)
+    const engine = setup(open(), { x: 3.5, y: 2.5 }, enemy, {
+      engagementPolicy: "IGNORE",
+    });
     engine.applyCommand({
       type: CommandType.EXTRACT,
       unitIds: [asUnitId("mock-unit")],

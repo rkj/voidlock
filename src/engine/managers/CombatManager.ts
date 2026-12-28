@@ -77,13 +77,9 @@ export class CombatManager {
 
     const policy = currentUnit.engagementPolicy || "ENGAGE";
 
-    const isExtracting = currentUnit.activeCommand?.type === CommandType.EXTRACT ||
-                        currentUnit.activeCommand?.label === "Extracting";
-
     if (
       currentUnit.archetypeId !== "vip" &&
       targetEnemy &&
-      !isExtracting &&
       (policy === "ENGAGE" ||
         policy === "AVOID" ||
         isLockedInMelee ||

@@ -20,7 +20,7 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
     Logger.setLevel(LogLevel.DEBUG);
   });
   // A. Extraction Discipline
-  it("Extraction Discipline: unit with EXTRACT command stays focused on extraction even when attacked", () => {
+  it("Extraction Discipline: unit with EXTRACT command under IGNORE stays focused on extraction even when attacked", () => {
     // Map: 10x1 Corridor. Unit at (1,0), Extraction at (9,0). Enemy at (0,0).
     const map: MapDefinition = makeCorridorMap(10);
 
@@ -45,7 +45,7 @@ describe("Mandatory AI Scenarios (ADR 0041)", () => {
       },
       aiProfile: AIProfile.STAND_GROUND,
       commandQueue: [],
-      engagementPolicy: "ENGAGE",
+      engagementPolicy: "IGNORE",
       archetypeId: "test",
       kills: 0,
       damageDealt: 0, objectivesCompleted: 0, positionHistory: [],
