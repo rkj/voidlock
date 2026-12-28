@@ -64,6 +64,9 @@ export type Attacker = {
   lastAttackTarget?: Vector2;
 };
 
+/** The alien's type, or the blast that did it. */
+export type DeathCause = EnemyType | "grenade" | "mine";
+
 export type UnitStats = {
   damage: number;
   fireRate: number;
@@ -120,6 +123,9 @@ export type Unit = Entity & EquipmentState & {
   // The campaign soldier's rank and experience, for the screens.
   level?: number;
   xp?: number;
+  /** What dealt the killing blow, and the mission time in ms. */
+  killedBy?: DeathCause;
+  diedAt?: number;
   carriedObjectiveId?: string;
   kills: number;
   damageDealt: number;

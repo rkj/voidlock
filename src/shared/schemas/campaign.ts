@@ -114,6 +114,10 @@ export const SoldierMissionResultSchema = z.object({
   recoveryTime: z.number().optional(),
   // Left the map alive. On a lost mission, a soldier with `false` here is dead.
   extracted: z.boolean().optional(),
+  // For the dead: the enemy type, "grenade" or "mine", and the mission time
+  // in ms. Reports saved before this carry neither.
+  killedBy: z.string().optional(),
+  diedAt: z.number().optional(),
   // Health missing at the end of the mission.
   healthLost: z.number().optional(),
   // Not one of the squad: screens list soldiers only.

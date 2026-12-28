@@ -17,6 +17,7 @@ import type { StatsManager } from "./StatsManager";
 import { isCellVisible } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { COMBAT } from "@src/engine/config/GameConstants";
+import { noteKill } from "@src/engine/causeOfDeath";
 
 export interface HandleAttackParams {
   attacker: Attacker;
@@ -253,6 +254,10 @@ export class CombatManager {
 
     if (prng.next() <= hitChance) {
       target.hp = healthAfterHit(target, stats.damage);
+      // Only aliens shoot at units, and an alien has a type.
+      if ("archetypeId" in target && "type" in attacker) {
+        noteKill(target, (attacker as Enemy).type, state.t);
+      }
       // Taking a hit interrupts collection channeling (pickup/collect): a
       // channeling unit is defenseless and would otherwise be chewed to
       // death mid-channel without ever fighting back (voidlock-9yy6r).

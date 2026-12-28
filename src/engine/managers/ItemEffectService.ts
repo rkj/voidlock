@@ -11,6 +11,7 @@ import type { ItemEffectHandler } from "@src/engine/interfaces/IDirector";
 import { ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { markCellDiscovered } from "@src/shared/VisibilityUtils";
+import { noteKill } from "@src/engine/causeOfDeath";
 
 export class ItemEffectService implements ItemEffectHandler {
   public handleUseItem(state: GameState, cmd: UseItemCommand): void {
@@ -79,6 +80,7 @@ export class ItemEffectService implements ItemEffectHandler {
       if (u.state === UnitState.Dead || u.state === UnitState.Extracted) return;
       if (MathUtils.sameCellPosition(u.pos, targetPos)) {
         u.hp = Math.max(0, u.hp - ITEMS.GRENADE_DAMAGE);
+        noteKill(u, "grenade", state.t);
       }
     });
   }

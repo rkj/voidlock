@@ -29,6 +29,7 @@ import {
   SCRAP_REWARDS,
 } from "@src/engine/config/GameConstants";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { noteKill } from "@src/engine/causeOfDeath";
 
 export interface EnemyUpdateParams {
   state: GameState;
@@ -119,6 +120,7 @@ export class EnemyManager {
           if (u.state === UnitState.Dead || u.state === UnitState.Extracted) return;
           if (MathUtils.sameCellPosition(u.pos, mine.pos)) {
             u.hp = Math.max(0, u.hp - mine.damage);
+            noteKill(u, "mine", state.t);
           }
         });
       }
