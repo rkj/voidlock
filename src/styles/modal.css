@@ -114,11 +114,16 @@
 }
 
 .event-choice-button:disabled {
-  opacity: 0.4;
+  opacity: 0.75;
   cursor: not-allowed;
   transform: none;
   background: var(--color-event-choice-bg);
   border-color: var(--color-border);
+}
+
+.event-choice-button:disabled .event-choice-label,
+.event-choice-button:disabled .event-choice-desc {
+  color: var(--color-text-muted);
 }
 
 .event-choice-label {
