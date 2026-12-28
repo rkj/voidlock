@@ -39,6 +39,7 @@ Certain actions require the unit to remain stationary and focus for a duration.
 - **Interruption & Cancellation:**
   - **Voluntary:** Issuing a `STOP` or `MOVE` command cancels the action immediately.
   - **Involuntary:** Taking damage does **NOT** interrupt (unless unit dies).
+  - **Self-defence:** A soldier at a timed action shoots as one standing still does, at whatever alien their engagement policy lets them fire at. The action goes on while they shoot. Fire held by the AI to get somewhere is given back first; a player's `IGNORE` stands.
   - **Automatic Cancellation:** If the target item or objective disappears (e.g., picked up by another unit) while a unit is moving toward it or channeling, the command is automatically cancelled and the unit reverts to its previous or default state.
   - **Threats:** A soldier acting for itself does not start to pick up, collect or extract while an alien in sight is within 3 cells. A player's pickup or extraction order is not held back.
 
@@ -82,7 +83,7 @@ Certain actions require the unit to remain stationary and focus for a duration.
 - **PICKUP:** Moves to a World Item. Upon arrival, performs Timed Action (3.0s). Adds item to inventory.
 - **EXTRACT:** Command executes immediately. Unit starts moving to the Extraction Zone at once; on arrival, it performs the Timed Action (5.0s). Unit is then removed from map (Saved).
   - **Combat on the way:** The order does not change the unit's engagement policy, and the walk is fought as under a move order: in `ENGAGE` the unit stops to fire at enemies in range and then goes on; in `IGNORE` it holds fire and runs. This holds whether the player or the AI gave the order, for a soldier carrying an Artifact and for a wounded soldier leaving alone.
-  - **Channel:** A unit does not fire during the Timed Action. Neither damage nor an enemy in contact interrupts it.
+  - **Channel:** The soldier defends themself (2.1). Neither damage nor an enemy in contact interrupts it.
 
 ### 3.5 Hold Position (`HOLD`)
 

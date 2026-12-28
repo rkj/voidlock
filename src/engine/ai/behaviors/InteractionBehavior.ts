@@ -61,8 +61,8 @@ function handleLootInteraction(unit: Unit, state: GameState): BehaviorResult | n
   return { unit: updated, handled: true };
 }
 
-// Channeling is defenseless: never start a non-explicit channel with a live
-// enemy in threat range — fight (or flee) first, channel after
+// A channelling soldier cannot move away: never start a non-explicit channel
+// with a live enemy in threat range — fight (or flee) first, channel after
 // (voidlock-9yy6r). Explicit player orders override this.
 function hasThreatNearby(unit: Unit, state: GameState): boolean {
   return state.enemies.some(

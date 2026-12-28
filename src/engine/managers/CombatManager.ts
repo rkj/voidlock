@@ -63,7 +63,7 @@ export class CombatManager {
     state: GameState,
     prng: PRNG,
   ): { unit: Unit; isAttacking: boolean } {
-    if (unit.state === UnitState.Extracted || unit.hp <= 0 || unit.state === UnitState.Channeling) {
+    if (unit.state === UnitState.Extracted || unit.hp <= 0) {
       return { unit, isAttacking: false };
     }
 
@@ -104,7 +104,13 @@ export class CombatManager {
         currentUnit.activeCommand?.type === CommandType.OVERWATCH_POINT)
     ) {
       if (this.los.hasLineOfFire(currentUnit.pos, targetEnemy.pos)) {
-        return this.executeAttack(currentUnit, targetEnemy, state, prng);
+        const attack = this.executeAttack(currentUnit, targetEnemy, state, prng);
+        // Firing does not break off a timed action
+        if (unit.state !== UnitState.Channeling) return attack;
+        return {
+          unit: { ...attack.unit, state: UnitState.Channeling },
+          isAttacking: false,
+        };
       }
     }
 
@@ -257,24 +263,6 @@ export class CombatManager {
       const shooter = state.enemies.find((e) => e.id === attacker.id);
       if (shooter && "archetypeId" in target) {
         noteKill(target, shooter.type, state.t);
-      }
-      // Taking a hit interrupts collection channeling (pickup/collect): a
-      // channeling unit is defenseless and would otherwise be chewed to
-      // death mid-channel without ever fighting back (voidlock-9yy6r).
-      // Item use stays uninterruptible so units can heal under fire, and
-      // Extract stays uninterruptible so units can still ESCAPE under
-      // fire — completing the channel removes them from danger, whereas
-      // interrupting it strands the whole squad at a wave-camped
-      // extraction (voidlock-5j5ys).
-      if (
-        "channeling" in target &&
-        target.channeling &&
-        target.channeling.action !== "UseItem" &&
-        target.channeling.action !== "Extract" &&
-        target.hp > 0
-      ) {
-        target.channeling = undefined;
-        target.state = UnitState.Idle;
       }
       if (target.hp <= 0 && onKilled) {
         onKilled();

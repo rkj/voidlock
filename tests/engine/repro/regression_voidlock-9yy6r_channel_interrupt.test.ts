@@ -12,12 +12,12 @@ import { createMockUnit, createMockEnemy, createMockGameState } from "@tests/hel
 
 // voidlock-9yy6r: a channeling unit (pickup/collect/extract) was completely
 // defenseless — it kept channeling while adjacent enemies chewed it from
-// full HP to death ("extract camping"). Two-part fix:
-//  1. taking a hit interrupts non-combat channeling, and
-//  2. the AI refuses to START a non-explicit channel with a live enemy in
-//     threat range, so it fights instead of re-channeling into the grinder.
+// full HP to death ("extract camping"). The AI refuses to START a
+// non-explicit channel with a live enemy in threat range. A channel under way
+// is not broken off by a hit: the soldier shoots back while it goes on
+// (voidlock-ellua, docs/spec/commands.md 2.1).
 describe("Regression voidlock-9yy6r: channeling under attack", () => {
-  describe("damage interrupts channeling (CombatManager)", () => {
+  describe("damage does not interrupt channeling (CombatManager)", () => {
     const los = { hasLineOfFire: vi.fn().mockReturnValue(true) } as unknown as LineOfSight;
     const combat = new CombatManager(los, new StatsManager());
 
@@ -46,32 +46,15 @@ describe("Regression voidlock-9yy6r: channeling under attack", () => {
       return unit;
     }
 
-    it.each(["Pickup", "Collect"] as const)(
-      "a hit breaks an in-progress %s channel",
+    it.each(["Pickup", "Collect", "UseItem", "Extract"] as const)(
+      "a hit leaves a %s channel running",
       (action) => {
         const unit = landHit(action);
         expect(unit.hp).toBeLessThan(100);
-        expect(unit.channeling).toBeUndefined();
-        expect(unit.state).toBe(UnitState.Idle);
+        expect(unit.channeling).toBeDefined();
+        expect(unit.state).toBe(UnitState.Channeling);
       },
     );
-
-    it("a hit does NOT break item use (healing under fire stays possible)", () => {
-      const unit = landHit("UseItem");
-      expect(unit.hp).toBeLessThan(100);
-      expect(unit.channeling).toBeDefined();
-      expect(unit.state).toBe(UnitState.Channeling);
-    });
-
-    it("a hit does NOT break extraction (escaping under fire stays possible)", () => {
-      // voidlock-5j5ys: interrupting extraction stranded whole squads at
-      // wave-camped extraction points — completing the channel is the
-      // escape.
-      const unit = landHit("Extract");
-      expect(unit.hp).toBeLessThan(100);
-      expect(unit.channeling).toBeDefined();
-      expect(unit.state).toBe(UnitState.Channeling);
-    });
   });
 
   describe("channel-start threat gate (engine)", () => {

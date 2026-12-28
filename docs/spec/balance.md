@@ -82,9 +82,9 @@ tells a carrier under an extract order to ignore enemies, and it lays a mine
 and sets a sentry together).
 
 Since commit `34a4ce65` (`voidlock-qe3p6`) a soldier under an extract order
-fires by their engagement policy, as under a move order. A channelling soldier
-does not fire. Baselines before it measured an extract order as a sprint
-without fire.
+fires by their engagement policy, as under a move order. Baselines before it
+measured an extract order as a sprint without fire. Since `voidlock-ellua` a
+channelling soldier shoots back too.
 
 The sweep's default squad carries only medkits and grenades, so the mine,
 sentry and stimpack rules act only with `--loadout` or in a campaign.

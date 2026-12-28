@@ -16,6 +16,7 @@ import { StatsManager } from "./StatsManager";
 import type { MovementManager } from "./MovementManager";
 import { CombatManager } from "./CombatManager";
 import { UnitAI } from "./UnitAI";
+import { releaseHoldFire } from "@src/engine/ai/holdFire";
 import { CommandExecutor } from "./CommandExecutor";
 import type { ExecuteCommandParams } from "./CommandExecutor";
 import { FormationManager } from "./FormationManager";
@@ -360,9 +361,12 @@ export class UnitManager {
     // C. CHANNELING (Handle timed actions)
     currentUnit = this.unitStateManager.processChanneling({ unit: currentUnit, state, dt, lootManager, director });
 
-    // Early exit if unit extracted or still channeling
-    if (currentUnit.state === UnitState.Extracted || currentUnit.state === UnitState.Channeling) {
-      return currentUnit;
+    if (currentUnit.state === UnitState.Extracted) return currentUnit;
+
+    // A soldier at a timed action stays put and shoots back (voidlock-ellua).
+    // Whatever walk they held fire for is over.
+    if (currentUnit.state === UnitState.Channeling) {
+      return this.combatManager.update(releaseHoldFire(currentUnit), state, prng).unit;
     }
 
     // D. COMBAT (Unit's own attacks)
