@@ -176,6 +176,7 @@ function repairActiveCampaign(state: CampaignState): ReadResult {
 
   if (!canStillFieldSoldier(state)) {
     state.status = "Defeat";
+    state.defeatReason = "Bankruptcy";
     migrated = true;
   }
 

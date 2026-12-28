@@ -445,6 +445,7 @@ export class CampaignManager {
   private endIfBankrupt(state: CampaignState): void {
     if (MissionReconciler.checkBankruptcy(state)) {
       state.status = "Defeat";
+      state.defeatReason = "Bankruptcy";
     }
   }
 }

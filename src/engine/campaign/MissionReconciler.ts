@@ -53,6 +53,12 @@ export class MissionReconciler {
     const ironman = state.rules.difficulty === "Ironman";
     const simulation = state.rules.deathRule === "Simulation";
 
+    report.soldierResults?.forEach((res) => {
+      if (res.soldierId.startsWith("vip-") && !state.roster.some((s) => s.id === res.soldierId)) {
+        res.isVip = true;
+      }
+    });
+
     if (!won && !ironman && simulation) {
       MissionReconciler.voidReport(state, report);
       return "Retry";
@@ -72,6 +78,14 @@ export class MissionReconciler {
       state.status = "Victory";
     } else if (!won && (ironman || isFinal)) {
       state.status = "Defeat";
+      const nobodyOut = report.soldierResults?.every(
+        (res) => res.isVip || res.extracted === false,
+      );
+      state.defeatReason = isFinal
+        ? "BossFailed"
+        : nobodyOut
+          ? "SquadLost"
+          : "MissionFailed";
     }
 
     // 3. Update soldiers
@@ -79,7 +93,8 @@ export class MissionReconciler {
     report.soldierResults?.forEach((res) => {
       // A failed or aborted mission loses everyone who did not get out. A
       // report without extraction data is taken at its word.
-      if (!won && res.extracted === false) res.status = "Dead";
+      // A VIP is not one of the squad and is left as the mission left them.
+      if (!won && res.extracted === false && !res.isVip) res.status = "Dead";
       MissionReconciler.applySoldierResult(state, res, won);
     });
 
@@ -92,6 +107,7 @@ export class MissionReconciler {
       MissionReconciler.checkBankruptcy(state)
     ) {
       state.status = "Defeat";
+      state.defeatReason = "Bankruptcy";
     }
 
     const status: CampaignState["status"] = state.status;

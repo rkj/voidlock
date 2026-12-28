@@ -156,6 +156,8 @@ At most 12 soldiers can be living (healthy or wounded). The dead take no place, 
   - **Boss Loss:** On every difficulty except Simulation.
   - **Bankruptcy:** Nothing the player can do puts a healthy soldier on the roster. That means no soldier is healthy, none can be healed (50 Credits), revived (200, Clone Protocol only) or recruited (100), and no Supply Depot or Event ahead would rest the wounded or deliver the means before the next combat.
 - **Outcome:** "Defeat" status. Game Over screen. A finished campaign cannot be resumed.
+- **Reason:** The campaign records why it ended: nobody extracted from the losing mission, an Ironman mission failed with assets out, the Boss mission failed, or bankruptcy. The Game Over screen states that reason.
+- **VIP:** A VIP is not a squad member: they earn no experience, and one left behind on a lost mission is not counted among the dead.
 - **Purchases:** Gear and supplies cannot be bought with Credits that are the only way left to field a soldier.
 
 ### 4.3 Mission Abort

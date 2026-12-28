@@ -116,6 +116,8 @@ export const SoldierMissionResultSchema = z.object({
   extracted: z.boolean().optional(),
   // Health missing at the end of the mission.
   healthLost: z.number().optional(),
+  // Not one of the squad: screens list soldiers only.
+  isVip: z.boolean().optional(),
 });
 
 export const MissionReportSchema = z.object({
@@ -135,6 +137,10 @@ export const CampaignStateSchema = z.object({
   lastModifiedAt: z.number().default(0),
   seed: z.number(),
   status: z.enum(["Active", "Victory", "Defeat"]).default("Active"),
+  // Why the status is "Defeat". Older saves did not record it.
+  defeatReason: z
+    .enum(["SquadLost", "MissionFailed", "BossFailed", "Bankruptcy"])
+    .optional(),
   rules: GameRulesSchema,
   scrap: z.number().default(0),
   intel: z.number().default(0),
