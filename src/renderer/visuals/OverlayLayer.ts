@@ -5,6 +5,7 @@ import { UnitState } from "@src/shared/types";
 import { VisibilityPolygon } from "@src/renderer/VisibilityPolygon";
 import { isCellVisible } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
+import { MARKER_RADIUS, placeLabels } from "./labelLayout";
 
 export class OverlayLayer implements RenderLayer {
   private get theme() {
@@ -183,34 +184,47 @@ export class OverlayLayer implements RenderLayer {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    this.sharedState.overlayOptions.forEach((opt) => {
-      if (opt.pos && opt.renderOnBoard !== false) {
-        let drawX = opt.pos.x;
-        let drawY = opt.pos.y;
-        if (Number.isInteger(drawX)) drawX += 0.5;
-        if (Number.isInteger(drawY)) drawY += 0.5;
+    const labelFont = "bold 18px Arial";
+    ctx.font = labelFont;
+    const shown = this.sharedState.overlayOptions.flatMap((opt) => {
+      if (!opt.pos || opt.renderOnBoard === false) return [];
+      let drawX = opt.pos.x;
+      let drawY = opt.pos.y;
+      if (Number.isInteger(drawX)) drawX += 0.5;
+      if (Number.isInteger(drawY)) drawY += 0.5;
+      return [
+        {
+          key: opt.key,
+          label: opt.label,
+          x: drawX * cellSize,
+          y: drawY * cellSize,
+          labelWidth: opt.label ? ctx.measureText(opt.label).width : 0,
+        },
+      ];
+    });
+    const places = placeLabels(shown, ctx.canvas.width, ctx.canvas.height);
 
-        const cx = drawX * cellSize;
-        const cy = drawY * cellSize;
+    shown.forEach((marker) => {
+      ctx.fillStyle = this.theme.getColor("--color-warning");
+      ctx.beginPath();
+      ctx.arc(marker.x, marker.y, MARKER_RADIUS, 0, Math.PI * 2);
+      ctx.fill();
 
-        ctx.fillStyle = this.theme.getColor("--color-warning");
-        ctx.beginPath();
-        ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-        ctx.fill();
+      ctx.fillStyle = this.theme.getColor("--color-black");
+      ctx.font = "bold 32px Arial";
+      ctx.fillText(marker.key, marker.x, marker.y);
+    });
 
-        ctx.fillStyle = this.theme.getColor("--color-black");
-        ctx.font = "bold 32px Arial";
-        ctx.fillText(opt.key, cx, cy);
-
-        if (opt.label) {
-          ctx.fillStyle = this.theme.getColor("--color-text");
-          ctx.font = "bold 18px Arial";
-          ctx.shadowColor = this.theme.getColor("--color-black");
-          ctx.shadowBlur = 4;
-          ctx.fillText(opt.label, cx, cy + 45);
-          ctx.shadowBlur = 0;
-        }
-      }
+    // Names go on after every marker, so no marker is drawn over one.
+    shown.forEach((marker, i) => {
+      const place = places[i];
+      if (!place || !marker.label) return;
+      ctx.fillStyle = this.theme.getColor("--color-text");
+      ctx.font = labelFont;
+      ctx.shadowColor = this.theme.getColor("--color-black");
+      ctx.shadowBlur = 4;
+      ctx.fillText(marker.label, place.x, place.y);
+      ctx.shadowBlur = 0;
     });
   }
 }
