@@ -125,7 +125,7 @@ describe("SoldierWidget", () => {
     const options: any = { context: "debrief" };
     const el = SoldierWidget.render(woundedResult, options);
 
-    expect(el.textContent).toContain(t(I18nKeys.units.recovery_missions, { missions: 3 }));
+    expect(el.textContent).toContain(t(I18nKeys.units.recovery_missions, { missions: 3, cost: 50 }));
     expect(el.classList.contains("wounded")).toBe(true);
   });
 

@@ -1,3 +1,4 @@
+import { toSquadSoldier } from "@src/renderer/utils/squadSoldier";
 import type {
   MapGeneratorType,
   SquadConfig,
@@ -398,19 +399,7 @@ export class MissionSetupManager {
   }
 
   private fieldSoldier(s: CampaignState["roster"][number]) {
-    return {
-      id: s.id,
-      name: s.name,
-      archetypeId: s.archetypeId,
-      hp: s.hp,
-      maxHp: s.maxHp,
-      soldierAim: s.soldierAim,
-      rightHand: s.equipment.rightHand,
-      leftHand: s.equipment.leftHand,
-      body: s.equipment.body,
-      feet: s.equipment.feet,
-      status: s.status,
-    };
+    return { ...toSquadSoldier(s), status: s.status };
   }
 
   /**
@@ -434,15 +423,7 @@ export class MissionSetupManager {
       if (!s?.id) return true;
       const rs = state.roster.find((r) => r.id === s.id);
       if (rs?.status !== "Healthy") return false;
-      s.name = rs.name;
-      s.status = rs.status;
-      s.hp = rs.hp;
-      s.maxHp = rs.maxHp;
-      s.soldierAim = rs.soldierAim;
-      s.rightHand = rs.equipment.rightHand;
-      s.leftHand = rs.equipment.leftHand;
-      s.body = rs.equipment.body;
-      s.feet = rs.equipment.feet;
+      Object.assign(s, this.fieldSoldier(rs));
       return true;
     });
   }

@@ -1,3 +1,4 @@
+import { toSquadSoldier } from "@src/renderer/utils/squadSoldier";
 import { createElement, Fragment } from "@src/renderer/jsx";
 import type { SquadConfig} from "@src/shared/types";
 import { MissionType } from "@src/shared/types";
@@ -92,18 +93,7 @@ export class SquadBuilder {
       const state = this.manager.getState();
       const s = state?.roster.find((r) => r.id === data.id);
       if (s) {
-        this.squad.soldiers.push({
-          id: s.id,
-          name: s.name,
-          archetypeId: s.archetypeId,
-          hp: s.hp,
-          maxHp: s.maxHp,
-          soldierAim: s.soldierAim,
-          rightHand: s.equipment.rightHand,
-          leftHand: s.equipment.leftHand,
-          body: s.equipment.body,
-          feet: s.equipment.feet,
-        });
+        this.squad.soldiers.push(toSquadSoldier(s));
       }
     } else {
       const arch = ArchetypeLibrary[data.archetypeId];
@@ -143,18 +133,7 @@ export class SquadBuilder {
         const newState = this.manager.getState();
         const s = newState?.roster.find((r) => r.id === newId);
         if (s) {
-          this.squad.soldiers.push({
-            id: s.id,
-            name: s.name,
-            archetypeId: s.archetypeId,
-            hp: s.hp,
-            maxHp: s.maxHp,
-            soldierAim: s.soldierAim,
-            rightHand: s.equipment.rightHand,
-            leftHand: s.equipment.leftHand,
-            body: s.equipment.body,
-            feet: s.equipment.feet,
-          });
+          this.squad.soldiers.push(toSquadSoldier(s));
         }
       }
 
@@ -189,18 +168,7 @@ export class SquadBuilder {
         const newState = this.manager.getState();
         const s = newState?.roster.find((r) => r.id === soldierId);
         if (s) {
-          this.squad.soldiers.push({
-            id: s.id,
-            name: s.name,
-            archetypeId: s.archetypeId,
-            hp: s.hp,
-            maxHp: s.maxHp,
-            soldierAim: s.soldierAim,
-            rightHand: s.equipment.rightHand,
-            leftHand: s.equipment.leftHand,
-            body: s.equipment.body,
-            feet: s.equipment.feet,
-          });
+          this.squad.soldiers.push(toSquadSoldier(s));
         }
       }
 
@@ -233,7 +201,7 @@ export class SquadBuilder {
 
     const { rosterItems, recruitButton } = this.isCampaign
       ? this.buildCampaignRoster()
-      : this.buildCustomRoster(isEscortMission);
+      : this.buildCustomRoster();
     const slots = this.buildSlots(isEscortMission);
 
     const ui = (
@@ -379,7 +347,7 @@ export class SquadBuilder {
     return { rosterItems, recruitButton };
   }
 
-  private buildCustomRoster(isEscortMission: boolean): { rosterItems: (HTMLElement | DocumentFragment)[]; recruitButton: null } {
+  private buildCustomRoster(): { rosterItems: (HTMLElement | DocumentFragment)[]; recruitButton: null } {
     const availableArchetypes = Object.values(ArchetypeLibrary).filter(
       (arch) =>
         arch.id !== "vip" &&
@@ -396,7 +364,8 @@ export class SquadBuilder {
     }
 
     const rosterItems = Object.values(ArchetypeLibrary)
-      .filter((arch) => !(arch.id === "vip" && isEscortMission))
+      // The VIP is escorted, never picked (voidlock-hku6c).
+      .filter((arch) => arch.id !== "vip")
       .filter((arch) => !this.squad.soldiers.some((s) => s?.archetypeId === arch.id))
       .map((arch) => {
         const card = SoldierWidget.render(arch, {
@@ -435,7 +404,9 @@ export class SquadBuilder {
     for (let i = 0; i < numSlots; i++) {
       let slotContent: HTMLElement | DocumentFragment | string | null = null;
       let slotClass = "deployment-slot";
-      const slotLabel = `Deployment Slot ${hasVip ? (i === 0 ? "VIP" : i) : i + 1}`;
+      const slotLabel = t(I18nKeys.screen.mission_setup.slot, {
+        n: hasVip ? (i === 0 ? "VIP" : i) : i + 1,
+      });
       let tabIndex = -1;
       let onClick: ((e?: MouseEvent) => void) | undefined = undefined;
       let onKeyDown: ((e: KeyboardEvent) => void) | undefined = undefined;

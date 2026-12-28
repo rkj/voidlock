@@ -1,3 +1,4 @@
+import { computeDisplayWeaponStats } from "@src/renderer/ui/UIHelpers";
 import { createElement, Fragment } from "@src/renderer/jsx";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { CampaignSoldier, CampaignState } from "@src/shared/campaign_types";
@@ -14,7 +15,6 @@ import {
 import { Icons } from "@src/renderer/Icons";
 import { StatDisplayComponent } from "@src/renderer/ui/StatDisplay";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
-import { SPEED_NORMALIZATION_CONST } from "@src/shared/constants";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 
@@ -286,6 +286,7 @@ export class SoldierInspector {
                 isOwned={this.isEquippedInRoster(soldier.id, cat.slot, item.id)}
                 canSpend={(cost) => this.manager.canSpend(cost)}
                 onSelect={() => cat.onSelect(item)}
+                soldierSpeed={this.calculateSoldierStats(soldier).speed}
               />
             ))}
           </Fragment>
@@ -381,16 +382,11 @@ export class SoldierInspector {
     const weapon = WeaponLibrary[weaponId];
     if (!weapon) return null;
 
-    const scaledFireRate =
-      weapon.fireRate * (soldierSpeed > 0 ? SPEED_NORMALIZATION_CONST / soldierSpeed : 1);
-    const fireRateVal =
-      scaledFireRate > 0 ? (1000 / scaledFireRate).toFixed(1) : "0";
-
     return {
-      name: weapon.name,
+      name: t("units.item." + weapon.id),
       damage: weapon.damage,
       range: weapon.range,
-      fireRate: fireRateVal,
+      fireRate: computeDisplayWeaponStats(weapon, { speed: soldierSpeed }).fireRate,
       accuracy: weapon.accuracy,
     };
   }
@@ -497,9 +493,10 @@ function WeaponBlock({ stats, label }: { stats: WeaponStats | null; label: strin
   );
 }
 
-function buildWeaponStats(item: Weapon): { html: HTMLElement | DocumentFragment; text: string } {
-  const fireRateVal = item.fireRate || 0;
-  const fireRateStr = fireRateVal > 0 ? (1000 / fireRateVal).toFixed(1) : "0";
+function buildWeaponStats(item: Weapon, soldierSpeed: number): { html: HTMLElement | DocumentFragment; text: string } {
+  // The list shows what this soldier would get, as Equipment Performance and
+  // the mission do (voidlock-ygaxa).
+  const fireRateStr = computeDisplayWeaponStats(item, { speed: soldierSpeed }).fireRate;
   const acc = item.accuracy || 0;
   return {
     html: (
@@ -535,6 +532,7 @@ function buildItemStats(item: Item): { html: HTMLElement | DocumentFragment; tex
 }
 
 interface ArmoryItemProps {
+  soldierSpeed: number;
   item: Weapon | Item;
   state: CampaignState | null;
   isShop: boolean;
@@ -563,7 +561,7 @@ function isArmoryItemDisabled(params: {
 }
 
 function ArmoryItem({
-  item, state, isShop, isLocked, isDead, isCurrentlyEquipped, isOwned, canSpend, onSelect
+  item, state, isShop, isLocked, isDead, isCurrentlyEquipped, isOwned, canSpend, onSelect, soldierSpeed
 }: ArmoryItemProps) {
   const economyMode = state?.rules?.economyMode || "Open";
   if (economyMode === "Limited" && !isShop && !isOwned && !isCurrentlyEquipped) return null;
@@ -576,7 +574,7 @@ function ArmoryItem({
   const isDisabled = isArmoryItemDisabled({ isDead, isLocked, isCurrentlyEquipped, isOwned, canAfford });
 
   const { html: statsHtml, text: fullStats } = "damage" in item
-    ? buildWeaponStats(item as Weapon)
+    ? buildWeaponStats(item as Weapon, soldierSpeed)
     : buildItemStats(item);
 
   const priceText = isOwned || isCurrentlyEquipped ? t(I18nKeys.screen.inspector.owned) : t(I18nKeys.common.cost_credits, { cost });

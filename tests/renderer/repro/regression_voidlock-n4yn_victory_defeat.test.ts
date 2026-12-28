@@ -125,3 +125,22 @@ describe("CampaignSummaryScreen Victory/Defeat Screens", () => {
     expect(container.textContent).toContain(t(I18nKeys.screen.summary.status_integrity_failure));
   });
 });
+
+describe("the defeat screen states the recorded reason (voidlock-tf18x)", () => {
+  it.each([
+    ["SquadLost", I18nKeys.screen.summary.cause_squad_wiped],
+    ["Bankruptcy", I18nKeys.screen.summary.cause_bankruptcy],
+    ["MissionFailed", I18nKeys.screen.summary.cause_mission_failed],
+    ["BossFailed", I18nKeys.screen.summary.cause_boss_failed],
+  ])("for %s", (defeatReason, key) => {
+    document.body.innerHTML = '<div id="summary"></div>';
+    const screen = new CampaignSummaryScreen(
+      "summary",
+      { pushContext: vi.fn(), popContext: vi.fn() } as unknown as InputDispatcher,
+      vi.fn(),
+    );
+    const state = { status: "Defeat", defeatReason, roster: [], history: [], scrap: 0, rules: {} };
+    screen.show(state as unknown as Parameters<typeof screen.show>[0]);
+    expect(document.getElementById("summary")?.textContent).toContain(t(key));
+  });
+});

@@ -1,3 +1,4 @@
+import { unitStateName } from "@src/renderer/i18n/unitStateName";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { SPEED_NORMALIZATION_CONST } from "@src/shared/constants";
@@ -33,7 +34,7 @@ export function computeDisplayWeaponStats(
   const finalAccuracy = (soldierAim > 0 ? soldierAim : 0) + (weapon.accuracy || 0) + accuracyBonus;
 
   return {
-    name: weapon.name,
+    name: t("units.item." + weapon.id),
     damage: weapon.damage,
     range: weapon.range,
     fireRate: fireRateStr,
@@ -73,7 +74,7 @@ export function getStatusDisplayInfo(status: string): StatusDisplayInfo {
   }
 
   return {
-    label: status,
+    label: unitStateName(status),
     colorVar: "var(--color-text)",
   };
 }

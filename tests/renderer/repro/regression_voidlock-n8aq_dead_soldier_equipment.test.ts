@@ -155,7 +155,7 @@ describe("EquipmentScreen - Dead Soldier Validation", () => {
     screen.show();
 
     expect(container.textContent).toContain(
-      "Asset Integrity Failure - Loadout Locked",
+      "Asset Deceased - Loadout Locked",
     );
   });
 });

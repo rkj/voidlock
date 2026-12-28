@@ -24,13 +24,7 @@ describe("regression voidlock-avae5: a shop was resolved by only one exit", () =
     ["Escape", () => press("Escape")],
     ["the sector map tab", () => click('#screen-campaign-shell .shell-tab[data-id="sector-map"]')],
     ["browser Back", () => window.history.back()],
-    [
-      "the main menu and back to the campaign",
-      () => {
-        click("#screen-campaign-shell .shell-menu-button");
-        click("#btn-menu-campaign");
-      },
-    ],
+    // The main menu no longer leaves it: see voidlock-3dh80.
   ];
 
   it.each(exits)("resolves once on %s", async (_name, leave) => {

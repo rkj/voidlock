@@ -171,6 +171,17 @@ export class CampaignSummaryScreen extends BaseScreen {
 
   private getCauseOfDeath(): string {
     if (!this.state) return t(I18nKeys.screen.summary.cause_unknown);
+    // The campaign records why it ended (voidlock-tf18x).
+    const causes = I18nKeys.screen.summary;
+    if (this.state.defeatReason) {
+      return t({
+        SquadLost: causes.cause_squad_wiped,
+        Bankruptcy: causes.cause_bankruptcy,
+        MissionFailed: causes.cause_mission_failed,
+        BossFailed: causes.cause_boss_failed,
+      }[this.state.defeatReason]);
+    }
+    // A save from before the record.
     const aliveCount = this.state.roster.filter(
       (s) => s.status !== "Dead",
     ).length;

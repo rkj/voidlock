@@ -85,9 +85,11 @@ describe("EquipmentScreen Stats and Tooltips", () => {
     expect(pulseRifle).toBeDefined();
     // Pulse Rifle stats: damage 20, range 10, fireRate 600
     // Now using StatDisplay (Icons + Values). TextContent will contain values.
-    // Armory shows base fire rate: 1000/600 = 1.7 RPS
+    // The rate is this soldier's, as in Equipment Performance and the mission
+    // (voidlock-ygaxa): an assault soldier fires the rifle 1.1 times a second.
     expect(pulseRifle?.textContent).toContain("20");
-    expect(pulseRifle?.textContent).toContain("1.7");
+    expect(pulseRifle?.textContent).toContain("1.1");
+    expect(container.querySelector(".weapon-performance-panel")?.textContent).toContain("1.1");
     expect(pulseRifle?.textContent).toContain("10");
   });
 
@@ -148,7 +150,7 @@ describe("EquipmentScreen Stats and Tooltips", () => {
     expect(pulseRifle.title).toContain(t(I18nKeys.units.item.desc.pulse_rifle));
     expect(pulseRifle.title).toContain(`${t(I18nKeys.hud.stat.damage)}: 20`);
     expect(pulseRifle.title).toContain(`${t(I18nKeys.hud.stat.range)}: 10`);
-    expect(pulseRifle.title).toContain(`${t(I18nKeys.hud.stat.rate)}: 1.7/s`);
+    expect(pulseRifle.title).toContain(`${t(I18nKeys.hud.stat.rate)}: 1.1/s`);
   });
 
   it("should have tooltips for global supply items", () => {

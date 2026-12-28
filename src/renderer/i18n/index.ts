@@ -72,6 +72,10 @@ export function applyLocale(): void {
     }
   });
 
+  document.querySelectorAll<HTMLInputElement>("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = t(el.getAttribute("data-i18n-placeholder") as I18nKey);
+  });
+
   // 2. Select options often need special handling if they don't have data-i18n on the options themselves,
   // but we prefer putting data-i18n directly on the <option> elements in src/index.html.
   // The following manual update is kept for backward compatibility with existing JS-driven selects

@@ -335,6 +335,8 @@ export class GameApp {
       onBack: () => this.registry.navigationOrchestrator.goBack(),
       onLocaleChange: () => {
         applyLocale();
+        // The strip is built once, so it is rewritten here (voidlock-2yhpq).
+        this.renderTerminalTitleBar();
         this.registry.campaignShell.refresh();
       },
     });
@@ -543,6 +545,8 @@ export class GameApp {
         extracted: u.state === UnitState.Extracted,
         killedBy: u.killedBy,
         diedAt: u.diedAt,
+        healthLost: u.maxHp - u.hp,
+        isVip: u.archetypeId === "vip",
       })),
     };
   }
@@ -558,6 +562,7 @@ export class GameApp {
       timeSpent: replayData.commands.length > 0 ? replayData.commands[replayData.commands.length - 1].t : 0,
       soldierResults: (replayData.squadConfig?.soldiers || []).map((s: SquadSoldierConfig, idx: number) => ({
         soldierId: s.id || `s-${idx}`,
+        isVip: s.archetypeId === "vip",
         name: s.name || s.archetypeId || t(I18nKeys.common.unknown),
         tacticalNumber: s.tacticalNumber || idx + 1,
         xpBefore: 0,
@@ -616,25 +621,21 @@ export class GameApp {
     }
   }
 
+  /** The status strip above everything, in the current language. */
   private renderTerminalTitleBar() {
     const appEl = document.getElementById("app");
     if (!appEl) return;
 
-    // Check if it already exists
-    if (document.querySelector(".terminal-title-bar")) return;
+    let titleBar = document.querySelector<HTMLElement>(".terminal-title-bar");
+    if (!titleBar) {
+      titleBar = document.createElement("div");
+      titleBar.className = "terminal-title-bar";
+      titleBar.append(document.createElement("span"), document.createElement("span"));
+      appEl.insertBefore(titleBar, appEl.firstChild);
+    }
 
-    const titleBar = document.createElement("div");
-    titleBar.className = "terminal-title-bar";
-    
-    const leftText = document.createElement("span");
+    const [leftText, rightText] = titleBar.children;
     leftText.textContent = t(I18nKeys.hud.shell.terminal_title, { version: VERSION });
-    
-    const rightText = document.createElement("span");
     rightText.textContent = t(I18nKeys.hud.shell.operator_status);
-    
-    titleBar.appendChild(leftText);
-    titleBar.appendChild(rightText);
-    
-    appEl.insertBefore(titleBar, appEl.firstChild);
   }
 }

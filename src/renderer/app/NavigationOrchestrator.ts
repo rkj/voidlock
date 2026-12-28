@@ -340,7 +340,13 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
         }
         break;
       case "sector-map":
-        this.openCampaign();
+        // The tab leaves a depot as surely as Escape, so it asks too
+        // (voidlock-3dh80).
+        if (this.screenManager.getCurrentScreen() !== "campaign" && this.hasOpenDepot()) {
+          void this.askToLeaveForMap();
+        } else {
+          this.openCampaign();
+        }
         break;
       case "ready-room":
         this.openEquipment(!!state);
@@ -473,12 +479,17 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
       this.openSummary(state, true);
       return;
     }
+    // A depot left by way of the main menu is still open, as after a reload
+    // (voidlock-3dh80).
+    const reopen =
+      this.screenManager.getCurrentScreen() === "main-menu" && this.hasOpenDepot();
     this.navigate({
       id: "campaign",
       isCampaign: true,
       force,
       prepare: () => this.prepareCampaign(),
     });
+    if (reopen) this.openEquipment(true);
   }
 
   private openSummary(state: CampaignState, force: boolean) {
@@ -520,7 +531,6 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
   // --- Loading a screen's data ---
 
   private prepareCampaign(): Presentation {
-    this.resolveShop();
     this.applyCampaignTheme();
     const state = this.campaignManager.getState();
     if (state && state.history?.length === 2 && !state.rules.skipPrologue) {
@@ -644,14 +654,38 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     }
   }
 
-  /** A Supply Depot not yet used up is on screen. */
-  private isInDepot(): boolean {
+  /** The player has gone into a Supply Depot and not used it up. */
+  private hasOpenDepot(): boolean {
     const node = this.missionSetupManager.currentCampaignNode;
+    const live = node ? this.liveNode(node.id) : undefined;
     return (
-      this.screenManager.getCurrentScreen() === "equipment" &&
-      node?.type === "Shop" &&
-      this.liveNode(node.id)?.status !== "Cleared"
+      live?.type === "Shop" &&
+      live.status !== "Cleared" &&
+      live.status !== "Skipped" &&
+      this.campaignManager.getState()?.currentNodeId === live.id
     );
+  }
+
+  /** The depot is on screen. */
+  private isInDepot(): boolean {
+    return (
+      this.screenManager.getCurrentScreen() === "equipment" && this.hasOpenDepot()
+    );
+  }
+
+  private async askToLeaveForMap() {
+    const leave = await this.modalService.confirm(
+      t(I18nKeys.screen.equipment.leave_depot),
+    );
+    if (!leave || !this.hasOpenDepot()) return;
+    this.navigate({
+      id: "campaign",
+      isCampaign: true,
+      prepare: () => {
+        this.resolveShop();
+        return this.prepareCampaign();
+      },
+    });
   }
 
   private async askToLeaveDepot(levels: number) {

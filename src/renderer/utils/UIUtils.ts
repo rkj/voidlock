@@ -17,6 +17,13 @@ export class UIUtils {
 
     if (!UIUtils.isRelevantKey(e.key, orientation)) return false;
 
+    // A slider takes the arrows itself: they change its value and focus stays
+    // (voidlock-oxslr).
+    const focused = document.activeElement;
+    if (focused instanceof HTMLInputElement && focused.type === "range") {
+      return false;
+    }
+
     const focusableElements = UIUtils.getFocusableElements(container);
     if (focusableElements.length === 0) return false;
 

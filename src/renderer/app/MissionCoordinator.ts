@@ -402,6 +402,8 @@ export class MissionCoordinator {
         killedBy: u.killedBy,
         diedAt: u.diedAt,
         recoveryTime: 0,
+        healthLost: u.maxHp - u.hp,
+        isVip: u.archetypeId === "vip",
       })),
     };
   }
@@ -440,6 +442,8 @@ export class MissionCoordinator {
           killedBy: u.killedBy,
           diedAt: u.diedAt,
           recoveryTime: 0,
+          healthLost: u.maxHp - u.hp,
+          isVip: u.archetypeId === "vip",
         })),
       };
     }
@@ -464,6 +468,7 @@ export class MissionCoordinator {
         status: "Dead",
         extracted: false,
         recoveryTime: 0,
+        isVip: s.archetypeId === "vip",
       })),
     };
   }

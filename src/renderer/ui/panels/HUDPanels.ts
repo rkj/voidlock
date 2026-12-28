@@ -1,3 +1,4 @@
+import { isTouchScreen } from "@src/renderer/utils/isTouchScreen";
 import type { GameState, Objective, Unit } from "@src/shared/types";
 import { UnitState, MissionType } from "@src/shared/types";
 import type { MenuController } from "@src/renderer/MenuController";
@@ -92,7 +93,10 @@ export class DeploymentPanel {
 
       const desc = document.createElement("p");
       // Standard Title Case: prepositions and articles are lowercase unless first/last
-      desc.textContent = t(I18nKeys.hud.deployment_desc);
+      // A finger neither clicks nor double-clicks (voidlock-bkc7c).
+      desc.textContent = t(
+        isTouchScreen() ? I18nKeys.hud.deployment_desc_touch : I18nKeys.hud.deployment_desc,
+      );
       desc.className = "deployment-desc";
       deploymentDiv.appendChild(desc);
 

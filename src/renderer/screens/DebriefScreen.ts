@@ -1,4 +1,5 @@
-import type { MissionReport } from "@src/shared/campaign_types";
+import type { GameRules, MissionReport } from "@src/shared/campaign_types";
+import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
 import type { GameClient } from "@src/client/GameClient";
 import { UnitStyle } from "@src/shared/types";
@@ -9,6 +10,12 @@ import type { AssetManager } from "@src/renderer/visuals/AssetManager";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { BaseScreen } from "./BaseScreen";
+
+/** What a lost campaign mission leads to under the campaign's rules. */
+export interface CampaignLoss {
+  ending: "retry" | "squad" | "campaign";
+  deathRule: GameRules["deathRule"];
+}
 
 export interface DebriefScreenConfig {
   containerId: string;
@@ -35,6 +42,7 @@ export class DebriefScreen extends BaseScreen {
   private unitStyle: UnitStyle = UnitStyle.TacticalIcons;
   private outcomeRecorded = true;
   private squadRestored = false;
+  private loss?: CampaignLoss;
 
   constructor(config: DebriefScreenConfig) {
     super(config.containerId, config.inputDispatcher, "debrief");
@@ -77,11 +85,13 @@ export class DebriefScreen extends BaseScreen {
     unitStyle: UnitStyle = UnitStyle.TacticalIcons,
     outcomeRecorded = true,
     squadRestored = false,
+    loss?: CampaignLoss,
   ) {
     if (report) {
       this.report = report;
       this.outcomeRecorded = outcomeRecorded;
       this.squadRestored = squadRestored;
+      this.loss = loss;
     }
     if (!this.report) {
       throw new Error("DebriefScreen: report not set.");
@@ -151,9 +161,11 @@ export class DebriefScreen extends BaseScreen {
     const headerSection = document.createElement("div");
     headerSection.className = "flex-col flex-shrink-0";
     
+    // The VIP is no member of the squad (voidlock-gfqiv).
+    const squad = this.report.soldierResults.filter((r) => !r.isVip);
     // A loss someone came out of is no total loss (voidlock-pynjh).
-    const someoneLeft = this.report.soldierResults.some((r) => r.extracted || r.status !== "Dead");
-    const gotOut = this.report.soldierResults.filter((r) => r.extracted).length;
+    const someoneLeft = squad.some((r) => r.extracted || r.status !== "Dead");
+    const gotOut = squad.filter((r) => r.extracted).length;
 
     const header = document.createElement("h1");
     header.textContent = isWon
@@ -213,7 +225,7 @@ export class DebriefScreen extends BaseScreen {
 
     // Squad
     const squadPanel = this.createPanel(t(I18nKeys.screen.debrief.asset_integrity_report));
-    this.report.soldierResults.forEach((res) => {
+    squad.forEach((res) => {
       if (this.outcomeRecorded) {
         // A restored squad still says who fell and who was left behind.
         const restoredAfter =
@@ -236,6 +248,12 @@ export class DebriefScreen extends BaseScreen {
       squadPanel.appendChild(row);
     });
     scrollContent.appendChild(squadPanel);
+
+    // What the loss cost, above the figures (voidlock-w8yvd).
+    if (this.outcomeRecorded && !isWon && this.loss) {
+      const dead = squad.filter((r) => r.status === "Dead");
+      scrollContent.prepend(this.createLossPanel(this.loss, dead.map((r) => r.name ?? r.soldierId)));
+    }
 
     // Footer (Fixed)
     const footer = document.createElement("div");
@@ -355,6 +373,34 @@ export class DebriefScreen extends BaseScreen {
       }
     });
     progressContainer.appendChild(this.scrubber);
+  }
+
+  /** The rule in the wizard's own words, then who it applies to. */
+  private createLossPanel(loss: CampaignLoss, dead: string[]): HTMLElement {
+    const rules = I18nKeys.screen.campaign.wizard;
+    const panel = this.createPanel(t(I18nKeys.screen.debrief.loss_title));
+    panel.classList.add("debrief-loss-panel");
+    const line = (text: string) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      panel.appendChild(p);
+    };
+    line(t({ retry: rules.rule_loss_retry, squad: rules.rule_loss_squad, campaign: rules.rule_loss_campaign }[loss.ending]));
+    // A retried mission costs nothing, so there is nobody to name.
+    if (loss.ending === "retry") return panel;
+    if (dead.length === 0) {
+      line(t(I18nKeys.screen.debrief.loss_none));
+      return panel;
+    }
+    line(t(I18nKeys.screen.debrief.loss_dead, { names: dead.join(", ") }));
+    if (loss.ending === "squad") {
+      if (loss.deathRule === "Clone") {
+        line(t(rules.rule_death_revive, { cost: CAMPAIGN_DEFAULTS.REVIVE_COST }));
+      } else {
+        line(t(loss.deathRule === "Iron" ? rules.rule_death_permanent : rules.rule_death_return));
+      }
+    }
+    return panel;
   }
 
   private createPanel(title: string): HTMLElement {

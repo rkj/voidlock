@@ -1,3 +1,5 @@
+import { UnitUtils } from "@src/shared/utils/UnitUtils";
+import { toSquadSoldier } from "@src/renderer/utils/squadSoldier";
 import { ConfigManager } from "@src/renderer/ConfigManager";
 import type { CampaignSoldier } from "@src/shared/campaign_types";
 import { createElement, Fragment } from "@src/renderer/jsx";
@@ -144,11 +146,14 @@ export class EquipmentScreen extends BaseScreen {
     return i < this.openSlots && (i > 0 || this.openSlots === 4);
   }
 
-  /** Where a new or restored soldier goes: the selected slot, if it may change. */
+  /**
+   * Where a new or restored soldier goes: a free slot, the selected one first.
+   * With none free they join the reserve; nobody is pushed out (voidlock-g6pce).
+   */
   private slotForNewSoldier(): number | null {
-    if (this.canChangeSlot(this.selectedSoldierIndex)) return this.selectedSoldierIndex;
-    const open = [0, 1, 2, 3].filter((i) => this.canChangeSlot(i));
-    return open.find((i) => !this.config.soldiers[i]) ?? open[0] ?? null;
+    const free = (i: number) => this.canChangeSlot(i) && !this.config.soldiers[i];
+    if (free(this.selectedSoldierIndex)) return this.selectedSoldierIndex;
+    return [0, 1, 2, 3].find(free) ?? null;
   }
 
   public setHasNodeSelected(hasNodeSelected: boolean) {
@@ -314,6 +319,7 @@ export class EquipmentScreen extends BaseScreen {
             <h2 class="panel-title">{t(I18nKeys.screen.equipment.roster)}</h2>
             <div class="scroll-content">
               {this.renderSoldierListItems()}
+              {this.renderSittingOut()}
             </div>
           </div>
 
@@ -544,18 +550,7 @@ export class EquipmentScreen extends BaseScreen {
       const item = SoldierWidget.render(soldier, {
         context: "roster",
         onClick: () => {
-          this.config.soldiers[this.selectedSoldierIndex] = {
-            id: soldier.id,
-            name: soldier.name,
-            archetypeId: soldier.archetypeId,
-            hp: soldier.hp,
-            maxHp: soldier.maxHp,
-            soldierAim: soldier.soldierAim,
-            rightHand: soldier.equipment.rightHand,
-            leftHand: soldier.equipment.leftHand,
-            body: soldier.equipment.body,
-            feet: soldier.equipment.feet,
-          };
+          this.config.soldiers[this.selectedSoldierIndex] = toSquadSoldier(soldier);
           this.autoAdvanceSlot();
           this.render();
         },
@@ -577,6 +572,40 @@ export class EquipmentScreen extends BaseScreen {
     }
 
     return <Fragment>{items}</Fragment>;
+  }
+
+  /** Why a hurt soldier is out, and for how long (voidlock-zcyt3). */
+  private sittingOutReason(soldier: CampaignSoldier): string {
+    const why = soldier.woundCause === "Event"
+      ? t(I18nKeys.units.hurt_event)
+      : soldier.woundCause === "Mission"
+        ? t(I18nKeys.units.hurt_mission_left, {
+            hp: soldier.hp,
+            maxHp: UnitUtils.calculateEffectiveStats(soldier).maxHp,
+          })
+        : "";
+    const until = t(I18nKeys.units.recovery_missions, {
+      missions: soldier.recoveryTime,
+      cost: CAMPAIGN_DEFAULTS.HEAL_COST,
+    });
+    return why ? `${why} ${until}` : until;
+  }
+
+  /** Who is out of the squad, under its slots. */
+  private renderSittingOut() {
+    const state = this.isCampaign ? this.manager.getState() : null;
+    const out = state?.roster.filter((s) => s.status === "Wounded") ?? [];
+    if (out.length === 0) return null;
+    return (
+      <div class="sitting-out">
+        <h3 class="stat-label">{t(I18nKeys.screen.equipment.sitting_out)}</h3>
+        {out.map((s) => (
+          <p>
+            <strong>{s.name}</strong>. {this.sittingOutReason(s)}
+          </p>
+        ))}
+      </div>
+    );
   }
 
   private renderWoundedItems(wounded: CampaignSoldier[]): HTMLElement[] {
@@ -634,18 +663,7 @@ export class EquipmentScreen extends BaseScreen {
           const slot = this.slotForNewSoldier();
           if (soldier && slot !== null) {
             this.selectedSoldierIndex = slot;
-            this.config.soldiers[slot] = {
-              id: soldier.id,
-              name: soldier.name,
-              archetypeId: soldier.archetypeId,
-              hp: soldier.hp,
-              maxHp: soldier.maxHp,
-              soldierAim: soldier.soldierAim,
-              rightHand: soldier.equipment.rightHand,
-              leftHand: soldier.equipment.leftHand,
-              body: soldier.equipment.body,
-              feet: soldier.equipment.feet,
-            };
+            this.config.soldiers[slot] = toSquadSoldier(soldier);
             this.autoAdvanceSlot();
           }
           // Paid for: the panel closes, so that it is not bought twice.
@@ -688,22 +706,11 @@ export class EquipmentScreen extends BaseScreen {
           const slot = this.slotForNewSoldier();
           if (revived && slot !== null) {
             this.selectedSoldierIndex = slot;
-            this.config.soldiers[slot] = {
-              id: revived.id,
-              name: revived.name,
-              archetypeId: revived.archetypeId,
-              hp: revived.hp,
-              maxHp: revived.maxHp,
-              soldierAim: revived.soldierAim,
-              rightHand: revived.equipment.rightHand,
-              leftHand: revived.equipment.leftHand,
-              body: revived.equipment.body,
-              feet: revived.equipment.feet,
-            };
-            this.reviveMode = false;
+            this.config.soldiers[slot] = toSquadSoldier(revived);
             this.autoAdvanceSlot();
-            this.render();
           }
+          this.reviveMode = false;
+          this.render();
         },
       });
       item.setAttribute("data-focus-id", `revive-${soldier.id}`);
@@ -788,7 +795,7 @@ export class EquipmentScreen extends BaseScreen {
           <div class="flex-col" style={{ flexGrow: "1" }}>
             <div class="supply-item-header" style={{ fontWeight: "bold", fontSize: "0.85em", width: "100%", display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
               <span>{t("units.item." + item.id)}</span>
-              <span style={{ color: "var(--color-primary)", fontSize: "0.8em", opacity: "0.8" }}>{state ? t(I18nKeys.common.cost_credits, { cost: item.cost }) : "Free"}</span>
+              <span style={{ color: "var(--color-primary)", fontSize: "0.8em", opacity: "0.8" }}>{state ? t(I18nKeys.common.cost_credits, { cost: item.cost }) : t(I18nKeys.common.free)}</span>
             </div>
           </div>
           <div class="flex-row align-center gap-10">

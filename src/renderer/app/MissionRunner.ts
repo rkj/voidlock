@@ -1,3 +1,4 @@
+import type { CampaignLoss } from "@src/renderer/screens/DebriefScreen";
 import type { GameState } from "@src/shared/types";
 import { MissionType, MapGeneratorType } from "@src/shared/types";
 import type { MissionReport } from "@src/shared/campaign_types";
@@ -295,8 +296,25 @@ export class MissionRunner {
         replayData?.unitStyle || this.deps.missionSetupManager.unitStyle,
         true,
         squadRestored,
+        this.campaignLoss(report, squadRestored),
       ],
     });
+  }
+
+  private campaignLoss(
+    report: MissionReport,
+    squadRestored: boolean,
+  ): CampaignLoss | undefined {
+    const campaign = this.deps.campaignManager.getState();
+    if (report.nodeId === "custom" || report.result === "Won" || !campaign) {
+      return undefined;
+    }
+    return {
+      ending: squadRestored
+        ? "retry"
+        : campaign.status === "Defeat" ? "campaign" : "squad",
+      deathRule: campaign.rules.deathRule,
+    };
   }
 
   public updateUI(state: GameState) {

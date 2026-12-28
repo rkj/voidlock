@@ -19,9 +19,11 @@ import {
 import { Icons } from "@src/renderer/Icons";
 import { StatDisplayComponent } from "@src/renderer/ui/StatDisplay";
 import { UnitUtils } from "@src/shared/utils/UnitUtils";
+import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { enemyName } from "@src/renderer/i18n/enemyName";
+import { unitActionName, unitStateName } from "@src/renderer/i18n/unitStateName";
 import { computeDisplayWeaponStats, getStatusDisplayInfo } from "./UIHelpers";
 
 export type SoldierWidgetData =
@@ -71,6 +73,8 @@ function getEquipment(data: SoldierWidgetData): {
 }
 
 function getName(data: SoldierWidgetData): string {
+  // A kind of soldier is named in the player's language (voidlock-hku6c).
+  if ("baseHp" in data) return t("units.archetype." + data.id);
   if ("name" in data && data.name) return data.name;
   if ("soldierId" in data && data.soldierId) return data.soldierId;
   if ("id" in data && data.id) return data.id;
@@ -140,11 +144,12 @@ export function TacticalSoldier(props: {
   const policyIcon = unit.engagementPolicy === "IGNORE" ? "🏃" : "⚔️";
   const burdenIcon = unit.carriedObjectiveId ? " 📦" : "";
 
-  let statusText: string = unit.state;
+  // In the player's language (voidlock-2yhpq).
+  let statusText = unitStateName(unit.state);
   if (unit.activeCommand) {
     const cmd = unit.activeCommand;
-    const cmdLabel = cmd.label || cmd.type;
-    statusText = `${cmdLabel} (${unit.state})`;
+    const cmdLabel = unitActionName(cmd.label || cmd.type);
+    statusText = `${cmdLabel} (${statusText})`;
   }
   if (unit.commandQueue && unit.commandQueue.length > 0) {
     statusText += ` (+${unit.commandQueue.length})`;
@@ -305,18 +310,19 @@ export function DebriefSoldier(props: {
   const status = statusInfo.label;
   const statusColor = statusInfo.colorVar;
 
-  const nextLevelThreshold =
-    XP_THRESHOLDS[currentLevel] || XP_THRESHOLDS[XP_THRESHOLDS.length - 1];
-  const prevLevelThreshold = XP_THRESHOLDS[currentLevel - 1] || 0;
-
-  const xpInCurrentLevel = res.xpBefore - prevLevelThreshold;
-  const xpNeededForNext = nextLevelThreshold - prevLevelThreshold;
+  // Progress within the grade the soldier holds after this mission
+  // (voidlock-eot8v).
   const xpAfter = res.xpBefore + res.xpGained;
-  const xpInCurrentLevelAfter =
-    Math.min(xpAfter, nextLevelThreshold) - prevLevelThreshold;
+  const gradeAfter = Math.max(currentLevel, calculateLevel(xpAfter));
+  const gradeStart = XP_THRESHOLDS[gradeAfter - 1] ?? 0;
+  const gradeEnd = XP_THRESHOLDS[gradeAfter];
+  const toPercent = (xp: number) =>
+    gradeEnd === undefined
+      ? 100
+      : (Math.max(0, xp - gradeStart) / (gradeEnd - gradeStart)) * 100;
 
-  const progressBefore = (xpInCurrentLevel / xpNeededForNext) * 100;
-  const progressAfter = (xpInCurrentLevelAfter / xpNeededForNext) * 100;
+  const progressBefore = toPercent(res.xpBefore);
+  const progressAfter = toPercent(xpAfter);
 
   return (
     <Fragment>
@@ -357,15 +363,20 @@ export function DebriefSoldier(props: {
             {t(I18nKeys.units.xp_gained, { xpAfter, xpGained: res.xpGained })}
           </span>
           <span>
-            {t(I18nKeys.units.xp_progress, { xpAfter, nextLevelThreshold })}
+            {gradeEnd === undefined
+              ? t(I18nKeys.units.xp_max, { xp: xpAfter })
+              : t(I18nKeys.units.xp_progress, {
+                  xpAfter: xpAfter - gradeStart,
+                  nextLevelThreshold: gradeEnd - gradeStart,
+                })}
           </span>
         </div>
         <div
           class="debrief-xp-bar"
           role="progressbar"
-          aria-valuenow={xpInCurrentLevelAfter}
+          aria-valuenow={Math.round(Math.min(100, progressAfter))}
           aria-valuemin="0"
-          aria-valuemax={xpNeededForNext}
+          aria-valuemax="100"
           aria-label={t(I18nKeys.hud.experience)}
         >
           <div
@@ -386,12 +397,20 @@ export function DebriefSoldier(props: {
         {res.promoted && (
           <span class="promo-text">{t(I18nKeys.units.level_up)} ({t(I18nKeys.units.lvl, { level: res.newLevel || currentLevel + 1 })})</span>
         )}
-        {res.status === "Wounded" && res.recoveryTime && (
-          <span class="recovery-text">
-            {t(I18nKeys.units.recovery_missions, { missions: res.recoveryTime })}
-          </span>
-        )}
       </div>
+
+      {/* Who sits out, and why (voidlock-zcyt3). */}
+      {res.status === "Wounded" && res.recoveryTime ? (
+        <div class="recovery-text">
+          {res.healthLost
+            ? `${t(I18nKeys.units.hurt_mission, { lost: res.healthLost })} `
+            : ""}
+          {t(I18nKeys.units.recovery_missions, {
+            missions: res.recoveryTime,
+            cost: CAMPAIGN_DEFAULTS.HEAL_COST,
+          })}
+        </div>
+      ) : null}
     </Fragment>
   );
 }
@@ -423,11 +442,14 @@ export function RosterSoldier(props: {
   const equipmentText = `${rh} / ${lh}`;
 
   const xp = "xp" in data && typeof data.xp === "number" ? data.xp : 0;
-  const hp =
-    "hp" in data && typeof data.hp === "number" ? Math.max(0, data.hp) : 0;
-
   const stats = UnitUtils.calculateEffectiveStats(data);
   const maxHp = stats.maxHp;
+  // A custom soldier has no past: armour put on them is part of their health
+  // (voidlock-zcyt3).
+  const isCustom = !("id" in data && data.id);
+  const hp = isCustom
+    ? maxHp
+    : "hp" in data && typeof data.hp === "number" ? Math.max(0, data.hp) : 0;
 
   return (
     <Fragment>
@@ -469,7 +491,21 @@ export function SquadBuilderSoldier(props: {
   }
 
   const status = getStatus(data);
-  const effectiveStats = UnitUtils.calculateEffectiveStats(data as CampaignSoldier | SquadSoldierConfig);
+  // A recruit or reserve card stands for a kind of soldier with that kind's
+  // own kit (voidlock-hku6c).
+  const effectiveStats = UnitUtils.calculateEffectiveStats(
+    "baseHp" in data
+      ? {
+          archetypeId: data.id,
+          maxHp: data.baseHp,
+          soldierAim: data.soldierAim,
+          rightHand: data.rightHand,
+          leftHand: data.leftHand,
+          body: data.body,
+          feet: data.feet,
+        }
+      : data,
+  );
   
   const archName = arch ? t("units.archetype." + arch.id) : "";
   const name = getName(data);
