@@ -115,6 +115,8 @@ export class EnemyManager {
         });
 
         state.units.forEach((u) => {
+          // Whoever has left the map is out of reach.
+          if (u.state === UnitState.Dead || u.state === UnitState.Extracted) return;
           if (MathUtils.sameCellPosition(u.pos, mine.pos)) {
             u.hp = Math.max(0, u.hp - mine.damage);
           }
