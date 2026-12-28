@@ -71,17 +71,12 @@ export class UnitLayer implements RenderLayer {
         ctx.fillStyle = this.theme.getColor("--color-white");
         ctx.fillText((index + 1).toString(), x, y);
       } else {
+        this.renderActivityRing(ctx, { x, y, state: unit.state });
+
+        // One fill for every soldier: red belongs to the aliens.
         ctx.beginPath();
         ctx.arc(x, y, cellSize / 6, 0, Math.PI * 2);
-
-        if (unit.state === UnitState.Channeling)
-          ctx.fillStyle = this.theme.getColor("--color-info");
-        else if (unit.state === UnitState.Attacking)
-          ctx.fillStyle = this.theme.getColor("--color-danger");
-        else if (unit.state === UnitState.Moving)
-          ctx.fillStyle = this.theme.getColor("--color-door-closed");
-        else ctx.fillStyle = this.theme.getColor("--color-primary");
-
+        ctx.fillStyle = this.theme.getColor("--color-primary");
         ctx.fill();
         ctx.strokeStyle = this.theme.getColor("--color-black");
         ctx.lineWidth = 3;
@@ -114,6 +109,24 @@ export class UnitLayer implements RenderLayer {
         this.renderMovementPath(ctx, x, y, unit);
       }
     });
+  }
+
+  /** A ring round a soldier who is firing (white) or working (cyan). */
+  private renderActivityRing(
+    ctx: CanvasRenderingContext2D,
+    params: { x: number; y: number; state: UnitState },
+  ) {
+    const { x, y, state } = params;
+    if (state !== UnitState.Attacking && state !== UnitState.Channeling) return;
+
+    const cellSize = this.sharedState.cellSize;
+    ctx.beginPath();
+    ctx.arc(x, y, cellSize / 6 + Math.max(3, cellSize / 24), 0, Math.PI * 2);
+    ctx.strokeStyle = this.theme.getColor(
+      state === UnitState.Attacking ? "--color-white" : "--color-info",
+    );
+    ctx.lineWidth = Math.max(2, cellSize / 40);
+    ctx.stroke();
   }
 
   private renderEnemies(ctx: CanvasRenderingContext2D, state: GameState) {

@@ -41,6 +41,20 @@ To ensure visual clarity and correct occlusion, the renderer must adhere to a st
 
 ______________________________________________________________________
 
+## Tactical Mode Unit Symbols
+
+Colour says whose side a symbol is on; outlines and lines say what it is doing.
+
+- **Soldiers:** a disc in the theme's primary colour (green by default) with the soldier's number. The fill never changes, and a soldier is never filled with the aliens' red.
+  - **White ring:** the soldier is firing or fighting.
+  - **Cyan ring:** the soldier is channeling (collecting or extracting). A progress bar shows how far.
+  - **Dashed path:** where a moving soldier is going.
+  - The map has no selected soldier (see `mission.md`). Dead and extracted soldiers are not drawn.
+- **Aliens:** red, black-outlined shapes with a letter. The shape is the type: triangle (Xeno Mite), diamond (Warrior Drone), octagon (Acid Spitter), hexagon (Praetorian Guard), claw star (Lurker), dart (Acid Marksman), cross (Brood Tender), circle (any other). The Hive is a square in the hive colour. The Hostile Contact Metrics list shows each type's symbol beside its name.
+- **Alien cues:** orange rays when a Lurker starts to pursue; a dashed red line filling towards its target while an Acid Marksman aims; a green link from a Brood Tender to the alien it is healing, and a green ring when the heal lands.
+
+______________________________________________________________________
+
 ## Asset Visual Scale
 
 - **Rule**: Game world sprites (Soldiers, Enemies, Objects) must be scaled to approximately **30%** of their raw asset size (approx. 38-40px on a 128px grid) to maintain tactical clarity and avoid overlapping with walls.
