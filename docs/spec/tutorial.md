@@ -117,6 +117,7 @@ To prevent soft-locks and account for game state divergence, the tutorial system
 After surviving the prologue, the player returns to the ship.
 
 - **Entry**: The player starts in the **Ready Room (Equipment Screen)**. The Sector Map is still hidden.
+- **Leaving**: Back and Escape return to the main menu, and Campaign opens this Ready Room again, until Mission 2 is done. A campaign saved with a Supply Depot or an Event as its second node shows the map for it.
 - **Explanation**: The Advisor explains the roster, equipment slots, and stats.
 - **The Survivor**: Whoever wins the prologue is fit again, however hurt, and is in the roster and the squad.
 - **Second Soldier**: Slot 2 is unlocked and filled with the first other healthy soldier of the roster. The player deploys up to two soldiers.

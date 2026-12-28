@@ -118,6 +118,8 @@ describe("EquipmentScreen Squad Size Verification", () => {
           expect.objectContaining({ id: "s4" }),
         ]),
       }),
+      // By the Back button.
+      true,
     );
     expect(onBack.mock.calls[0][0].soldiers.length).toBe(4);
   });

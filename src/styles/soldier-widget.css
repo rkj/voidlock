@@ -145,6 +145,10 @@
   font-size: 0.85rem;
 }
 
+.debrief-loss-note.debrief-death {
+  color: var(--color-danger);
+}
+
 .debrief-xp-container {
   margin-top: 8px;
 }

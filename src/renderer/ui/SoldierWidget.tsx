@@ -21,6 +21,7 @@ import { StatDisplayComponent } from "@src/renderer/ui/StatDisplay";
 import { UnitUtils } from "@src/shared/utils/UnitUtils";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { enemyName } from "@src/renderer/i18n/enemyName";
 import { computeDisplayWeaponStats, getStatusDisplayInfo } from "./UIHelpers";
 
 export type SoldierWidgetData =
@@ -275,6 +276,19 @@ export function TacticalSoldier(props: {
   );
 }
 
+function causeName(cause: string): string {
+  if (cause === "grenade") return t(I18nKeys.screen.debrief.cause_grenade);
+  if (cause === "mine") return t(I18nKeys.screen.debrief.cause_mine);
+  return enemyName(cause);
+}
+
+/** Mission time in milliseconds as mm:ss. */
+function missionClock(ms: number): string {
+  const seconds = Math.floor(ms / 1000);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${two(Math.floor(seconds / 60))}:${two(seconds % 60)}`;
+}
+
 export function DebriefSoldier(props: {
   res: SoldierMissionResult;
   displayName: string;
@@ -317,6 +331,15 @@ export function DebriefSoldier(props: {
           {status}
         </span>
       </div>
+
+      {res.killedBy && res.diedAt !== undefined && (
+        <div class="debrief-loss-note debrief-death">
+          {t(I18nKeys.screen.debrief.killed_by, {
+            cause: causeName(res.killedBy),
+            time: missionClock(res.diedAt),
+          })}
+        </div>
+      )}
 
       {restoredAfter && (
         <div class="debrief-loss-note">

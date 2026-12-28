@@ -27,7 +27,7 @@ export interface EquipmentScreenConfig {
   inputDispatcher: InputDispatcher;
   modalService: ModalService;
   currentSquad: SquadConfig;
-  onBack: (config: SquadConfig) => void;
+  onBack: (config: SquadConfig, byButton?: boolean) => void;
   onSave?: (config: SquadConfig) => void;
   onUpdate?: () => void;
   onLaunch?: (config: SquadConfig) => void;
@@ -43,7 +43,7 @@ export class EquipmentScreen extends BaseScreen {
   private recruitMode: boolean = false;
   private reviveMode: boolean = false;
   private onLaunch?: (config: SquadConfig) => void;
-  private onBack: (config: SquadConfig) => void;
+  private onBack: (config: SquadConfig, byButton?: boolean) => void;
   private onSave?: (config: SquadConfig) => void;
   private onUpdate?: () => void;
   private inspector: SoldierInspector;
@@ -51,7 +51,6 @@ export class EquipmentScreen extends BaseScreen {
   private isCampaign: boolean = false;
   private isPrologue: boolean = false;
   private isStoreLocked: boolean = false;
-  private isOpenedFromMap: boolean = false;
   private openSlots: number = 4;
   private hasNodeSelected: boolean = false;
   /** Set between show() and hide(): only then does this screen own the squad. */
@@ -124,10 +123,6 @@ export class EquipmentScreen extends BaseScreen {
   public setPrologue(isPrologue: boolean) {
     this.isPrologue = isPrologue;
     this.render();
-  }
-
-  public setOpenedFromMap(fromMap: boolean) {
-    this.isOpenedFromMap = fromMap;
   }
 
   public setStoreLocked(locked: boolean) {
@@ -308,9 +303,8 @@ export class EquipmentScreen extends BaseScreen {
   private buildUI() {
     const rightPanelTitle = this.getRightPanelTitle();
     const activeSoldiers = this.config.soldiers.filter(s => !!s).length;
-    const canBack =
-      !this.isPrologue &&
-      (!this.isStoreLocked || this.isShop || this.isOpenedFromMap);
+    // Only the tutorial mission itself has nowhere to go back to.
+    const canBack = !this.isPrologue;
     const canLaunch = this.isCampaign && this.hasNodeSelected && !this.isShop && !!this.onLaunch;
 
     return (
@@ -345,7 +339,7 @@ export class EquipmentScreen extends BaseScreen {
               class="back-button"
               data-focus-id="btn-back"
               style={{ margin: "0", height: "32px", padding: "0 15px", fontSize: "0.9em", display: "flex", alignItems: "center" }}
-              onClick={() => this.onBack(this.config)}
+              onClick={() => this.onBack(this.config, true)}
             >
               {this.isShop ? t(I18nKeys.screen.equipment.exit_hub) : t(I18nKeys.common.back)}
             </button>
@@ -615,7 +609,14 @@ export class EquipmentScreen extends BaseScreen {
     const state = this.isCampaign ? this.manager.getState() : null;
     if (!state) return null;
 
-    const archetypes = state.unlockedArchetypes;
+    // Anyone can hire the kinds a first squad is made of; a new profile has
+    // unlocked nothing (voidlock-rxw57).
+    const archetypes = [
+      ...new Set<string>([
+        ...CAMPAIGN_DEFAULTS.UNLOCKED_ARCHETYPES,
+        ...state.unlockedArchetypes,
+      ]),
+    ];
     const cost = CAMPAIGN_DEFAULTS.RECRUIT_COST;
 
     return archetypes.map((archId) => {
@@ -627,6 +628,7 @@ export class EquipmentScreen extends BaseScreen {
         price: `${cost} CR`,
         onClick: () => {
           const id = this.manager.recruitSoldier(archId);
+          if (!id) return;
           const newState = this.manager.getState();
           const soldier = newState?.roster.find((s) => s.id === id);
           const slot = this.slotForNewSoldier();
@@ -644,10 +646,11 @@ export class EquipmentScreen extends BaseScreen {
               body: soldier.equipment.body,
               feet: soldier.equipment.feet,
             };
-            this.recruitMode = false;
             this.autoAdvanceSlot();
-            this.render();
           }
+          // Paid for: the panel closes, so that it is not bought twice.
+          this.recruitMode = false;
+          this.render();
         },
       });
       item.setAttribute("data-focus-id", `recruit-${archId}`);

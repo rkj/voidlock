@@ -176,17 +176,17 @@ describe("Tutorial Mission 2 Lockdown Integration", () => {
     document.dispatchEvent(new Event("DOMContentLoaded"));
   });
 
-  it("should start in Campaign Screen after Mission 1 (no auto-redirect)", async () => {
+  it("should open the next mission's Ready Room after Mission 1, not the map (voidlock-db9mu)", async () => {
     // 1. Enter campaign
     document.getElementById("btn-menu-campaign")?.click();
     await vi.advanceTimersByTimeAsync(50);
 
-    // After mission 1, player lands on campaign screen (auto-redirect to equipment was removed)
+    // docs/spec/tutorial.md section 3: the sector map is hidden until Mission 2
+    // is done.
     const campaignScreen = document.getElementById("screen-campaign");
-    expect(campaignScreen?.style.display).toBe("flex");
+    expect(campaignScreen?.style.display).not.toBe("flex");
 
-    // Equipment screen should not be shown yet
     const equipmentScreen = document.getElementById("screen-equipment");
-    expect(equipmentScreen?.style.display).not.toBe("flex");
+    expect(equipmentScreen?.style.display).toBe("flex");
   });
 });

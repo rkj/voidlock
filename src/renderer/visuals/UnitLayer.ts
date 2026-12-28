@@ -14,6 +14,8 @@ import {
 } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import { enemyOutline } from "./enemyIcon";
+import { t } from "@src/renderer/i18n";
+import { I18nKeys } from "@src/renderer/i18n/keys";
 
 export class UnitLayer implements RenderLayer {
   private get theme() {
@@ -115,9 +117,10 @@ export class UnitLayer implements RenderLayer {
         ctx.textBaseline = "middle";
         ctx.strokeStyle = this.theme.getColor("--color-black");
         ctx.lineWidth = 3;
-        ctx.strokeText("Burdened", x, labelY);
+        const burdened = t(I18nKeys.units.burdened);
+        ctx.strokeText(burdened, x, labelY);
         ctx.fillStyle = this.theme.getColor("--color-danger");
-        ctx.fillText("Burdened", x, labelY);
+        ctx.fillText(burdened, x, labelY);
       }
 
       this.renderHealthBar(ctx, { x, y, hp: unit.hp, maxHp: unit.maxHp });

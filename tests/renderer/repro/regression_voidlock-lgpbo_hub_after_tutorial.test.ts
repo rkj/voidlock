@@ -210,18 +210,34 @@ describe("voidlock-lgpbo: the hub after the tutorial", () => {
     expect(document.getElementById("screen-campaign")!.style.display).toBe("flex");
   });
 
-  it("opens unlocked from the map right after the tutorial too", async () => {
-    await hubFromTheMap([{}]);
-    expect(document.querySelector(".locked-store-message")).toBeNull();
+  const shown = (id: string) => document.getElementById(id)!.style.display === "flex";
+
+  it("opens the mission's ready room, not the map, until the second mission is done (voidlock-db9mu)", async () => {
+    await open([{}]);
+    await click("#btn-menu-campaign");
+    expect(shown("screen-equipment")).toBe(true);
+    expect(shown("screen-campaign")).toBe(false);
+    expect(tabs()).not.toContain("sector-map");
+    expect(document.querySelector('[data-focus-id="btn-launch-mission"]')).not.toBeNull();
+  });
+
+  it("has a Back button there, which does not uncover the map (voidlock-hxn2s)", async () => {
+    await open([{}]);
+    await click("#btn-menu-campaign");
+    // The advisor speaks only the first time in a browser.
+    document.querySelector<HTMLElement>(".advisor-btn")?.click();
+    await vi.advanceTimersByTimeAsync(50);
     await click('[data-focus-id="btn-back"]');
-    expect(document.getElementById("screen-campaign")!.style.display).toBe("flex");
+    expect(shown("screen-equipment")).toBe(false);
+    expect(shown("screen-campaign")).toBe(false);
+    expect(app.registry.screenManager.getCurrentScreen()).toBe("main-menu");
+    await click("#btn-menu-campaign");
+    expect(shown("screen-equipment")).toBe(true);
   });
 
   it("fields two for the mission after the tutorial (voidlock-tps6g)", async () => {
     await open([{}]);
     await click("#btn-menu-campaign");
-    app.registry.navigationOrchestrator.onCampaignNodeSelect(mockCampaignState.nodes[0]);
-    await vi.advanceTimersByTimeAsync(50);
     expect(app.registry.missionSetupManager.currentSquad.soldiers.map((x) => x.id)).toEqual(["s1", "s2"]);
     expect(document.querySelector(".locked-store-message")).not.toBeNull();
     // The survivor stays, slot 2 is the player's, the rest are closed
@@ -236,10 +252,5 @@ describe("voidlock-lgpbo: the hub after the tutorial", () => {
     await click('[data-focus-id="roster-s3"]');
     expect(slot("remove-soldier-1")).not.toBeNull();
     expect(slot("soldier-slot-2")!.classList.contains("disabled")).toBe(true);
-    // Chosen on the map, so it leads back there, once the advisor's message
-    // about the armory is closed.
-    await click(".advisor-btn");
-    await click('[data-focus-id="btn-back"]');
-    expect(document.getElementById("screen-campaign")!.style.display).toBe("flex");
   });
 });

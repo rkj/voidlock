@@ -262,7 +262,8 @@ export class GameApp {
       inputDispatcher: this.registry.inputDispatcher,
       modalService: this.registry.modalService,
       currentSquad: this.registry.missionSetupManager.currentSquad,
-      onBack: (config: SquadConfig) => this.registry.navigationOrchestrator.onEquipmentBack(config),
+      onBack: (config: SquadConfig, byButton?: boolean) =>
+        this.registry.navigationOrchestrator.onEquipmentBack(config, byButton),
       onSave: (config: SquadConfig) => {
         this.registry.missionSetupManager.currentSquad = config;
         this.registry.missionSetupManager.saveCurrentConfig();
@@ -540,6 +541,8 @@ export class GameApp {
         promoted: false,
         status: u.state === UnitState.Dead ? "Dead" : "Healthy",
         extracted: u.state === UnitState.Extracted,
+        killedBy: u.killedBy,
+        diedAt: u.diedAt,
       })),
     };
   }

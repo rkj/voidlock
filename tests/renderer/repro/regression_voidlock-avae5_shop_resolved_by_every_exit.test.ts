@@ -43,6 +43,11 @@ describe("regression voidlock-avae5: a shop was resolved by only one exit", () =
 
     leave();
     await pause(60);
+    // Escape and browser Back ask first (voidlock-skxzq).
+    if (document.querySelector(".modal-backdrop")) {
+      click(".modal-buttons .primary-button");
+      await pause(60);
+    }
 
     await expectOn(app, "campaign");
     expect(campaign(app).history.map((entry) => entry.nodeId)).toEqual([shop.id]);

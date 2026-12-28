@@ -399,6 +399,8 @@ export class MissionCoordinator {
               ? "Wounded"
               : "Healthy",
         extracted: u.state === UnitState.Extracted,
+        killedBy: u.killedBy,
+        diedAt: u.diedAt,
         recoveryTime: 0,
       })),
     };
@@ -435,6 +437,8 @@ export class MissionCoordinator {
                 ? "Wounded"
                 : "Healthy",
           extracted: u.state === UnitState.Extracted,
+          killedBy: u.killedBy,
+          diedAt: u.diedAt,
           recoveryTime: 0,
         })),
       };

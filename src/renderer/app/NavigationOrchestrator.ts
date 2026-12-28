@@ -447,7 +447,26 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     }
   }
 
+  /**
+   * The sector map is hidden until the mission after the tutorial is done
+   * (docs/spec/tutorial.md section 3): this is that mission's node, whose Ready
+   * Room stands in for the map. That node is a combat one; an older campaign
+   * with a Supply Depot or an Event there needs the map for it.
+   */
+  private tutorialNode(): CampaignNode | undefined {
+    const state = this.campaignManager.getState();
+    if (!isReadyRoomTutorial(state)) return undefined;
+    const node = state?.nodes.find((n) => n.status === "Accessible");
+    if (node?.type !== "Combat") return undefined;
+    return this.campaignManager.canEnterNode(node.id) ? node : undefined;
+  }
+
   private openCampaign(force: boolean = false) {
+    const tutorialNode = this.tutorialNode();
+    if (tutorialNode) {
+      this.onCampaignNodeSelect(tutorialNode);
+      return;
+    }
     const state = this.campaignManager.getState();
     Logger.info(`NavOrch: openCampaign, history=${state?.history?.length}`);
     if (state && (state.status === "Victory" || state.status === "Defeat")) {
@@ -489,12 +508,7 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     });
   }
 
-  /** A hub the player opened from the map always leads back to it. */
-  private hubOpenedFromMap = false;
-
   private openEquipment(isCampaign: boolean, replace: boolean = false) {
-    const from = this.screenManager.getCurrentScreen();
-    if (from !== "equipment") this.hubOpenedFromMap = from === "campaign";
     this.navigate({
       id: "equipment",
       isCampaign,
@@ -554,7 +568,6 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     this.screens.equipment.setOpenSlots(!locked ? 4 : isPrologue ? 1 : 2);
     this.screens.equipment.setShop(node?.type === "Shop");
     this.screens.equipment.setHasNodeSelected(!!node);
-    this.screens.equipment.setOpenedFromMap(this.hubOpenedFromMap);
     this.screens.equipment.updateConfig(this.missionSetupManager.currentSquad);
 
     return {
@@ -631,7 +644,32 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     }
   }
 
-  private popScreens(levels: number) {
+  /** A Supply Depot not yet used up is on screen. */
+  private isInDepot(): boolean {
+    const node = this.missionSetupManager.currentCampaignNode;
+    return (
+      this.screenManager.getCurrentScreen() === "equipment" &&
+      node?.type === "Shop" &&
+      this.liveNode(node.id)?.status !== "Cleared"
+    );
+  }
+
+  private async askToLeaveDepot(levels: number) {
+    const leave = await this.modalService.confirm(
+      t(I18nKeys.screen.equipment.leave_depot),
+    );
+    if (leave && this.isInDepot()) this.popScreens(levels, true);
+  }
+
+  /**
+   * Leaving a depot uses it up, so only its own button does so unasked: Escape
+   * and browser Back are too easy to press (voidlock-skxzq).
+   */
+  private popScreens(levels: number, leaveDepot: boolean = false) {
+    if (!leaveDepot && this.isInDepot()) {
+      void this.askToLeaveDepot(levels);
+      return;
+    }
     const leaving = this.screenManager.getCurrentScreen();
     if (this.screenManager.history.length === 0 && leaving === "main-menu") {
       // Nothing is below the main menu, so this changes nothing.
@@ -656,6 +694,9 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
       case "debrief":
       case "campaign-summary":
         return false;
+      case "campaign":
+        // Back never uncovers the map the tutorial still hides.
+        return !this.tutorialNode();
       case "equipment": {
         if (!entry.isCampaign) return true;
         if (!this.campaignManager.getState()) return false;
@@ -672,13 +713,18 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
   private reveal(entry: ScreenEntry) {
     const state = this.campaignManager.getState();
     switch (entry.id) {
-      case "campaign":
+      case "campaign": {
+        // A reload can return to a level the map was on.
+        const tutorialNode = this.tutorialNode();
         if (state && (state.status === "Victory" || state.status === "Defeat")) {
           this.openSummary(state, true);
+        } else if (tutorialNode) {
+          this.onCampaignNodeSelect(tutorialNode, { replace: true });
         } else {
           this.present(this.prepareCampaign());
         }
         break;
+      }
       case "mission-setup":
         this.present(this.prepareMissionSetup());
         break;
@@ -885,8 +931,12 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
   }
 
   /** The Ready Room's Back button and Escape. */
-  public onEquipmentBack(config: SquadConfig) {
+  public onEquipmentBack(config: SquadConfig, byButton: boolean = false) {
     this.persistEquipment(config);
+    if (byButton && this.isInDepot()) {
+      if (!this.inputDispatcher.dismissTopOverlay()) this.popScreens(1, true);
+      return;
+    }
     this.goBack();
   }
 
