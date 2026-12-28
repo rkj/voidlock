@@ -155,7 +155,6 @@ export class MissionSetupManager {
       });
     };
 
-    addToggleListener("toggle-fog-of-war", "fogOfWarEnabled");
     addToggleListener("toggle-debug-overlay", "debugOverlayEnabled");
     addToggleListener("toggle-los-overlay", "losOverlayEnabled");
     addToggleListener("toggle-agent-control", "agentControlEnabled");
@@ -524,7 +523,6 @@ export class MissionSetupManager {
       const el = document.getElementById(id) as HTMLInputElement;
       if (el) el.checked = value;
     };
-    setCheckbox("toggle-fog-of-war", this.fogOfWarEnabled);
     setCheckbox("toggle-debug-overlay", this.debugOverlayEnabled);
     setCheckbox("toggle-los-overlay", this.losOverlayEnabled);
     setCheckbox("toggle-agent-control", this.agentControlEnabled);

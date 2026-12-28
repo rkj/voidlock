@@ -136,6 +136,7 @@ export class InputManager implements InputContext {
       ?? this.handleQKey(e)
       ?? this.handleTabKey(e)
       ?? this.handleNumberKey(e)
+      ?? this.handleTargetLetterKey(e)
       ?? false;
   }
 
@@ -209,6 +210,14 @@ export class InputManager implements InputContext {
     // 0 is the menu's Back option.
     if (!/^[0-9]$/.test(e.key)) return null;
     this.config.handleMenuInput(e.key, e.shiftKey);
+    return true;
+  }
+
+  /** Targets past 9 are named by letters; the letters with a use of their own were taken above. */
+  private handleTargetLetterKey(e: KeyboardEvent): boolean | null {
+    if (this.config.menuController.menuState !== "TARGET_SELECT") return null;
+    if (!/^[a-z]$/i.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return null;
+    this.config.handleMenuInput(e.key.toUpperCase(), e.shiftKey);
     return true;
   }
 

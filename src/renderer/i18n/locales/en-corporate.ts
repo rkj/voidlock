@@ -430,7 +430,6 @@ export const enCorporate = {
   [I18nKeys.screen.mission_setup.gen_procedural]: "Procedural",
   [I18nKeys.screen.mission_setup.gen_static]: "Static Map",
   [I18nKeys.screen.mission_setup.game_options]: "Game Options:",
-  [I18nKeys.screen.mission_setup.fog_of_war]: "Fog",
   [I18nKeys.screen.mission_setup.debug_overlay]: "Debug",
 
   [I18nKeys.hud.deployment_phase]: "Asset Deployment Phase",

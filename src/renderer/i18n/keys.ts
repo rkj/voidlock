@@ -335,7 +335,6 @@ export const I18nKeys = {
       gen_procedural: "screen.mission_setup.gen_procedural",
       gen_static: "screen.mission_setup.gen_static",
       game_options: "screen.mission_setup.game_options",
-      fog_of_war: "screen.mission_setup.fog_of_war",
       debug_overlay: "screen.mission_setup.debug_overlay",
     },
     inspector: {

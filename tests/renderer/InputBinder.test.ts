@@ -29,7 +29,6 @@ describe("InputBinder", () => {
           <option value="TacticalIcons">Tactical Icons</option>
           <option value="Sprites">Sprites</option>
         </select>
-        <input type="checkbox" id="toggle-fog-of-war" />
         <input type="checkbox" id="toggle-debug-overlay" />
         <input type="checkbox" id="toggle-los-overlay" />
         <input type="checkbox" id="toggle-agent-control" />
@@ -76,7 +75,6 @@ describe("InputBinder", () => {
       onThemeChange: vi.fn(),
       onMapGeneratorChange: vi.fn(),
       onMissionTypeChange: vi.fn(),
-      onToggleFog: vi.fn(),
       onToggleDebug: vi.fn(),
       onToggleLos: vi.fn(),
       onToggleAi: vi.fn(),
@@ -87,13 +85,6 @@ describe("InputBinder", () => {
 
   it("should trigger toggle callbacks when checkboxes change", () => {
     inputBinder.bindAll(mockCallbacks);
-    const fogCheck = document.getElementById(
-      "toggle-fog-of-war",
-    ) as HTMLInputElement;
-    fogCheck.checked = true;
-    fogCheck.dispatchEvent(new Event("change"));
-    expect(mockCallbacks.onToggleFog).toHaveBeenCalledWith(true);
-
     const debugCheck = document.getElementById(
       "toggle-debug-overlay",
     ) as HTMLInputElement;

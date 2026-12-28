@@ -89,6 +89,22 @@ describe("Q and ESC Key Navigation", () => {
     dispatcher.destroy();
   });
 
+  it("sends letter keys to the menu only while a target is being chosen", () => {
+    const press = (key: string) =>
+      window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    press("b");
+    expect(handleMenuInput).not.toHaveBeenCalled();
+
+    mockMenuController.menuState = "TARGET_SELECT";
+    press("b");
+    expect(handleMenuInput).toHaveBeenCalledWith("B", false);
+
+    // W still pans the map.
+    handleMenuInput.mockClear();
+    press("w");
+    expect(handleMenuInput).not.toHaveBeenCalled();
+  });
+
   it("should call menuController.handleMenuInput('q') when 'q' is pressed in mission submenu", () => {
     mockMenuController.menuState = "ORDERS_SELECT";
     const event = new KeyboardEvent("keydown", { key: "q", bubbles: true });

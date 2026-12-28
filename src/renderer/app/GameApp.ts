@@ -387,10 +387,6 @@ export class GameApp {
         this.registry.missionSetupManager.saveCurrentConfig();
         this.registry.themeManager.setTheme(themeId);
       },
-      onToggleFog: (enabled: boolean) => {
-        this.registry.missionSetupManager.fogOfWarEnabled = enabled;
-        this.registry.missionSetupManager.saveCurrentConfig();
-      },
       onToggleDebug: (enabled: boolean) => {
         this.registry.missionSetupManager.debugOverlayEnabled = enabled;
         this.registry.missionSetupManager.saveCurrentConfig();

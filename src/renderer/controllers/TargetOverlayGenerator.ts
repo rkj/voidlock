@@ -27,6 +27,12 @@ export type OverlayType =
   | "PLACEMENT_POINT";
 
 /**
+ * The characters that name targets. Left out: Q (back), W A S D (pan the map),
+ * L (line of sight) and Z, which starts the two-character keys.
+ */
+const TARGET_KEYS = "123456789BCEFGHIJKMNOPRTUVXY";
+
+/**
  * Handles generation of tactical map overlays for target selection.
  */
 export class TargetOverlayGenerator {
@@ -181,31 +187,41 @@ export class TargetOverlayGenerator {
   }
 
   private static generateCell(gameState: GameState, discovery: RoomDiscoveryManager): OverlayOption[] {
-    const options: OverlayOption[] = [];
     discovery.update(gameState);
 
+    // One target per cell: the marker of a room that shares its cell with
+    // Extraction or an objective would be drawn under or over it, so only the
+    // place with a purpose is offered there.
+    const taken = new Set<string>();
+    const places: { label: string; pos: { x: number; y: number } }[] = [];
+    const addPlace = (label: string, pos: { x: number; y: number }) => {
+      const cellKey = `${pos.x},${pos.y}`;
+      if (taken.has(cellKey)) return;
+      taken.add(cellKey);
+      places.push({ label, pos });
+    };
+
+    const ext = gameState.map.extraction;
+    if (ext && isCellDiscovered(gameState, ext.x, ext.y)) {
+      addPlace(t(I18nKeys.menu.label_extraction), ext);
+    }
+    gameState.objectives.forEach((obj) => {
+      if (obj.state === "Pending" && obj.visible && obj.targetCell) {
+        addPlace(this.getObjectiveLabel(obj), obj.targetCell);
+      }
+    });
+
+    const options: OverlayOption[] = [];
     discovery.roomOrder.forEach((roomId, index) => {
       const center = discovery.getRoomCenter(roomId);
-      if (!center) return;
+      if (!center || taken.has(`${center.x},${center.y}`)) return;
+      // A room keeps its number when its neighbours give theirs up.
       const key = this.getRoomKey(index);
       options.push({ key, label: t(I18nKeys.menu.label_room_name, { name: key }), pos: center });
     });
 
-    let poiCounter = discovery.roomOrder.length;
-    if (gameState.map.extraction) {
-      const ext = gameState.map.extraction;
-      if (isCellDiscovered(gameState, ext.x, ext.y)) {
-        options.push({ key: this.getRoomKey(poiCounter), label: t(I18nKeys.menu.label_extraction), pos: ext });
-        poiCounter++;
-      }
-    }
-
-    gameState.objectives.forEach((obj) => {
-      if (obj.state === "Pending" && obj.visible && obj.targetCell) {
-        if (obj.targetCell.x === gameState.map.extraction?.x && obj.targetCell.y === gameState.map.extraction.y) return;
-        options.push({ key: this.getRoomKey(poiCounter), label: this.getObjectiveLabel(obj), pos: obj.targetCell });
-        poiCounter++;
-      }
+    places.forEach((place, i) => {
+      options.push({ key: this.getRoomKey(discovery.roomOrder.length + i), ...place });
     });
 
     return options;
@@ -220,8 +236,12 @@ export class TargetOverlayGenerator {
     return obj.kind === "Recover" ? t(I18nKeys.menu.label_objective) : obj.kind;
   }
 
+  /**
+   * 1-9, then the letters no other control uses, then the same again after a
+   * "Z" (Z1 ... ZY, ZZ1 ...), so every key can be typed.
+   */
   private static getRoomKey(index: number): string {
-    if (index < 9) return (index + 1).toString();
-    return String.fromCharCode(65 + (index - 9)); // 65 is 'A'
+    const count = TARGET_KEYS.length;
+    return "Z".repeat(Math.floor(index / count)) + TARGET_KEYS[index % count];
   }
 }

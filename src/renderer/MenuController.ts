@@ -49,6 +49,8 @@ export class MenuController {
   private lastFullMap: MapDefinition | null = null;
   private tutorialManager: TutorialManager | null = null;
   private lastState: GameState | null = null;
+  /** The part typed so far of a two-character target key. */
+  private targetPrefix = "";
   private _cachedOverlayKey: string | null = null;
   private _cachedOverlayOptions: OverlayOption[] = [];
 
@@ -83,12 +85,14 @@ export class MenuController {
   }
 
   private clearOverlayCache() {
+    this.targetPrefix = "";
     this._cachedOverlayKey = null;
     this._cachedOverlayOptions = [];
     this.selection.overlayOptions = [];
   }
 
   public reset() {
+    this.targetPrefix = "";
     this.stateMachine.reset();
     this.selection.reset();
     this._cachedOverlayKey = null;
@@ -177,6 +181,7 @@ export class MenuController {
         (o) => o.pos?.x === cell.x && o.pos.y === cell.y,
       );
       if (option) {
+        this.targetPrefix = "";
         this.handleTargetSelect(option.key, activeState);
       } else if (
         this.selection.pendingAction === CommandType.MOVE_TO ||
@@ -356,7 +361,12 @@ export class MenuController {
 
   private handleTargetSelect(key: string, _gameState: GameState) {
     const options = this.overlayOptions;
-    const option = options.find((o) => o.key === key);
+    // Keys past the single characters are typed one character at a time.
+    const typed = this.targetPrefix + key.toUpperCase();
+    const option =
+      options.find((o) => o.key === typed) ?? options.find((o) => o.key === key);
+    this.targetPrefix =
+      !option && options.some((o) => o.key.startsWith(typed)) ? typed : "";
     if (option?.pos) {
       // OverlayOption.pos is an integer cell coordinate: mint its center.
       this.selection.pendingTargetLocation = cellCenter(option.pos);
@@ -515,11 +525,13 @@ export class MenuController {
       ) {
         result.error = t(I18nKeys.menu.error_no_poi);
       } else {
-        result.options = options.map((opt) => ({
-          key: opt.key,
-          label: `${opt.key}. ${opt.label}`,
-          dataAttributes: { index: opt.key, key: opt.key },
-        }));
+        result.options = options
+          .filter((opt) => opt.key.startsWith(this.targetPrefix))
+          .map((opt) => ({
+            key: opt.key,
+            label: `${opt.key}. ${opt.label}`,
+            dataAttributes: { index: opt.key, key: opt.key },
+          }));
       }
       result.options.push({
         key: "0",
@@ -527,7 +539,10 @@ export class MenuController {
         isBack: true,
         dataAttributes: { index: "0" },
       });
-      result.footer = t(I18nKeys.menu.footer_select_target);
+      // What has been typed of a two-character key.
+      result.footer = this.targetPrefix
+        ? `${t(I18nKeys.menu.footer_select_target)} [${this.targetPrefix}…]`
+        : t(I18nKeys.menu.footer_select_target);
     } else if (this.stateMachine.state === "UNIT_SELECT") {
       const activeUnits = this.listedUnits(gameState);
 

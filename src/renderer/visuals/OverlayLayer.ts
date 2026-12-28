@@ -219,7 +219,8 @@ export class OverlayLayer implements RenderLayer {
       ctx.fill();
 
       ctx.fillStyle = this.theme.getColor("--color-black");
-      ctx.font = "bold 32px Arial";
+      // Two characters need a smaller type to stay inside the disc.
+      ctx.font = marker.key.length > 1 ? "bold 22px Arial" : "bold 32px Arial";
       ctx.fillText(marker.key, marker.x, marker.y);
     });
 

@@ -430,7 +430,6 @@ export const plCorporate = {
   [I18nKeys.screen.mission_setup.gen_procedural]: "Proceduralny",
   [I18nKeys.screen.mission_setup.gen_static]: "Statyczny",
   [I18nKeys.screen.mission_setup.game_options]: "Opcje:",
-  [I18nKeys.screen.mission_setup.fog_of_war]: "Mgła Wojny",
   [I18nKeys.screen.mission_setup.debug_overlay]: "Nakładka Diagnostyczna",
 
   [I18nKeys.hud.deployment_phase]: "Faza Rozmieszczenia Operacyjnego",

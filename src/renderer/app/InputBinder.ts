@@ -32,7 +32,6 @@ export class InputBinder {
     onMapGeneratorChange: (type: MapGeneratorType) => void;
     onMissionTypeChange: (type: MissionType) => void;
     onThemeChange: (themeId: string) => void;
-    onToggleFog: (enabled: boolean) => void;
     onToggleDebug: (enabled: boolean) => void;
     onToggleLos: (enabled: boolean) => void;
     onToggleAi: (enabled: boolean) => void;
@@ -122,9 +121,6 @@ export class InputBinder {
 
     // Toggles
 
-    this.addToggleListener("toggle-fog-of-war", (checked) => {
-      callbacks.onToggleFog(checked);
-    });
     this.addToggleListener("toggle-debug-overlay", (checked) => {
       callbacks.onToggleDebug(checked);
     });
