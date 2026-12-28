@@ -63,6 +63,15 @@ describe("voidlock-hoikh: the Tender's heal", () => {
     expect(later).toBe(0);
   });
 
+  it("starts the mark outside the patient's icon", () => {
+    const { shared, context, ctx } = scene();
+    const layer = new EnemyCueLayer(shared);
+    layer.draw(ctx, state({ t: 2900, enemies: [tender(), patient()] }));
+    layer.draw(ctx, state({ t: 3000, enemies: [tender({ healReadyAt: 11000 }), patient()] }));
+    const radius = Number(context.arc.mock.calls.at(-1)?.[2]);
+    expect(radius).toBeGreaterThan(CELL * 0.33);
+  });
+
   it("marks nobody when the channel is broken off", () => {
     expect(after({}).landed).toBe(0);
   });

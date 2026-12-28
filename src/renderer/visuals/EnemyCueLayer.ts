@@ -168,7 +168,7 @@ export class EnemyCueLayer implements RenderLayer {
       ctx.arc(
         patient.pos.x * cellSize,
         patient.pos.y * cellSize,
-        cellSize * (0.25 + 0.2 * age),
+        cellSize * (0.36 + 0.16 * age),
         0,
         Math.PI * 2,
       );
