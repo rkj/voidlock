@@ -800,3 +800,26 @@ Stage win percentages against the target bands. Bold values are outside their ba
 ### Shipped expansion enemies
 
 The Lurker and Acid Marksman each cost 3 points from the shared wave budget, with at most one of each alive. The Lurker enters the draw at campaign rank 2 and threat 30. The Acid Marksman enters at rank 3 and threat 40. The rank floors also apply on Elite nodes, and neither enemy requires a sentry. The Search & Recover map-width pickup limit remains disabled.
+
+### Fresh Search pickup confirmation
+
+**Recommendation.** Set
+`constants.MISSION_SCALING.SEARCH_PICKUPS_WITHIN_MAP_WIDTH=1`. The fresh
+paired comparison on `ab92713b` held Lurker cost 3 and Acid Marksman cost 3
+constant and measured 128 late Search missions per preset. The control
+preferred pickup cells within map width plus two walking steps. The treatment
+used map width with the same fallback to other reachable cells.
+
+| Preset | Control wins | Map-width wins | Search offset from stage (points) | Both artifacts picked up | Full wipes after a pickup |
+| --- | --- | --- | --- | --- | --- |
+| Simulation | 107/128 | 111/128 | −9.1 to −6.6 | 114 to 118 | 0 to 2 |
+| Clone | 85/128 | 90/128 | −12.3 to −9.2 | 95 to 102 | 14 to 17 |
+| Standard | 68/128 | 82/128 | −15.0 to −6.2 | 76 to 90 | 21 to 14 |
+| Ironman | 70/128 | 75/128 | −8.8 to −5.6 | 81 to 91 | 26 to 17 |
+
+Late Search won 330/512 in control and 358/512 with the tighter radius, about
+5.5 points more (95% paired seed interval +1.2 to +9.8). Both artifacts were
+picked up in 366 and 401 missions respectively. Full wipes after a pickup fell
+from 61 to 50. The four late Search cells finished within 10 points of their
+respective stage means. The evidence and raw arms accompany
+`round4-a0ac2470/accepted.md`.
