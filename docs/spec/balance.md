@@ -138,9 +138,14 @@ Whole short campaigns through the real campaign manager, prologue skipped.
 - **Supplies:** what the squad used is gone.
 
 It records per node the credits before and after, the soldiers fit, spending by
-kind and reward. Mission attempts record the outcome and elapsed simulation time,
-including retries. Campaign records also include the result, depth and cause of
-defeat.
+kind and reward. Mission attempts record outcome, elapsed simulation time, marine
+deaths and enemy spawns, including retries. Converted rescue-beacon fights
+carry their event marker. Campaign records also include the result, depth and
+cause of defeat.
+
+The mission sweep records first sighting of a living enemy in the squad's
+visible cells. First casualty and full wipe times come from the engine's marine
+death timestamps. The VIP is excluded from both timing measures.
 
 ## 4. How to run
 
@@ -171,8 +176,11 @@ npx esbuild src/harness/MissionSweep.ts --bundle --platform=node \
 
 ## 5. Trying a tuning value
 
-Both runners take `--override key=number`, any number of times; the result
-file records them. The sweep also takes `--loadout mine=2,medkit=1`.
+Both runners accept repeated `--override key=number` and record the values in
+their results. Both accept `--loadout mine=2,medkit=1`. In a campaign this sets
+the initial inventory, after which the campaign spending policy applies.
+An empty override list uses the shipped game rules. Historical arm files need
+the revision that produced their original comparisons.
 
 | Key                                                     | Reaches                                                                                                                                                                                                            |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -185,6 +193,11 @@ file records them. The sweep also takes `--loadout mine=2,medkit=1`.
 | `item.<id>.<k>`, `weapon.<id>.<k>`                      | prices and numbers of items and weapons                                                                                                                                                                            |
 | `enemy.<type>.<k>`, `archetype.<id>.<k>`                | enemy and soldier numbers, such as `enemy.xeno-mite.hp`                                                                                                                                                            |
 | `introduction.<type>.<k>`, `roster.<type>=1`            | when the newer enemies (`lurker`, `acid-marksman`, `brood-tender`, `breacher`, `signal-leech`) may spawn, and whether they do                                                                                      |
+
+The harness accepts `introduction.breacher.elite=0` to disable the Elite
+exception to its minimum rank. For the Signal Leech experiment, both arms
+start with the same sentry loadout and the treatment sets its maximum alive
+count to one.
 
 The round-three candidate is the campaign default. The existing numerical override keys can still be used to compare it with other values. The following measurement switches default to zero:
 
