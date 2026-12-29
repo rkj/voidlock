@@ -18,11 +18,11 @@ The values below are the ones in `EnemyArchetypeLibrary` (`src/content/libraries
 
 ### 1.2 Newer enemies
 
-These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_ROSTER`, which is **empty** for now. Listed, they share the wave budget with the types above: nothing is added on top of it. Each has a first campaign rank (zero-based), a first threat level and a cap on how many may be alive (`EnemyIntroductionRules`). None of them appears in the prologue.
+These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_ROSTER`, which currently contains only the Lurker. Listed, they share the wave budget with the types above: nothing is added on top of it. Each has a first campaign rank (zero-based), a first threat level and a cap on how many may be alive (`EnemyIntroductionRules`). None of them appears in the prologue. The Lurker requires rank 2 even on Elite nodes and does not require a sentry. Ordinary custom missions use rank 0, below its introduction threshold.
 
 | Type          | Cost | HP | Speed | Damage | Interval (ms) | Accuracy | Range | From rank | From threat | Max alive |
 | :------------ | :--- | :- | :---- | :----- | :------------ | :------- | :---- | :-------- | :---------- | :-------- |
-| Lurker        | 2    | 70 | 36    | 25     | 900           | 75       | 1     | 2         | 30          | 1         |
+| Lurker        | 3    | 70 | 36    | 25     | 900           | 75       | 1     | 2         | 30          | 1         |
 | Acid Marksman | 3    | 90 | 20    | 45     | 2200          | 85       | 8     | 3         | 40          | 1         |
 | Brood Tender  | 3    | 80 | 25    | 10     | 1200          | 60       | 3     | 4         | 50          | 1         |
 | Breacher      | 4    | 220 | 20   | 40     | 1400          | 80       | 1     | 5, or Elite | 60        | 1         |

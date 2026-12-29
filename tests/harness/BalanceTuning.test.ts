@@ -20,11 +20,12 @@ describe("balance tuning options (voidlock-s803n)", () => {
   it("changes constants, prices and presets, and puts them back", () => {
     const wave = DIRECTOR.WAVE_CAP;
     const price = ItemLibrary["mine"].cost;
+    const roster = [...DIRECTOR_EXPANSION_ROSTER];
     const overrides = applyOverrides([
       "constants.DIRECTOR.WAVE_CAP=2",
       "item.mine.cost=1",
       "campaign.RECRUIT_COST=60",
-      "roster.lurker=1",
+      "roster.acid-marksman=1",
       "rules.Standard.baseEnemyCount=1",
       "rules.baseEnemyCount=9",
       "mission.startingPoints=7",
@@ -32,14 +33,14 @@ describe("balance tuning options (voidlock-s803n)", () => {
     expect(DIRECTOR.WAVE_CAP).toBe(2);
     expect(ItemLibrary["mine"].cost).toBe(1);
     expect(CAMPAIGN_DEFAULTS.RECRUIT_COST).toBe(60);
-    expect(DIRECTOR_EXPANSION_ROSTER).toEqual(["lurker"]);
+    expect(DIRECTOR_EXPANSION_ROSTER).toEqual([...roster, "acid-marksman"]);
     expect(rulesWith("Standard", overrides).baseEnemyCount).toBe(1);
     expect(rulesWith("Clone", overrides).baseEnemyCount).toBe(9);
     expect(overrides.mission.startingPoints).toBe(7);
     resetOverrides();
     expect(DIRECTOR.WAVE_CAP).toBe(wave);
     expect(ItemLibrary["mine"].cost).toBe(price);
-    expect(DIRECTOR_EXPANSION_ROSTER).toEqual([]);
+    expect(DIRECTOR_EXPANSION_ROSTER).toEqual(roster);
   });
 
   // Tuning plan round two, step 2: the cap is checked apart from the divisor

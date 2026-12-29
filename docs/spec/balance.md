@@ -796,3 +796,7 @@ Stage win percentages against the target bands. Bold values are outside their ba
 | Ironman | middle | 74–82 | **84.4** | **83.1** | 80.6 | 80.6 |
 | Ironman | late | 66–75 | 70.3 | 69.4 | 67.5 | **64.1** |
 | Ironman | boss | 58–68 | **52.3** | **56.2** | **45.3** | **46.9** |
+
+### Shipped Lurker defaults
+
+The Lurker is the only enabled expansion enemy. It costs 3 points from the shared wave budget and enters the draw at campaign rank 2 and threat 30, with at most one alive. Rank 2 is required on Elite nodes too. Sentry equipment does not affect its eligibility. The Search & Recover map-width pickup limit remains disabled.

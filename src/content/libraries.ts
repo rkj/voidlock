@@ -578,7 +578,7 @@ export type EnemyIntroductionRule = {
 export const EnemyIntroductionRules: {
   [type: string]: EnemyIntroductionRule | undefined;
 } = {
-  [EnemyType.Lurker]: { cost: 2, minRank: 2, minThreat: 30, maxAlive: 1 },
+  [EnemyType.Lurker]: { cost: 3, minRank: 2, minThreat: 30, maxAlive: 1 },
   [EnemyType.AcidMarksman]: { cost: 3, minRank: 3, minThreat: 40, maxAlive: 1 },
   [EnemyType.BroodTender]: { cost: 3, minRank: 4, minThreat: 50, maxAlive: 1 },
   [EnemyType.Breacher]: {
@@ -598,10 +598,9 @@ export const EnemyIntroductionRules: {
 };
 
 /**
- * The newer enemies the Director spawns. Empty until the balance baseline for
- * the original roster is measured; add a type here to enable it.
+ * The newer enemies enabled in the Director’s default roster.
  */
-export const DIRECTOR_EXPANSION_ROSTER: readonly EnemyType[] = [];
+export const DIRECTOR_EXPANSION_ROSTER: readonly EnemyType[] = [EnemyType.Lurker];
 
 export const ItemLibrary = rawItemLibrary as { [id: string]: Item };
 export const WeaponLibrary = rawWeaponLibrary as { [id: string]: Weapon };

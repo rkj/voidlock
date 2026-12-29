@@ -53,7 +53,7 @@ const describeRoster = (type: EnemyType) => {
 
   describe(`Director roster: ${type}`, () => {
     it("is not spawned unless it is on the list", () => {
-      for (const seed of seeds) expect(of(seed, {})).toEqual([]);
+      for (const seed of seeds) expect(of(seed, { roster: [] })).toEqual([]);
     });
 
     it("arrives from its rank and threat, one alive at a time", () => {
@@ -98,6 +98,24 @@ const describeRoster = (type: EnemyType) => {
 };
 
 describeRoster(EnemyType.Lurker);
+
+it("ships only the Lurker in the default expansion roster (voidlock-lombl)", () => {
+  const expansionTypes = Object.keys(EnemyIntroductionRules);
+  const draw = (rank: number) =>
+    Array.from({ length: 30 }, (_, i) =>
+      spawns({ rank, seed: i + 1, nodeType: "Elite", squadHasSentry: false }),
+    ).flat().filter(({ enemy }) => expansionTypes.includes(enemy.type));
+
+  expect(draw(0)).toEqual([]);
+  expect(draw(1)).toEqual([]);
+  const shipped = draw(2);
+  expect(shipped.length).toBeGreaterThan(0);
+  for (const { enemy, turn } of shipped) {
+    expect(enemy.type).toBe(EnemyType.Lurker);
+    expect(enemy.difficulty).toBe(3);
+    expect(turn * DIRECTOR.THREAT_PER_TURN).toBeGreaterThanOrEqual(30);
+  }
+});
 describeRoster(EnemyType.AcidMarksman);
 describeRoster(EnemyType.BroodTender);
 describeRoster(EnemyType.Breacher);
