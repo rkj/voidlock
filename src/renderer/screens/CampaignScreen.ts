@@ -1,3 +1,5 @@
+import { isTouchScreen } from "@src/renderer/utils/isTouchScreen";
+import { missionBriefing } from "@src/renderer/i18n/missionBriefing";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { CampaignNode, CampaignState } from "@src/shared/campaign_types";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
@@ -332,6 +334,8 @@ export class CampaignScreen extends BaseScreen {
     nodeEl.title = t(I18nKeys.screen.campaign.node_tooltip, {
       type: t(I18nKeys.screen.campaign.node_type[node.type]),
     });
+    const briefing = missionBriefing(node);
+    if (briefing) nodeEl.title = `${nodeEl.title} — ${briefing}`;
     nodeEl.tabIndex = node.status === "Accessible" || isCurrent ? 0 : -1;
 
     // Boss nodes are larger (Spec 8.1.1)
@@ -381,16 +385,44 @@ export class CampaignScreen extends BaseScreen {
     }
 
     if (node.status === "Accessible") {
-      nodeEl.addEventListener("click", () => this.onNodeSelect(node));
+      nodeEl.addEventListener("click", () => void this.enterNode(node, nodeEl.title));
       nodeEl.onkeydown = (e) => {
         if (e.key === "Enter" || e.key === " ") {
-          this.onNodeSelect(node);
+          void this.enterNode(node, nodeEl.title);
           e.preventDefault();
         }
       };
     }
 
     return nodeEl;
+  }
+
+  /**
+   * A finger has no tooltip, so on a touch screen the same words come first
+   * (voidlock-j8t1k).
+   */
+  private async enterNode(node: CampaignNode, about: string) {
+    if (isTouchScreen() && !(await this.askToEnter(about))) return;
+    this.onNodeSelect(node);
+  }
+
+  private async askToEnter(about: string): Promise<boolean> {
+    return !!(await this.modalService.show({
+      title: t(I18nKeys.screen.campaign.enter_node),
+      message: about,
+      buttons: [
+        {
+          label: t(I18nKeys.common.cancel),
+          isCancel: true,
+          onClick: (modal) => modal.close(false),
+        },
+        {
+          label: t(I18nKeys.common.ok),
+          isPrimary: true,
+          onClick: (modal) => modal.close(true),
+        },
+      ],
+    }));
   }
 
   private createLootPips(count: number): HTMLElement {

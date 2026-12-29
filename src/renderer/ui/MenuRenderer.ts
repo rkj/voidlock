@@ -26,6 +26,11 @@ export class MenuRenderer {
       html += `<p class="menu-error">${this.escapeHtml(state.error)}</p>`;
     }
 
+    // The choices are a block of their own, so that a phone can scroll them
+    // above Back without Back lying on any (voidlock-t7z5q).
+    let choices = "";
+    let back = "";
+
     state.options.forEach((opt) => {
       let cssClass = "menu-item command-item";
       if (opt.disabled) {
@@ -50,8 +55,12 @@ export class MenuRenderer {
         });
       }
 
-      html += `<div class="${cssClass}" ${dataAttrs}>${this.escapeHtml(opt.label)}</div>`;
+      const item = `<div class="${cssClass}" ${dataAttrs}>${this.escapeHtml(opt.label)}</div>`;
+      if (opt.isBack) back += item;
+      else choices += item;
     });
+
+    html += `<div class="menu-choices">${choices}</div>${back}`;
 
     if (state.footer) {
       const footer = this.escapeHtml(state.footer);

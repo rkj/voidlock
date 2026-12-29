@@ -349,6 +349,8 @@
   #soldier-list .soldier-item {
     width: 100%;
     min-width: 0;
+    max-width: none;
+    flex: 0 0 auto;
     height: auto;
     margin-bottom: 0;
   }
@@ -510,21 +512,39 @@
     display: none;
   }
 
+  /* The choices scroll, two to a row, in what the panel leaves above Back, so
+     Back stays in view and lies on none of them (voidlock-t7z5q). */
   .mobile-touch #mobile-action-panel .command-menu {
     border-bottom: none;
     margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(40vh - 21px);
   }
 
-  /* The breadcrumb stands clear of the Abort button above it, and Back stays in
-     view however long the list is (voidlock-vhngf). */
+  .mobile-touch #mobile-action-panel .menu-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: max-content;
+    gap: 6px;
+    min-height: 96px;
+    overflow-y: auto;
+  }
+
+  .mobile-touch #mobile-action-panel .menu-choices > .menu-item {
+    margin: 0;
+    padding: 8px 6px;
+    min-width: 0;
+  }
+
+  .mobile-touch #mobile-action-panel .command-menu > .command-item {
+    flex-shrink: 0;
+    margin: 6px 0 0;
+  }
+
+  /* The breadcrumb stands clear of the Abort button above it. */
   .mobile-touch #mobile-action-panel .mission-controls {
     margin-bottom: 14px;
-  }
-  .mobile-touch #mobile-action-panel .command-item[data-index='0'] {
-    position: sticky;
-    bottom: -10px;
-    z-index: 1;
-    background: var(--color-surface);
   }
 
   /* The remove button lies over the card's right edge (voidlock-vhngf). */
@@ -616,4 +636,96 @@
   /* State-utility class applied to arbitrary elements (some with inline
      backgrounds): the !important is load-bearing, like .tutorial-dimmed. */
   background: rgba(var(--color-primary-rgb), 0.1) !important;
+}
+
+/* Phone layout (run 4). The .mobile-touch selectors outrank the wide-touch
+   rules above. */
+@media (max-width: 767px) {
+  /* Every hub tab is on screen, the selected one with them (voidlock-9bydk). */
+  .shell-tabs,
+  .mobile-touch .shell-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    justify-content: center;
+  }
+
+  /* Cards keep their text and the page is the only thing that scrolls: the
+     desktop rules give these panels a zero basis (voidlock-yuh51). */
+  .equipment-main-content .panel,
+  .equipment-main-content .panel.roster-panel {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .equipment-main-content .roster-list {
+    flex: none;
+  }
+
+  .equipment-main-content .roster-list > *,
+  .squad-builder-container .roster-list > * {
+    flex-shrink: 0;
+  }
+
+  /* Custom setup: reserve above squad, both the width of the screen
+     (voidlock-se04y). */
+  .squad-builder-container {
+    flex-direction: column;
+    min-height: 0;
+    overflow: visible;
+    gap: 10px;
+  }
+
+  .squad-builder-container .roster-panel,
+  .squad-builder-container .deployment-panel {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .squad-builder-container .roster-list {
+    flex: none;
+    overflow: visible;
+  }
+
+  /* Both visual styles fit their panel (voidlock-9bydk). */
+  .style-preview-container {
+    gap: 8px;
+    padding: 6px;
+  }
+
+  .style-preview-item {
+    min-width: 0;
+    padding: 6px;
+  }
+
+  .style-preview-box {
+    width: 100%;
+    max-width: 128px;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .style-preview-label {
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  /* A long name pushes the health to its own line, never off the drawer
+     (voidlock-9bydk). */
+  .soldier-panel .soldier-info-header {
+    flex-wrap: wrap;
+  }
+
+  /* In a submenu the speed slider and Abort make way, so Back lies over no
+     choice (voidlock-t7z5q). */
+  .mobile-touch #mobile-action-panel:has(.command-item[data-index="0"]) .mission-controls {
+    display: none;
+  }
+}
+
+/* The reason a soldier sits out reads as a note, not as a card. */
+.sitting-out p {
+  margin: 0 0 8px;
+  font-size: 0.8em;
 }

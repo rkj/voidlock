@@ -44,6 +44,7 @@ export class EquipmentScreen extends BaseScreen {
   private selectedSoldierIndex: number = 0;
   private recruitMode: boolean = false;
   private reviveMode: boolean = false;
+  private briefing = "";
   private onLaunch?: (config: SquadConfig) => void;
   private onBack: (config: SquadConfig, byButton?: boolean) => void;
   private onSave?: (config: SquadConfig) => void;
@@ -154,6 +155,11 @@ export class EquipmentScreen extends BaseScreen {
     const free = (i: number) => this.canChangeSlot(i) && !this.config.soldiers[i];
     if (free(this.selectedSoldierIndex)) return this.selectedSoldierIndex;
     return [0, 1, 2, 3].find(free) ?? null;
+  }
+
+  /** What the mission being got ready for asks for. */
+  public setBriefing(briefing: string) {
+    this.briefing = briefing;
   }
 
   public setHasNodeSelected(hasNodeSelected: boolean) {
@@ -314,6 +320,11 @@ export class EquipmentScreen extends BaseScreen {
 
     return (
       <Fragment>
+        {this.briefing && (
+          <div class="mission-briefing" style={{ padding: "8px 12px", color: "var(--color-accent)", flexShrink: "0" }}>
+            {t(I18nKeys.screen.equipment.next_mission, { briefing: this.briefing })}
+          </div>
+        )}
         <div class="flex-row flex-grow p-10 gap-10 equipment-main-content">
           <div class="panel soldier-list-panel">
             <h2 class="panel-title">{t(I18nKeys.screen.equipment.roster)}</h2>

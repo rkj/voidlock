@@ -61,11 +61,13 @@ const bodyMarkup = new DOMParser().parseFromString(page, "text/html").body;
 bodyMarkup.querySelectorAll("script").forEach((script) => script.remove());
 
 export function preparePage() {
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches: true,
+  // A desktop: every query matches but the coarse pointer, which would put a
+  // question before each sector node (voidlock-j8t1k).
+  window.matchMedia = vi.fn((query: string) => ({
+    matches: !query.includes("pointer"),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
-  });
+  })) as unknown as typeof window.matchMedia;
   HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue(
     new Proxy({}, { get: () => vi.fn() }),
   );

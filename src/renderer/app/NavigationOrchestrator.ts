@@ -1,3 +1,4 @@
+import { missionBriefing } from "@src/renderer/i18n/missionBriefing";
 import type {
   ScreenManager,
   ScreenId,
@@ -578,6 +579,7 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     this.screens.equipment.setOpenSlots(!locked ? 4 : isPrologue ? 1 : 2);
     this.screens.equipment.setShop(node?.type === "Shop");
     this.screens.equipment.setHasNodeSelected(!!node);
+    this.screens.equipment.setBriefing(isCampaign ? missionBriefing(node) : "");
     this.screens.equipment.updateConfig(this.missionSetupManager.currentSquad);
 
     return {

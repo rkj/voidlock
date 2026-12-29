@@ -169,11 +169,14 @@ label {
   transition: border-color 0.2s;
 }
 
+/* Cards share a wide strip so that names are whole, and keep no bottom margin:
+   on a full-height card it put a scrollbar on the strip (voidlock-10l6l). */
 #soldier-list .soldier-item {
   min-width: 220px;
-  width: 220px;
-  flex: 0 0 auto;
+  max-width: 300px;
+  flex: 1 0 220px;
   height: 100%;
+  margin-bottom: 0;
 }
 .soldier-item:hover {
   background-color: var(--color-bg);

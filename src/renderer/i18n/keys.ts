@@ -103,6 +103,7 @@ export const I18nKeys = {
       extract_artifacts: "mission.type.extract_artifacts",
       destroy_hive: "mission.type.destroy_hive",
       escort_vip: "mission.type.escort_vip",
+      escort_vip_brief: "mission.type.escort_vip_brief",
       recover: "mission.type.recover",
       kill: "mission.type.kill",
       escort: "mission.type.escort",
@@ -220,6 +221,7 @@ export const I18nKeys = {
       loot_count_single: "screen.campaign.loot_count_single",
       loot_count_plural: "screen.campaign.loot_count_plural",
       node_tooltip: "screen.campaign.node_tooltip",
+      enter_node: "screen.campaign.enter_node",
       node_type: {
         Combat: "screen.campaign.node_type.combat",
         Elite: "screen.campaign.node_type.elite",
@@ -350,6 +352,7 @@ export const I18nKeys = {
       procurement: "screen.equipment.procurement",
       personnel_losses: "screen.equipment.personnel_losses",
       sitting_out: "screen.equipment.sitting_out",
+      next_mission: "screen.equipment.next_mission",
       error_empty_squad: "screen.equipment.error_empty_squad",
     },
     mission_setup: {

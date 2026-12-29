@@ -53,6 +53,11 @@ describe("Mobile Full Campaign Flow", () => {
         const node = document.querySelector(".campaign-node.accessible") as HTMLElement;
         if (node) node.click();
     });
+    // A finger has no tooltip: the mission is named before the node opens.
+    await page.waitForSelector(".modal-window .primary-button", { visible: true });
+    await page.evaluate(() => {
+        (document.querySelector(".modal-window .primary-button") as HTMLElement).click();
+    });
 
     // 4. Equipment Screen
     await page.waitForSelector("#screen-equipment");

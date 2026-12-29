@@ -5,7 +5,7 @@ import { UnitState } from "@src/shared/types";
 import { VisibilityPolygon } from "@src/renderer/VisibilityPolygon";
 import { isCellVisible } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
-import { MARKER_RADIUS, placeLabels } from "./labelLayout";
+import { markerRadius, placeDiscs, placeLabels } from "./labelLayout";
 
 export class OverlayLayer implements RenderLayer {
   private get theme() {
@@ -205,27 +205,45 @@ export class OverlayLayer implements RenderLayer {
         },
       ];
     });
+    // Soldiers standing in a target's cell stay visible beside its disc.
+    const soldiers = state.units
+      .filter(
+        (u) =>
+          u.state !== UnitState.Dead &&
+          u.state !== UnitState.Extracted &&
+          u.isDeployed !== false,
+      )
+      .map((u) => ({
+        x: u.pos.x * cellSize,
+        y: u.pos.y * cellSize,
+        radius: cellSize / 6,
+      }));
+    const radius = markerRadius(cellSize);
+    const discs = placeDiscs(shown, soldiers, cellSize);
+    const markers = shown.map((marker, i) => ({ ...marker, ...discs[i] }));
     // The canvas is exactly the size of the map.
     const places = placeLabels(
-      shown,
+      markers,
       state.map.width * cellSize,
       state.map.height * cellSize,
+      { radius, soldiers },
     );
 
-    shown.forEach((marker) => {
+    markers.forEach((marker) => {
       ctx.fillStyle = this.theme.getColor("--color-warning");
       ctx.beginPath();
-      ctx.arc(marker.x, marker.y, MARKER_RADIUS, 0, Math.PI * 2);
+      ctx.arc(marker.x, marker.y, radius, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = this.theme.getColor("--color-black");
       // Two characters need a smaller type to stay inside the disc.
-      ctx.font = marker.key.length > 1 ? "bold 22px Arial" : "bold 32px Arial";
+      const size = Math.round(radius * (marker.key.length > 1 ? 0.92 : 1.34));
+      ctx.font = `bold ${size}px Arial`;
       ctx.fillText(marker.key, marker.x, marker.y);
     });
 
     // Names go on after every marker, so no marker is drawn over one.
-    shown.forEach((marker, i) => {
+    markers.forEach((marker, i) => {
       const place = places[i];
       if (!place || !marker.label) return;
       ctx.fillStyle = this.theme.getColor("--color-text");
