@@ -602,7 +602,7 @@ Switch measurements used harness commit `a0ac2470` and the shipped campaign engi
 - `constants.DIRECTOR.EVENT_AMBUSH_OPENING_REDUCTION=0` remains the comparison setting. At 2, ambush wipes fell from 5/17 to 3/17 overall, but Ironman went from one to two wipes in its two attempts. The exposure was too small to establish reliable improvement in the harder presets.
 - `constants.DIRECTOR.OPENING_CONTACT_MIN_STEPS=0` remains the comparison setting. At 4, 6 and 8, early wipes were 42, 39 and 22 in 4,352 missions each, against 65 with the shipped setting. All three arms missed the zero-wipe criterion.
 
-Lint completed with zero errors. All 59 harness tests passed, including the opening telemetry fixture. Enemy rollout uses the same engine snapshot with the harness additions in `ab92713b`.
+Lint completed with zero errors. All 59 harness tests passed, including the opening telemetry fixture. Enemy rollout is pinned to `ab92713b`, which includes the intervening ranged-AI and Overwatch fix in `3c18b7ff`. The switch controls use `a0ac2470`. Cross-build enemy deltas are excluded from rollout decisions. The switch comparisons used matching builds throughout.
 
 ### Shipped-default sanity
 
