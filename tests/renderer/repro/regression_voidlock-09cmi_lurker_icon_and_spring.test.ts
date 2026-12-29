@@ -55,6 +55,18 @@ describe("voidlock-09cmi: the Lurker on the map", () => {
     expect(Math.min(...reach)).toBeGreaterThanOrEqual(CELL / 6);
   });
 
+  it("shows a real target marker without an unrelated spawn letter", () => {
+    const { shared, context, ctx } = scene();
+    const lurker = enemy("enemy-1", EnemyType.Lurker, { x: 1.5, y: 1.5 });
+    const layer = new UnitLayer(shared);
+
+    layer.draw(ctx, state({ enemies: [lurker] }));
+    expect(context.fillText).not.toHaveBeenCalled();
+
+    layer.draw(ctx, state({ enemies: [{ ...lurker, isTargeted: true, targetIndex: 4 }] }));
+    expect(context.fillText).toHaveBeenCalledWith("4", expect.any(Number), expect.any(Number));
+  });
+
   it("shows a cue as it springs", () => {
     expect(cues(4900, "Pursuing")).toBeGreaterThan(0);
   });

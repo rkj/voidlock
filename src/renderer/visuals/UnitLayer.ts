@@ -160,7 +160,7 @@ export class UnitLayer implements RenderLayer {
   private renderEnemies(ctx: CanvasRenderingContext2D, state: GameState) {
     const cellSize = this.sharedState.cellSize;
 
-    state.enemies.forEach((enemy, index) => {
+    state.enemies.forEach((enemy) => {
       if (enemy.hp <= 0) return;
 
       const cell = MathUtils.toCellCoord(enemy.pos);
@@ -175,9 +175,6 @@ export class UnitLayer implements RenderLayer {
       const size = cellSize / 6;
 
       const sprite = this.assets.getEnemySprite(enemy.type);
-      const idMatch = enemy.id.match(/\d+/);
-      const idNum = idMatch ? parseInt(idMatch[0]) : index;
-      const indicator = String.fromCharCode(65 + (idNum % 26));
 
       if (
         this.sharedState.unitStyle === UnitStyle.Sprites &&
@@ -193,15 +190,6 @@ export class UnitLayer implements RenderLayer {
           spriteSize,
           spriteSize,
         );
-
-        ctx.font = `bold ${this.iconFontSize()}px monospace`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.strokeStyle = this.theme.getColor("--color-black");
-        ctx.lineWidth = 3;
-        ctx.strokeText(indicator, x, y);
-        ctx.fillStyle = this.theme.getColor("--color-white");
-        ctx.fillText(indicator, x, y);
       } else {
         ctx.beginPath();
         if (enemy.type === "hive") {
@@ -224,12 +212,6 @@ export class UnitLayer implements RenderLayer {
             ctx.lineWidth = 3;
             ctx.stroke();
           }
-          // Render indicator for Hive too
-          ctx.fillStyle = this.theme.getColor("--color-text");
-          ctx.font = `bold ${this.iconFontSize()}px monospace`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(indicator, x, y);
         } else {
           this.drawEnemyShape(ctx, { x, y, size, type: enemy.type });
           ctx.fillStyle = this.theme.getColor("--color-danger");
@@ -237,12 +219,6 @@ export class UnitLayer implements RenderLayer {
           ctx.strokeStyle = this.theme.getColor("--color-black");
           ctx.lineWidth = 3;
           ctx.stroke();
-
-          ctx.fillStyle = this.theme.getColor("--color-text");
-          ctx.font = `bold ${this.iconFontSize()}px monospace`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(indicator, x, y);
         }
 
         // Target index rendering (ADR 0017)

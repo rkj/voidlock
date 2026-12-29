@@ -131,12 +131,10 @@ describe("Renderer", () => {
 
   it("should only render visible enemies", () => {
     renderer.render(mockGameState);
-    // e1 is visible, e2 is hidden
-    // total enemies = 2, only 1 is visible
-    // Note: '1' is drawn for the unit, then 'B' for the visible enemy (id 'e1' -> 1 -> 'B')
-    expect(mockContext.fillText).toHaveBeenCalledWith("1", expect.any(Number), expect.any(Number));
-    expect(mockContext.fillText).toHaveBeenCalledWith("B", expect.any(Number), expect.any(Number));
-    expect(mockContext.fillText).not.toHaveBeenCalledWith("C", expect.any(Number), expect.any(Number));
+    // Only the visible Swarm Melee's circle is drawn.
+    const radius = 32 / 6;
+    expect(mockContext.arc).toHaveBeenCalledWith(48, 48, radius, 0, Math.PI * 2);
+    expect(mockContext.arc).not.toHaveBeenCalledWith(272, 272, radius, 0, Math.PI * 2);
   });
 
   it("should render combat tracers", () => {

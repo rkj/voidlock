@@ -111,17 +111,16 @@ describe("Enemy Indicators", () => {
     renderer.setCellSize(32);
   });
 
-  it("should render letter indicators (A, B...) instead of difficulty numbers", () => {
+  it("leaves enemies unlabelled outside target selection", () => {
     // Mock the drawing context
     const mockCtx = mockCanvas.getContext("2d")!;
     const fillTextSpy = vi.spyOn(mockCtx, "fillText");
 
     renderer.render(mockGameState);
 
-    // Should find "A" and "B" in the calls to fillText
     const renderedTexts = fillTextSpy.mock.calls.map((call) => call[0]);
-    expect(renderedTexts).toContain("A");
-    expect(renderedTexts).toContain("B");
+    expect(renderedTexts).not.toContain("A");
+    expect(renderedTexts).not.toContain("B");
   });
 
   it("should render numbers only when targeting", () => {
@@ -142,11 +141,9 @@ describe("Enemy Indicators", () => {
 
     const renderedTexts = fillTextSpy.mock.calls.map((call) => call[0]);
 
-    // Should have letter indicators
-    expect(renderedTexts).toContain("A");
-    expect(renderedTexts).toContain("B");
+    expect(renderedTexts).not.toContain("A");
+    expect(renderedTexts).not.toContain("B");
 
-    // Should also have targeting numbers
     expect(renderedTexts).toContain("1");
     expect(renderedTexts).toContain("2");
   });
