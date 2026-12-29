@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, beforeAll } from "vitest";
 import { usePage } from "../utils/pageFixture";
 import { E2E_URL } from "../config";
 
@@ -31,29 +31,21 @@ describe("US_008: Debrief Screen", () => {
     await page.waitForSelector("#btn-autofill-deployment");
     await page.click("#btn-autofill-deployment");
     
-    await page.waitForSelector("#btn-start-mission:not([disabled])");
-    await new Promise(r => setTimeout(r, 500));
+    await page.waitForSelector("#btn-start-mission:not([disabled])", { visible: true });
     await page.click("#btn-start-mission");
+    await page.waitForFunction(() =>
+      window.GameAppInstance?.registry.missionRunner.getCurrentGameState()?.status === "Playing",
+    );
 
-    // 3. Force Win using direct command
-    console.log("Triggering Force Win via direct command...");
+    // Force victory only after the worker has acknowledged mission start.
     await page.evaluate(() => {
-        // Find GameClient and send debug command
-        const app = (window as any).GameAppInstance;
-        if (app && app.gameClient) {
-            app.gameClient.applyCommand({
-                type: "DEBUG_FORCE_WIN",
-                unitIds: []
-            });
-        }
+      window.GameAppInstance?.registry.gameClient.forceWin();
     });
 
-    // 4. Wait for Debrief Screen
-    console.log("Waiting for .debrief-screen...");
-    await page.waitForSelector(".debrief-screen", { timeout: 15000 });
-    
-    // 5. Capture Debrief Screen once its content (continue button) has rendered
-    await page.waitForSelector(".debrief-button", { visible: true, timeout: 10000 });
+    await page.waitForSelector(
+      "#screen-debrief button[data-action='debrief-return']",
+      { visible: true },
+    );
     await page.screenshot({ path: "tests/e2e/__snapshots__/us008_debrief_victory.png" });
   });
 });
