@@ -103,25 +103,21 @@ describe("Enemy LOS Visibility", () => {
     renderer.setCellSize(32);
   });
 
-  it("should only render LOS for visible enemies", () => {
+  it("draws the enemy shape only after the soldier has line of sight", () => {
     const mockCtx = mockCanvas.getContext("2d")!;
-    const fillTextSpy = vi.spyOn(mockCtx, "fillText");
+    const arc = vi.spyOn(mockCtx, "arc");
+    const enemyOutline = [160, 160, 32 / 6, 0, Math.PI * 2];
 
     renderer.render(mockGameState);
+    expect(arc).not.toHaveBeenCalledWith(...enemyOutline);
 
-    const renderedTexts = fillTextSpy.mock.calls.map((call) => call[0]);
-    // Enemy at 5,5 is NOT visible, so it shouldn't render indicator
-    expect(renderedTexts).not.toContain("A");
-
-    // Reveal it
     const visibleState = {
-        ...mockGameState,
-        gridState: new Uint8Array(mockGameState.gridState!)
-    } as any;
+      ...mockGameState,
+      gridState: new Uint8Array(mockGameState.gridState!),
+    };
     markCellVisible(visibleState, 5, 5);
 
     renderer.render(visibleState);
-    const renderedTextsVisible = fillTextSpy.mock.calls.map((call) => call[0]);
-    expect(renderedTextsVisible).toContain("A");
+    expect(arc).toHaveBeenCalledWith(...enemyOutline);
   });
 });
