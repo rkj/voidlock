@@ -62,7 +62,7 @@ describe("Acid Marksman", () => {
     expect(aims[2] - aims[1]).toBeLessThan(3500);
   });
 
-  it("loses the shot when the line of fire breaks", () => {
+  it("drops a blocked shot and moves to find another lane", () => {
     const engine = arena(walled());
     addSoldier(engine, "u1", 8, 1);
     addAlien(engine, MARKSMAN, "m1", 13, 1);
@@ -74,6 +74,10 @@ describe("Acid Marksman", () => {
     expect(alien(engine, "m1").aim).toBeUndefined();
     expect(alien(engine, "m1").lastAttackTime).toBeUndefined();
     expect(soldier(engine, "u1").hp).toBe(10_000);
+
+    const blockedCell = cellOf(alien(engine, "m1"));
+    run(engine, 5);
+    expect(cellOf(alien(engine, "m1"))).not.toEqual(blockedCell);
   });
 
   it("moves away from a soldier who closes, without shooting", () => {

@@ -600,7 +600,10 @@ export const EnemyIntroductionRules: {
 /**
  * The newer enemies enabled in the Director’s default roster.
  */
-export const DIRECTOR_EXPANSION_ROSTER: readonly EnemyType[] = [EnemyType.Lurker];
+export const DIRECTOR_EXPANSION_ROSTER: readonly EnemyType[] = [
+  EnemyType.Lurker,
+  EnemyType.AcidMarksman,
+];
 
 export const ItemLibrary = rawItemLibrary as { [id: string]: Item };
 export const WeaponLibrary = rawWeaponLibrary as { [id: string]: Weapon };

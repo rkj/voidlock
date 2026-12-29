@@ -25,7 +25,7 @@ describe("balance tuning options (voidlock-s803n)", () => {
       "constants.DIRECTOR.WAVE_CAP=2",
       "item.mine.cost=1",
       "campaign.RECRUIT_COST=60",
-      "roster.acid-marksman=1",
+      "roster.brood-tender=1",
       "rules.Standard.baseEnemyCount=1",
       "rules.baseEnemyCount=9",
       "mission.startingPoints=7",
@@ -33,7 +33,7 @@ describe("balance tuning options (voidlock-s803n)", () => {
     expect(DIRECTOR.WAVE_CAP).toBe(2);
     expect(ItemLibrary["mine"].cost).toBe(1);
     expect(CAMPAIGN_DEFAULTS.RECRUIT_COST).toBe(60);
-    expect(DIRECTOR_EXPANSION_ROSTER).toEqual([...roster, "acid-marksman"]);
+    expect(DIRECTOR_EXPANSION_ROSTER).toEqual([...roster, "brood-tender"]);
     expect(rulesWith("Standard", overrides).baseEnemyCount).toBe(1);
     expect(rulesWith("Clone", overrides).baseEnemyCount).toBe(9);
     expect(overrides.mission.startingPoints).toBe(7);

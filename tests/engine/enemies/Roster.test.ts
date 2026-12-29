@@ -99,7 +99,7 @@ const describeRoster = (type: EnemyType) => {
 
 describeRoster(EnemyType.Lurker);
 
-it("ships only the Lurker in the default expansion roster (voidlock-lombl)", () => {
+it("ships the two accepted expansion enemies at their own rank floors", () => {
   const expansionTypes = Object.keys(EnemyIntroductionRules);
   const draw = (rank: number) =>
     Array.from({ length: 30 }, (_, i) =>
@@ -114,6 +114,16 @@ it("ships only the Lurker in the default expansion roster (voidlock-lombl)", () 
     expect(enemy.type).toBe(EnemyType.Lurker);
     expect(enemy.difficulty).toBe(3);
     expect(turn * DIRECTOR.THREAT_PER_TURN).toBeGreaterThanOrEqual(30);
+  }
+  const later = draw(3);
+  expect(new Set(later.map(({ enemy }) => enemy.type))).toEqual(
+    new Set([EnemyType.Lurker, EnemyType.AcidMarksman]),
+  );
+  for (const { enemy, turn } of later) {
+    expect(enemy.difficulty).toBe(3);
+    expect(turn * DIRECTOR.THREAT_PER_TURN).toBeGreaterThanOrEqual(
+      enemy.type === EnemyType.AcidMarksman ? 40 : 30,
+    );
   }
 });
 describeRoster(EnemyType.AcidMarksman);

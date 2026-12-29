@@ -797,6 +797,6 @@ Stage win percentages against the target bands. Bold values are outside their ba
 | Ironman | late | 66–75 | 70.3 | 69.4 | 67.5 | **64.1** |
 | Ironman | boss | 58–68 | **52.3** | **56.2** | **45.3** | **46.9** |
 
-### Shipped Lurker defaults
+### Shipped expansion enemies
 
-The Lurker is the only enabled expansion enemy. It costs 3 points from the shared wave budget and enters the draw at campaign rank 2 and threat 30, with at most one alive. Rank 2 is required on Elite nodes too. Sentry equipment does not affect its eligibility. The Search & Recover map-width pickup limit remains disabled.
+The Lurker and Acid Marksman each cost 3 points from the shared wave budget, with at most one of each alive. The Lurker enters the draw at campaign rank 2 and threat 30. The Acid Marksman enters at rank 3 and threat 40. The rank floors also apply on Elite nodes, and neither enemy requires a sentry. The Search & Recover map-width pickup limit remains disabled.

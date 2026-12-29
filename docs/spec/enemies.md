@@ -18,7 +18,7 @@ The values below are the ones in `EnemyArchetypeLibrary` (`src/content/libraries
 
 ### 1.2 Newer enemies
 
-These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_ROSTER`, which currently contains only the Lurker. Listed, they share the wave budget with the types above: nothing is added on top of it. Each has a first campaign rank (zero-based), a first threat level and a cap on how many may be alive (`EnemyIntroductionRules`). None of them appears in the prologue. The Lurker requires rank 2 even on Elite nodes and does not require a sentry. Ordinary custom missions use rank 0, below its introduction threshold.
+These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_ROSTER`, which currently contains the Lurker and Acid Marksman. Listed, they share the wave budget with the types above: nothing is added on top of it. Each has a first campaign rank (zero-based), a first threat level and a cap on how many may be alive (`EnemyIntroductionRules`). None of them appears in the prologue. The Lurker requires rank 2 and the Acid Marksman requires rank 3, including on Elite nodes. Neither requires a sentry. Ordinary custom missions use rank 0, below both introduction thresholds.
 
 | Type          | Cost | HP | Speed | Damage | Interval (ms) | Accuracy | Range | From rank | From threat | Max alive |
 | :------------ | :--- | :- | :---- | :----- | :------------ | :------- | :---- | :-------- | :---------- | :-------- |
