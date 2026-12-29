@@ -477,7 +477,7 @@
   }
 
   #mobile-action-panel:has(.deployment-summary) {
-    max-height: 58dvh;
+    max-height: 60dvh;
   }
 
   #mobile-action-panel .deployment-squad-list {
@@ -493,6 +493,11 @@
   #mobile-action-panel .deployment-unit-item {
     min-width: 0;
     margin: 0;
+    padding: 8px;
+  }
+
+  #mobile-action-panel .deployment-start-hint {
+    margin-bottom: 6px;
   }
 
   #mobile-action-panel .deployment-squad-list .roster-item-header {
