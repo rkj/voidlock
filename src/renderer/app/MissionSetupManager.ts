@@ -16,7 +16,8 @@ import {
   calculateSpawnPoints,
 } from "@src/shared/campaign_types";
 import type { GameConfig } from "@src/renderer/ConfigManager";
-import { ConfigManager, DEFAULT_CUSTOM_WAVE_GROWTH } from "@src/renderer/ConfigManager";
+import { ConfigManager } from "@src/renderer/ConfigManager";
+import { DEFAULT_CUSTOM_WAVE_GROWTH } from "@src/renderer/customMissionDefaults";
 import { MapUtility } from "@src/renderer/MapUtility";
 import { minimumMapSize } from "@src/renderer/app/mapSizeLimits";
 import { MapSchemaValidator } from "@src/shared/validation/MapSchemaValidator";

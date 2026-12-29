@@ -1,0 +1,1 @@
+export const DEFAULT_CUSTOM_WAVE_GROWTH = 0.5;

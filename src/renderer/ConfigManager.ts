@@ -1,3 +1,4 @@
+import { DEFAULT_CUSTOM_WAVE_GROWTH } from "@src/renderer/customMissionDefaults";
 import { MapGeneratorType, MissionType, UnitStyle } from "@src/shared/types";
 import type { SquadSoldierConfig } from "@src/shared/types";
 import { GameConfigSchema, GlobalConfigSchema } from "@src/shared/schemas";
@@ -7,8 +8,6 @@ import { z } from "zod";
 
 export type GameConfig = z.infer<typeof GameConfigSchema>;
 export type GlobalConfig = z.infer<typeof GlobalConfigSchema>;
-
-export const DEFAULT_CUSTOM_WAVE_GROWTH = 0.5;
 
 const CUSTOM_STORAGE_KEY = "voidlock_custom_config";
 const CAMPAIGN_STORAGE_KEY = "voidlock_campaign_config";
