@@ -238,7 +238,10 @@ export class AppServiceRegistry {
       handleMenuInput: (key, shift) => this.inputOrchestrator.handleMenuInput(key, shift),
       abortMission: config.onAbortMission,
       onUnitDeselect: () => this.inputOrchestrator.onUnitClick(null, false),
-      handleCanvasClick: (e) => this.inputOrchestrator.handleCanvasClick(e),
+      handleCanvasClick: (e) => {
+        if (window.innerWidth < 768) this.uiOrchestrator.closeDrawers();
+        this.inputOrchestrator.handleCanvasClick(e);
+      },
       onToggleDebug: config.onToggleDebug,
       onToggleLos: config.onToggleLos,
       currentGameState: () => this.missionRunner.getCurrentGameState(),

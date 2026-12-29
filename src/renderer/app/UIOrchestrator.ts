@@ -21,7 +21,7 @@ export interface UIOrchestratorDependencies {
 export class UIOrchestrator {
   constructor(private deps: UIOrchestratorDependencies) {}
 
-  private closeDrawers(): boolean {
+  public closeDrawers(): boolean {
     let closed = false;
     document
       .querySelectorAll("#soldier-panel.active, #right-panel.active")

@@ -4,7 +4,7 @@ import { E2E_URL } from "../config";
 
 describe("Mobile Drawers", () => {
   // Mobile viewport
-  const getPage = usePage({ width: 375, height: 667, isMobile: true });
+  const getPage = usePage({ width: 375, height: 667, isMobile: true, hasTouch: true });
 
   beforeAll(async () => {
     const page = getPage();
@@ -49,112 +49,58 @@ describe("Mobile Drawers", () => {
         }, selector);
     };
 
-    // Drawers slide via translateX; "open" means the transform has settled at 0.
     const waitForDrawer = async (id: string, open: boolean) => {
-        await page.waitForFunction(
-            (elId: string, shouldBeOpen: boolean) => {
-                const el = document.getElementById(elId);
-                if (!el) return false;
-                const matrix = new WebKitCSSMatrix(window.getComputedStyle(el).transform);
-                return shouldBeOpen ? matrix.m41 === 0 : matrix.m41 !== 0;
-            },
-            { timeout: 5000 },
-            id,
-            open,
-        );
+      await page.waitForFunction((drawerId, shouldBeOpen) => {
+        const drawer = document.getElementById(drawerId);
+        const screen = document.getElementById("screen-mission");
+        if (!drawer || !screen) return false;
+        const style = getComputedStyle(drawer);
+        const frame = screen.getBoundingClientRect();
+        const box = drawer.getBoundingClientRect();
+        const visible = style.visibility !== "hidden" && style.display !== "none" &&
+          box.right > frame.left && box.left < frame.right;
+        return shouldBeOpen
+          ? visible && style.opacity === "1" && box.left >= frame.left && box.right <= frame.right
+          : !visible;
+      }, { timeout: 5000 }, id, open);
     };
 
-    // 1. should show drawer toggles and hide panels by default on mobile
-    const squadToggle = await page.$("#btn-toggle-squad");
-    const objToggle = await page.$("#btn-toggle-right");
-    
-    expect(await squadToggle?.boundingBox()).not.toBeNull();
-    expect(await objToggle?.boundingBox()).not.toBeNull();
+    // 1. Both drawers start closed.
+    await page.waitForSelector("#btn-toggle-squad", { visible: true });
+    await page.waitForSelector("#btn-toggle-right", { visible: true });
+    await waitForDrawer("soldier-panel", false);
+    await waitForDrawer("right-panel", false);
 
-    const isSquadVisible = await page.evaluate(() => {
-        const el = document.getElementById("soldier-panel");
-        if (!el) return false;
-        const style = window.getComputedStyle(el);
-        if (style.display === "none") return false;
-        const matrix = new WebKitCSSMatrix(style.transform);
-        return matrix.m41 === 0; // Not translated
-    });
-    expect(isSquadVisible).toBe(false);
-
-    // 2. should toggle Squad drawer
+    // 2. Toggle the squad drawer.
     await clickToggle("#btn-toggle-squad");
     await waitForDrawer("soldier-panel", true);
-
-    const isSquadVisibleNow = await page.evaluate(() => {
-        const el = document.getElementById("soldier-panel");
-        if (!el) return false;
-        const style = window.getComputedStyle(el);
-        const matrix = new WebKitCSSMatrix(style.transform);
-        return matrix.m41 === 0;
-    });
-    expect(isSquadVisibleNow).toBe(true);
-
-    // Toggle off
     await clickToggle("#btn-toggle-squad");
     await waitForDrawer("soldier-panel", false);
 
-    // 3. should toggle Objectives drawer
+    // 3. Toggle the objectives drawer.
     await clickToggle("#btn-toggle-right");
     await waitForDrawer("right-panel", true);
-
-    const isRightVisible = await page.evaluate(() => {
-        const el = document.getElementById("right-panel");
-        if (!el) return false;
-        const style = window.getComputedStyle(el);
-        const matrix = new WebKitCSSMatrix(style.transform);
-        return matrix.m41 === 0;
-    });
-    expect(isRightVisible).toBe(true);
-
-    // Toggle off
     await clickToggle("#btn-toggle-right");
     await waitForDrawer("right-panel", false);
 
-    // 4. should close one drawer when opening another
+    // 4. Opening Targets closes the squad drawer.
     await clickToggle("#btn-toggle-squad");
     await waitForDrawer("soldier-panel", true);
-
     await clickToggle("#btn-toggle-right");
     await waitForDrawer("right-panel", true);
     await waitForDrawer("soldier-panel", false);
 
-    const isSquadVisibleFinal = await page.evaluate(() => {
-        const el = document.getElementById("soldier-panel");
-        const style = window.getComputedStyle(el!);
-        const matrix = new WebKitCSSMatrix(style.transform);
-        return matrix.m41 === 0;
+    // 5. Touch the map outside the open drawer.
+    const spot = await page.$eval("#game-container", (map) => {
+      const box = map.getBoundingClientRect();
+      const x = box.left + 12;
+      const y = box.top + box.height / 2;
+      return { x, y, isMap: map.contains(document.elementFromPoint(x, y)) };
     });
-    expect(isSquadVisibleFinal).toBe(false);
-
-    const isRightVisibleFinal = await page.evaluate(() => {
-        const el = document.getElementById("right-panel");
-        const style = window.getComputedStyle(el!);
-        const matrix = new WebKitCSSMatrix(style.transform);
-        return matrix.m41 === 0;
-    });
-    expect(isRightVisibleFinal).toBe(true);
-
-    // 5. should close drawers when clicking game area
-    await page.evaluate(() => {
-      const container = document.getElementById("game-container");
-      if (container) container.click();
-    });
+    expect(spot.isMap).toBe(true);
+    await page.touchscreen.tap(spot.x, spot.y);
     await waitForDrawer("right-panel", false);
     await waitForDrawer("soldier-panel", false);
-
-    const isAnyVisible = await page.evaluate(() => {
-        const s = document.getElementById("soldier-panel");
-        const r = document.getElementById("right-panel");
-        const sm = new WebKitCSSMatrix(window.getComputedStyle(s!).transform);
-        const rm = new WebKitCSSMatrix(window.getComputedStyle(r!).transform);
-        return sm.m41 === 0 || rm.m41 === 0;
-    });
-    expect(isAnyVisible).toBe(false);
 
     // 6. should be able to change speed via mobile mission controls
     await clickToggle("#btn-toggle-right");

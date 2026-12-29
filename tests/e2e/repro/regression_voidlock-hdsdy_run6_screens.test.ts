@@ -65,28 +65,42 @@ it.each([true, false])("hdsdy: map and list targets require a unit (touch=%s)", 
   for (const order of ["2", "1"]) {
     await pressOn(page, option("1"), phone);
     await pressOn(page, option(order), phone);
-    const spot = await page.evaluate(() => {
+    const key = await page.evaluate(() => {
+      const app = window.GameAppInstance!;
+      const target = app.registry.menuController.overlayOptions.find((entry) => {
+        if (!entry.pos) return false;
+        const spot = app.renderer!.getPixelCoordinates(entry.pos.x + 0.5, entry.pos.y + 0.5);
+        return document.elementFromPoint(spot.x, spot.y)?.id === "game-canvas";
+      });
+      if (!target?.pos) throw new Error("No visible target marker");
+      return target.key;
+    });
+    await pressOn(page, option(key), phone);
+    await page.waitForSelector(`${menu} [data-unit-id="ALL"]`);
+    await pressOn(page, option("0"), phone);
+
+    const spot = await page.evaluate(async (targetKey) => {
       const app = window.GameAppInstance!;
       const { menuController, missionRunner } = app.registry;
-      const target = menuController.overlayOptions.find((entry) => entry.pos);
-      if (!target?.pos) throw new Error("No target marker");
+      const target = menuController.overlayOptions.find((entry) => entry.key === targetKey);
+      if (!target?.pos) throw new Error("Target marker disappeared after returning to the list");
       const point = { x: target.pos.x + 0.5, y: target.pos.y + 0.5 };
       // Put a unit under the marker, as in the reported Overwatch tap.
       const state = missionRunner.getCurrentGameState()!;
       Object.assign(state.units[0].pos, point);
       missionRunner.updateUI(state);
-      return { ...app.renderer!.getPixelCoordinates(point.x, point.y), key: target.key };
-    });
-
-    await pressOn(page, option(spot.key), phone);
-    await page.waitForSelector(`${menu} [data-unit-id="ALL"]`);
-    await pressOn(page, option("0"), phone);
-
+      // Menu height changes resize the map. Wait for the target to be painted
+      // at its new location before sending a pointer event.
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      const screen = app.renderer!.getPixelCoordinates(point.x, point.y);
+      return { ...screen, element: document.elementFromPoint(screen.x, screen.y)?.id };
+    }, key);
+    expect(spot.element).toBe("game-canvas");
     if (phone) await page.touchscreen.tap(spot.x, spot.y);
     else await page.mouse.click(spot.x, spot.y);
+    expect(await page.evaluate(() => window.GameAppInstance!.registry.menuController.menuState),
+      `Selecting target ${key} for order ${order}`).toBe("UNIT_SELECT");
     await page.waitForSelector(`${menu} [data-unit-id="ALL"]`, { visible: true });
-    expect(await page.evaluate(() => window.GameAppInstance!.registry.menuController.menuState))
-      .toBe("UNIT_SELECT");
     if (order === "2" && phone) await capture(page, "hdsdy-phone-overwatch-units");
     await pressOn(page, option("0"), phone);
     await pressOn(page, option("0"), phone);

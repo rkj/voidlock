@@ -627,7 +627,7 @@ export class MenuController {
 
         result.options.push({
           key,
-          label: `${key}. ${displayName}`,
+          label: key === "V" ? `V. ${displayName}` : `${key}. ${displayName} (${key})`,
           disabled,
           reason: disabled ? t(I18nKeys.menu.reason_lesson) : undefined,
           dataAttributes: { index: key, "unit-id": u.id },

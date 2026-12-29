@@ -136,7 +136,7 @@ export class InputManager implements InputContext {
       ?? this.handleQKey(e)
       ?? this.handleTabKey(e)
       ?? this.handleNumberKey(e)
-      ?? this.handleTargetLetterKey(e)
+      ?? this.handleMenuLetterKey(e)
       ?? false;
   }
 
@@ -213,8 +213,8 @@ export class InputManager implements InputContext {
     return true;
   }
 
-  /** Targets past 9 are named by letters; the letters with a use of their own were taken above. */
-  private handleTargetLetterKey(e: KeyboardEvent): boolean | null {
+  /** The VIP and map targets beyond nine have letter shortcuts. */
+  private handleMenuLetterKey(e: KeyboardEvent): boolean | null {
     const menu = this.config.menuController.menuState;
     if (menu !== "TARGET_SELECT" && !(menu === "UNIT_SELECT" && e.key.toUpperCase() === "V")) {
       return null;
