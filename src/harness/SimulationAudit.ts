@@ -20,7 +20,7 @@ import { LineOfSight } from "@src/engine/LineOfSight";
 import { Logger, LogLevel } from "@src/shared/Logger";
 import { PRNG, PRNG_VERSION } from "@src/shared/PRNG";
 import { AI, ITEMS, DIRECTOR } from "@src/engine/config/GameConstants";
-import { isVipLost } from "@src/engine/ai/behaviors/BehaviorUtils";
+import { isVipExtracting, isVipLost } from "@src/engine/ai/behaviors/BehaviorUtils";
 import { findAnchor } from "@src/engine/ai/carryDuty";
 import { fallBackTo } from "@src/engine/ai/woundedDuty";
 import {
@@ -1002,13 +1002,13 @@ class Monitor {
       state.status === "Playing" &&
       living.length > 0 &&
       living.every(
-        (u) => u.archetypeId === "vip" && !u.aiEnabled && !u.activeCommand,
+        (u) => u.archetypeId === "vip" && !isVipExtracting(u, state.map.extraction),
       )
     ) {
       this.report({
         kind: "unwinnable",
         t: state.t,
-        detail: "only an unrescued VIP is left but the mission continues",
+        detail: "only a VIP without an extraction channel on the exit is left but the mission continues",
       });
     }
   }

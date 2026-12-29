@@ -38,12 +38,13 @@ A _Search & Recover_ mission requires only its Artifacts. A Data Disk on its map
 
 **3.3 When a Mission Ends:**
 
-- A mission keeps running until every soldier is dead or extracted. Meeting the objectives does not end it (voidlock-ocs91).
+- A mission keeps running until every soldier is dead or extracted, with the escort exception below. Meeting the objectives does not end it (voidlock-ocs91).
 - When every living soldier carries an Artifact and another is still on the floor, the mission can no longer be won. An AI squad then leaves with what it has instead of finishing other objectives.
 - For _Recover Intel_ and _Extermination_ the objectives alone decide the result: once they are met the mission is a success even if nobody gets out. Soldiers lost on the way out are real casualties.
 - _Combat_, _Search & Recover_ and _Escort_ missions also need at least one soldier or VIP to have extracted.
 - A VIP's death does not end the mission: it runs until every soldier is dead or extracted and then resolves as a loss. Soldiers who extract survive it, as on any lost mission, and an AI squad heads for extraction as soon as the VIP is dead.
-- A VIP still aboard leaves the escort objective incomplete once every soldier is dead or extracted. This applies whether or not a soldier reached the VIP.
+- Soldiers extracting autonomously or via Extract → All Units wait at the zone for a living, rescued VIP to extract. An individual Extract order can send a soldier out ahead of the VIP.
+- When every soldier is dead or extracted, a living VIP with an extraction channel in progress on the zone keeps the mission running. Finishing the channel completes the escort. If the VIP dies or their channel is interrupted with no soldiers left, the mission ends in a loss. A VIP without an extraction channel on the zone is left aboard, even if the squad reached them (voidlock-ncgne, voidlock-y9qhi).
 
 ## 4. Mission Entities
 

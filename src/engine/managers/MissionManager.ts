@@ -31,7 +31,7 @@ import {
   markCellDiscovered,
 } from "@src/shared/VisibilityUtils";
 import { HIVE, SCRAP_REWARDS, MISSION_SCALING } from "@src/engine/config/GameConstants";
-import { isVipLost } from "@src/engine/ai/behaviors/BehaviorUtils";
+import { isVipExtracting, isVipLost } from "@src/engine/ai/behaviors/BehaviorUtils";
 
 export interface SetupMissionParams {
   state: GameState;
@@ -664,8 +664,8 @@ export class MissionManager {
   }
 
   public checkWinLoss(state: GameState) {
-    // The squad determines when the mission ends. A VIP still aboard leaves
-    // the escort objective incomplete, whether rescued or not (voidlock-ncgne).
+    // Once the squad is gone, only a VIP already extracting on the exit
+    // can keep the mission running (voidlock-ncgne, voidlock-y9qhi).
     const squadStillActive = state.units.some(
       (u) =>
         u.archetypeId !== "vip" &&
@@ -673,6 +673,7 @@ export class MissionManager {
         u.state !== UnitState.Extracted,
     );
     if (squadStillActive) return;
+    if (state.units.some((u) => isVipExtracting(u, state.map.extraction))) return;
 
     // A VIP's death loses the mission, whatever else was done; the squad still
     // has to get out (voidlock-xegcf)

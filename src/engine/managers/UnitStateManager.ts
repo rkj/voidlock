@@ -8,6 +8,7 @@ import {
 import type { CommandExecutor } from "./CommandExecutor";
 import type { StatsManager } from "./StatsManager";
 import type { LootManager } from "./LootManager";
+import { MathUtils } from "@src/shared/utils/MathUtils";
 import type { IDirector } from "@src/engine/interfaces/IDirector";
 
 export interface ProcessChannelingParams {
@@ -92,6 +93,13 @@ export class UnitStateManager {
       }
     }
 
+    if (channeling.action === "Extract" && unit.archetypeId === "vip") {
+      const exit = state.map.extraction;
+      if (!exit || !MathUtils.sameCellPosition(unit.pos, exit)) {
+        return { ...unit, state: UnitState.Idle, channeling: undefined };
+      }
+    }
+
     // 2. Progress channeling time
     channeling.remaining -= dt;
 
@@ -122,7 +130,24 @@ export class UnitStateManager {
     }
     const { action } = unit.channeling;
 
-    if (action === "Extract") return this.completeExtract(unit, state);
+    if (action === "Extract") {
+      const waitsForVip =
+        unit.archetypeId !== "vip" &&
+        unit.activeCommand?.type !== CommandType.EXTRACT &&
+        state.units.some(
+          (u) =>
+            u.archetypeId === "vip" &&
+            !u.awaitingRescue &&
+            u.hp > 0 &&
+            u.state !== UnitState.Dead &&
+            u.state !== UnitState.Extracted,
+        );
+      if (waitsForVip) {
+        // Keep the soldier at the zone, where they can still defend the VIP.
+        return { ...unit, channeling: { ...unit.channeling, remaining: 0 } };
+      }
+      return this.completeExtract(unit, state);
+    }
     if (action === "Collect") return this.completeCollect(unit, state);
     if (action === "Pickup") return this.completePickup(unit, state, lootManager);
     if (action === "UseItem") return this.completeUseItem(unit, state, director);
@@ -145,6 +170,7 @@ export class UnitStateManager {
       ...unit,
       state: UnitState.Extracted,
       channeling: undefined,
+      activeCommand: undefined,
     };
   }
 

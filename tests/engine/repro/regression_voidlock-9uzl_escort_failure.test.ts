@@ -61,8 +61,12 @@ describe("Regression voidlock-9uzl: Escort mission failure when soldiers extract
     expect(soldiers.length).toBe(2);
     expect(state.status).toBe("Playing");
 
-    // The VIP was reached and can walk out on its own
-    engine.updateUnit(vips[0].id, { aiEnabled: true, awaitingRescue: false });
+    // The VIP was reached, but is still several cells from the exit.
+    engine.updateUnit(vips[0].id, {
+      pos: { x: 0.5, y: 0.5 },
+      aiEnabled: true,
+      awaitingRescue: false,
+    });
 
     // Extract the soldier
     soldiers[0].state = UnitState.Extracted;

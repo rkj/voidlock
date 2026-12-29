@@ -141,6 +141,18 @@ export function cannotCarryRest(state: GameState): boolean {
   );
 }
 
+/** A living VIP with an extraction channel in progress on the exit. */
+export function isVipExtracting(unit: Unit, extraction?: Vector2): boolean {
+  return (
+    unit.archetypeId === "vip" &&
+    unit.hp > 0 &&
+    unit.state === UnitState.Channeling &&
+    unit.channeling?.action === "Extract" &&
+    !!extraction &&
+    MathUtils.sameCellPosition(unit.pos, extraction)
+  );
+}
+
 /** True once a VIP has died, which loses the mission. */
 export function isVipLost(state: GameState): boolean {
   return state.units.some(

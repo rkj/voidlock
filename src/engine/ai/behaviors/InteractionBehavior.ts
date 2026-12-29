@@ -169,6 +169,14 @@ function handleExtractionInteraction(
 
   const duration = calcChannelDuration(unit, ITEMS.BASE_EXTRACT_TIME);
   const updated = startChanneling(unit, "Extract", duration);
+  // An individual player's order can finish ahead of the VIP.
+  if (
+    unit.aiEnabled === false &&
+    unit.activeCommand?.type === CommandType.EXTRACT &&
+    unit.activeCommand.unitIds.length === 1
+  ) {
+    updated.activeCommand = unit.activeCommand;
+  }
   return { unit: updated, handled: true };
 }
 
