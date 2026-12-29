@@ -250,6 +250,7 @@ export class GameApp {
       inputDispatcher: this.registry.inputDispatcher,
       onContinue: () =>
         this.registry.navigationOrchestrator.continueFromDebrief(),
+      getReturnLabel: (report) => this.registry.navigationOrchestrator.debriefReturnLabel(report),
       onExport: () =>
         this.registry.uiOrchestrator.exportReplay(
           this.debriefScreen.getRecordedReport(),
@@ -262,8 +263,8 @@ export class GameApp {
       inputDispatcher: this.registry.inputDispatcher,
       modalService: this.registry.modalService,
       currentSquad: this.registry.missionSetupManager.currentSquad,
-      onBack: (config: SquadConfig, byButton?: boolean) =>
-        this.registry.navigationOrchestrator.onEquipmentBack(config, byButton),
+      onBack: (config: SquadConfig) =>
+        this.registry.navigationOrchestrator.onEquipmentBack(config),
       onSave: (config: SquadConfig) => {
         this.registry.missionSetupManager.currentSquad = config;
         this.registry.missionSetupManager.saveCurrentConfig();

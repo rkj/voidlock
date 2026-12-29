@@ -145,7 +145,9 @@ export function TacticalSoldier(props: {
   const burdenIcon = unit.carriedObjectiveId ? " 📦" : "";
 
   // In the player's language (voidlock-2yhpq).
-  let statusText = unitStateName(unit.state);
+  let statusText = unit.engagementPolicy === "IGNORE" && unit.state === UnitState.Attacking
+    ? t(I18nKeys.units.state.holding_fire)
+    : unitStateName(unit.state);
   if (unit.activeCommand) {
     const cmd = unit.activeCommand;
     const cmdLabel = unitActionName(cmd.label || cmd.type);
@@ -200,7 +202,7 @@ export function TacticalSoldier(props: {
         <div
           class={`u-lh-row weapon-row ${unit.activeWeaponId === unit.leftHand && !!unit.leftHand ? "active-weapon" : ""}`}
         >
-          <span class="weapon-label">LH:</span>
+          <span class="weapon-label">{t(I18nKeys.units.left_hand_short)}</span>
           <span class="u-lh-stats weapon-stats-list">
             {lhStats ? (
               <Fragment>
@@ -233,7 +235,7 @@ export function TacticalSoldier(props: {
         <div
           class={`u-rh-row weapon-row ${unit.activeWeaponId === unit.rightHand && !!unit.rightHand ? "active-weapon" : ""}`}
         >
-          <span class="weapon-label">RH:</span>
+          <span class="weapon-label">{t(I18nKeys.units.right_hand_short)}</span>
           <span class="u-rh-stats weapon-stats-list">
             {rhStats ? (
               <Fragment>
@@ -484,7 +486,7 @@ export function RosterSoldier(props: {
         <span>
           {archetype} | {equipmentText}
         </span>
-        <span style={{ color: statusColor }}>{status}</span>
+        <span class="roster-item-status" style={{ color: statusColor }}>{status}</span>
       </div>
       <div class="roster-item-stats">
         {t(I18nKeys.units.hp_xp_stat, { hp, maxHp, xp })}

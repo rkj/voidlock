@@ -429,13 +429,13 @@ export class MissionSetupManager {
   }
 
   private hydrateCustomSoldiers() {
-    this.currentSquad.soldiers.forEach((s) => {
+    this.currentSquad.soldiers.forEach((s, slot) => {
       // Ensure custom soldiers do not have campaign IDs to prevent state leakage (ADR 0039)
       delete s.id;
       if (s.name) return;
       const arch = ArchetypeLibrary[s.archetypeId];
       if (!arch) return;
-      s.name = NameGenerator.generate(PRNG.nondeterministic());
+      s.name = NameGenerator.generate(new PRNG(this.currentSeed + slot));
       s.hp = arch.baseHp;
       s.maxHp = arch.baseHp;
       s.soldierAim = arch.soldierAim;

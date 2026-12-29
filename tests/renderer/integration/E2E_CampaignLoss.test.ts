@@ -232,9 +232,7 @@ describe("E2E Campaign Failure Modes", () => {
 
     expect(cm.getState()?.status).toBe("Defeat");
 
-    const returnBtn = Array.from(
-      document.querySelectorAll("#screen-debrief button"),
-    ).find((b) => b.textContent?.includes("Return")) as HTMLElement;
+    const returnBtn = document.querySelector<HTMLButtonElement>("#screen-debrief .debrief-footer button");
     returnBtn?.click();
 
     expect(

@@ -301,3 +301,27 @@
   color: var(--color-text-dim);
   font-size: 0.8em;
 }
+
+@media (max-width: 767px) {
+  .modal-window:has(> .event-choices) {
+    width: min(100% - 24px, 32rem);
+    min-width: 0;
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .modal-window:has(> .event-choices) > :not(.event-choices) {
+    flex-shrink: 0;
+  }
+
+  .modal-window:has(> .event-choices) .event-choices {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .modal-window:has(> .event-choices) .event-choice-details {
+    flex-wrap: wrap;
+  }
+}

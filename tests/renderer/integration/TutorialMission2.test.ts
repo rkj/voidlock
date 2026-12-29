@@ -22,7 +22,7 @@ vi.mock("@src/client/GameClient", () => ({
     loadReplay: vi.fn(),
     stop: vi.fn(),
     setTimeScale: vi.fn(),
-    freezeForDialog: vi.fn(),
+    holdForDialog: vi.fn().mockReturnValue(vi.fn()),
     unfreezeAfterDialog: vi.fn(),
     getIsPaused: vi.fn().mockReturnValue(false),
     getTargetScale: vi.fn().mockReturnValue(1.0),

@@ -35,6 +35,8 @@ describe("CampaignSummaryScreen Victory/Defeat Screens", () => {
     );
 
     const mockState: any = {
+      nodes: [],
+      rules: { difficulty: "Standard" },
       status: "Victory",
       roster: [
         { name: "Saru", archetypeId: "assault", status: "Healthy", xp: 0 },
@@ -71,6 +73,8 @@ describe("CampaignSummaryScreen Victory/Defeat Screens", () => {
     );
 
     const mockState: any = {
+      nodes: [],
+      rules: { difficulty: "Standard" },
       status: "Defeat",
       roster: [
         { name: "Saru", archetypeId: "assault", status: "Healthy", xp: 0 },
@@ -107,6 +111,8 @@ describe("CampaignSummaryScreen Victory/Defeat Screens", () => {
     );
 
     const mockState: any = {
+      nodes: [],
+      rules: { difficulty: "Standard" },
       status: "Defeat",
       roster: [
         { name: "Sato", archetypeId: "assault", status: "Dead", xp: 0 },
@@ -139,7 +145,7 @@ describe("the defeat screen states the recorded reason (voidlock-tf18x)", () => 
       { pushContext: vi.fn(), popContext: vi.fn() } as unknown as InputDispatcher,
       vi.fn(),
     );
-    const state = { status: "Defeat", defeatReason, roster: [], history: [], scrap: 0, rules: {} };
+    const state = { status: "Defeat", defeatReason, roster: [], history: [], nodes: [], scrap: 0, rules: {} };
     screen.show(state as unknown as Parameters<typeof screen.show>[0]);
     expect(document.getElementById("summary")?.textContent).toContain(t(key));
   });

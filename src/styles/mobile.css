@@ -476,12 +476,37 @@
     margin: 0 0 8px;
   }
 
+  #mobile-action-panel:has(.deployment-summary) {
+    max-height: 58dvh;
+  }
+
   #mobile-action-panel .deployment-squad-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
     order: 1;
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 0;
+  }
+
+  #mobile-action-panel .deployment-unit-item {
+    min-width: 0;
+    margin: 0;
+  }
+
+  #mobile-action-panel .deployment-squad-list .roster-item-header {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding-right: 0;
   }
 
   #mobile-action-panel .deployment-squad-list .roster-item-details {
-    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    overflow-wrap: anywhere;
   }
 
   /* Abort moves to the top bar, as on desktop: under the squad list it needed
@@ -542,9 +567,19 @@
     margin: 6px 0 0;
   }
 
-  /* The breadcrumb stands clear of the Abort button above it. */
+  /* Keep the live orders within reach before the speed and abort controls. */
+  .mobile-touch #mobile-action-panel:has(.command-menu) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-touch #mobile-action-panel > .command-menu {
+    order: -1;
+    flex-shrink: 0;
+  }
+
   .mobile-touch #mobile-action-panel .mission-controls {
-    margin-bottom: 14px;
+    margin-top: 10px;
   }
 
   /* The remove button lies over the card's right edge (voidlock-vhngf). */
@@ -554,20 +589,48 @@
 
   .debrief-container {
     flex-direction: column;
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   .debrief-summary {
-    flex: 0 0 auto;
+    flex: 1 1 0;
+    min-height: 0;
     max-width: 100%;
     border-right: none;
     border-bottom: 2px solid var(--color-border-strong);
-    padding: 20px;
+    padding: 12px;
+  }
+
+  .debrief-container .debrief-summary > .scroll-content {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .debrief-footer {
+    gap: 6px;
+    padding-top: 8px;
+  }
+
+  .debrief-container .debrief-button {
+    min-width: 0;
+    padding: 8px 6px;
+    overflow-wrap: anywhere;
   }
 
   .debrief-replay-viewport {
-    height: 400px;
-    flex-shrink: 0;
+    flex: 0 0 min(34dvh, 280px);
+  }
+
+  .debrief-replay-viewport .replay-controls {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 0;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .debrief-replay-viewport .replay-speed-group {
+    margin-left: 0;
   }
 
   .equipment-main-content {
@@ -588,9 +651,7 @@
 
   .equipment-main-content .scroll-content,
   .squad-builder-container .scroll-content,
-  .squad-builder-container .roster-list,
-  .debrief-container .scroll-content,
-  .debrief-summary {
+  .squad-builder-container .roster-list {
     overflow-y: visible;
     max-height: none;
   }

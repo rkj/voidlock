@@ -13,9 +13,9 @@ export function HUDTutorialDirective() {
 export function HUDTopBar() {
   return (
     <div id="top-bar" class="top-bar">
-      <button id="btn-toggle-squad" class="drawer-toggle">{t(I18nKeys.hud.roster)}</button>
+      <button id="btn-toggle-squad" class="drawer-toggle" data-i18n={I18nKeys.hud.roster}>{t(I18nKeys.hud.roster)}</button>
       <div id="game-status">
-        {t(I18nKeys.hud.time)} <span class="time-value" data-bind-text="t" data-bind-transform="toSeconds">0.0</span>s
+        <span data-i18n={I18nKeys.hud.time}>{t(I18nKeys.hud.time)}</span>{" "}<span class="time-value" data-bind-text="t" data-bind-transform="toSeconds">0.0</span>s
       </div>
       
       <div
@@ -25,7 +25,7 @@ export function HUDTopBar() {
         data-bind-transform="threatVisibility"
         data-bind-class="missionType|threatDimmed"
       >
-        <span class="threat-label">{t(I18nKeys.hud.threat_index)}</span>
+        <span class="threat-label" data-i18n={I18nKeys.hud.threat_index}>{t(I18nKeys.hud.threat_index)}</span>
         <div id="top-threat-bar" class="threat-bar">
           {/* Robust Flex-based Dividers every 10% */}
           <div class="threat-dividers">
@@ -57,12 +57,12 @@ export function HUDTopBar() {
         </span>
       </div>
 
-      <button id="btn-toggle-right" class="drawer-toggle">{t(I18nKeys.hud.targets)}</button>
+      <button id="btn-toggle-right" class="drawer-toggle" data-i18n={I18nKeys.hud.targets}>{t(I18nKeys.hud.targets)}</button>
 
       {/* Speed Control */}
       <div id="speed-control" data-bind-visibility="settings" data-bind-transform="speedVisibility" data-bind-class="missionType|speedDimmed">
         <button id="btn-pause-toggle" data-bind-text="settings" data-bind-transform="pauseText">{t(I18nKeys.hud.pause)}</button>
-        <label for="game-speed">{t(I18nKeys.hud.speed)}</label>
+        <label for="game-speed" data-i18n={I18nKeys.hud.speed}>{t(I18nKeys.hud.speed)}</label>
         <input
           type="range"
           id="game-speed"
@@ -78,7 +78,7 @@ export function HUDTopBar() {
         <span id="speed-value" data-bind-text="settings" data-bind-transform="speedText">1.0x</span>
       </div>
 
-      <button id="btn-give-up">
+      <button id="btn-give-up" data-i18n={I18nKeys.hud.abort_operation}>
         {t(I18nKeys.hud.abort_operation)}
       </button>
     </div>

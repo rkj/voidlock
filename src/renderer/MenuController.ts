@@ -56,6 +56,7 @@ export class MenuController {
   private lastFullMap: MapDefinition | null = null;
   private tutorialManager: TutorialManager | null = null;
   private lastState: GameState | null = null;
+  private unitMenuIds: string[] | null = null;
   /** The part typed so far of a two-character target key. */
   private targetPrefix = "";
   /** The disabled entry last pressed, whose reason the hint line shows. */
@@ -105,6 +106,7 @@ export class MenuController {
     this.refusedKey = null;
     this.targetPrefix = "";
     this.stateMachine.reset();
+    this.unitMenuIds = null;
     this.selection.reset();
     this._cachedOverlayKey = null;
     this._cachedOverlayOptions = [];
@@ -269,9 +271,10 @@ export class MenuController {
    * as pressing its number would. A unit that is not listed changes nothing.
    */
   public selectListedUnit(unitId: string, gameState: GameState, shiftHeld: boolean = false) {
-    const index = this.listedUnits(gameState).findIndex((u) => u.id === unitId);
-    if (index !== -1) {
-      this.handleMenuInput((index + 1).toString(), gameState, shiftHeld);
+    const { entries } = this.unitMenu(gameState);
+    const entry = entries.find(({ unit }) => unit.id === unitId);
+    if (entry) {
+      this.handleMenuInput(entry.key.toString(), gameState, shiftHeld);
     }
   }
 
@@ -287,6 +290,16 @@ export class MenuController {
         u.state !== UnitState.Extracted &&
         u.id !== escortTarget,
     );
+  }
+
+  private unitMenu(gameState: GameState) {
+    const active = this.listedUnits(gameState);
+    const ids = this.unitMenuIds ??= active.map((unit) => unit.id);
+    const entries = ids.flatMap((id, index) => {
+      const unit = active.find((candidate) => candidate.id === id);
+      return unit ? [{ unit, key: index + 1 }] : [];
+    });
+    return { entries, allKey: ids.length + 1 };
   }
 
   private handleActionSelect(key: string, gameState: GameState) {
@@ -420,17 +433,13 @@ export class MenuController {
   }
 
   private handleUnitSelect(key: string, gameState: GameState) {
-    const activeUnits = this.listedUnits(gameState);
-    let selectedIds: string[] = [];
-
-    const num = parseInt(key);
+    const { entries, allKey } = this.unitMenu(gameState);
+    const num = Number(key);
     const isPickup = this.selection.pendingAction === CommandType.PICKUP;
-
-    if (!isNaN(num) && num > 0 && num <= activeUnits.length) {
-      selectedIds = [activeUnits[num - 1].id];
-    } else if (!isNaN(num) && num === activeUnits.length + 1 && !isPickup) {
-      selectedIds = activeUnits.map((u) => u.id);
-    }
+    const entry = entries.find((option) => option.key === num);
+    const selectedIds = entry
+      ? [entry.unit.id]
+      : num === allKey && !isPickup ? entries.map(({ unit }) => unit.id) : [];
 
     if (selectedIds.length > 0) {
       const item = this.selection.pendingItemId
@@ -453,6 +462,7 @@ export class MenuController {
   public goBack() {
     const leavingState = this.stateMachine.state;
     const targetState = this.stateMachine.pop();
+    this.unitMenuIds = null;
 
     if (leavingState === "TARGET_SELECT" || leavingState === "UNIT_SELECT") {
       this.clearOverlayCache();
@@ -472,6 +482,7 @@ export class MenuController {
 
   public transitionTo(state: MenuState, breadcrumb: string) {
     this.refusedKey = null;
+    this.unitMenuIds = null;
     this.stateMachine.push(state, breadcrumb);
   }
 
@@ -589,15 +600,14 @@ export class MenuController {
       );
       result.footer = this.targetPrefix ? `${pickTarget} [${this.targetPrefix}…]` : pickTarget;
     } else if (this.stateMachine.state === "UNIT_SELECT") {
-      const activeUnits = this.listedUnits(gameState);
+      const { entries, allKey: allUnitsKey } = this.unitMenu(gameState);
 
       result.options = [];
-      activeUnits.forEach((u) => {
+      entries.forEach(({ unit: u, key }) => {
         // Find the unit's tactical number (index in the original units array + 1)
         const tacticalNumber =
           u.tacticalNumber ||
           gameState.units.findIndex((origU) => origU.id === u.id) + 1;
-        const key = result.options.length + 1;
         const displayName = u.name || u.id;
 
         let disabled = false;
@@ -614,7 +624,6 @@ export class MenuController {
         });
       });
 
-      const allUnitsKey = result.options.length + 1;
       const isPickup = this.selection.pendingAction === CommandType.PICKUP;
 
       if (!isPickup) {

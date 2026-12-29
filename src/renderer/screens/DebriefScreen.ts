@@ -24,6 +24,7 @@ export interface DebriefScreenConfig {
   assetManager: AssetManager;
   inputDispatcher: InputDispatcher;
   onContinue: () => void;
+  getReturnLabel?: (report: MissionReport) => string;
   onExport?: () => void;
 }
 
@@ -32,6 +33,8 @@ export class DebriefScreen extends BaseScreen {
   private themeManager: ThemeManager;
   private assetManager: AssetManager;
   private onContinue: () => void;
+  private getReturnLabel?: (report: MissionReport) => string;
+  private rescuedInPrologue = false;
   private onExport?: () => void;
   private report: MissionReport | null = null;
   private replayController: ReplayController;
@@ -50,6 +53,7 @@ export class DebriefScreen extends BaseScreen {
     this.themeManager = config.themeManager;
     this.assetManager = config.assetManager;
     this.onContinue = config.onContinue;
+    this.getReturnLabel = config.getReturnLabel;
     this.onExport = config.onExport;
     this.replayController = new ReplayController({
       gameClient: this.gameClient,
@@ -86,12 +90,14 @@ export class DebriefScreen extends BaseScreen {
     outcomeRecorded = true,
     squadRestored = false,
     loss?: CampaignLoss,
+    rescuedInPrologue = false,
   ) {
     if (report) {
       this.report = report;
       this.outcomeRecorded = outcomeRecorded;
       this.squadRestored = squadRestored;
       this.loss = loss;
+      this.rescuedInPrologue = rescuedInPrologue;
     }
     if (!this.report) {
       throw new Error("DebriefScreen: report not set.");
@@ -180,7 +186,9 @@ export class DebriefScreen extends BaseScreen {
 
     const subHeader = document.createElement("div");
     subHeader.textContent = isWon
-      ? t(I18nKeys.screen.debrief.subheader_success)
+      ? t(squad.length > 0 && !someoneLeft
+          ? I18nKeys.screen.debrief.subheader_success_no_survivors
+          : I18nKeys.screen.debrief.subheader_success)
       : someoneLeft
         ? t(I18nKeys.screen.debrief.subheader_partial, { count: gotOut })
         : t(I18nKeys.screen.debrief.subheader_failed);
@@ -248,7 +256,25 @@ export class DebriefScreen extends BaseScreen {
       row.textContent = res.name ?? res.soldierId;
       squadPanel.appendChild(row);
     });
+    if (this.rescuedInPrologue) {
+      const note = document.createElement("p");
+      note.className = "debrief-loss-note";
+      note.textContent = t(I18nKeys.tutorial.prologue.rescue_text);
+      squadPanel.appendChild(note);
+    }
     scrollContent.appendChild(squadPanel);
+
+    // The VIP's fate is the escort objective, separate from the squad.
+    const vip = this.report.soldierResults.find((result) => result.isVip);
+    if (vip && this.outcomeRecorded) {
+      const vipPanel = this.createPanel(t(I18nKeys.mission.type.escort_vip));
+      const status = document.createElement("p");
+      status.textContent = t(vip.extracted
+        ? I18nKeys.screen.debrief.vip_extracted
+        : vip.status === "Dead" ? I18nKeys.screen.debrief.vip_dead : I18nKeys.screen.debrief.vip_inside);
+      vipPanel.appendChild(status);
+      scrollContent.appendChild(vipPanel);
+    }
 
     // What the loss cost, above the figures (voidlock-w8yvd).
     if (this.outcomeRecorded && !isWon && this.loss) {
@@ -261,7 +287,8 @@ export class DebriefScreen extends BaseScreen {
     footer.className = "debrief-footer flex-shrink-0";
 
     const continueBtn = document.createElement("button");
-    continueBtn.textContent = t(I18nKeys.screen.debrief.return);
+    continueBtn.textContent =
+      this.getReturnLabel?.(this.report) ?? t(I18nKeys.screen.debrief.return);
     continueBtn.className = "debrief-button";
 
     continueBtn.addEventListener("click", () => this.onContinue());

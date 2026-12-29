@@ -379,9 +379,7 @@ describe("E2E Campaign Happy Path", () => {
       "flex",
     );
 
-    const returnBtn = Array.from(
-      document.querySelectorAll("#screen-debrief button"),
-    ).find((b) => b.textContent?.includes("Return")) as HTMLElement;
+    const returnBtn = document.querySelector<HTMLButtonElement>("#screen-debrief .debrief-footer button");
     expect(returnBtn).toBeTruthy();
     returnBtn?.click();
 

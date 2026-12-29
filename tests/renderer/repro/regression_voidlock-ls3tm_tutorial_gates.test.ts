@@ -129,7 +129,7 @@ describe("regression voidlock-ls3tm: tutorial gates", () => {
       restart.mockClear();
       dispatcher = new InputDispatcher();
       overlay = new AdvisorOverlay(
-        { getIsPaused: () => false, freezeForDialog: vi.fn(), unfreezeAfterDialog: vi.fn() } as Partial<GameClient> as GameClient,
+        { holdForDialog: vi.fn().mockReturnValue(vi.fn()) } as Partial<GameClient> as GameClient,
         { getAssetUrl: () => "" } as Partial<ThemeManager> as ThemeManager,
         dispatcher,
       );

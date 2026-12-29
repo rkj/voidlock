@@ -10,7 +10,7 @@ import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { ThemeManager } from "@src/renderer/ThemeManager";
 import type { MissionSetupManager } from "./MissionSetupManager";
 import type { SquadBuilder } from "@src/renderer/components/SquadBuilder";
-import type { CampaignNode, CampaignState } from "@src/shared/campaign_types";
+import type { CampaignNode, CampaignState, MissionReport } from "@src/shared/campaign_types";
 import type { SquadConfig } from "@src/shared/types";
 import { MissionType } from "@src/shared/types";
 import type { MainMenuScreen } from "@src/renderer/screens/MainMenuScreen";
@@ -24,7 +24,7 @@ import type { EngineeringScreen } from "@src/renderer/screens/EngineeringScreen"
 import type { SettingsScreen } from "@src/renderer/screens/SettingsScreen";
 import type { ModalService } from "@src/renderer/ui/ModalService";
 import type { InputDispatcher } from "@src/renderer/InputDispatcher";
-import { EventModal, OutcomeModal } from "@src/renderer/ui/EventModal";
+import { EventModal, OutcomeModal, eventOutcomeText } from "@src/renderer/ui/EventModal";
 import { PRNG } from "@src/shared/PRNG";
 import { CampaignEvents } from "@src/content/CampaignEvents";
 import type { TutorialManager } from "@src/renderer/controllers/TutorialManager";
@@ -697,10 +697,7 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     if (leave && this.isInDepot()) this.popScreens(levels, true);
   }
 
-  /**
-   * Leaving a depot uses it up, so only its own button does so unasked: Escape
-   * and browser Back are too easy to press (voidlock-skxzq).
-   */
+  /** Leaving a depot uses it up, so confirm before changing screens. */
   private popScreens(levels: number, leaveDepot: boolean = false) {
     if (!leaveDepot && this.isInDepot()) {
       void this.askToLeaveDepot(levels);
@@ -882,6 +879,7 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
         CampaignEvents[Math.floor(prng.next() * CampaignEvents.length)];
 
       const modal = new EventModal(this.modalService, (choice) => {
+        const rosterSize = this.campaignManager.getState()?.roster.length ?? 0;
         const outcome = this.campaignManager.applyEventChoice(
           node.id,
           choice,
@@ -897,7 +895,10 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
             this.openCampaign();
           }
         });
-        void outcomeModal.show(event.title, outcome.text);
+        const recruit = choice.reward?.recruit
+          ? this.campaignManager.getState()?.roster[rosterSize]
+          : undefined;
+        void outcomeModal.show(event.title, recruit ? eventOutcomeText(outcome.text, recruit) : outcome.text);
       }, this.campaignManager.getState() ?? { scrap: 0, intel: 0 });
       void modal.show(event);
       return;
@@ -918,37 +919,52 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     if (this.screenManager.getCurrentScreen() === "mission") this.popScreens(1);
   }
 
+  private debriefDestination(report: MissionReport | null) {
+    const state = this.campaignManager.getState();
+    if (!state || report?.nodeId === "custom") return { id: "main-menu" } as const;
+    if (state.status === "Victory" || state.status === "Defeat") {
+      return { id: "campaign-summary", state } as const;
+    }
+    const nextNode = isReadyRoomTutorial(state)
+      ? state.nodes.find((node) => node.status === "Accessible")
+      : undefined;
+    if (nextNode && nextNode.type !== "Event") {
+      return { id: "equipment", node: nextNode } as const;
+    }
+    return { id: "campaign", event: nextNode } as const;
+  }
+
+  public debriefReturnLabel(report: MissionReport): string {
+    const keys = I18nKeys.screen.debrief;
+    const destination = this.debriefDestination(report);
+    return t({
+      "main-menu": keys.return,
+      "campaign": keys.return_campaign,
+      "campaign-summary": keys.return_summary,
+      "equipment": keys.return_ready_room,
+    }[destination.id]);
+  }
+
   /** The debrief's Return button, and Back on the debrief. */
   public continueFromDebrief() {
     if (this.screenManager.getCurrentScreen() !== "debrief") return;
 
-    const report = this.screens.debrief.getReport();
-    const wasCampaign = report
-      ? report.nodeId !== "custom"
-      : !!this.missionSetupManager.currentCampaignNode;
-    const state = this.campaignManager.getState();
-    if (!wasCampaign || !state) {
-      this.callbacks.showMainMenu();
-      return;
+    const destination = this.debriefDestination(this.screens.debrief.getReport());
+    switch (destination.id) {
+      case "main-menu":
+        this.callbacks.showMainMenu();
+        break;
+      case "campaign-summary":
+        this.openSummary(destination.state, false);
+        break;
+      case "equipment":
+        this.onCampaignNodeSelect(destination.node);
+        break;
+      case "campaign":
+        this.openCampaign();
+        if (destination.event) this.onCampaignNodeSelect(destination.event);
+        break;
     }
-
-    if (state.status === "Victory" || state.status === "Defeat") {
-      this.openSummary(state, false);
-      return;
-    }
-
-    if (isReadyRoomTutorial(state)) {
-      const nextNode = state.nodes.find((n) => n.status === "Accessible");
-      Logger.debug("[NavOrch] Mission 2 tutorial flow, nextNode:", nextNode?.id);
-      if (nextNode) {
-        // An event is a dialog over the sector map, not over the debrief.
-        if (nextNode.type === "Event") this.openCampaign();
-        this.onCampaignNodeSelect(nextNode);
-        return;
-      }
-    }
-
-    this.openCampaign();
   }
 
   private persistEquipment(config: SquadConfig) {
@@ -966,13 +982,9 @@ export class NavigationOrchestrator implements ScreenNavigationHandler {
     this.missionSetupManager.saveCurrentConfig();
   }
 
-  /** The Ready Room's Back button and Escape. */
-  public onEquipmentBack(config: SquadConfig, byButton: boolean = false) {
+  /** The Ready Room's Back button and Escape, and the depot's Exit Hub. */
+  public onEquipmentBack(config: SquadConfig) {
     this.persistEquipment(config);
-    if (byButton && this.isInDepot()) {
-      if (!this.inputDispatcher.dismissTopOverlay()) this.popScreens(1, true);
-      return;
-    }
     this.goBack();
   }
 

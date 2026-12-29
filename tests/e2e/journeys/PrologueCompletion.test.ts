@@ -386,14 +386,14 @@ async function playPrologue(
       await slider!.evaluate((e) => e.scrollIntoView({ block: "nearest" }));
       const box = (await slider!.boundingBox())!;
       await press({ x: box.x + box.width - 2, y: box.y + box.height / 2 });
-      const end = await until(
+      await until(
         "the end of the second mission",
         (seen) => seen.screen.includes("screen-debrief") && !!seen.button,
         MISSION_LIMIT_MS,
       );
       await capture("second-debrief");
       await sleep(1500);
-      await press(end.button!);
+      await pressOn("#screen-debrief .debrief-footer > button:first-child");
     } else {
       await pressOn('[data-focus-id="btn-back"]');
     }

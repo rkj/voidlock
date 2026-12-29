@@ -106,7 +106,7 @@ export class MissionRunner {
           debugSnapshotInterval: config.debugSnapshotInterval || 0,
         },
         (report, state) => {
-          this.onMissionComplete(report, state.squadInventory);
+          this.onMissionComplete(report, state);
           return true;
         },
         (state) => this.updateUI(state),
@@ -145,7 +145,7 @@ export class MissionRunner {
     let resuming = true;
     const resumed = this.deps.missionCoordinator.resumeMission(
       (report, state) => {
-        this.onMissionComplete(report, state.squadInventory);
+        this.onMissionComplete(report, state);
         return true;
       },
       (state) => this.updateUI(state),
@@ -202,7 +202,7 @@ export class MissionRunner {
       currentSeed: this.deps.missionSetupManager.currentSeed,
       currentSquad: this.deps.missionSetupManager.currentSquad,
       onAbortResolved: (report) => {
-        this.onMissionComplete(report, this.currentGameState?.squadInventory);
+        this.onMissionComplete(report, this.currentGameState ?? undefined);
       },
     });
   }
@@ -243,7 +243,7 @@ export class MissionRunner {
 
   private onMissionComplete(
     report: MissionReport,
-    suppliesLeft?: GameState["squadInventory"],
+    finalState?: GameState,
   ) {
     Logger.info("Mission Complete!", report);
 
@@ -280,13 +280,14 @@ export class MissionRunner {
 
       // A retried mission changes nothing: nobody is lost (voidlock-crz6t) and
       // nothing is used up.
-      if (outcome !== "Retry") this.carryOverSquad(report, suppliesLeft);
+      if (outcome !== "Retry") this.carryOverSquad(report, finalState?.squadInventory);
       else squadRestored = true;
     }
     const replayData = this.deps.gameClient.getReplayData();
 
-    // Show debrief screen
-    this.navigationOrchestrator.switchScreenWithArgs({
+    const rescued = (finalState?.stats.prologueRescues ?? 0) > 0;
+    // Show the mission report before offering the campaign summary.
+    const shown = this.navigationOrchestrator.switchScreenWithArgs({
       id: "debrief",
       isCampaign: false,
       updateHash: true,
@@ -297,8 +298,16 @@ export class MissionRunner {
         true,
         squadRestored,
         this.campaignLoss(report, squadRestored),
+        rescued,
       ],
     });
+    if (shown && rescued && wonPrologue) {
+      this.deps.tutorialManager?.announce({
+        id: "prologue_rescue_budget",
+        text: t(I18nKeys.tutorial.prologue.rescue_budget, { amount: report.scrapGained }),
+        duration: 4000,
+      });
+    }
   }
 
   private campaignLoss(

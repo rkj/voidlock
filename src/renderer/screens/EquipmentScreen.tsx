@@ -1,3 +1,4 @@
+import { isTouchScreen } from "@src/renderer/utils/isTouchScreen";
 import { UnitUtils } from "@src/shared/utils/UnitUtils";
 import { toSquadSoldier } from "@src/renderer/utils/squadSoldier";
 import { ConfigManager } from "@src/renderer/ConfigManager";
@@ -29,7 +30,7 @@ export interface EquipmentScreenConfig {
   inputDispatcher: InputDispatcher;
   modalService: ModalService;
   currentSquad: SquadConfig;
-  onBack: (config: SquadConfig, byButton?: boolean) => void;
+  onBack: (config: SquadConfig) => void;
   onSave?: (config: SquadConfig) => void;
   onUpdate?: () => void;
   onLaunch?: (config: SquadConfig) => void;
@@ -46,7 +47,7 @@ export class EquipmentScreen extends BaseScreen {
   private reviveMode: boolean = false;
   private briefing = "";
   private onLaunch?: (config: SquadConfig) => void;
-  private onBack: (config: SquadConfig, byButton?: boolean) => void;
+  private onBack: (config: SquadConfig) => void;
   private onSave?: (config: SquadConfig) => void;
   private onUpdate?: () => void;
   private inspector: SoldierInspector;
@@ -356,7 +357,7 @@ export class EquipmentScreen extends BaseScreen {
               class="back-button"
               data-focus-id="btn-back"
               style={{ margin: "0", height: "32px", padding: "0 15px", fontSize: "0.9em", display: "flex", alignItems: "center" }}
-              onClick={() => this.onBack(this.config, true)}
+              onClick={() => this.onBack(this.config)}
             >
               {this.isShop ? t(I18nKeys.screen.equipment.exit_hub) : t(I18nKeys.common.back)}
             </button>
@@ -471,7 +472,9 @@ export class EquipmentScreen extends BaseScreen {
               {i + 1}. {t(I18nKeys.screen.equipment.empty_slot)}
             </div>
             <div style={{ fontSize: "0.75em", color: "var(--color-text-muted)", marginTop: "2px" }}>
-              {locked ? t(I18nKeys.screen.equipment.slot_restricted) : t(I18nKeys.screen.equipment.click_to_allocate)}
+              {locked ? t(I18nKeys.screen.equipment.slot_restricted) : t(isTouchScreen()
+                ? I18nKeys.screen.equipment.tap_to_allocate
+                : I18nKeys.screen.equipment.click_to_allocate)}
             </div>
           </div>
         );

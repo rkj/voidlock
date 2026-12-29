@@ -16,6 +16,7 @@ const STATE_KEYS: Record<string, string> = {
 
 /** The names of what a soldier is doing: AI plans and command types. */
 const ACTION_KEYS: Record<string, string> = {
+  "Engaging": actions.engaging,
   "Escorting": actions.escorting,
   "Exploring": actions.exploring,
   "Extracting": actions.extracting,

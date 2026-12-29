@@ -80,13 +80,4 @@ describe("voidlock-skxzq: leaving a Supply Depot", () => {
     expect(visited()).toEqual([shop]);
   });
 
-  it("leaves by the depot's own button without asking", async () => {
-    const shop = await inDepot();
-    click('[data-focus-id="btn-back"]');
-    await pause(60);
-
-    expect(modalCount()).toBe(0);
-    await expectOn(app, "campaign");
-    expect(visited()).toEqual([shop]);
-  });
 });

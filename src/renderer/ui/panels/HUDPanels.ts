@@ -204,7 +204,7 @@ export class DeploymentPanel {
         
         if (u.id === selectedUnitId) item.classList.add("selected", "active");
 
-        const statusSpan = item.querySelector(".roster-item-details span:last-child") as HTMLElement;
+        const statusSpan = item.querySelector(".roster-item-status") as HTMLElement;
         if (statusSpan) {
           statusSpan.textContent = isPlaced ? t(I18nKeys.hud.deployed) : t(I18nKeys.hud.pending);
           statusSpan.style.color = isPlaced ? "var(--color-success)" : "var(--color-warning)";
@@ -379,18 +379,25 @@ export class ObjectivesPanel {
       data.push(this.objectiveRow(group, showCoords, data.length));
     }
     if (state.map?.extraction && !state.objectives.some((o) => o.kind === "Escort")) {
-      const extractedCount = state.units.filter((u) => u.state === UnitState.Extracted).length;
-      const totalUnits = state.units.length;
+      const livingSquad = state.units.filter((u) => u.state !== UnitState.Dead);
+      const extractedCount = livingSquad.filter((u) => u.state === UnitState.Extracted).length;
+      const totalUnits = livingSquad.length;
       const isCompleted = extractedCount === totalUnits && totalUnits > 0;
+      const wonWithoutSurvivors = state.status === "Won" &&
+        state.units.length > 0 && totalUnits === 0;
       const locStr = showCoords && state.map.extraction
         ? ` at (${state.map.extraction.x},${state.map.extraction.y})`
         : "";
       data.push({
         id: "extraction",
-        icon: extractedCount > 0 ? "✔" : "○",
-        color: extractedCount > 0 ? "var(--color-success)" : "var(--color-text-muted)",
-        text: `${t(I18nKeys.hud.extraction_label)} (${extractedCount}/${totalUnits})${locStr}`,
-        state: isCompleted ? "Completed" : "Pending",
+        icon: isCompleted ? "✔" : wonWithoutSurvivors ? "✘" : "○",
+        color: isCompleted
+          ? "var(--color-success)"
+          : wonWithoutSurvivors ? "var(--color-danger)" : "var(--color-text-muted)",
+        text: wonWithoutSurvivors
+          ? t(I18nKeys.screen.debrief.subheader_success_no_survivors)
+          : `${t(I18nKeys.hud.extraction_label)} (${extractedCount}/${totalUnits})${locStr}`,
+        state: isCompleted ? "Completed" : wonWithoutSurvivors ? "Failed" : "Pending",
       });
     }
     return data;

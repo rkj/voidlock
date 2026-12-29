@@ -280,9 +280,7 @@ describe("Full Campaign Flow Integration", () => {
       expect(cm.getState()?.history.length).toBeGreaterThanOrEqual(1);
 
       // 4. Return from debrief - handleCampaignScreen auto-selects next node (history.length===1, !skipPrologue)
-      const returnBtn = Array.from(
-        document.querySelectorAll("#screen-debrief button"),
-      ).find((b) => b.textContent?.includes("Return")) as HTMLElement;
+      const returnBtn = document.querySelector<HTMLButtonElement>("#screen-debrief .debrief-footer button");
       expect(returnBtn).toBeTruthy();
       returnBtn.click();
 
@@ -355,9 +353,7 @@ describe("Full Campaign Flow Integration", () => {
 
       await vi.advanceTimersByTimeAsync(100);
       // Debrief -> Summary
-      const returnBtn3 = Array.from(
-        document.querySelectorAll("#screen-debrief button"),
-      ).find((b) => b.textContent?.includes("Return")) as HTMLElement;
+      const returnBtn3 = document.querySelector<HTMLButtonElement>("#screen-debrief .debrief-footer button");
       expect(returnBtn3).toBeTruthy();
       returnBtn3.click();
 

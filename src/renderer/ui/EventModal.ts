@@ -1,5 +1,6 @@
 import type {
   CampaignEventDefinition,
+  CampaignSoldier,
   EventChoice,
 } from "@src/shared/campaign_types";
 import { t } from "@src/renderer/i18n";
@@ -24,11 +25,20 @@ export class EventModal {
   public async show(event: CampaignEventDefinition) {
     return this.modalService.show({
       title: event.title,
-      message: event.text,
+      message: event.id === "distress_signal"
+        ? t(I18nKeys.common.beacon_intro)
+        : event.text,
       zIndex: 1000,
+      buttons: [
+        {
+          label: t(I18nKeys.common.back),
+          isCancel: true,
+          onClick: (modal) => modal.close(),
+        },
+      ],
       content: (instance: ModalInstance) => {
         const choicesContainer = document.createElement("div");
-        choicesContainer.className = "flex-col gap-10";
+        choicesContainer.className = "event-choices flex-col gap-10";
 
         event.choices.forEach((choice) => {
           const btn = document.createElement("button");
@@ -42,7 +52,9 @@ export class EventModal {
 
           if (choice.description) {
             const desc = document.createElement("div");
-            desc.textContent = choice.description;
+            desc.textContent = event.id === "distress_signal" && choice.reward?.recruit
+              ? t(I18nKeys.common.beacon_odds)
+              : choice.description;
             desc.className = "event-choice-desc";
             btn.appendChild(desc);
           }
@@ -74,7 +86,7 @@ export class EventModal {
             }
           }
 
-          if (choice.risk) {
+          if (choice.risk && event.id !== "distress_signal") {
             const span = document.createElement("span");
             span.textContent = `${t(I18nKeys.common.risk)} ${t(I18nKeys.common.chance_of_danger, { chance: Math.floor(choice.risk.chance * 100) })}`;
             span.className = "event-choice-risk";
@@ -96,6 +108,16 @@ export class EventModal {
       },
     });
   }
+}
+
+export function eventOutcomeText(text: string, recruit?: CampaignSoldier): string {
+  if (!recruit) return text;
+  const key = `units.archetype.${recruit.archetypeId}`;
+  const label = t(key);
+  return t(I18nKeys.common.event_recruited, {
+    name: recruit.name,
+    role: label === key ? t(I18nKeys.common.unknown) : label,
+  });
 }
 
 export class OutcomeModal {

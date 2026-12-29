@@ -7,7 +7,7 @@ import {
 } from "@src/shared/campaign_types";
 import { PRNG } from "@src/shared/PRNG";
 import { CampaignEvents } from "@src/content/CampaignEvents";
-import { EventModal, OutcomeModal } from "@src/renderer/ui/EventModal";
+import { EventModal, OutcomeModal, eventOutcomeText } from "@src/renderer/ui/EventModal";
 import type { CampaignManager } from "@src/renderer/campaign/CampaignManager";
 import type { ScreenManager } from "@src/renderer/ScreenManager";
 import type { CampaignShell } from "@src/renderer/ui/CampaignShell";
@@ -68,6 +68,7 @@ export class CampaignFlowCoordinator {
         CampaignEvents[Math.floor(prng.next() * CampaignEvents.length)];
 
       const modal = new EventModal(this.modalService, (choice) => {
+        const rosterSize = this.campaignManager.getState()?.roster.length ?? 0;
         const outcome = this.campaignManager.applyEventChoice(
           node.id,
           choice,
@@ -86,7 +87,10 @@ export class CampaignFlowCoordinator {
             showCampaignScreen();
           }
         });
-        void outcomeModal.show(event.title, outcome.text);
+        const recruit = choice.reward?.recruit
+          ? this.campaignManager.getState()?.roster[rosterSize]
+          : undefined;
+        void outcomeModal.show(event.title, recruit ? eventOutcomeText(outcome.text, recruit) : outcome.text);
       }, this.campaignManager.getState() ?? { scrap: 0, intel: 0 });
       void modal.show(event);
       return;

@@ -203,3 +203,23 @@
 .advisor-modal-backdrop[data-msg-id="tutorial_failed"] {
   background: var(--color-bg);
 }
+
+@media (max-width: 767px) {
+  .advisor-modal-backdrop .advisor-message {
+    box-sizing: border-box;
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+
+  .advisor-modal-backdrop .advisor-narrative-modal {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .advisor-modal-backdrop .advisor-illustration {
+    height: min(24dvh, 170px);
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+}

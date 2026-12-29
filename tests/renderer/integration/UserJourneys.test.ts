@@ -274,9 +274,7 @@ describe("Comprehensive User Journeys", () => {
     expect(document.getElementById("screen-debrief")?.style.display).toBe("flex");
 
     // 7. Return to Operational Map
-    const returnBtn = Array.from(
-      document.querySelectorAll("#screen-debrief button"),
-    ).find((b) => b.textContent?.includes("Return")) as HTMLElement;
+    const returnBtn = document.querySelector<HTMLButtonElement>("#screen-debrief .debrief-footer button");
     expect(returnBtn).toBeTruthy();
     returnBtn.click();
 
@@ -337,9 +335,7 @@ describe("Comprehensive User Journeys", () => {
     expect(document.getElementById("screen-debrief")?.style.display).toBe("flex");
 
     // 5. Return -> Summary (because Ironman + Loss = Defeat)
-    const returnBtn = Array.from(
-      document.querySelectorAll("#screen-debrief button"),
-    ).find((b) => b.textContent?.includes("Return")) as HTMLElement;
+    const returnBtn = document.querySelector<HTMLButtonElement>("#screen-debrief .debrief-footer button");
     expect(returnBtn).toBeTruthy();
     returnBtn.click();
 

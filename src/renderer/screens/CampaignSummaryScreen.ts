@@ -67,7 +67,16 @@ export class CampaignSummaryScreen extends BaseScreen {
       (sum, r) => sum + r.aliensKilled,
       0,
     );
-    const totalMissions = this.state.history.length;
+    const combatNodes = new Set(this.state.nodes
+      .filter((node) => node.type !== "Shop" && node.type !== "Event")
+      .map((node) => node.id));
+    const ironman = this.state.rules.difficulty === "Ironman";
+    const totalMissions = this.state.history.filter((report) =>
+      combatNodes.has(report.nodeId) && (ironman || report.result === "Won"),
+    ).length;
+    const missionCountLabel = ironman
+      ? I18nKeys.screen.summary.operations_finalized
+      : I18nKeys.screen.summary.missions_won;
     const totalScrap = this.state.history.reduce(
       (sum, r) => sum + r.scrapGained,
       0,
@@ -80,7 +89,7 @@ export class CampaignSummaryScreen extends BaseScreen {
           <span style="color:var(--color-primary); font-weight:bold;">${totalKills}</span>
         </div>
         <div class="summary-stat-row">
-          <span>${t(I18nKeys.screen.summary.operations_finalized)}</span>
+          <span>${t(missionCountLabel)}</span>
           <span style="color:var(--color-accent); font-weight:bold;">${totalMissions}</span>
         </div>
         <div class="summary-stat-row">
@@ -125,7 +134,7 @@ export class CampaignSummaryScreen extends BaseScreen {
       row.innerHTML = `
         <div class="flex-col">
           <div style="font-weight:bold; letter-spacing: 1px;">${s.name}</div>
-          <div style="font-size: 0.8em; color: var(--color-text-dim);">${t("units.archetype." + s.archetypeId)} - Lvl ${calculateLevel(s.xp)}</div>
+          <div style="font-size: 0.8em; color: var(--color-text-dim);">${t("units.archetype." + s.archetypeId)} - ${t(I18nKeys.units.lvl, { level: calculateLevel(s.xp) })}</div>
         </div>
         <div style="color: ${statusColor}; font-weight: bold; font-size: 0.9em; border: 1px solid ${statusColor}; padding: 2px 10px; border-radius: 2px;">
           ${statusDisplay}

@@ -72,8 +72,9 @@ describe("a depot is used up only on a yes (voidlock-3dh80)", () => {
     await expectOn(app, "equipment");
     expect(used()).toEqual([]);
 
-    // Its own exit still leads to the map and uses it up.
+    // After reopening it, confirm its exit to use it up.
     click('#screen-equipment [data-focus-id="btn-back"]');
+    click(".modal-buttons .primary-button");
     await pause(60);
     await expectOn(app, "campaign");
     expect(used()).toEqual([shop.id]);
