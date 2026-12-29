@@ -16,7 +16,7 @@ import {
   calculateSpawnPoints,
 } from "@src/shared/campaign_types";
 import type { GameConfig } from "@src/renderer/ConfigManager";
-import { ConfigManager } from "@src/renderer/ConfigManager";
+import { ConfigManager, DEFAULT_CUSTOM_WAVE_GROWTH } from "@src/renderer/ConfigManager";
 import { MapUtility } from "@src/renderer/MapUtility";
 import { minimumMapSize } from "@src/renderer/app/mapSizeLimits";
 import { MapSchemaValidator } from "@src/shared/validation/MapSchemaValidator";
@@ -68,7 +68,7 @@ export class MissionSetupManager {
 
   public startingThreatLevel = 0;
   public baseEnemyCount = 3;
-  public enemyGrowthPerMission = 1;
+  public enemyGrowthPerMission = DEFAULT_CUSTOM_WAVE_GROWTH;
   public bonusLootCount = 0;
 
   private isAttached = false;
@@ -301,7 +301,7 @@ export class MissionSetupManager {
       : config.lastSeed;
     this.startingThreatLevel = config.startingThreatLevel || 0;
     this.baseEnemyCount = config.baseEnemyCount ?? 3;
-    this.enemyGrowthPerMission = config.enemyGrowthPerMission ?? 1;
+    this.enemyGrowthPerMission = config.enemyGrowthPerMission ?? DEFAULT_CUSTOM_WAVE_GROWTH;
     this.bonusLootCount = config.bonusLootCount || 0;
     
     if (config.squadConfig) {
@@ -533,7 +533,7 @@ export class MissionSetupManager {
     }
     const growthInput = document.getElementById("map-enemy-growth") as HTMLInputElement;
     if (growthInput) {
-      growthInput.value = (this.enemyGrowthPerMission ?? 1).toString();
+      growthInput.value = (this.enemyGrowthPerMission ?? DEFAULT_CUSTOM_WAVE_GROWTH).toString();
       const valDisp = document.getElementById("map-enemy-growth-value");
       if (valDisp) valDisp.textContent = growthInput.value;
     }

@@ -164,7 +164,7 @@ export class MissionCoordinator {
       nodeType: config.campaignNode?.type,
       startingPoints: undefined,
       tuning: config.campaignNode
-        ? missionTuning(this.campaignManager.getState()?.rules)
+        ? missionTuning(this.campaignManager.getState()?.rules, config.campaignNode)
         : undefined,
       bonusLootCount: config.campaignNode?.bonusLootCount || 0,
       skipDeployment: config.skipDeployment,

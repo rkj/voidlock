@@ -8,6 +8,8 @@ import { z } from "zod";
 export type GameConfig = z.infer<typeof GameConfigSchema>;
 export type GlobalConfig = z.infer<typeof GlobalConfigSchema>;
 
+export const DEFAULT_CUSTOM_WAVE_GROWTH = 0.5;
+
 const CUSTOM_STORAGE_KEY = "voidlock_custom_config";
 const CAMPAIGN_STORAGE_KEY = "voidlock_campaign_config";
 const GLOBAL_STORAGE_KEY = "voidlock_global_config";
@@ -299,7 +301,7 @@ export class ConfigManager {
       lastSeed: Date.now(),
       startingThreatLevel: 0,
       baseEnemyCount: 3,
-      enemyGrowthPerMission: 1,
+      enemyGrowthPerMission: DEFAULT_CUSTOM_WAVE_GROWTH,
       bonusLootCount: 0,
       debugSnapshotInterval: 0,
       manualDeployment: true,

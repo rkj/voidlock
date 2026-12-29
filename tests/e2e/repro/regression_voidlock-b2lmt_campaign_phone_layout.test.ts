@@ -123,7 +123,12 @@ it.each([false, true])("voidlock-rmx9m and voidlock-p4sx4: sector labels and foo
       return [supplies.left - back.right, launch.left - supplies.right];
     });
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(8);
-    await capture(page, `${size}-custom-setup`);
+    expect(await page.$eval("#map-enemy-growth", (slider) => (slider as HTMLInputElement).value))
+      .toBe("0.5");
+    if (captures) {
+      await page.$eval("#map-enemy-growth", (slider) => slider.scrollIntoView({ block: "center" }));
+      await capture(page, `${size}-custom-setup`);
+    }
 
     await page.click(".shell-menu-button");
     await page.click("#btn-menu-campaign");
