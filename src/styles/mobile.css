@@ -715,6 +715,8 @@
      (voidlock-9bydk). */
   .soldier-panel .soldier-info-header {
     flex-wrap: wrap;
+    height: auto;
+    min-height: 20px;
   }
 
   /* In a submenu the speed slider and Abort make way, so Back lies over no
