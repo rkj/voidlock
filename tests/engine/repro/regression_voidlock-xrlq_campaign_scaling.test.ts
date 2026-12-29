@@ -5,7 +5,7 @@ import { ItemEffectService } from "@src/engine/managers/ItemEffectService";
 import { DIRECTOR } from "@src/engine/config/GameConstants";
 
 describe("Director & Campaign Scaling Regression (xrlq)", () => {
-  it("Director: wave budget should include startingPoints base", () => {
+  it("Director: the opening budget does not increase later waves", () => {
     const spawnPoints = [{ id: "sp1", pos: { x: 5, y: 5 }, radius: 1 }];
     const prng = new PRNG(123);
     const enemies: any[] = [];
@@ -19,12 +19,12 @@ describe("Director & Campaign Scaling Regression (xrlq)", () => {
       startingPoints: 3,
     });
 
-    // 10% threat (turn 1): budget = floor(1 * 1.0) = 1
+    // 10% threat (turn 1): budget = ceil(1 / 2) = 1
     director.update(DIRECTOR.TURN_DURATION_MS);
     expect(enemies.length).toBe(1);
 
-    // 20% threat (turn 2): budget = floor(2 * 1.0) = 2
+    // 20% threat (turn 2): budget = ceil(2 / 2) = 1
     director.update(DIRECTOR.TURN_DURATION_MS);
-    expect(enemies.length).toBe(1 + 2); // 3 total
+    expect(enemies.length).toBe(2);
   });
 });

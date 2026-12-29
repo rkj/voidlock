@@ -7,7 +7,8 @@ import { startCampaignMission } from "@tests/helpers/CampaignMissionFactory";
 
 /** MISSION_SCALING as the sweep's --override changes it. */
 const tune = MISSION_SCALING as unknown as Record<string, number>;
-afterEach(() => (tune.SEARCH_PICKUPS_NEAR_EXTRACTION = 0));
+const defaultPreference = tune.SEARCH_PICKUPS_NEAR_EXTRACTION;
+afterEach(() => { tune.SEARCH_PICKUPS_NEAR_EXTRACTION = defaultPreference; });
 
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
 
@@ -34,8 +35,8 @@ function artifactWalks(seed: number) {
 }
 
 describe("voidlock-4pcco: Search pickups near extraction, a switch", () => {
-  it("is off by default, and some artifacts are then a long walk away", () => {
-    expect(MISSION_SCALING.SEARCH_PICKUPS_NEAR_EXTRACTION).toBe(0);
+  it("can be disabled, allowing some artifacts a long walk away", () => {
+    tune.SEARCH_PICKUPS_NEAR_EXTRACTION = 0;
     const far = SEEDS.map(artifactWalks).filter((m) =>
       m.artifacts.some((walk) => walk > m.limit),
     );
@@ -43,8 +44,10 @@ describe("voidlock-4pcco: Search pickups near extraction, a switch", () => {
   });
 
   it("when on, keeps every artifact within map width + 2 steps, same count", () => {
+    expect(defaultPreference).toBe(1);
+    tune.SEARCH_PICKUPS_NEAR_EXTRACTION = 0;
     const counts = SEEDS.map((seed) => artifactWalks(seed).artifacts.length);
-    tune.SEARCH_PICKUPS_NEAR_EXTRACTION = 1;
+    tune.SEARCH_PICKUPS_NEAR_EXTRACTION = defaultPreference;
     const near = SEEDS.map(artifactWalks);
     expect(near.map((m) => m.artifacts.length)).toEqual(counts);
     for (const mission of near) {

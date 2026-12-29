@@ -23,7 +23,7 @@ describe("Director - Point-Based Spawning (ew59/3sqa)", () => {
     expect(onSpawn).toHaveBeenCalledTimes(1);
   });
 
-  it("should increase budget over time and respect WAVE_CAP", () => {
+  it("rounds up the halved campaign wave budget", () => {
     const spawnPoints = [{ id: "sp1", pos: { x: 5, y: 5 }, radius: 1 }];
     const prng = new PRNG(123);
     const onSpawn = vi.fn();
@@ -37,11 +37,9 @@ describe("Director - Point-Based Spawning (ew59/3sqa)", () => {
 
     // update(20s) -> Threat 20, Turn 2.
     // Turn 1 spawned 1.
-    // Turn 2: budget = floor(20/10 * 1) = 2.
+    // Turn 2 offers ceil(2 / 2) = 1 point.
     director.update(20000);
 
-    // Wave budget = floor(20/10 * 1) = 2
-    // total = 1 (turn 1) + 2 (turn 2) = 3
-    expect(onSpawn).toHaveBeenCalledTimes(3);
+    expect(onSpawn).toHaveBeenCalledTimes(2);
   });
 });
