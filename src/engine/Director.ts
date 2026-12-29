@@ -24,6 +24,7 @@ import {
   DIRECTOR_EXPANSION_ROSTER,
   EnemyIntroductionRules,
 } from "@src/content/libraries";
+import type { OpeningPlacement } from "./OpeningPlacement";
 import type { CampaignNodeType } from "@src/shared/campaign_types";
 
 export interface DirectorDeps {
@@ -51,6 +52,7 @@ export interface DirectorDeps {
   bossHiveDestroyed?: () => boolean;
   /** The first mission after the tutorial: its own few, late, weak waves. */
   introductory?: boolean;
+  placement?: OpeningPlacement;
 }
 
 export class Director implements IDirector {
@@ -76,6 +78,7 @@ export class Director implements IDirector {
   private objectivesSecured: () => boolean;
   private bossHiveDestroyed: () => boolean;
   private introductory: boolean;
+  private readonly placement?: OpeningPlacement;
 
   private itemEffectService: ItemEffectHandler;
 
@@ -98,6 +101,7 @@ export class Director implements IDirector {
     objectivesSecured = () => false,
     bossHiveDestroyed = () => false,
     introductory = false,
+    placement,
   }: DirectorDeps) {
     this.spawnPoints = spawnPoints ?? [];
     this.prng = prng;
@@ -107,6 +111,7 @@ export class Director implements IDirector {
     this.map = map ? { ...map, cells: map.cells || [] } : { width: 10, height: 10, cells: [] };
     this.startingPoints = startingPoints;
     this.introductory = introductory;
+    this.placement = placement;
     this.turnDuration = introductory
       ? INTRO_MISSION.TURN_DURATION_MS
       : turnDurationMs;
@@ -181,7 +186,7 @@ export class Director implements IDirector {
       const actualTurn = this.turn;
       for (let t = 1; t <= completedTurns; t++) {
         this.turn = t;
-        this.spawnWave();
+        this.spawnWave(true);
       }
       this.turn = actualTurn;
     }
@@ -224,10 +229,9 @@ export class Director implements IDirector {
       const difficulty = this.getDifficultyForType(type);
       if (difficulty > budget) break;
 
-      const cell =
-        validRoomCells[this.prng.nextInt(0, validRoomCells.length - 1)];
-
       const jitter = MathUtils.getDeterministicJitter(this.enemyIdCounter);
+      const candidates = this.placement?.(validRoomCells, jitter) ?? validRoomCells;
+      const cell = candidates[this.prng.nextInt(0, candidates.length - 1)];
 
       const pos = {
         x: cell.x + 0.5 + jitter.x,
@@ -265,13 +269,13 @@ export class Director implements IDirector {
     this.itemEffectService.handleUseItem(state, cmd);
   }
 
-  private spawnWave() {
+  private spawnWave(opening = false) {
     if (this.spawnPoints.length === 0 || this.turn === 0) return;
     if (this.introductory) {
       this.spawnIntroWave();
       return;
     }
-    if (DIRECTOR.BOSS_HIVE_ENDS_WAVES && this.bossHiveDestroyed()) return;
+    if (!this.customWaves && DIRECTOR.BOSS_HIVE_ENDS_WAVES && this.bossHiveDestroyed()) return;
 
     // Use turn-based threat to ensure discrete scaling at every 10% boundary
 
@@ -301,7 +305,7 @@ export class Director implements IDirector {
 
       if (difficulty > remainingBudget) break;
 
-      this.spawnOneEnemyOfType(type, difficulty);
+      this.spawnOneEnemyOfType(type, difficulty, opening);
 
       remainingBudget -= difficulty;
 
@@ -321,14 +325,12 @@ export class Director implements IDirector {
 
   /** Points offered by the wave at this threat. Unspent points are lost. */
   private waveBudget(threat: number): number {
-    let points = Math.ceil(
-      Math.floor((threat / 10) * DIRECTOR.POINT_GROWTH_RATE) /
-        DIRECTOR.WAVE_BUDGET_DIVISOR,
-    );
+    const unscaled = Math.floor((threat / 10) * DIRECTOR.POINT_GROWTH_RATE);
     if (this.customWaves) {
       const wave = threat / this.threatPerTurn;
-      points = this.shapeCustomWave(points, wave, this.customWaves);
+      return this.shapeCustomWave(unscaled, wave, this.customWaves);
     }
+    let points = Math.ceil(unscaled / DIRECTOR.WAVE_BUDGET_DIVISOR);
     if (DIRECTOR.WAVE_POINT_CAP >= 0) {
       points = Math.min(points, DIRECTOR.WAVE_POINT_CAP);
     }
@@ -381,7 +383,7 @@ export class Director implements IDirector {
 
         { type: EnemyType.SpitterAcid, cost: DIRECTOR.DIFFICULTY_MEDIUM },
 
-        { type: EnemyType.PraetorianGuard, cost: DIRECTOR.DIFFICULTY_HARD },
+        { type: EnemyType.PraetorianGuard, cost: this.getDifficultyForType(EnemyType.PraetorianGuard) },
       ];
     } else {
       // Tier 3: All archetypes
@@ -393,7 +395,7 @@ export class Director implements IDirector {
 
         { type: EnemyType.SpitterAcid, cost: DIRECTOR.DIFFICULTY_MEDIUM },
 
-        { type: EnemyType.PraetorianGuard, cost: DIRECTOR.DIFFICULTY_HARD },
+        { type: EnemyType.PraetorianGuard, cost: this.getDifficultyForType(EnemyType.PraetorianGuard) },
 
         { type: EnemyType.SwarmMelee, cost: DIRECTOR.DIFFICULTY_EASY },
       ];
@@ -438,7 +440,7 @@ export class Director implements IDirector {
     if (type === EnemyType.WarriorDrone || type === EnemyType.SpitterAcid) {
       return DIRECTOR.DIFFICULTY_MEDIUM;
     } if (type === EnemyType.PraetorianGuard) {
-      return DIRECTOR.DIFFICULTY_HARD;
+      return this.customWaves ? DIRECTOR.CUSTOM_DIFFICULTY_HARD : DIRECTOR.DIFFICULTY_HARD;
     }
     return DIRECTOR.DIFFICULTY_EASY;
   }
@@ -456,15 +458,18 @@ export class Director implements IDirector {
       : enemy;
   }
 
-  private spawnOneEnemyOfType(type: EnemyType, difficulty: number) {
-    const spawnIndex = this.prng.nextInt(0, this.spawnPoints.length - 1);
-    const spawnPoint = this.spawnPoints[spawnIndex];
-
+  private spawnOneEnemyOfType(type: EnemyType, difficulty: number, opening = false) {
     const jitter = MathUtils.getDeterministicJitter(this.enemyIdCounter);
+    const candidates = opening && this.placement
+      ? this.placement(this.spawnPoints.map((spawn) => spawn.pos), jitter)
+      : undefined;
+    const posCell = candidates
+      ? candidates[this.prng.nextInt(0, candidates.length - 1)]
+      : this.spawnPoints[this.prng.nextInt(0, this.spawnPoints.length - 1)].pos;
 
     const pos = {
-      x: spawnPoint.pos.x + 0.5 + jitter.x,
-      y: spawnPoint.pos.y + 0.5 + jitter.y,
+      x: posCell.x + 0.5 + jitter.x,
+      y: posCell.y + 0.5 + jitter.y,
     };
 
     const enemy = this.createEnemy(

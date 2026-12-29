@@ -186,19 +186,13 @@ file records them. The sweep also takes `--loadout mine=2,medkit=1`.
 | `enemy.<type>.<k>`, `archetype.<id>.<k>`                | enemy and soldier numbers, such as `enemy.xeno-mite.hp`                                                                                                                                                            |
 | `introduction.<type>.<k>`, `roster.<type>=1`            | when the newer enemies (`lurker`, `acid-marksman`, `brood-tender`, `breacher`, `signal-leech`) may spawn, and whether they do                                                                                      |
 
-These `DIRECTOR` switches (ai.md, section 3) are off at their defaults:
+The round-three candidate is the campaign default. The existing numerical override keys can still be used to compare it with other values. The following measurement switches default to zero:
 
-| Key                                               | Default | Proposed |
-| ------------------------------------------------- | ------- | -------- |
-| `constants.DIRECTOR.STARTING_POINTS_BY_MAP_WIDTH` | 0       | 1        |
-| `constants.DIRECTOR.WAVE_BUDGET_DIVISOR`          | 1       | 2        |
-| `constants.DIRECTOR.WAVE_POINT_CAP`               | -1      | 5        |
-| `constants.DIRECTOR.SECURED_WAVE_POINT_CAP`       | -1      | 1        |
-| `constants.DIRECTOR.BOSS_HIVE_ENDS_WAVES`         | 0       | 1        |
-
-With the first one on, the proposed preset values are `rules.enemyGrowthPerMission=0.5`
-and `rules.<Difficulty>.baseEnemyCount` 0, 1, 2 and 3 for Simulation, Clone,
-Standard and Ironman.
+| Key | Effect when enabled |
+| --- | --- |
+| `constants.MISSION_SCALING.SEARCH_PICKUPS_WITHIN_MAP_WIDTH` | Set to 1 to prefer Search pickups within the map width in steps from extraction. The default margin is two steps. |
+| `constants.DIRECTOR.EVENT_AMBUSH_OPENING_REDUCTION` | Set to 2 to subtract two opening points from a rescue-beacon ambush. |
+| `constants.DIRECTOR.OPENING_CONTACT_MIN_STEPS` | Set to N to prefer opening enemies and hives more than N steps from each deployment cell and out of sight. Falls back to the farthest eligible cells. |
 
 These cannot be changed without editing the game: which enemy types belong to
 which threat tier, the cost of an original enemy type on its own (only the three

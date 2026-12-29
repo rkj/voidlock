@@ -56,6 +56,7 @@ export interface UnitManagerConstructorParams {
   movementManager: MovementManager;
   los: LineOfSight;
   agentControlEnabled: boolean;
+  artifactSpeedBonus?: number;
   /** A cell the squad can stand on; floor out of reach of it is ignored. */
   origin?: Vector2;
   /** The map's doors, all of which the squad can get through from `origin`. */
@@ -174,7 +175,7 @@ export class UnitManager {
             .cells.flat()
             .filter((c) => c.type === "Floor");
     this.totalFloorCells = this.floorCells.length;
-    this.statsManager = new StatsManager();
+    this.statsManager = new StatsManager(params.artifactSpeedBonus);
     this.movementManager = movementManager;
     this.combatManager = new CombatManager(los, this.statsManager);
     this.formationManager = new FormationManager();

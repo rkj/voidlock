@@ -43,11 +43,12 @@ const wavePoints = (count: number, deps: Partial<DirectorDeps> = {}) =>
   waves(deps)(count);
 
 describe("wave budget (voidlock-vwevx)", () => {
-  it("offers n points at wave n by default", () => {
+  it("offers the campaign half budget and preserves the custom curve", () => {
     // Below threat 30 only one-point Mites spawn, so points are all spent
-    expect(wavePoints(2)).toEqual([1, 2]);
+    expect(wavePoints(2)).toEqual([1, 1]);
+    expect(wavePoints(2, { customWaves: { baseSize: 3, growth: 1 } })).toEqual([1, 2]);
     tune.DIFFICULTY_MEDIUM = tune.DIFFICULTY_HARD = 1;
-    expect(wavePoints(5)).toEqual([1, 2, 3, 4, 5]);
+    expect(wavePoints(5)).toEqual([1, 1, 2, 2, 3]);
   });
 
   it("offers ceil(n / divisor) points up to the cap", () => {
@@ -59,21 +60,21 @@ describe("wave budget (voidlock-vwevx)", () => {
 });
 
 describe("return relief (voidlock-vwevx)", () => {
-  it("changes nothing by default", () => {
-    expect(wavePoints(2, { objectivesSecured: () => true })).toEqual([1, 2]);
+  it("caps secured campaign waves by default", () => {
+    expect(wavePoints(4, { objectivesSecured: () => true })).toEqual([1, 1, 1, 1]);
   });
 
   it("caps waves while the objectives are secured, and banks nothing", () => {
     tune.SECURED_WAVE_POINT_CAP = 1;
     let secured = false;
     const next = waves({ objectivesSecured: () => secured });
-    expect(next(2)).toEqual([1, 2]);
+    expect(next(2)).toEqual([1, 1]);
     secured = true;
     expect(next(2)).toEqual([1, 1]);
-    // Dropped again: the fifth wave offers its own five points and no more
+    // Dropped again: the fifth wave offers its own three points and no more
     secured = false;
     tune.DIFFICULTY_MEDIUM = tune.DIFFICULTY_HARD = 1;
-    expect(next(1)).toEqual([5]);
+    expect(next(1)).toEqual([3]);
   });
 
   it("follows the objective as it is picked up, dropped and failed", () => {
@@ -113,13 +114,14 @@ describe("return relief (voidlock-vwevx)", () => {
 });
 
 describe("boss hive ends waves (voidlock-vwevx)", () => {
-  it("changes nothing by default", () => {
-    expect(wavePoints(2, { bossHiveDestroyed: () => true })).toEqual([1, 2]);
+  it("can be turned off for an experiment", () => {
+    tune.BOSS_HIVE_ENDS_WAVES = 0;
+    expect(wavePoints(2, { bossHiveDestroyed: () => true })).toEqual([1, 1]);
   });
 
   it("stops new waves once the hive is destroyed, when switched on", () => {
     tune.BOSS_HIVE_ENDS_WAVES = 1;
-    expect(wavePoints(2, { bossHiveDestroyed: () => false })).toEqual([1, 2]);
+    expect(wavePoints(2, { bossHiveDestroyed: () => false })).toEqual([1, 1]);
     expect(wavePoints(2, { bossHiveDestroyed: () => true })).toEqual([0, 0]);
   });
 });
@@ -171,7 +173,8 @@ function openingPoints(
 describe("starting pressure by map width (voidlock-vwevx)", () => {
   const campaign = { campaignNodeId: "node-1" };
 
-  it("is base + rank * growth by default, and nothing at rank 0", () => {
+  it("restores rank-based pressure when the width rule is disabled", () => {
+    tune.STARTING_POINTS_BY_MAP_WIDTH = 0;
     expect(openingPoints(8, { ...campaign, missionDepth: 0 })).toBe(0);
     expect(openingPoints(8, { ...campaign, missionDepth: 4 })).toBe(4);
   });

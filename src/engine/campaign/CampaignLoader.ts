@@ -130,6 +130,10 @@ function fillMissingFields(raw: object): void {
     ...rulesForDifficulty("Clone"),
     mode: "Custom",
     startingScrap: 500,
+    // A saved contract predating preset mission tuning uses legacy fallbacks.
+    enemyGrowthPerMission: 1,
+    turnDurationMs: undefined,
+    bossRoomMaxSteps: undefined,
   };
   const rules =
     stored && typeof stored === "object" ? { ...defaults, ...stored } : defaults;

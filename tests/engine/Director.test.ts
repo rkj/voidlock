@@ -62,7 +62,7 @@ describe("Director", () => {
       (sum, call) => sum + call[0].difficulty,
       0,
     );
-    expect(totalDifficulty).toBe(15);
+    expect(totalDifficulty).toBe(9);
     expect(director.getThreatLevel()).toBe(50);
   });
 
@@ -106,8 +106,8 @@ describe("Director", () => {
       (sum, call) => sum + call[0].difficulty,
       0,
     );
-    // Turns 1, 2, 3 should have spawned: 1 + 2 + 3 = 6 points
-    expect(totalDifficulty).toBe(6);
+    // Turns 1, 2, 3 should have spawned: 1 + 1 + 2 = 4 points
+    expect(totalDifficulty).toBe(4);
   });
 
   it("should spawn 10% wave if threat is exactly 10", () => {

@@ -411,7 +411,7 @@ const rawItemLibrary = {
     type: "Passive" as const,
     description:
       "A heavy alien artifact. Its weight and strange energy fields significantly slow the carrier and impair their aim.",
-    speedBonus: -10,
+    speedBonus: -3,
     accuracyBonus: -15,
     cost: 0,
   },

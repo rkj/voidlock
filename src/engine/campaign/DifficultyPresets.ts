@@ -1,4 +1,4 @@
-import type { GameRules, MissionTuning } from "@src/shared/campaign_types";
+import type { CampaignNode, GameRules, MissionTuning } from "@src/shared/campaign_types";
 import { MapGeneratorType } from "@src/shared/types";
 
 type PresetDifficulty = GameRules["difficulty"];
@@ -8,15 +8,12 @@ const COMMON = {
   allowTacticalPause: true,
   mapGeneratorType: MapGeneratorType.DenseShip,
   mapGrowthRate: 0.5,
+  enemyGrowthPerMission: 0.5,
   economyMode: "Open",
   skipPrologue: false,
 } as const;
 
-/**
- * The four difficulties of the new-campaign wizard. A preset may also set
- * turnDurationMs, bossHiveHp and bossRoomMaxSteps; none does, so each mission
- * takes the game's constants and has no boss room limit.
- */
+/** The four difficulties of the new-campaign wizard. */
 const PRESETS: Record<PresetDifficulty, () => GameRules> = {
   // A lost mission can be retried.
   Simulation: () => ({
@@ -24,8 +21,9 @@ const PRESETS: Record<PresetDifficulty, () => GameRules> = {
     difficulty: "Simulation",
     deathRule: "Simulation",
     startingScrap: 1000,
-    baseEnemyCount: 2,
-    enemyGrowthPerMission: 0.5,
+    baseEnemyCount: 1,
+    turnDurationMs: 11500,
+    bossRoomMaxSteps: 14,
   }),
   // A lost mission wipes the squad; the dead can be revived for credits.
   Clone: () => ({
@@ -34,7 +32,8 @@ const PRESETS: Record<PresetDifficulty, () => GameRules> = {
     deathRule: "Clone",
     startingScrap: 600,
     baseEnemyCount: 3,
-    enemyGrowthPerMission: 1.0,
+    turnDurationMs: 9000,
+    bossRoomMaxSteps: 6,
   }),
   // A lost mission wipes the squad; death is permanent.
   Standard: () => ({
@@ -42,8 +41,9 @@ const PRESETS: Record<PresetDifficulty, () => GameRules> = {
     difficulty: "Standard",
     deathRule: "Iron",
     startingScrap: 400,
-    baseEnemyCount: 4,
-    enemyGrowthPerMission: 1.5,
+    baseEnemyCount: 8,
+    turnDurationMs: 10000,
+    bossRoomMaxSteps: 6,
   }),
   // Any lost mission ends the campaign.
   Ironman: () => ({
@@ -52,8 +52,9 @@ const PRESETS: Record<PresetDifficulty, () => GameRules> = {
     deathRule: "Iron",
     allowTacticalPause: false,
     startingScrap: 200,
-    baseEnemyCount: 5,
-    enemyGrowthPerMission: 2.0,
+    baseEnemyCount: 9,
+    turnDurationMs: 10000,
+    bossRoomMaxSteps: 14,
     economyMode: "Limited",
   }),
 };
@@ -83,12 +84,14 @@ export function rulesForDifficulty(difficulty: string): GameRules {
  */
 export function missionTuning(
   rules: MissionTuning | undefined,
+  node?: Pick<CampaignNode, "eventAmbush">,
 ): MissionTuning | undefined {
   const { turnDurationMs, bossHiveHp, bossRoomMaxSteps } = rules ?? {};
   const set = Object.entries({
     turnDurationMs,
     bossHiveHp,
     bossRoomMaxSteps,
+    eventAmbush: node?.eventAmbush ?? rules?.eventAmbush,
   }).filter(([, value]) => value !== undefined);
   return set.length > 0 ? Object.fromEntries(set) : undefined;
 }

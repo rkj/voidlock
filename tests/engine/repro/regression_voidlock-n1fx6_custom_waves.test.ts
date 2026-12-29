@@ -96,6 +96,6 @@ describe("voidlock-n1fx6: campaign waves", () => {
     const node = { campaignNodeId: "node-0-0" };
     expect(
       spent({ ...node, baseEnemyCount: 20, enemyGrowthPerMission: 5 }),
-    ).toEqual([1, 2, 3, 4]);
+    ).toEqual([1, 1, 2, 2]);
   });
 });

@@ -45,13 +45,13 @@ describe("voidlock-dp8qd: a preset can carry the Director's turn length", () => 
     expect(threatAt6500(13000)).toBeCloseTo(5);
   });
 
-  it("no preset sets one, and a saved campaign keeps one it has", () => {
-    for (const name of ["Simulation", "Clone", "Standard", "Ironman"]) {
-      expect(missionTuning(rulesForDifficulty(name))).toBeUndefined();
-    }
+  it("presets set a turn length and a saved campaign retains its override", () => {
+    expect(missionTuning(rulesForDifficulty("Simulation"))?.turnDurationMs).toBe(11500);
+    expect(missionTuning(rulesForDifficulty("Clone"))?.turnDurationMs).toBe(9000);
     const rules = { ...rulesForDifficulty("Ironman"), turnDurationMs: 9000 };
     expect(missionTuning(GameRulesSchema.parse(rules))).toEqual({
       turnDurationMs: 9000,
+      bossRoomMaxSteps: 14,
     });
     expect(GameRulesSchema.parse({}).turnDurationMs).toBeUndefined();
   });

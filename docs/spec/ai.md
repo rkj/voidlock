@@ -108,15 +108,16 @@ The Director manages the threat level and spends "Points" to spawn enemies.
 
 - **Pre-spawning (Mission Start):**
   - The Director spends the `Starting Points` budget once.
-  - A campaign mission's budget is `baseEnemyCount + rank * enemyGrowthPerMission`, and none at rank 0. With `STARTING_POINTS_BY_MAP_WIDTH` set it is `floor(baseEnemyCount + enemyGrowthPerMission * clamp(mapWidth - 6, 0, 6))`, at rank 0 too. A budget stated for the mission, custom missions and the prologue are unaffected.
+  - A campaign mission opens with `floor(baseEnemyCount + enemyGrowthPerMission * clamp(mapWidth - 6, 0, 6))` points, including at rank 0. The campaign growth default is 0.5. An explicitly supplied budget takes precedence. Orientation and the introductory mission use scripted openings.
   - **Placement:** Enemies are placed randomly in **Rooms** only.
-  - **Safety:** Enemies CANNOT spawn in the same map quadrant as the player.
+  - **Safety:** The opening point budget uses rooms outside the deployment quadrants. Initial threat waves use vents. An optional opening-contact distance also filters these positions and hive positions by traversable steps and line of sight from all deployment cells. If the map cannot meet both conditions, the farthest eligible positions are used.
+  - **Event ambush:** An optional reduction applies only to the opening budget of a fight triggered by an event. The event chance and the hive's health use their normal rules.
 - **Active Spawning:**
   - Triggered at every 10% threat increment boundary (10%, 20%... 90%).
-  - **Formula:** `WaveBudget = ceil(floor(CurrentThreat/10 * PointGrowthRate) / WAVE_BUDGET_DIVISOR)`, at most `WAVE_POINT_CAP`. The defaults (divisor 1, no cap) give n points at wave n.
-  - **Custom missions:** Base Wave Size and Wave Growth shape the waves of a mission with no campaign behind it: wave n offers `max(0, floor(WaveBudget + (BaseWaveSize - 3) + (WaveGrowth - 1) * (n - 1)))` points. At the defaults, 3 and 1.0, the waves are the standard ones. The wave cap below still holds.
-  - **Return relief:** While every objective is complete, carried by a living soldier or escorting a living rescued VIP, a wave offers at most `SECURED_WAVE_POINT_CAP` points (default: no limit). It is judged wave by wave, and withheld points are not saved up.
-  - **Boss hive:** With `BOSS_HIVE_ENDS_WAVES` set (default: off), no wave spawns once the boss hive is destroyed.
+  - **Formula:** `WaveBudget = ceil(floor(CurrentThreat/10 * PointGrowthRate) / WAVE_BUDGET_DIVISOR)`, at most `WAVE_POINT_CAP`. Campaign defaults are divisor 2 and a cap of 5 points.
+  - **Custom missions:** Base Wave Size and Wave Growth shape the waves of a mission with no campaign behind it: wave n offers `max(0, floor(n * PointGrowthRate + (BaseWaveSize - 3) + (WaveGrowth - 1) * (n - 1)))` points at the default threat rate. These waves use the custom controls and the five-enemy burst limit.
+  - **Return relief:** While every objective is complete, carried by a living soldier or escorting a living rescued VIP, a wave offers at most `SECURED_WAVE_POINT_CAP` point in campaign missions by default. It is judged wave by wave, and withheld points are not saved up.
+  - **Boss hive:** Campaign reinforcements stop once the boss hive is destroyed.
   - **Wave Cap (Burst Prevention):**
     - Regardless of the `WaveBudget`, the number of enemies spawned in a single wave **MUST NOT** exceed **5** (configurable constant).
     - If `WaveBudget` allows for more, the excess points are discarded or carried over (depending on difficulty tuning), but the wave size is clamped.

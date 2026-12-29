@@ -99,6 +99,7 @@ export const CampaignNodeSchema = z.object({
   position: Vector2Schema.default({ x: 0, y: 0 }),
   missionType: MissionTypeSchema.optional(),
   bonusLootCount: z.number().default(0),
+  eventAmbush: z.boolean().optional(),
 });
 
 export const SoldierMissionResultSchema = z.object({

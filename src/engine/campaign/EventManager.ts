@@ -101,6 +101,7 @@ export class EventManager {
       const node = state.nodes.find((n) => n.id === nodeId);
       if (node) {
         node.type = "Combat";
+        node.eventAmbush = true;
         node.missionType = MissionType.DestroyHive;
       }
     }

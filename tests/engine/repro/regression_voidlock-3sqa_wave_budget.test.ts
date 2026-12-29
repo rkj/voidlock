@@ -27,7 +27,7 @@ describe("Director Wave Budgeting & Tier Locking", () => {
     });
   });
 
-  it("should spawn up to 3pt enemies when threat is between 30% and 60% and respect WAVE_CAP", () => {
+  it("spends at most two points at 40 percent threat", () => {
     const spawnPoints = [{ id: "sp1", pos: { x: 5, y: 5 }, radius: 1 }];
     const prng = new PRNG(123);
     const onSpawn = vi.fn();
@@ -44,19 +44,19 @@ describe("Director Wave Budgeting & Tier Locking", () => {
 
     expect(director.getThreatLevel()).toBe(40);
 
-    // Wave budget at turn 4 (threat 40): floor(40/10 * 1.0) = 4 points
-    // This can be 1x Warrior(3) + 1x Mite(1) or 4x Mites(1)
+    // Wave budget at turn 4 (threat 40): ceil(4 / 2) = 2 points
+    // This can be one two-point enemy or two mites
     expect(onSpawn).toHaveBeenCalled();
     const totalDifficulty = onSpawn.mock.calls.reduce(
       (sum, call) => sum + call[0].difficulty,
       0,
     );
-    expect(totalDifficulty).toBe(4);
+    expect(totalDifficulty).toBe(2);
 
     const spawnedEnemies = onSpawn.mock.calls.map((call) => call[0]);
     spawnedEnemies.forEach((e) => {
-      // Should not be higher than 3pts
-      expect(e.difficulty).toBeLessThanOrEqual(3);
+      // One wave cannot afford a guard
+      expect(e.difficulty).toBeLessThanOrEqual(2);
     });
   });
 

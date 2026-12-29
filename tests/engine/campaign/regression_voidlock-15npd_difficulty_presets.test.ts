@@ -3,13 +3,13 @@ import { newCampaign } from "./helpers";
 
 describe("voidlock-15npd [A43]: the four wizard presets are distinct", () => {
   it.each([
-    ["Simulation", "Simulation", true, 1000, 2, 0.5],
-    ["Clone", "Clone", true, 600, 3, 1.0],
-    ["Standard", "Iron", true, 400, 4, 1.5],
-    ["Ironman", "Iron", false, 200, 5, 2.0],
+    ["Simulation", "Simulation", true, 1000, 1, 11500, 14],
+    ["Clone", "Clone", true, 600, 3, 9000, 6],
+    ["Standard", "Iron", true, 400, 8, 10000, 6],
+    ["Ironman", "Iron", false, 200, 9, 10000, 14],
   ])(
     "%s",
-    (difficulty, deathRule, pause, scrap, baseEnemies, growth) => {
+    (difficulty, deathRule, pause, scrap, baseEnemies, turnDurationMs, bossRoomMaxSteps) => {
       const { state } = newCampaign(difficulty);
 
       expect(state.rules).toMatchObject({
@@ -18,11 +18,30 @@ describe("voidlock-15npd [A43]: the four wizard presets are distinct", () => {
         allowTacticalPause: pause,
         startingScrap: scrap,
         baseEnemyCount: baseEnemies,
-        enemyGrowthPerMission: growth,
+        enemyGrowthPerMission: 0.5,
+        turnDurationMs,
+        bossRoomMaxSteps,
       });
       expect(state.scrap).toBe(scrap);
     },
   );
+
+  it("retains the saved budget and missing tuning of an older contract", () => {
+    const { manager, storage, state } = newCampaign("Standard");
+    const saved = structuredClone(state);
+    saved.rules.baseEnemyCount = 4;
+    saved.rules.enemyGrowthPerMission = 1.5;
+    delete saved.rules.turnDurationMs;
+    delete saved.rules.bossRoomMaxSteps;
+    storage.save("voidlock_campaign_v1", saved);
+
+    expect(manager.load()).toBe(true);
+    const rules = manager.getState()?.rules;
+    expect(rules?.baseEnemyCount).toBe(4);
+    expect(rules?.enemyGrowthPerMission).toBe(1.5);
+    expect(rules?.turnDurationMs).toBeUndefined();
+    expect(rules?.bossRoomMaxSteps).toBeUndefined();
+  });
 
   it("only Clone lets a dead soldier be revived for credits", () => {
     for (const [difficulty, revivable] of [

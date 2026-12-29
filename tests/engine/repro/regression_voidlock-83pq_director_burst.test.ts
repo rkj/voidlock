@@ -16,21 +16,11 @@ describe("Director Spawning Logic (Regression 83pq)", () => {
       onSpawn,
       itemEffectService: new ItemEffectService(),
       startingPoints: 0,
+      customWaves: { baseSize: 20, growth: 1 },
     });
 
-    // Fast forward to Turn 11 (threat 110)
-    // budget = floor(110/10 * 1.0) = 11 points
-    for (let i = 0; i < 11; i++) {
-      director.update(DIRECTOR.TURN_DURATION_MS);
-    }
-
-    // Turn 11 budget = 11. Wave cap = 5.
-    // Each onSpawn call is one enemy (difficulty 1 for Mite).
-    // So expect EXACTLY 5 enemies spawned in the LAST wave.
-    
-    // Let's check only the last wave.
-    vi.clearAllMocks();
-    director.update(DIRECTOR.TURN_DURATION_MS); // Turn 12, threat 120, budget 12, cap 5
+    // Even a custom budget that can afford more than five mites stops at five.
+    director.update(DIRECTOR.TURN_DURATION_MS);
     expect(onSpawn.mock.calls.length).toBe(5);
   });
 

@@ -27,6 +27,7 @@ import { LineOfSight } from "./LineOfSight";
 import { Director } from "./Director";
 import { carriesSentry } from "./sentries";
 import { objectivesSecured } from "./ai/behaviors/BehaviorUtils";
+import { openingPlacement, type OpeningPlacement } from "./OpeningPlacement";
 import { DIRECTOR, INTRO_MISSION } from "./config/GameConstants";
 import { isIntroNodeId } from "@src/shared/campaign_types";
 import type { IDirector } from "./interfaces/IDirector";
@@ -87,7 +88,7 @@ export class CoreEngine {
 
     this.movementManager = new MovementManager(this.gameGrid, this.pathfinder);
     this.enemyManager = new EnemyManager(this.movementManager);
-    this.unitManager = new UnitManager({ gameGrid: this.gameGrid, pathfinder: this.pathfinder, movementManager: this.movementManager, los: this.los, agentControlEnabled: p.agentControlEnabled, origin: p.map.extraction ?? p.map.spawnPoints?.[0]?.pos, doors: new Map(p.map.doors?.map((d) => [d.id, d])) });
+    this.unitManager = new UnitManager({ gameGrid: this.gameGrid, pathfinder: this.pathfinder, movementManager: this.movementManager, los: this.los, agentControlEnabled: p.agentControlEnabled, artifactSpeedBonus: p.missionType === MissionType.Prologue || isIntroNodeId(p.campaignNodeId) || !p.campaignNodeId ? -10 : undefined, origin: p.map.extraction ?? p.map.spawnPoints?.[0]?.pos, doors: new Map(p.map.doors?.map((d) => [d.id, d])) });
     this.turretManager = new TurretManager(this.los);
     this.lootManager = new LootManager();
     this.missionManager = new MissionManager(p.missionType, this.prng);
@@ -100,11 +101,16 @@ export class CoreEngine {
     this.state = this.buildInitialState(p);
     this.updateEffectiveTimeScale();
 
+    const protectOpening = DIRECTOR.OPENING_CONTACT_MIN_STEPS > 0 &&
+      p.missionType !== MissionType.Prologue && !isIntroNodeId(p.campaignNodeId);
+    const placement = protectOpening
+      ? openingPlacement(p.map, this.pathfinder, this.los, DIRECTOR.OPENING_CONTACT_MIN_STEPS)
+      : undefined;
     const itemEffectService = new ItemEffectService();
-    this.director = this.setupDirector({ ...p, itemEffectService });
+    this.director = this.setupDirector({ ...p, itemEffectService, placement });
     this.commandHandler = new CommandHandler(this.unitManager, this.director);
 
-    this.missionManager.setupMission({ state: this.state, map: p.map, enemyManager: this.enemyManager, squadConfig: p.squadConfig, nodeType: p.nodeType, lootManager: this.lootManager, graph: this.gameGrid.getGraph(), tuning: p.tuning });
+    this.missionManager.setupMission({ state: this.state, map: p.map, enemyManager: this.enemyManager, squadConfig: p.squadConfig, nodeType: p.nodeType, lootManager: this.lootManager, graph: this.gameGrid.getGraph(), tuning: p.tuning, placement });
     this.setupSpawnsAndVisibility({ map: p.map, squadConfig: p.squadConfig, missionType: p.missionType, skipDeployment: p.skipDeployment });
 
     if (p.skipDeployment && p.mode !== EngineMode.Replay && this.commandLog.length === 0) {
@@ -234,6 +240,7 @@ export class CoreEngine {
     campaignNodeId?: string;
     tuning?: MissionTuning;
     itemEffectService: ItemEffectService;
+    placement?: OpeningPlacement;
   }): IDirector {
     const spawnPoints = p.map.spawnPoints ?? [];
     const introductory = isIntroNodeId(p.campaignNodeId);
@@ -250,7 +257,10 @@ export class CoreEngine {
       itemEffectService: p.itemEffectService,
       startingThreatLevel: p.startingThreatLevel,
       map: p.map,
-      startingPoints: effectiveStartingPoints,
+      startingPoints: p.tuning?.eventAmbush
+        ? Math.max(0, effectiveStartingPoints - DIRECTOR.EVENT_AMBUSH_OPENING_REDUCTION)
+        : effectiveStartingPoints,
+      placement: p.placement,
       introductory,
       turnDurationMs: p.tuning?.turnDurationMs,
       missionType: p.missionType,

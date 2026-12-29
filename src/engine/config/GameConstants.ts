@@ -50,7 +50,7 @@ export const GAMEPLAY_CONSTANTS = {
     RECOVER_COUNT_ELITE: 1,
     OBJECTIVE_COUNT_BOSS: 3,
     OBJECTIVE_COUNT_ELITE: 2,
-    OBJECTIVE_COUNT_DEFAULT: 3,
+    OBJECTIVE_COUNT_DEFAULT: 2,
     MAX_DATA_DISKS: 3,
     DISTANCE_EXTRACTION_FACTOR: 0.4,
     DISTANCE_HIVE_FACTOR: 0.5,
@@ -58,7 +58,8 @@ export const GAMEPLAY_CONSTANTS = {
      * 1: Search & Recover places artifacts within map width + 2 walking steps
      * of extraction where it can.
      */
-    SEARCH_PICKUPS_NEAR_EXTRACTION: 0,
+    SEARCH_PICKUPS_NEAR_EXTRACTION: 1,
+    SEARCH_PICKUPS_WITHIN_MAP_WIDTH: 0,
   },
 
   // Costs
@@ -74,7 +75,8 @@ export const GAMEPLAY_CONSTANTS = {
     THREAT_HIGH: 60,
     DIFFICULTY_EASY: 1,
     DIFFICULTY_MEDIUM: 2,
-    DIFFICULTY_HARD: 3,
+    DIFFICULTY_HARD: 5,
+    CUSTOM_DIFFICULTY_HARD: 3,
     STARTING_POINTS: 20,
     SPAWN_OFFSET_RANGE: 0.4,
     SPAWN_OFFSET_BASE: 0.2,
@@ -91,18 +93,20 @@ export const GAMEPLAY_CONSTANTS = {
      * floor(base + growth * clamp(width - 6, 0, 6)), at rank 0 too. 0: the
      * budget is base + rank * growth, and none at rank 0.
      */
-    STARTING_POINTS_BY_MAP_WIDTH: 0,
+    STARTING_POINTS_BY_MAP_WIDTH: 1,
     /** Wave n offers ceil(n / this) points. */
-    WAVE_BUDGET_DIVISOR: 1,
+    WAVE_BUDGET_DIVISOR: 2,
     /** Most points a wave may offer; -1 for no cap. */
-    WAVE_POINT_CAP: -1,
+    WAVE_POINT_CAP: 5,
     /**
      * Most points a wave may offer while every objective is complete or being
      * brought home; -1 for no limit.
      */
-    SECURED_WAVE_POINT_CAP: -1,
+    SECURED_WAVE_POINT_CAP: 1,
     /** 1: no more waves once the boss hive is destroyed. */
-    BOSS_HIVE_ENDS_WAVES: 0,
+    BOSS_HIVE_ENDS_WAVES: 1,
+    EVENT_AMBUSH_OPENING_REDUCTION: 0,
+    OPENING_CONTACT_MIN_STEPS: 0,
   },
 
   /**

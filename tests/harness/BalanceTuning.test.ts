@@ -59,12 +59,12 @@ describe("balance tuning options (voidlock-s803n)", () => {
       }
       return sum;
     };
-    applyOverrides(["constants.DIRECTOR.WAVE_BUDGET_DIVISOR=2"]);
+    applyOverrides(["constants.DIRECTOR.WAVE_POINT_CAP=-1"]);
     expect(offered()).toBe(42);
     applyOverrides(["constants.DIRECTOR.WAVE_POINT_CAP=5"]);
     expect(offered()).toBe(40);
-    // The cap also binds a custom mission's waves, whatever its sliders say
-    expect(offered({ baseSize: 6, growth: 2 })).toBe(59);
+    // Custom wave budgets come from the sliders. The spawn count has a separate cap.
+    expect(offered({ baseSize: 6, growth: 2 })).toBe(180);
   });
 
   it("refuses keys that would change nothing", () => {

@@ -33,7 +33,7 @@ export type GameRules = z.infer<typeof GameRulesSchema>;
 export type MissionTuning = Pick<
   GameRules,
   "turnDurationMs" | "bossHiveHp" | "bossRoomMaxSteps"
->;
+> & { eventAmbush?: boolean };
 
 /**
  * Advanced rule overrides for starting a new campaign.

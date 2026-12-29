@@ -10,6 +10,8 @@ import {
 } from "@src/engine/config/GameConstants";
 
 export class StatsManager {
+  constructor(private readonly artifactSpeedBonus?: number) {}
+
   public static normalizeFireRate(baseFireRate: number, speed: number): number {
     return baseFireRate * (speed > 0 ? SPEED_NORMALIZATION_CONST / speed : 1);
   }
@@ -52,7 +54,7 @@ export class StatsManager {
       // For now all carried objectives are assumed to be "artifact_heavy"
       const item = ItemLibrary["artifact_heavy"];
       if (item) {
-        speedBonus += item.speedBonus || 0;
+        speedBonus += this.artifactSpeedBonus ?? item.speedBonus ?? 0;
         equipmentAccuracyBonus += item.accuracyBonus || 0;
       }
     }

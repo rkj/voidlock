@@ -16,6 +16,7 @@ import { asEnemyId } from "@src/shared/types/ids";
 import type { PRNG } from "@src/shared/PRNG";
 import { isIntroNodeId } from "@src/shared/campaign_types";
 import type { MissionTuning } from "@src/shared/campaign_types";
+import type { OpeningPlacement } from "@src/engine/OpeningPlacement";
 import type { Graph } from "@src/engine/Graph";
 import { Pathfinder } from "@src/engine/Pathfinder";
 import { LineOfSight } from "@src/engine/LineOfSight";
@@ -42,6 +43,7 @@ export interface SetupMissionParams {
   /** The map's grid, for the placement switches that go by walking distance. */
   graph?: Graph;
   tuning?: MissionTuning;
+  placement?: OpeningPlacement;
 }
 
 interface SetupContext {
@@ -53,6 +55,7 @@ interface SetupContext {
   missionType: MissionType;
   graph: Graph | undefined;
   tuning: MissionTuning | undefined;
+  placement: OpeningPlacement | undefined;
 }
 
 export class MissionManager {
@@ -73,6 +76,7 @@ export class MissionManager {
       missionType,
       graph: params.graph,
       tuning: params.tuning,
+      placement: params.placement,
     };
 
     const isRecoverMission = this.isRecoverMission(missionType, nodeType);
@@ -249,13 +253,17 @@ export class MissionManager {
     let candidates = this.shuffledCandidates(floors, extraction, validator, map);
     if (
       missionType === MissionType.ExtractArtifacts &&
+      ctx.state.campaignNodeId &&
+      !isIntroNodeId(ctx.state.campaignNodeId) &&
       MISSION_SCALING.SEARCH_PICKUPS_NEAR_EXTRACTION
     ) {
       candidates = this.nearExtractionFirst(candidates, extraction, ctx);
     }
 
     const idPrefix = this.getObjectiveIdPrefix(missionType, nodeType);
-    const targetCount = this.getTargetCount(result, missionType, nodeType, candidates.length);
+    const targetCount = this.getTargetCount(
+      result, missionType, nodeType, candidates.length, !!ctx.state.campaignNodeId,
+    );
     // The tutorial taught one pickup: the mission after it asks for one
     const recoverCount = isIntroNodeId(ctx.state.campaignNodeId)
       ? Math.min(1, targetCount)
@@ -336,7 +344,8 @@ export class MissionManager {
     const rank = (c: Vector2) => {
       const distance = steps.get(`${c.x},${c.y}`);
       if (distance === undefined) return 2;
-      return distance <= map.width + 2 ? 0 : 1;
+      const margin = MISSION_SCALING.SEARCH_PICKUPS_WITHIN_MAP_WIDTH ? 0 : 2;
+      return distance <= map.width + margin ? 0 : 1;
     };
     // A stable sort keeps the draw's order inside each group
     return [...candidates].sort((a, b) => rank(a) - rank(b));
@@ -405,13 +414,14 @@ export class MissionManager {
     missionType: MissionType,
     nodeType: CampaignNodeType | undefined,
     candidateCount: number,
+    campaign: boolean,
   ): number {
     const count =
       nodeType === "Boss"
         ? MISSION_SCALING.OBJECTIVE_COUNT_BOSS
         : nodeType === "Elite"
           ? MISSION_SCALING.OBJECTIVE_COUNT_ELITE
-          : Math.min(MISSION_SCALING.OBJECTIVE_COUNT_DEFAULT, candidateCount);
+          : Math.min(campaign ? MISSION_SCALING.OBJECTIVE_COUNT_DEFAULT : 3, candidateCount);
 
     if (missionType !== MissionType.RecoverIntel) return count;
 
@@ -438,7 +448,7 @@ export class MissionManager {
     nodeType: CampaignNodeType;
     ctx: Pick<
       SetupContext,
-      "state" | "validator" | "map" | "enemyManager" | "graph" | "tuning"
+      "state" | "validator" | "map" | "enemyManager" | "graph" | "tuning" | "placement"
     >;
   }): void {
     const { state, validator, map, enemyManager, tuning } = ctx;
@@ -459,6 +469,10 @@ export class MissionManager {
       );
     }
 
+    if (ctx.placement) {
+      const free = floors.filter((cell) => !validator.isCellOccupied(cell));
+      roomCandidates = ctx.placement(roomCandidates, undefined, free);
+    }
     const hiveLoc =
       roomCandidates.length > 0
         ? roomCandidates[this.prng.nextInt(0, roomCandidates.length - 1)]
@@ -526,7 +540,7 @@ export class MissionManager {
 
     const floors = map.cells.filter((c) => c.type === CellType.Floor);
     const extraction = map.extraction ?? { x: 0, y: 0 };
-    const candidates = floors.filter((c) => {
+    let candidates = floors.filter((c) => {
       if (validator.isCellOccupied(c)) return false;
       if (!c.roomId?.startsWith("room-")) return false;
       return (
@@ -535,6 +549,10 @@ export class MissionManager {
       );
     });
 
+    if (ctx.placement) {
+      const free = floors.filter((cell) => !validator.isCellOccupied(cell));
+      candidates = ctx.placement(candidates, undefined, free);
+    }
     const hiveLoc =
       candidates.length > 0
         ? candidates[this.prng.nextInt(0, candidates.length - 1)]

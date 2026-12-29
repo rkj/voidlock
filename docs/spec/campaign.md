@@ -29,12 +29,15 @@ When starting a new campaign, the player configures the following:
   - **Ironman (Extreme):** Mission Failure deletes the save file.
 - **Starting Values** (before custom overrides):
 
-| Difficulty | Credits | Enemies at depth _d_ | Tactical Pause |
-| --- | --- | --- | --- |
-| Simulation | 1000 | 2 + 0.5 × _d_ | Allowed |
-| Clone Protocol | 600 | 3 + 1 × _d_ | Allowed |
-| Standard | 400 | 4 + 1.5 × _d_ | Allowed |
-| Ironman | 200 | 5 + 2 × _d_ | Disabled |
+| Difficulty | Credits | Base opening points | Turn length (ms) | Preferred boss firing route (steps) | Tactical Pause |
+| --- | --- | --- | --- | --- | --- |
+| Simulation | 1000 | 1 | 11500 | 14 | Allowed |
+| Clone Protocol | 600 | 3 | 9000 | 6 | Allowed |
+| Standard | 400 | 8 | 10000 | 6 | Allowed |
+| Ironman | 200 | 9 | 10000 | 14 | Disabled |
+
+The opening budget adds 0.5 per map-width cell beyond six, up to six such cells, then rounds down. Saved campaigns retain their stored preset values. Older campaigns without an explicit turn length use the engine turn duration, and those without a boss route limit have no limit. Shared engine rules apply when a mission is constructed or resumed.
+
 - **Campaign Duration:**
   - **Short:** 7 Ranks (Approx. 6-8 missions). Ideal for a quick session.
   - **Long:** 13 Ranks (Approx. 12-15 missions). The standard roguelite experience.
