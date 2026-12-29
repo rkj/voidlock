@@ -646,20 +646,15 @@ export class MissionManager {
   }
 
   public checkWinLoss(state: GameState) {
-    // Mission only ends when everyone is off the map (extracted or dead)
-    // (voidlock-ocs91). A VIP nobody reached, with no soldier left and no order
-    // to follow, will never move again and does not count (voidlock-ncgne).
-    const activeUnits = state.units.filter(
-      (u) => u.state !== UnitState.Dead && u.state !== UnitState.Extracted,
-    );
-    const onlyStrandedVips = activeUnits.every(
+    // The squad determines when the mission ends. A VIP still aboard leaves
+    // the escort objective incomplete, whether rescued or not (voidlock-ncgne).
+    const squadStillActive = state.units.some(
       (u) =>
-        u.awaitingRescue && !u.activeCommand && u.commandQueue.length === 0,
+        u.archetypeId !== "vip" &&
+        u.state !== UnitState.Dead &&
+        u.state !== UnitState.Extracted,
     );
-
-    if (!onlyStrandedVips) {
-      return;
-    }
+    if (squadStillActive) return;
 
     // A VIP's death loses the mission, whatever else was done; the squad still
     // has to get out (voidlock-xegcf)
@@ -752,6 +747,8 @@ export class MissionManager {
           ...u,
           hp: Math.floor(u.innateMaxHp * 0.5), // Heal to 50%
           state: UnitState.Idle,
+          killedBy: undefined,
+          diedAt: undefined,
         };
       }
       return u;

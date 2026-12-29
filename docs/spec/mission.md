@@ -43,7 +43,7 @@ A _Search & Recover_ mission requires only its Artifacts. A Data Disk on its map
 - For _Recover Intel_ and _Extermination_ the objectives alone decide the result: once they are met the mission is a success even if nobody gets out. Soldiers lost on the way out are real casualties.
 - _Combat_, _Search & Recover_ and _Escort_ missions also need at least one soldier or VIP to have extracted.
 - A VIP's death does not end the mission: it runs until every soldier is dead or extracted and then resolves as a loss. Soldiers who extract survive it, as on any lost mission, and an AI squad heads for extraction as soon as the VIP is dead.
-- A VIP whom no soldier reached does not hold the mission open once no soldier is left.
+- A VIP still aboard leaves the escort objective incomplete once every soldier is dead or extracted. This applies whether or not a soldier reached the VIP.
 
 ## 4. Mission Entities
 
