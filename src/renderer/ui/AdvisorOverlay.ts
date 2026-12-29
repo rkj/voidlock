@@ -83,6 +83,7 @@ export class AdvisorOverlay {
   private buildMessageElement(msg: AdvisorMessage): HTMLElement {
     const messageEl = document.createElement("div");
     messageEl.className = "advisor-message";
+    messageEl.dataset.msgId = msg.id;
     if (msg.duration) messageEl.classList.add("advisor-toast");
     if (msg.title || msg.illustration) messageEl.classList.add("advisor-narrative-modal");
 

@@ -312,6 +312,21 @@ svg.enemy-icon {
   cursor: pointer;
 }
 
+.intel-box summary::after {
+  content: "";
+  flex: 0 0 0.45em;
+  height: 0.45em;
+  margin-inline-start: auto;
+  margin-inline-end: 0.25em;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+
+.intel-box details[open] > summary::after {
+  transform: rotate(225deg);
+}
+
 .intel-title,
 .intel-description {
   min-width: 0;

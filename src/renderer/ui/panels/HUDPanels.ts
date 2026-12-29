@@ -477,7 +477,8 @@ export class EnemyIntelPanel {
       const description = enemyDescription(type);
       if (!description) continue;
       this.seenTypes.add(type);
-      notices.push(t(I18nKeys.enemy.new_contact, { name: enemyName(type), description }));
+      const behavior = description.split(/(?<=\.) /, 1)[0];
+      notices.push(t(I18nKeys.enemy.new_contact, { name: enemyName(type), description: behavior }));
     }
     if (!notices.length) return;
     try {
@@ -501,7 +502,6 @@ export class EnemyIntelPanel {
       return isCellVisible(state, cell.x, cell.y);
     });
     const hash = [
-      state.unitStyle,
       getCurrentLocale(),
       ...visibleEnemies.map((e) =>
         [e.type, e.speed, e.accuracy, e.damage, e.fireRate, e.attackRange].join(":"),
@@ -510,7 +510,7 @@ export class EnemyIntelPanel {
 
     if (hash === this.lastHash) return;
     this.lastHash = hash;
-    const unitStyle = state.unitStyle ?? ConfigManager.loadGlobal().unitStyle;
+    const unitStyle = ConfigManager.loadGlobal().unitStyle;
 
     if (visibleEnemies.length === 0) {
       intelDiv.innerHTML = `<h3>${t(I18nKeys.hud.intel_title)}</h3><p class='intel-empty'>${t(I18nKeys.hud.no_hostiles)}</p>`;

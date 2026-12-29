@@ -224,6 +224,19 @@
   }
 }
 
-.advisor-overlay-container .advisor-toast {
+/* Contact notices use the existing advisor channel without covering the map. */
+.advisor-overlay-container:has(> [data-msg-id^="new-contact-"]):not(:has(> :not([data-msg-id^="new-contact-"]))) {
+  top: auto;
+  bottom: 12px;
+  padding-inline: 12px;
+}
+
+.advisor-toast[data-msg-id^="new-contact-"] {
+  padding: 8px 12px;
   pointer-events: none;
+  font-size: 0.85em;
+}
+
+.advisor-toast[data-msg-id^="new-contact-"] .advisor-header {
+  display: none;
 }

@@ -248,7 +248,7 @@ export class GameClient {
           }));
         }
 
-        if (msg.payload.snapshots) {
+        if (msg.payload.snapshots && msg.payload.settings.mode !== EngineMode.Replay) {
           this.snapshots = msg.payload.snapshots;
         }
 
