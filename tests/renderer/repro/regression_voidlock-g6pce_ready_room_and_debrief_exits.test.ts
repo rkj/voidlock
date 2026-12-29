@@ -126,7 +126,8 @@ describe("the top bar follows the language at once (voidlock-2yhpq)", () => {
     expect(text(".terminal-title-bar")).toContain(t(I18nKeys.hud.shell.operator_status));
 
     const bar = text("#campaign-shell-top-bar");
-    expect(bar).toContain(t(I18nKeys.hud.shell.sector, { sector: 1 }).replace(/\s+/g, " "));
+    const total = Math.max(...campaign(app).nodes.map((node) => node.rank)) + 1;
+    expect(bar).toContain(t(I18nKeys.hud.shell.sector, { sector: 1, total }));
     expect(bar).not.toContain("Contract");
     expect(bar).not.toContain("Settings");
   });
