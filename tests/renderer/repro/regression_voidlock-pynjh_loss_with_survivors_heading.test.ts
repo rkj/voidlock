@@ -79,18 +79,37 @@ describe("voidlock-pynjh: the heading of a lost mission", () => {
   });
 
   it("says who was killed and who was left behind (voidlock-zbu82)", () => {
-    lost([soldier("a", "Dead", false), soldier("b", "Healthy", false), soldier("c", "Healthy", true)], true);
+    const killed: SoldierMissionResult = {
+      ...soldier("a", "Dead", false),
+      killedBy: "warrior-drone",
+      diedAt: 83_900,
+    };
+    lost([killed, soldier("b", "Healthy", false), soldier("c", "Healthy", true)], true);
     const cards = Array.from(document.querySelectorAll(".soldier-widget-debrief"));
     const text = cards.map((card) => [
       card.querySelector(".soldier-status-badge")!.textContent,
-      card.querySelector(".debrief-loss-note")?.textContent ?? null,
+      card.querySelector(".debrief-loss-note:not(.debrief-death)")?.textContent ?? null,
     ]);
     expect(text).toEqual([
       ["Restored", "Asset lost: killed in this operation. Restored, nothing is written off."],
       ["Restored", "Asset lost: not extracted. Restored, nothing is written off."],
       [t(I18nKeys.units.status.functional), null],
     ]);
+    expect(cards[0].querySelector(".debrief-death")?.textContent).toBe(
+      "Killed by Warrior Drone at 01:23",
+    );
     expect(cards[0].classList.contains("dead")).toBe(false);
+  });
+
+  it("describes a restored soldier marked dead without a recorded killer as left behind", () => {
+    lost([soldier("a", "Dead", false)], true);
+
+    const card = document.querySelector(".soldier-widget-debrief");
+    expect(card?.querySelector(".debrief-loss-note:not(.debrief-death)")?.textContent).toBe(
+      "Asset lost: not extracted. Restored, nothing is written off.",
+    );
+    expect(card?.querySelector(".debrief-death")).toBeNull();
+    expect(card?.textContent).not.toMatch(/killed/i);
   });
 
   it("is no total loss where the simulation restores a squad that did not get out", () => {
