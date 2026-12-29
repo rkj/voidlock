@@ -39,6 +39,7 @@ import {
   LOADOUT,
   PLAYERS,
   mergeShards,
+  parseLoadout,
   spreadSeed,
   squadFrom,
   type Difficulty,
@@ -297,6 +298,7 @@ export function playCampaign(
   maxSimMs = DEFAULT_MAX_SIM_MS,
   overrides = NO_OVERRIDES,
   economy: "preset" | "open" = "preset",
+  startingSupplies: Record<string, number> = STARTING_SUPPLIES,
 ): CampaignResult {
   const storage = new MockStorageProvider();
   const manager = new CampaignManager(storage, new MetaManager(storage));
@@ -310,7 +312,7 @@ export function playCampaign(
     },
     mapGrowthRate: growth,
   });
-  const supplies = { ...STARTING_SUPPLIES };
+  const supplies = { ...startingSupplies };
   const nodes: NodeRecord[] = [];
   let cause: DefeatCause = "none";
   let depth = 0;
@@ -461,6 +463,7 @@ export interface CampaignFile {
   commit: string;
   growth: number;
   overrides?: string[];
+  loadout?: Record<string, number>;
   /** "open" where --economy open replaced every preset's own economy. */
   economy?: "preset" | "open";
   results: CampaignResult[];
@@ -488,6 +491,7 @@ function main(): void {
       shard: { type: "string" },
       override: { type: "string", multiple: true },
       economy: { type: "string" },
+      loadout: { type: "string" },
       merge: { type: "boolean" },
       commit: { type: "string" },
       out: { type: "string" },
@@ -504,7 +508,9 @@ function main(): void {
     });
     if (
       new Set(
-        files.map((f) => JSON.stringify([f.commit, f.overrides, f.economy])),
+        files.map((f) =>
+          JSON.stringify([f.commit, f.overrides, f.economy, f.loadout]),
+        ),
       ).size !== 1
     )
       throw new Error("Shards of different commits");
@@ -530,14 +536,16 @@ function main(): void {
   if (economy !== "preset" && economy !== "open")
     throw new Error(`Invalid --economy: ${economy}`);
   const overrides = applyOverrides(values.override);
+  const loadout = values.loadout ? parseLoadout(values.loadout) : undefined;
   writeJson(
     {
       commit: commitHash(values.commit),
       growth,
       overrides: overrides.list,
       economy,
+      loadout,
       results: cases.map((c) =>
-        playCampaign(c, growth, DEFAULT_MAX_SIM_MS, overrides, economy),
+        playCampaign(c, growth, DEFAULT_MAX_SIM_MS, overrides, economy, loadout),
       ),
     },
     values.out,

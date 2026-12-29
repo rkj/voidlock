@@ -142,6 +142,15 @@ function applyOne(pair: string, into: Overrides): void {
       roster.push(type);
       undo.push(() => roster.splice(roster.indexOf(type), 1));
     }
+  } else if (
+    key === "introduction.breacher.elite" &&
+    (value === 0 || value === 1)
+  ) {
+    const rule = EnemyIntroductionRules[EnemyType.Breacher];
+    if (!rule) throw new Error(`Unknown override: ${key}`);
+    const old = rule.elite;
+    rule.elite = value === 1;
+    undo.push(() => (rule.elite = old));
   } else if (root === "campaign" && path.length === 1) {
     setNumber(CAMPAIGN_DEFAULTS, path, value, key);
   } else if (TABLES[root] && path.length === 2) {
