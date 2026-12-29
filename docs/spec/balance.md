@@ -591,3 +591,208 @@ Of 26 selected early-wipe seeds, 9 were won with the alternate rules. These sele
 ### Verification
 
 On the confirmation commit, Node 24.22.1 passed lint with zero errors and 110 ESLint warnings. All 59 harness tests passed across nine files. The campaign node ID fix (voidlock-7m52d, a10a5b16) and reproducibility timeout adjustment (voidlock-x0tzm, da66bc6a) are closed.
+
+## Round four opening probes
+
+Switch measurements used harness commit `a0ac2470` and the shipped campaign engine defaults. The tactical controls for the probes use the same Rush Hive policy as round three. The switches change one game setting at a time.
+
+**Recommendation.** Carry the map-width Search radius into fresh confirmation. Leave the ambush and opening-contact switches at zero.
+
+- `constants.MISSION_SCALING.SEARCH_PICKUPS_WITHIN_MAP_WIDTH=1` raised late Search wins from 174/256 to 182/256 (+3.1 [-2.0, +8.2] percentage points), increased both pickups from 196 to 201 and reduced recovery wipes from 34 to 28. Late Clone lost two wins, so confirm the tradeoff on fresh seeds.
+- `constants.DIRECTOR.EVENT_AMBUSH_OPENING_REDUCTION=0` remains the comparison setting. At 2, ambush wipes fell from 5/17 to 3/17 overall, but Ironman went from one to two wipes in its two attempts. The exposure was too small to establish reliable improvement in the harder presets.
+- `constants.DIRECTOR.OPENING_CONTACT_MIN_STEPS=0` remains the comparison setting. At 4, 6 and 8, early wipes were 42, 39 and 22 in 4,352 missions each, against 65 with the shipped setting. All three arms missed the zero-wipe criterion.
+
+Lint completed with zero errors. All 59 harness tests passed, including the opening telemetry fixture. Enemy rollout uses the same engine snapshot with the harness additions in `ab92713b`.
+
+### Shipped-default sanity
+
+The empty-override arm won 1856/2176 (85.3%), compared with 1872/2176 (86.0%) in round three. The paired change was -0.7 [-1.7, +0.2] points. With Rush Hive, 2176/2176 individual outcomes match.
+
+Same round-three seeds, with 32 per regular mission type and 64 per boss. The default arm has an empty override list. The matched-policy arm sets only the tactical harness policy Rush Hive, as in round three. Each difference is in points with a 95% paired seed interval.
+
+| Preset | Stage | Round three | Empty overrides | Rush Hive | Default minus round three | Matched policy minus round three |
+| --- | --- | --- | --- | --- | --- | --- |
+| Simulation | opening | 159/160 (99.4%) | 159/160 (99.4%) | 159/160 (99.4%) | +0.0 [+0.0, +0.0] | +0.0 [+0.0, +0.0] |
+| Simulation | middle | 157/160 (98.1%) | 154/160 (96.2%) | 157/160 (98.1%) | -1.9 [-4.4, +0.0] | +0.0 [+0.0, +0.0] |
+| Simulation | late | 150/160 (93.8%) | 152/160 (95.0%) | 150/160 (93.8%) | +1.2 [+0.0, +3.1] | +0.0 [+0.0, +0.0] |
+| Simulation | boss | 54/64 (84.4%) | 48/64 (75.0%) | 54/64 (84.4%) | -9.4 [-21.9, +1.6] | +0.0 [+0.0, +0.0] |
+| Clone | opening | 157/160 (98.1%) | 155/160 (96.9%) | 157/160 (98.1%) | -1.2 [-3.1, +0.0] | +0.0 [+0.0, +0.0] |
+| Clone | middle | 149/160 (93.1%) | 147/160 (91.9%) | 149/160 (93.1%) | -1.2 [-3.8, +1.2] | +0.0 [+0.0, +0.0] |
+| Clone | late | 138/160 (86.2%) | 135/160 (84.4%) | 138/160 (86.2%) | -1.9 [-5.0, +1.2] | +0.0 [+0.0, +0.0] |
+| Clone | boss | 55/64 (85.9%) | 55/64 (85.9%) | 55/64 (85.9%) | +0.0 [-10.9, +10.9] | +0.0 [+0.0, +0.0] |
+| Standard | opening | 141/160 (88.1%) | 143/160 (89.4%) | 141/160 (88.1%) | +1.2 [-1.9, +4.4] | +0.0 [+0.0, +0.0] |
+| Standard | middle | 133/160 (83.1%) | 136/160 (85.0%) | 133/160 (83.1%) | +1.9 [-0.6, +4.4] | +0.0 [+0.0, +0.0] |
+| Standard | late | 118/160 (73.8%) | 115/160 (71.9%) | 118/160 (73.8%) | -1.9 [-5.0, +1.2] | +0.0 [+0.0, +0.0] |
+| Standard | boss | 40/64 (62.5%) | 38/64 (59.4%) | 40/64 (62.5%) | -3.1 [-17.2, +10.9] | +0.0 [+0.0, +0.0] |
+| Ironman | opening | 144/160 (90.0%) | 143/160 (89.4%) | 144/160 (90.0%) | -0.6 [-4.4, +3.1] | +0.0 [+0.0, +0.0] |
+| Ironman | middle | 135/160 (84.4%) | 138/160 (86.2%) | 135/160 (84.4%) | +1.9 [-0.6, +5.0] | +0.0 [+0.0, +0.0] |
+| Ironman | late | 112/160 (70.0%) | 109/160 (68.1%) | 112/160 (70.0%) | -1.9 [-4.4, +0.6] | +0.0 [+0.0, +0.0] |
+| Ironman | boss | 30/64 (46.9%) | 29/64 (45.3%) | 30/64 (46.9%) | -1.6 [-14.1, +12.5] | +0.0 [+0.0, +0.0] |
+
+### Search pickup distance
+
+Only the preferred placement distance changes. Each row uses 64 paired missions. The stage mean is recalculated with the modified Search cell. Recovery wipes are full squad wipes after at least one pickup.
+
+| Preset | Stage | Control wins | Map-width wins | Win change [95% interval] | Offset from stage mean (points) | Both artifacts picked up | Recovery wipes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Simulation | opening | 64/64 (100.0%) | 64/64 (100.0%) | +0.0 [+0.0, +0.0] | +1.6 → +1.6 | 64 → 64 | 0 → 0 |
+| Simulation | middle | 62/64 (96.9%) | 64/64 (100.0%) | +3.1 [+0.0, +7.8] | -1.2 → +1.2 | 64 → 64 | 0 → 0 |
+| Simulation | late | 56/64 (87.5%) | 57/64 (89.1%) | +1.6 [-4.7, +9.4] | -7.5 → -6.2 | 59 → 60 | 1 → 1 |
+| Clone | opening | 64/64 (100.0%) | 63/64 (98.4%) | -1.6 [-4.7, +0.0] | +1.9 → +0.6 | 64 → 63 | 0 → 1 |
+| Clone | middle | 54/64 (84.4%) | 57/64 (89.1%) | +4.7 [-6.2, +15.6] | -10.6 → -6.9 | 59 → 58 | 0 → 1 |
+| Clone | late | 48/64 (75.0%) | 46/64 (71.9%) | -3.1 [-14.1, +7.8] | -12.8 → -15.3 | 52 → 50 | 9 → 6 |
+| Standard | opening | 59/64 (92.2%) | 61/64 (95.3%) | +3.1 [-3.1, +9.4] | +1.6 → +4.1 | 61 → 62 | 1 → 2 |
+| Standard | middle | 51/64 (79.7%) | 48/64 (75.0%) | -4.7 [-15.6, +6.2] | -6.9 → -10.6 | 58 → 54 | 5 → 6 |
+| Standard | late | 38/64 (59.4%) | 40/64 (62.5%) | +3.1 [-7.8, +14.1] | -14.1 → -11.6 | 47 → 47 | 12 → 11 |
+| Ironman | opening | 60/64 (93.8%) | 57/64 (89.1%) | -4.7 [-10.9, +1.6] | +6.6 → +2.8 | 61 → 58 | 2 → 3 |
+| Ironman | middle | 52/64 (81.2%) | 57/64 (89.1%) | +7.8 [-1.6, +18.8] | -3.1 → +3.1 | 56 → 61 | 4 → 1 |
+| Ironman | late | 32/64 (50.0%) | 39/64 (60.9%) | +10.9 [+0.0, +21.9] | -20.3 → -11.6 | 38 → 44 | 12 → 10 |
+
+Across 256 late Search missions, wins move from 174/256 (68.0%) to 182/256 (71.1%) (+3.1 [-2.0, +8.2] points). Both artifacts were picked up in 196 → 201 cases. Recovery wipes fell from 34 to 28.
+
+### Rescue-beacon ambush
+
+64 short tactical campaigns per preset per arm. A converted node is identified by the campaign event marker. Comparisons between the complete campaign arms can include paths that diverged after a battle.
+
+| Attempts | Wins | Full squad wipes |
+| --- | --- | --- |
+| Control ambushes | 14/17 (82.4%) | 5/17 (29.4%) |
+| Two points fewer | 15/17 (88.2%) | 3/17 (17.6%) |
+| Control ordinary hives | 181/206 (87.9%) | 31/206 (15.0%) |
+| Paired, same squad size, control | 14/17 (82.4%) | 5/17 (29.4%) |
+| Paired, same squad size, treatment | 15/17 (88.2%) | 3/17 (17.6%) |
+
+| Preset | Group | Wins | Full squad wipes |
+| --- | --- | --- | --- |
+| Simulation | control | 5/5 (100.0%) | 1/5 (20.0%) |
+| Simulation | reduced | 5/5 (100.0%) | 0/5 (0.0%) |
+| Simulation | ordinary | 58/58 (100.0%) | 1/58 (1.7%) |
+| Clone | control | 3/5 (60.0%) | 2/5 (40.0%) |
+| Clone | reduced | 5/5 (100.0%) | 0/5 (0.0%) |
+| Clone | ordinary | 55/58 (94.8%) | 3/58 (5.2%) |
+| Standard | control | 5/5 (100.0%) | 1/5 (20.0%) |
+| Standard | reduced | 4/5 (80.0%) | 1/5 (20.0%) |
+| Standard | ordinary | 42/55 (76.4%) | 16/55 (29.1%) |
+| Ironman | control | 1/2 (50.0%) | 1/2 (50.0%) |
+| Ironman | reduced | 1/2 (50.0%) | 2/2 (100.0%) |
+| Ironman | ordinary | 26/35 (74.3%) | 11/35 (31.4%) |
+
+### Minimum opening-contact distance
+
+Each regular type cell has 64 paired seeds and each boss cell has 128. Contact is the first currently visible living enemy. Casualty and wipe times come from engine death timestamps. Casualty quantiles are conditional on a recorded marine death.
+
+| Steps | Wins | Contact before 15 s | First sighting P10 / P50 / P90 (s) | Wipes by 24 s | Cases with casualty | First casualty P10 / P50 / P90 (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Default | 3776/4352 (86.8%) | 4348/4352 (99.9%) | 0.0 / 1.6 / 5.1 | 65/4352 (1.5%) | 1722 | 6.1 / 16.2 / 60.0 |
+| 4 | 3735/4352 (85.8%) | 4348/4352 (99.9%) | 0.3 / 2.3 / 5.8 | 42/4352 (1.0%) | 1733 | 6.6 / 21.2 / 59.8 |
+| 6 | 3715/4352 (85.4%) | 4348/4352 (99.9%) | 0.0 / 2.8 / 6.0 | 39/4352 (0.9%) | 1716 | 7.0 / 25.7 / 61.7 |
+| 8 | 3674/4352 (84.4%) | 4346/4352 (99.9%) | 0.0 / 3.8 / 6.8 | 22/4352 (0.5%) | 1723 | 8.1 / 32.2 / 65.1 |
+
+Boss results by preset.
+
+| Preset | Steps | Wins | Contact before 15 s | Wipes by 24 s | First casualty P10 / P50 / P90 (s) |
+| --- | --- | --- | --- | --- | --- |
+| Simulation | Default | 107/128 (83.6%) | 125/128 (97.7%) | 0/128 (0.0%) | 11.6 / 50.2 / 97.7 |
+| Simulation | 4 | 97/128 (75.8%) | 125/128 (97.7%) | 0/128 (0.0%) | 32.0 / 54.2 / 92.1 |
+| Simulation | 6 | 109/128 (85.2%) | 126/128 (98.4%) | 0/128 (0.0%) | 37.1 / 48.3 / 84.2 |
+| Simulation | 8 | 98/128 (76.6%) | 126/128 (98.4%) | 0/128 (0.0%) | 28.7 / 49.4 / 87.9 |
+| Clone | Default | 108/128 (84.4%) | 128/128 (100.0%) | 0/128 (0.0%) | 10.0 / 21.7 / 54.5 |
+| Clone | 4 | 107/128 (83.6%) | 128/128 (100.0%) | 0/128 (0.0%) | 10.1 / 29.5 / 55.6 |
+| Clone | 6 | 108/128 (84.4%) | 128/128 (100.0%) | 0/128 (0.0%) | 12.3 / 33.4 / 60.4 |
+| Clone | 8 | 83/128 (64.8%) | 127/128 (99.2%) | 0/128 (0.0%) | 15.0 / 43.2 / 68.4 |
+| Standard | Default | 86/128 (67.2%) | 128/128 (100.0%) | 11/128 (8.6%) | 7.3 / 12.9 / 44.4 |
+| Standard | 4 | 81/128 (63.3%) | 128/128 (100.0%) | 4/128 (3.1%) | 8.7 / 15.5 / 48.5 |
+| Standard | 6 | 78/128 (60.9%) | 128/128 (100.0%) | 5/128 (3.9%) | 8.8 / 17.1 / 48.5 |
+| Standard | 8 | 72/128 (56.2%) | 128/128 (100.0%) | 1/128 (0.8%) | 9.8 / 20.4 / 58.4 |
+| Ironman | Default | 67/128 (52.3%) | 128/128 (100.0%) | 2/128 (1.6%) | 9.2 / 16.9 / 65.7 |
+| Ironman | 4 | 72/128 (56.2%) | 128/128 (100.0%) | 0/128 (0.0%) | 8.6 / 17.5 / 58.4 |
+| Ironman | 6 | 58/128 (45.3%) | 127/128 (99.2%) | 5/128 (3.9%) | 10.3 / 20.7 / 60.7 |
+| Ironman | 8 | 60/128 (46.9%) | 127/128 (99.2%) | 0/128 (0.0%) | 9.2 / 19.7 / 60.5 |
+
+| Preset | Stage | Type | Default | 4 steps | 6 steps | 8 steps |
+| --- | --- | --- | --- | --- | --- | --- |
+| Simulation | opening | Default | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) |
+| Simulation | opening | RecoverIntel | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) |
+| Simulation | opening | DestroyHive | 62/64 (96.9%) | 63/64 (98.4%) | 64/64 (100.0%) | 64/64 (100.0%) |
+| Simulation | opening | ExtractArtifacts | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) |
+| Simulation | opening | EscortVIP | 61/64 (95.3%) | 62/64 (96.9%) | 63/64 (98.4%) | 63/64 (98.4%) |
+| Simulation | middle | Default | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) |
+| Simulation | middle | RecoverIntel | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) |
+| Simulation | middle | DestroyHive | 63/64 (98.4%) | 63/64 (98.4%) | 61/64 (95.3%) | 61/64 (95.3%) |
+| Simulation | middle | ExtractArtifacts | 62/64 (96.9%) | 61/64 (95.3%) | 62/64 (96.9%) | 64/64 (100.0%) |
+| Simulation | middle | EscortVIP | 61/64 (95.3%) | 61/64 (95.3%) | 62/64 (96.9%) | 61/64 (95.3%) |
+| Simulation | late | Default | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) |
+| Simulation | late | RecoverIntel | 63/64 (98.4%) | 63/64 (98.4%) | 61/64 (95.3%) | 61/64 (95.3%) |
+| Simulation | late | DestroyHive | 59/64 (92.2%) | 59/64 (92.2%) | 56/64 (87.5%) | 60/64 (93.8%) |
+| Simulation | late | ExtractArtifacts | 56/64 (87.5%) | 57/64 (89.1%) | 56/64 (87.5%) | 50/64 (78.1%) |
+| Simulation | late | EscortVIP | 62/64 (96.9%) | 63/64 (98.4%) | 59/64 (92.2%) | 59/64 (92.2%) |
+| Simulation | boss | RecoverIntel | 107/128 (83.6%) | 97/128 (75.8%) | 109/128 (85.2%) | 98/128 (76.6%) |
+| Clone | opening | Default | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) |
+| Clone | opening | RecoverIntel | 63/64 (98.4%) | 64/64 (100.0%) | 64/64 (100.0%) | 63/64 (98.4%) |
+| Clone | opening | DestroyHive | 64/64 (100.0%) | 63/64 (98.4%) | 63/64 (98.4%) | 60/64 (93.8%) |
+| Clone | opening | ExtractArtifacts | 64/64 (100.0%) | 64/64 (100.0%) | 63/64 (98.4%) | 62/64 (96.9%) |
+| Clone | opening | EscortVIP | 59/64 (92.2%) | 59/64 (92.2%) | 60/64 (93.8%) | 62/64 (96.9%) |
+| Clone | middle | Default | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) | 64/64 (100.0%) |
+| Clone | middle | RecoverIntel | 63/64 (98.4%) | 62/64 (96.9%) | 63/64 (98.4%) | 62/64 (96.9%) |
+| Clone | middle | DestroyHive | 60/64 (93.8%) | 59/64 (92.2%) | 60/64 (93.8%) | 53/64 (82.8%) |
+| Clone | middle | ExtractArtifacts | 54/64 (84.4%) | 55/64 (85.9%) | 50/64 (78.1%) | 57/64 (89.1%) |
+| Clone | middle | EscortVIP | 63/64 (98.4%) | 62/64 (96.9%) | 59/64 (92.2%) | 63/64 (98.4%) |
+| Clone | late | Default | 59/64 (92.2%) | 60/64 (93.8%) | 60/64 (93.8%) | 58/64 (90.6%) |
+| Clone | late | RecoverIntel | 59/64 (92.2%) | 55/64 (85.9%) | 56/64 (87.5%) | 55/64 (85.9%) |
+| Clone | late | DestroyHive | 55/64 (85.9%) | 56/64 (87.5%) | 51/64 (79.7%) | 44/64 (68.8%) |
+| Clone | late | ExtractArtifacts | 48/64 (75.0%) | 47/64 (73.4%) | 44/64 (68.8%) | 45/64 (70.3%) |
+| Clone | late | EscortVIP | 60/64 (93.8%) | 58/64 (90.6%) | 56/64 (87.5%) | 59/64 (92.2%) |
+| Clone | boss | RecoverIntel | 108/128 (84.4%) | 107/128 (83.6%) | 108/128 (84.4%) | 83/128 (64.8%) |
+| Standard | opening | Default | 61/64 (95.3%) | 62/64 (96.9%) | 63/64 (98.4%) | 63/64 (98.4%) |
+| Standard | opening | RecoverIntel | 61/64 (95.3%) | 62/64 (96.9%) | 61/64 (95.3%) | 64/64 (100.0%) |
+| Standard | opening | DestroyHive | 51/64 (79.7%) | 50/64 (78.1%) | 48/64 (75.0%) | 54/64 (84.4%) |
+| Standard | opening | ExtractArtifacts | 59/64 (92.2%) | 58/64 (90.6%) | 61/64 (95.3%) | 62/64 (96.9%) |
+| Standard | opening | EscortVIP | 58/64 (90.6%) | 53/64 (82.8%) | 56/64 (87.5%) | 57/64 (89.1%) |
+| Standard | middle | Default | 61/64 (95.3%) | 62/64 (96.9%) | 63/64 (98.4%) | 59/64 (92.2%) |
+| Standard | middle | RecoverIntel | 54/64 (84.4%) | 52/64 (81.2%) | 58/64 (90.6%) | 53/64 (82.8%) |
+| Standard | middle | DestroyHive | 51/64 (79.7%) | 51/64 (79.7%) | 51/64 (79.7%) | 53/64 (82.8%) |
+| Standard | middle | ExtractArtifacts | 51/64 (79.7%) | 50/64 (78.1%) | 51/64 (79.7%) | 52/64 (81.2%) |
+| Standard | middle | EscortVIP | 60/64 (93.8%) | 59/64 (92.2%) | 59/64 (92.2%) | 51/64 (79.7%) |
+| Standard | late | Default | 52/64 (81.2%) | 48/64 (75.0%) | 46/64 (71.9%) | 51/64 (79.7%) |
+| Standard | late | RecoverIntel | 47/64 (73.4%) | 47/64 (73.4%) | 50/64 (78.1%) | 50/64 (78.1%) |
+| Standard | late | DestroyHive | 43/64 (67.2%) | 41/64 (64.1%) | 38/64 (59.4%) | 43/64 (67.2%) |
+| Standard | late | ExtractArtifacts | 38/64 (59.4%) | 35/64 (54.7%) | 39/64 (60.9%) | 37/64 (57.8%) |
+| Standard | late | EscortVIP | 55/64 (85.9%) | 56/64 (87.5%) | 55/64 (85.9%) | 51/64 (79.7%) |
+| Standard | boss | RecoverIntel | 86/128 (67.2%) | 81/128 (63.3%) | 78/128 (60.9%) | 72/128 (56.2%) |
+| Ironman | opening | Default | 60/64 (93.8%) | 60/64 (93.8%) | 61/64 (95.3%) | 62/64 (96.9%) |
+| Ironman | opening | RecoverIntel | 56/64 (87.5%) | 56/64 (87.5%) | 57/64 (89.1%) | 64/64 (100.0%) |
+| Ironman | opening | DestroyHive | 50/64 (78.1%) | 52/64 (81.2%) | 50/64 (78.1%) | 56/64 (87.5%) |
+| Ironman | opening | ExtractArtifacts | 60/64 (93.8%) | 60/64 (93.8%) | 62/64 (96.9%) | 61/64 (95.3%) |
+| Ironman | opening | EscortVIP | 53/64 (82.8%) | 48/64 (75.0%) | 54/64 (84.4%) | 57/64 (89.1%) |
+| Ironman | middle | Default | 58/64 (90.6%) | 57/64 (89.1%) | 58/64 (90.6%) | 55/64 (85.9%) |
+| Ironman | middle | RecoverIntel | 55/64 (85.9%) | 47/64 (73.4%) | 50/64 (78.1%) | 52/64 (81.2%) |
+| Ironman | middle | DestroyHive | 48/64 (75.0%) | 53/64 (82.8%) | 42/64 (65.6%) | 48/64 (75.0%) |
+| Ironman | middle | ExtractArtifacts | 52/64 (81.2%) | 53/64 (82.8%) | 51/64 (79.7%) | 48/64 (75.0%) |
+| Ironman | middle | EscortVIP | 57/64 (89.1%) | 56/64 (87.5%) | 57/64 (89.1%) | 55/64 (85.9%) |
+| Ironman | late | Default | 50/64 (78.1%) | 50/64 (78.1%) | 44/64 (68.8%) | 44/64 (68.8%) |
+| Ironman | late | RecoverIntel | 43/64 (67.2%) | 40/64 (62.5%) | 43/64 (67.2%) | 42/64 (65.6%) |
+| Ironman | late | DestroyHive | 46/64 (71.9%) | 41/64 (64.1%) | 38/64 (59.4%) | 32/64 (50.0%) |
+| Ironman | late | ExtractArtifacts | 32/64 (50.0%) | 35/64 (54.7%) | 36/64 (56.2%) | 34/64 (53.1%) |
+| Ironman | late | EscortVIP | 54/64 (84.4%) | 56/64 (87.5%) | 55/64 (85.9%) | 53/64 (82.8%) |
+| Ironman | boss | RecoverIntel | 67/128 (52.3%) | 72/128 (56.2%) | 58/128 (45.3%) | 60/128 (46.9%) |
+
+Stage win percentages against the target bands. Bold values are outside their bands.
+
+| Preset | Stage | Band | Default | 4 steps | 6 steps | 8 steps |
+| --- | --- | --- | --- | --- | --- | --- |
+| Simulation | opening | 96–100 | 98.4 | 99.1 | 99.7 | 99.7 |
+| Simulation | middle | 92–97 | **98.1** | **97.8** | **97.8** | **98.1** |
+| Simulation | late | 87–94 | **95.0** | **95.6** | 92.5 | 91.9 |
+| Simulation | boss | 82–92 | 83.6 | **75.8** | 85.2 | **76.6** |
+| Clone | opening | 93–98 | **98.1** | **98.1** | **98.1** | 97.2 |
+| Clone | middle | 87–93 | **95.0** | **94.4** | 92.5 | **93.4** |
+| Clone | late | 81–89 | 87.8 | 86.2 | 83.4 | 81.6 |
+| Clone | boss | 75–85 | 84.4 | 83.6 | 84.4 | **64.8** |
+| Standard | opening | 89–95 | 90.6 | 89.1 | 90.3 | 93.8 |
+| Standard | middle | 81–88 | 86.6 | 85.6 | **88.1** | 83.8 |
+| Standard | late | 74–82 | **73.4** | **70.9** | **71.2** | **72.5** |
+| Standard | boss | 66–76 | 67.2 | **63.3** | **60.9** | **56.2** |
+| Ironman | opening | 83–91 | 87.2 | 86.2 | 88.8 | **93.8** |
+| Ironman | middle | 74–82 | **84.4** | **83.1** | 80.6 | 80.6 |
+| Ironman | late | 66–75 | 70.3 | 69.4 | 67.5 | **64.1** |
+| Ironman | boss | 58–68 | **52.3** | **56.2** | **45.3** | **46.9** |
