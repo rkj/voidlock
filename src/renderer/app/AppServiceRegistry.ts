@@ -209,6 +209,7 @@ export class AppServiceRegistry {
         id: `new-contact-${++this.contactNoticeCount}`,
         text,
         duration: 6500,
+        contactNotice: true,
       }),
       isIronman: () =>
         !!this.missionSetupManager.currentCampaignNode &&

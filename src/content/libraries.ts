@@ -597,6 +597,15 @@ export const EnemyIntroductionRules: {
   },
 };
 
+/** Standard Director types in threat order, with the broadest tier last. */
+export const DIRECTOR_STANDARD_ROSTER = [
+  EnemyType.XenoMite,
+  EnemyType.WarriorDrone,
+  EnemyType.SpitterAcid,
+  EnemyType.PraetorianGuard,
+  EnemyType.SwarmMelee,
+] as const;
+
 /**
  * The newer enemies enabled in the Director’s default roster.
  */

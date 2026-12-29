@@ -1,4 +1,5 @@
-import { EnemyArchetypeLibrary } from "@src/content/libraries";
+import { DIRECTOR_EXPANSION_ROSTER, DIRECTOR_STANDARD_ROSTER } from "@src/content/libraries";
+import { EnemyType } from "@src/shared/types";
 import { enemyDescription, enemyName } from "@src/renderer/i18n/enemyName";
 import type { InputContext, ShortcutInfo } from "@src/renderer/types/input";
 import { InputPriority } from "@src/renderer/types/input";
@@ -74,7 +75,13 @@ export class KeyboardHelpOverlay implements InputContext {
     heading.textContent = t(I18nKeys.enemy.guide);
     guide.appendChild(heading);
     const entries = document.createElement("dl");
-    const types = Object.values(EnemyArchetypeLibrary).map(({ type }) => type)
+    const types = [
+      ...DIRECTOR_STANDARD_ROSTER,
+      ...DIRECTOR_EXPANSION_ROSTER,
+      // The mission manager places these in the prologue and hive objectives.
+      EnemyType.Tutorial,
+      EnemyType.Hive,
+    ]
       .sort((a, b) => enemyName(a).localeCompare(enemyName(b)));
     for (const type of types) {
       const name = document.createElement("dt");

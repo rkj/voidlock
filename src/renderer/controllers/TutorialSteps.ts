@@ -20,6 +20,7 @@ export interface AdvisorMessage {
   illustration?: string;
   portrait?: string;
   duration?: number;
+  contactNotice?: boolean;
   blocking?: boolean;
   actions?: AdvisorAction[];
 }

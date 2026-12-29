@@ -15,6 +15,7 @@ interface QueuedMessage {
 
 export class AdvisorOverlay {
   private container: HTMLElement;
+  private contactContainer: HTMLElement;
   private messageQueue: QueuedMessage[] = [];
   private isShowingBlockingMessage = false;
 
@@ -24,6 +25,9 @@ export class AdvisorOverlay {
     private inputDispatcher: InputDispatcher,
   ) {
     this.container = this.createContainer();
+    this.contactContainer = document.createElement("div");
+    this.contactContainer.className = "advisor-overlay-container advisor-contact-container";
+    document.body.appendChild(this.contactContainer);
     this.injectStyles();
   }
 
@@ -42,6 +46,7 @@ export class AdvisorOverlay {
     this.messageQueue = [];
     this.isShowingBlockingMessage = false;
     this.container.remove();
+    this.contactContainer.remove();
   }
 
   private injectStyles() {
@@ -81,11 +86,17 @@ export class AdvisorOverlay {
   }
 
   private buildMessageElement(msg: AdvisorMessage): HTMLElement {
-    const messageEl = document.createElement("div");
+    const messageEl = document.createElement(msg.contactNotice ? "button" : "div");
     messageEl.className = "advisor-message";
     messageEl.dataset.msgId = msg.id;
     if (msg.duration) messageEl.classList.add("advisor-toast");
     if (msg.title || msg.illustration) messageEl.classList.add("advisor-narrative-modal");
+
+    if (messageEl instanceof HTMLButtonElement) {
+      messageEl.type = "button";
+      messageEl.textContent = msg.text;
+      return messageEl;
+    }
 
     const portrait = msg.portrait || "logo_gemini";
     let portraitUrl = this.themeManager.getAssetUrl(portrait);
@@ -172,7 +183,15 @@ export class AdvisorOverlay {
 
   private renderToastMessage(msg: AdvisorMessage, messageEl: HTMLElement, onDismiss?: () => void) {
     const hasDismissBtn = !msg.duration;
-    this.container.appendChild(messageEl);
+    if (msg.contactNotice) {
+      this.contactContainer.appendChild(messageEl);
+      messageEl.addEventListener("click", () => {
+        messageEl.remove();
+        onDismiss?.();
+      });
+    } else {
+      this.container.appendChild(messageEl);
+    }
 
     if (hasDismissBtn) {
       messageEl.querySelector(".advisor-btn")?.addEventListener("click", () => {
@@ -182,7 +201,9 @@ export class AdvisorOverlay {
       });
     }
 
-    if (msg.duration) {
+    if (msg.duration && msg.contactNotice) {
+      setTimeout(() => messageEl.remove(), msg.duration);
+    } else if (msg.duration) {
       setTimeout(() => {
         messageEl.classList.add("hiding");
         setTimeout(() => messageEl.remove(), 500);

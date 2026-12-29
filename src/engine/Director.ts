@@ -22,6 +22,7 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
 import { createEnemy } from "./createEnemy";
 import {
   DIRECTOR_EXPANSION_ROSTER,
+  DIRECTOR_STANDARD_ROSTER,
   EnemyIntroductionRules,
 } from "@src/content/libraries";
 import type { OpeningPlacement } from "./OpeningPlacement";
@@ -363,43 +364,16 @@ export class Director implements IDirector {
 
     budget: number,
   ): EnemyType | null {
-    // Define available types based on threat tiers
-
-    let availableTypes: { type: EnemyType; cost: number }[] = [];
-
-    if (threat < DIRECTOR.THREAT_LOW) {
-      // Tier 1: Only weak enemies
-
-      availableTypes = [
-        { type: EnemyType.XenoMite, cost: DIRECTOR.DIFFICULTY_EASY },
-      ];
-    } else if (threat < DIRECTOR.THREAT_HIGH) {
-      // Tier 2: Up to medium enemies
-
-      availableTypes = [
-        { type: EnemyType.XenoMite, cost: DIRECTOR.DIFFICULTY_EASY },
-
-        { type: EnemyType.WarriorDrone, cost: DIRECTOR.DIFFICULTY_MEDIUM },
-
-        { type: EnemyType.SpitterAcid, cost: DIRECTOR.DIFFICULTY_MEDIUM },
-
-        { type: EnemyType.PraetorianGuard, cost: this.getDifficultyForType(EnemyType.PraetorianGuard) },
-      ];
-    } else {
-      // Tier 3: All archetypes
-
-      availableTypes = [
-        { type: EnemyType.XenoMite, cost: DIRECTOR.DIFFICULTY_EASY },
-
-        { type: EnemyType.WarriorDrone, cost: DIRECTOR.DIFFICULTY_MEDIUM },
-
-        { type: EnemyType.SpitterAcid, cost: DIRECTOR.DIFFICULTY_MEDIUM },
-
-        { type: EnemyType.PraetorianGuard, cost: this.getDifficultyForType(EnemyType.PraetorianGuard) },
-
-        { type: EnemyType.SwarmMelee, cost: DIRECTOR.DIFFICULTY_EASY },
-      ];
-    }
+    const tierSize = threat < DIRECTOR.THREAT_LOW ? 1
+      : threat < DIRECTOR.THREAT_HIGH ? 4
+      : DIRECTOR_STANDARD_ROSTER.length;
+    const availableTypes: { type: EnemyType; cost: number }[] =
+      DIRECTOR_STANDARD_ROSTER.slice(0, tierSize).map((type) => ({
+        type,
+        cost: type === EnemyType.PraetorianGuard ? this.getDifficultyForType(type)
+          : type === EnemyType.XenoMite || type === EnemyType.SwarmMelee
+            ? DIRECTOR.DIFFICULTY_EASY : DIRECTOR.DIFFICULTY_MEDIUM,
+      }));
 
     // The newer types share the budget and the draw with the old ones
     for (const type of this.roster) {

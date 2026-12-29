@@ -486,7 +486,7 @@ export class EnemyIntelPanel {
     } catch {
       // Keep the in-memory set when the profile cannot be written.
     }
-    this.announce(notices.join("<br>"));
+    for (const notice of notices) this.announce(notice);
   }
 
   public update(container: HTMLElement, state: GameState) {
