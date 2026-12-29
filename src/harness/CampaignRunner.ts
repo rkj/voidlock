@@ -62,6 +62,11 @@ export interface Spending {
   supplies: number;
 }
 
+export interface MissionAttempt {
+  result: string;
+  simMs: number;
+}
+
 export interface NodeRecord {
   nodeId: string;
   rank: number;
@@ -74,6 +79,7 @@ export interface NodeRecord {
   spent: Spending;
   earned: number;
   attempts: number;
+  missionAttempts?: MissionAttempt[];
   result?: string;
   deadMarines?: number;
 }
@@ -359,6 +365,7 @@ export function playCampaign(
     if (squad.length === 0) break;
     const mission = node.missionType ?? MissionType.RecoverIntel;
     record.mission = mission;
+    record.missionAttempts = [];
     let outcome = "Retry";
     let run: MissionRun | null = null;
     while (outcome === "Retry" && record.attempts < MAX_NODE_LOSSES) {
@@ -385,6 +392,10 @@ export function playCampaign(
         maxSimMs,
       );
       record.attempts++;
+      record.missionAttempts.push({
+        result: run.data.result,
+        simMs: run.data.simMs,
+      });
       if (run.data.result === "Exception") break;
       outcome = manager.reconcileMission(
         reportFor(node, node.mapSeed, run, squad),
