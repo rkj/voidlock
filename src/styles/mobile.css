@@ -797,3 +797,86 @@
   margin: 0 0 8px;
   font-size: 0.8em;
 }
+
+@media (max-width: 767px) {
+  .campaign-summary-screen {
+    padding: 12px;
+    text-align: center;
+  }
+
+  .campaign-summary-screen .summary-heading {
+    width: 100%;
+    padding: 8px 0 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .campaign-summary-screen .summary-header {
+    font-size: clamp(1.4rem, 7vw, 2.25rem);
+    letter-spacing: 0.07em;
+  }
+
+  .campaign-summary-screen .summary-subheader {
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .campaign-summary-screen > .scroll-content {
+    padding: 0;
+  }
+
+  .campaign-summary-screen .summary-content {
+    flex-direction: column;
+    justify-content: flex-start;
+    flex-shrink: 0;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .campaign-summary-screen .summary-panel {
+    min-width: 0;
+    padding: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .campaign-summary-screen .summary-stat-row {
+    gap: 8px;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+
+  .campaign-summary-screen .summary-roster-list {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .campaign-summary-screen .summary-roster-item {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .campaign-summary-screen .summary-footer {
+    padding: 10px 0 0;
+  }
+
+  .campaign-summary-screen .summary-button {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+  }
+
+  .mission-setup-footer {
+    gap: 10px;
+  }
+
+  .mission-setup-footer > .flex-row {
+    min-width: 0;
+  }
+
+  .mission-setup-footer .primary-button {
+    min-width: 0;
+    padding-inline: 12px !important;
+    overflow-wrap: anywhere;
+  }
+}

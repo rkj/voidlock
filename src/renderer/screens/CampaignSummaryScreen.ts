@@ -36,7 +36,7 @@ export class CampaignSummaryScreen extends BaseScreen {
 
     // Header container
     const headerContainer = document.createElement("div");
-    headerContainer.className = "flex-col align-center p-20";
+    headerContainer.className = "summary-heading flex-col align-center p-20";
     headerContainer.style.flexShrink = "0";
 
     const header = document.createElement("h1");

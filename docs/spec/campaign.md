@@ -39,8 +39,9 @@ When starting a new campaign, the player configures the following:
 The opening budget adds 0.5 per map-width cell beyond six, up to six such cells, then rounds down. Saved campaigns retain their stored preset values. Older campaigns without an explicit turn length use the engine turn duration, and those without a boss route limit have no limit. Shared engine rules apply when a mission is constructed or resumed.
 
 - **Campaign Duration:**
-  - **Short:** 7 Ranks (Approx. 6-8 missions). Ideal for a quick session.
-  - **Long:** 13 Ranks (Approx. 12-15 missions). The standard roguelite experience.
+  - **Short:** 7 sectors.
+  - **Long:** 13 sectors.
+  - The map counts each generated rank as one sector, including the starting rank and the boss rank. Node labels and the campaign header show the sector number and total.
 - **Tactical Options:**
   - **Tactical Assist:** Toggle Active Pause (0x) and Slow Motion. If disabled, minimum speed is 1.0x.
 - **Seed:** Optional custom seed for the sector map generation.

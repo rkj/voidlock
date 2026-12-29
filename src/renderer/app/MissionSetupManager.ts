@@ -1,3 +1,4 @@
+import { campaignSectorLabel } from "@src/renderer/campaign/sectorNumber";
 import { toSquadSoldier } from "@src/renderer/utils/squadSoldier";
 import type {
   MapGeneratorType,
@@ -471,11 +472,10 @@ export class MissionSetupManager {
       const state = this.campaignManager.getState();
       if (state) {
         const missionNum = state.history.length + 1;
-        const sectorNum = state.currentSector;
         contextHeader.textContent = t(I18nKeys.mission.setup.campaign_status, {
           difficulty: difficultyName(state.rules.difficulty),
           mission: missionNum.toString(),
-          sector: sectorNum.toString(),
+          sector: campaignSectorLabel(state, this.currentCampaignNode),
         });
       }
     } else {

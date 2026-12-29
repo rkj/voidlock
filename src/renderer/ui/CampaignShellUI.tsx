@@ -1,6 +1,7 @@
 import { createElement, Fragment } from "@src/renderer/jsx";
 import type { CampaignTabId, CampaignShellMode } from "./CampaignShell";
 import type { CampaignState, MetaStats } from "@src/shared/campaign_types";
+import { campaignSectorLabel } from "@src/renderer/campaign/sectorNumber";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { isReadyRoomTutorial } from "@src/renderer/controllers/tutorialStage";
@@ -26,7 +27,6 @@ export function CampaignShellTopBar({
 }: TopBarProps) {
   const scrap = state?.scrap ?? 0;
   const intel = state?.intel ?? 0;
-  const currentSector = state?.currentSector ?? 1;
 
   return (
     <div id="campaign-shell-top-bar" class="campaign-top-bar flex-row justify-between align-center">
@@ -35,7 +35,7 @@ export function CampaignShellTopBar({
           <Fragment>
             <div class="shell-mode-label">{t(I18nKeys.hud.shell.active_contract)}</div>
             <div class="shell-mode-value">
-              {state ? t(I18nKeys.hud.shell.sector, { sector: currentSector }) : t(I18nKeys.hud.shell.new_authorization)}
+              {state ? campaignSectorLabel(state) : t(I18nKeys.hud.shell.new_authorization)}
             </div>
           </Fragment>
         )}

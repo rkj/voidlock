@@ -24,7 +24,7 @@ describe("CampaignShell", () => {
         scrap: 500,
         intel: 10,
         currentSector: 2,
-        nodes: [],
+        nodes: [{ rank: 0 }, { rank: 6 }],
         history: [],
       }),
       addChangeListener: vi.fn(),
@@ -66,7 +66,7 @@ describe("CampaignShell", () => {
     shell.show("campaign", "sector-map");
 
     expect(container.innerHTML).toContain(t(I18nKeys.hud.shell.active_contract));
-    expect(container.innerHTML).toContain(t(I18nKeys.hud.shell.sector, { sector: 2 }));
+    expect(container.innerHTML).toContain(t(I18nKeys.hud.shell.sector, { sector: 2, total: 7 }));
 
     // Check tabs
     expect(container.innerHTML).toContain(t(I18nKeys.hud.shell.operational_map));

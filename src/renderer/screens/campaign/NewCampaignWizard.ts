@@ -154,8 +154,8 @@ export class NewCampaignWizard {
     const durationSelect = document.createElement("select");
     durationSelect.id = "campaign-duration";
     durationSelect.innerHTML = `
-      <option value="0.5" selected>${t(I18nKeys.screen.campaign.wizard.duration_long)}</option>
-      <option value="1.0">${t(I18nKeys.screen.campaign.wizard.duration_short)}</option>
+      <option value="0.5" selected>${t(I18nKeys.screen.campaign.wizard.duration_long, { count: 13 })}</option>
+      <option value="1.0">${t(I18nKeys.screen.campaign.wizard.duration_short, { count: 7 })}</option>
     `;
     durationGroup.appendChild(durationLabel);
     durationGroup.appendChild(durationSelect);

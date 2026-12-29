@@ -7,6 +7,7 @@ import type { ModalService } from "@src/renderer/ui/ModalService";
 import type { CampaignRefusalReason } from "@src/engine/campaign/CampaignLoader";
 import { NewCampaignWizard } from "./campaign/NewCampaignWizard";
 import type { InputDispatcher } from "@src/renderer/InputDispatcher";
+import { sectorCount, sectorLabel } from "@src/renderer/campaign/sectorNumber";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
 import { BaseScreen } from "./BaseScreen";
@@ -219,6 +220,7 @@ export class CampaignScreen extends BaseScreen {
 
   private renderMap(container: HTMLElement, state: CampaignState) {
     const nodes = state.nodes;
+    const totalSectors = sectorCount(nodes);
     const viewportWidth = container.clientWidth;
     const viewportHeight = container.clientHeight;
 
@@ -235,9 +237,8 @@ export class CampaignScreen extends BaseScreen {
 
     if (isMobile) {
       // On mobile, ensure horizontal scrolling if it's too cramped
-      const rankCount = Math.max(...nodes.map((n) => n.rank)) + 1;
       const minRankSpacing = 160;
-      targetWidth = Math.max(targetWidth, rankCount * minRankSpacing);
+      targetWidth = Math.max(targetWidth, totalSectors * minRankSpacing);
       // Keep height fitting the viewport (minus padding)
       targetHeight = Math.max(targetHeight, 400); // Ensure some minimum height
     } else {
@@ -275,7 +276,7 @@ export class CampaignScreen extends BaseScreen {
     }, 0);
 
     nodes.forEach((node) => {
-      mapContent.appendChild(this.createNodeElement(node, state, scaleX, scaleY, paddingX, paddingY));
+      mapContent.appendChild(this.createNodeElement(node, state, totalSectors, scaleX, scaleY, paddingX, paddingY));
     });
 
     // Auto-focus current node (Spec 8.3)
@@ -307,6 +308,7 @@ export class CampaignScreen extends BaseScreen {
   private createNodeElement(
     node: CampaignNode,
     state: CampaignState,
+    totalSectors: number,
     scaleX: number,
     scaleY: number,
     paddingX: number,
@@ -331,9 +333,10 @@ export class CampaignScreen extends BaseScreen {
     nodeEl.style.top = `${posY}px`;
     nodeEl.dataset.id = node.id;
     nodeEl.setAttribute("data-focus-id", `campaign-node-${node.id}`);
-    nodeEl.title = t(I18nKeys.screen.campaign.node_tooltip, {
+    const nodeTitle = t(I18nKeys.screen.campaign.node_tooltip, {
       type: t(I18nKeys.screen.campaign.node_type[node.type]),
     });
+    nodeEl.title = `${sectorLabel(node.rank + 1, totalSectors)} — ${nodeTitle}`;
     const briefing = missionBriefing(node);
     if (briefing) nodeEl.title = `${nodeEl.title} — ${briefing}`;
     nodeEl.tabIndex = node.status === "Accessible" || isCurrent ? 0 : -1;

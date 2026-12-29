@@ -12,7 +12,7 @@ vi.mock("@package.json", () => ({
 }));
 
 const mockGameClient = {
-  freezeForDialog: vi.fn(), unfreezeFromDialog: vi.fn(),
+  holdForDialog: vi.fn().mockReturnValue(vi.fn()),
   init: vi.fn(), pause: vi.fn(), resume: vi.fn(),
   onStateUpdate: vi.fn(),
   queryState: vi.fn(),
@@ -231,12 +231,12 @@ describe("Mission Setup Context Header", () => {
     await vi.advanceTimersByTimeAsync(50);
 
     const contextHeader = document.getElementById("mission-setup-context");
-    // Mission 3 because history has 2 items. Sector 3 from state.
+    // Two past operations, and the selected node sits in the second sector.
     expect(contextHeader?.textContent).toBe(
       t(I18nKeys.mission.setup.campaign_status, {
         difficulty: t(I18nKeys.screen.campaign.wizard.diff_standard),
         mission: "3",
-        sector: "3",
+        sector: t(I18nKeys.hud.shell.sector, { sector: 2, total: 2 }),
       }),
     );
   });
