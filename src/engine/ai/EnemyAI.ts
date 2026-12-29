@@ -139,7 +139,7 @@ export abstract class BaseEnemyAI implements IEnemyAI {
     }
 
     if (targetSoldier) {
-      this.handleEngage(enemy, targetSoldier, grid, pathfinder, state);
+      this.handleEngage(enemy, targetSoldier, grid, pathfinder, state, los);
     } else if (enemy.type !== EnemyType.Tutorial) {
       // The tutorial's alien stays where the lesson put it (voidlock-2vv9u)
       this.roam(enemy, grid, pathfinder, prng);
@@ -152,6 +152,7 @@ export abstract class BaseEnemyAI implements IEnemyAI {
     grid: Grid,
     pathfinder: Pathfinder,
     state: GameState,
+    los: LineOfSight,
   ): void;
 }
 

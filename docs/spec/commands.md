@@ -71,7 +71,7 @@ Certain actions require the unit to remain stationary and focus for a duration.
   1. Upon arrival, unit faces the `target` direction.
   1. Unit enters `Stationary` state, gaining accuracy bonuses.
   1. **Engagement Override:** Overwatch ignores `ENGAGE/IGNORE` and always auto-fires visible enemies.
-  1. **AI Override:** Disables autonomous wandering.
+  1. **AI Override:** Disables autonomous wandering while Overwatch is active. A new move order replaces the hold and returns control to the soldier’s normal AI on arrival.
 
 ### 3.3 Use Item (`USE_ITEM`)
 

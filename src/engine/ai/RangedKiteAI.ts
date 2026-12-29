@@ -4,6 +4,8 @@ import type {
   Vector2,
   Grid,
   GameState} from "@src/shared/types";
+import type { LineOfSight } from "@src/engine/LineOfSight";
+import { isTargetable } from "./targeting";
 import type { Pathfinder } from "@src/engine/Pathfinder";
 import { BaseEnemyAI } from "./EnemyAI";
 import { MathUtils } from "@src/shared/utils/MathUtils";
@@ -19,6 +21,7 @@ export class RangedKiteAI extends BaseEnemyAI {
     grid: Grid,
     pathfinder: Pathfinder,
     state: GameState,
+    los: LineOfSight,
   ): void {
     const dist = MathUtils.getDistance(enemy.pos, target.pos);
     const optimalRange = enemy.attackRange - 1;
@@ -39,7 +42,16 @@ export class RangedKiteAI extends BaseEnemyAI {
         // Cornered: drop any older route and fight (voidlock-zbp59)
         this.halt(enemy);
       }
-    } else if (dist > optimalRange) {
+    } else if (
+      dist > optimalRange ||
+      // Sight through cover does not guarantee a shot. Advance along the
+      // route when no soldier can be hit from this position.
+      !state.units.some((unit) =>
+        isTargetable(unit) &&
+        MathUtils.getDistance(enemy.pos, unit.pos) <= enemy.attackRange + 0.5 &&
+        los.hasLineOfFire(enemy.pos, unit.pos),
+      )
+    ) {
       const targetCell = MathUtils.toCellCoord(target.pos);
       // Check if current path already ends at target cell
       let pathEndsAtTarget = false;

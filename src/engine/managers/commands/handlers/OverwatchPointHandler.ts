@@ -2,8 +2,7 @@ import type {
   Unit} from "@src/shared/types";
 import {
   CommandType,
-  UnitState,
-  AIProfile
+  UnitState
 } from "@src/shared/types";
 import type { IUnitCommandHandler, CommandExecParams } from "@src/engine/managers/commands/IUnitCommandHandler";
 
@@ -22,7 +21,6 @@ export class OverwatchPointHandler implements IUnitCommandHandler {
       currentUnit.state !== UnitState.Dead
     ) {
       currentUnit.aiEnabled = false;
-      currentUnit.aiProfile = AIProfile.STAND_GROUND;
       currentUnit = registry.execute({
         unit: currentUnit,
         cmd: {
