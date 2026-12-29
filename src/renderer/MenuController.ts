@@ -56,7 +56,7 @@ export class MenuController {
   private lastFullMap: MapDefinition | null = null;
   private tutorialManager: TutorialManager | null = null;
   private lastState: GameState | null = null;
-  private unitMenuIds: string[] | null = null;
+  private unitMenuKeys: Map<string, string> | null = null;
   /** The part typed so far of a two-character target key. */
   private targetPrefix = "";
   /** The disabled entry last pressed, whose reason the hint line shows. */
@@ -106,7 +106,7 @@ export class MenuController {
     this.refusedKey = null;
     this.targetPrefix = "";
     this.stateMachine.reset();
-    this.unitMenuIds = null;
+    this.unitMenuKeys = null;
     this.selection.reset();
     this._cachedOverlayKey = null;
     this._cachedOverlayOptions = [];
@@ -204,7 +204,7 @@ export class MenuController {
       );
       if (option) {
         this.targetPrefix = "";
-        this.handleTargetSelect(option.key, activeState);
+        this.handleMenuInput(option.key, activeState, this.selection.isShiftHeld);
       } else if (
         (this.selection.pendingAction === CommandType.MOVE_TO ||
           this.selection.pendingAction === CommandType.USE_ITEM) &&
@@ -274,14 +274,14 @@ export class MenuController {
     const { entries } = this.unitMenu(gameState);
     const entry = entries.find(({ unit }) => unit.id === unitId);
     if (entry) {
-      this.handleMenuInput(entry.key.toString(), gameState, shiftHeld);
+      this.handleMenuInput(entry.key, gameState, shiftHeld);
     }
   }
 
   /** The units of the unit list, in the order their numbers are assigned. */
   private listedUnits(gameState: GameState) {
     const escortTarget =
-      this.selection.pendingAction === CommandType.ESCORT_UNIT
+      this.selection.pendingAction === CommandType.ESCORT_UNIT || this.isVipPickup(gameState)
         ? this.selection.pendingTargetId
         : null;
     return gameState.units.filter(
@@ -294,12 +294,26 @@ export class MenuController {
 
   private unitMenu(gameState: GameState) {
     const active = this.listedUnits(gameState);
-    const ids = this.unitMenuIds ??= active.map((unit) => unit.id);
-    const entries = ids.flatMap((id, index) => {
-      const unit = active.find((candidate) => candidate.id === id);
-      return unit ? [{ unit, key: index + 1 }] : [];
-    });
-    return { entries, allKey: ids.length + 1 };
+    const soldiers = gameState.units.filter((unit) => unit.archetypeId !== "vip");
+    const keys = this.unitMenuKeys ??= new Map(active.map((unit) => [
+      unit.id,
+      unit.archetypeId === "vip"
+        ? "V"
+        : String(unit.tacticalNumber || soldiers.indexOf(unit) + 1),
+    ]));
+    const entries = active.flatMap((unit) => {
+      const key = keys.get(unit.id);
+      return key ? [{ unit, key }] : [];
+    }).sort((a, b) => (Number(a.key) || Infinity) - (Number(b.key) || Infinity));
+    const allKey = String(Math.max(0, ...Array.from(keys.values(), (key) => Number(key) || 0)) + 1);
+    return { entries, allKey };
+  }
+
+  private isVipPickup(state: GameState | null) {
+    return this.selection.pendingAction === CommandType.PICKUP &&
+      state?.units.some((unit) =>
+        unit.archetypeId === "vip" && unit.id === this.selection.pendingTargetId,
+      ) === true;
   }
 
   private handleActionSelect(key: string, gameState: GameState) {
@@ -398,7 +412,7 @@ export class MenuController {
     }
   }
 
-  private handleTargetSelect(key: string, _gameState: GameState) {
+  private handleTargetSelect(key: string, gameState: GameState) {
     const options = this.overlayOptions;
     // Keys past the single characters are typed one character at a time.
     const typed = this.targetPrefix + key.toUpperCase();
@@ -422,6 +436,7 @@ export class MenuController {
       if (isGlobal) {
         this.executePendingCommand([]);
       } else if (
+        !this.isVipPickup(gameState) &&
         this.selection.pendingUnitIds &&
         this.selection.pendingUnitIds.length > 0
       ) {
@@ -434,12 +449,11 @@ export class MenuController {
 
   private handleUnitSelect(key: string, gameState: GameState) {
     const { entries, allKey } = this.unitMenu(gameState);
-    const num = Number(key);
     const isPickup = this.selection.pendingAction === CommandType.PICKUP;
-    const entry = entries.find((option) => option.key === num);
+    const entry = entries.find((option) => option.key === key.toUpperCase());
     const selectedIds = entry
       ? [entry.unit.id]
-      : num === allKey && !isPickup ? entries.map(({ unit }) => unit.id) : [];
+      : key === allKey && !isPickup ? entries.map(({ unit }) => unit.id) : [];
 
     if (selectedIds.length > 0) {
       const item = this.selection.pendingItemId
@@ -462,7 +476,7 @@ export class MenuController {
   public goBack() {
     const leavingState = this.stateMachine.state;
     const targetState = this.stateMachine.pop();
-    this.unitMenuIds = null;
+    this.unitMenuKeys = null;
 
     if (leavingState === "TARGET_SELECT" || leavingState === "UNIT_SELECT") {
       this.clearOverlayCache();
@@ -482,7 +496,7 @@ export class MenuController {
 
   public transitionTo(state: MenuState, breadcrumb: string) {
     this.refusedKey = null;
-    this.unitMenuIds = null;
+    this.unitMenuKeys = null;
     this.stateMachine.push(state, breadcrumb);
   }
 
@@ -604,10 +618,6 @@ export class MenuController {
 
       result.options = [];
       entries.forEach(({ unit: u, key }) => {
-        // Find the unit's tactical number (index in the original units array + 1)
-        const tacticalNumber =
-          u.tacticalNumber ||
-          gameState.units.findIndex((origU) => origU.id === u.id) + 1;
         const displayName = u.name || u.id;
 
         let disabled = false;
@@ -616,11 +626,11 @@ export class MenuController {
         }
 
         result.options.push({
-          key: key.toString(),
-          label: `${key}. ${displayName} (${tacticalNumber})`,
+          key,
+          label: `${key}. ${displayName}`,
           disabled,
           reason: disabled ? t(I18nKeys.menu.reason_lesson) : undefined,
-          dataAttributes: { index: key.toString(), "unit-id": u.id },
+          dataAttributes: { index: key, "unit-id": u.id },
         });
       });
 
@@ -633,11 +643,11 @@ export class MenuController {
         }
 
         result.options.push({
-          key: allUnitsKey.toString(),
+          key: allUnitsKey,
           label: `${allUnitsKey}. ${t(I18nKeys.menu.all_units)}`,
           disabled,
           reason: disabled ? t(I18nKeys.menu.reason_lesson) : undefined,
-          dataAttributes: { index: allUnitsKey.toString(), "unit-id": "ALL" },
+          dataAttributes: { index: allUnitsKey, "unit-id": "ALL" },
         });
       }
 
@@ -862,13 +872,14 @@ export class MenuController {
       return;
     }
 
+    const escortVip = this.isVipPickup(this.lastState);
     const command = CommandBuilder.build(
       {
-        action: this.selection.pendingAction,
+        action: escortVip ? CommandType.ESCORT_UNIT : this.selection.pendingAction,
         itemId: this.selection.pendingItemId,
         targetId: this.selection.pendingTargetId,
         mode: this.selection.pendingMode,
-        label: this.selection.pendingLabel,
+        label: escortVip ? t(I18nKeys.menu.label_escort_vip) : this.selection.pendingLabel,
         targetLocation: this.selection.pendingTargetLocation,
         isShiftHeld: this.selection.isShiftHeld,
       },

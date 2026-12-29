@@ -173,7 +173,7 @@ export class InputDispatcher {
   private handleTouchStart(e: TouchEvent) {
     for (const context of this.contextStack) {
       if (context.handleTouchStart?.(e)) {
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
         e.stopPropagation();
         return;
       }
@@ -183,7 +183,7 @@ export class InputDispatcher {
   private handleTouchMove(e: TouchEvent) {
     for (const context of this.contextStack) {
       if (context.handleTouchMove?.(e)) {
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
         e.stopPropagation();
         return;
       }
@@ -193,6 +193,8 @@ export class InputDispatcher {
   private handleTouchEnd(e: TouchEvent) {
     for (const context of this.contextStack) {
       if (context.handleTouchEnd?.(e)) {
+        // A handled tap must not also arrive as a compatibility mouse click.
+        if (e.cancelable) e.preventDefault();
         e.stopPropagation();
         return;
       }

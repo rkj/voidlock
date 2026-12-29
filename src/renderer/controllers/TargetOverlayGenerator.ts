@@ -74,7 +74,19 @@ export class TargetOverlayGenerator {
     const options: OverlayOption[] = [];
     let itemCounter = 0;
     gameState.objectives.forEach((obj) => {
-      if (obj.state === "Pending" && obj.visible && obj.targetCell) {
+      if (obj.kind === "Escort" || obj.id === "obj-escort") {
+        const vip = gameState.units.find((unit) =>
+          unit.archetypeId === "vip" && unit.state !== UnitState.Dead && unit.state !== UnitState.Extracted,
+        );
+        if (obj.state === "Pending" && vip) {
+          options.push({
+            key: this.getRoomKey(itemCounter++),
+            label: t(I18nKeys.menu.label_escort_vip),
+            pos: MathUtils.toCellCoord(vip.pos),
+            id: vip.id,
+          });
+        }
+      } else if (obj.state === "Pending" && obj.visible && obj.targetCell) {
         options.push({ key: this.getRoomKey(itemCounter), label: t(I18nKeys.menu.label_collect_objective, { name: this.getObjectiveLabel(obj) }), pos: obj.targetCell, id: obj.id });
         itemCounter++;
       }

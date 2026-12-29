@@ -221,7 +221,7 @@ async function playPrologue(
     );
   };
   /** Reads a message and closes it with Continue. */
-  const readMessage = async (words: string) => {
+  const readMessage = async (words: string, evidence?: string) => {
     await until(`the message "${words}"`, (seen) =>
       seen.message.includes(words),
     );
@@ -230,6 +230,9 @@ async function playPrologue(
     // the message is closed: whatever it names is out of reach (voidlock-qwhoi).
     const behind = await look();
     await capture("message");
+    if (evidence && name === "desktop" && process.env.VOIDLOCK_F_CAPTURE_DIR) {
+      fs.writeFileSync(path.join(process.env.VOIDLOCK_F_CAPTURE_DIR, evidence), await page.screenshot());
+    }
     expect(
       { banner: behind.banner, marked: behind.marked, cell: behind.cell },
       `${name}: behind the message "${words}"`,
@@ -347,7 +350,7 @@ async function playPrologue(
   await banner("pickup");
   await order("4", "1", "1");
 
-  await readMessage("Target secured");
+  await readMessage("Carry it to the retrieval point to complete Asset Recovery", "0738h-disk-collected.png");
   await banner("extract");
   await order("5", "1");
 

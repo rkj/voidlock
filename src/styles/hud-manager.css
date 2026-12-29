@@ -271,3 +271,39 @@ svg.enemy-icon {
   }
 }
 
+
+@media (min-width: 768px) {
+  #right-panel .deployment-summary {
+    margin: 12px 8px;
+  }
+
+  #right-panel .deployment-title,
+  #right-panel .deployment-desc {
+    margin: 0 0 10px;
+  }
+
+  #right-panel .deployment-squad-list {
+    max-height: none;
+    margin-bottom: 10px;
+  }
+
+  #right-panel .deployment-unit-item {
+    padding: 6px 8px;
+    margin: 0 0 6px;
+    text-align: left;
+  }
+
+  #right-panel .deployment-unit-item .roster-item-header {
+    padding-right: 0;
+  }
+
+  #right-panel .deployment-unit-item .roster-item-details {
+    align-items: baseline;
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  #right-panel .deployment-unit-item .roster-item-status {
+    flex-shrink: 0;
+  }
+}

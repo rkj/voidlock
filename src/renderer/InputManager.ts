@@ -215,7 +215,10 @@ export class InputManager implements InputContext {
 
   /** Targets past 9 are named by letters; the letters with a use of their own were taken above. */
   private handleTargetLetterKey(e: KeyboardEvent): boolean | null {
-    if (this.config.menuController.menuState !== "TARGET_SELECT") return null;
+    const menu = this.config.menuController.menuState;
+    if (menu !== "TARGET_SELECT" && !(menu === "UNIT_SELECT" && e.key.toUpperCase() === "V")) {
+      return null;
+    }
     if (!/^[a-z]$/i.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return null;
     this.config.handleMenuInput(e.key.toUpperCase(), e.shiftKey);
     return true;

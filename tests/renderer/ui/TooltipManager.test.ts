@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { TooltipManager } from "@src/renderer/ui/TooltipManager";
 
 describe("TooltipManager", () => {
@@ -9,9 +9,8 @@ describe("TooltipManager", () => {
   let manager: TooltipManager | null = null;
 
   beforeEach(() => {
-    vi.useFakeTimers();
     document.body.innerHTML = "";
-    document.body.classList.remove("mobile-touch");
+    document.documentElement.classList.remove("mobile-touch");
 
     container = document.createElement("div");
     container.innerHTML = `
@@ -27,11 +26,10 @@ describe("TooltipManager", () => {
       manager.destroy();
       manager = null;
     }
-    vi.useRealTimers();
   });
 
   it("should show tooltip on click if mobile-touch is active", () => {
-    document.body.classList.add("mobile-touch");
+    document.documentElement.classList.add("mobile-touch");
     manager = new TooltipManager();
     const target = document.getElementById("target1")!;
 
@@ -54,7 +52,7 @@ describe("TooltipManager", () => {
   });
 
   it("should toggle tooltip off when clicking the same target again", () => {
-    document.body.classList.add("mobile-touch");
+    document.documentElement.classList.add("mobile-touch");
     manager = new TooltipManager();
     const target = document.getElementById("target1")!;
 
@@ -62,16 +60,13 @@ describe("TooltipManager", () => {
     target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(document.querySelector(".inspect-popover")).not.toBeNull();
 
-    // Advance time to bypass debounce
-    vi.advanceTimersByTime(301);
-
     // Second click: dismiss
     target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(document.querySelector(".inspect-popover")).toBeNull();
   });
 
   it("should switch tooltip when clicking another target", () => {
-    document.body.classList.add("mobile-touch");
+    document.documentElement.classList.add("mobile-touch");
     manager = new TooltipManager();
     const target1 = document.getElementById("target1")!;
     const target2 = document.getElementById("target2")!;
@@ -80,9 +75,6 @@ describe("TooltipManager", () => {
     expect(document.querySelector(".inspect-popover")?.textContent).toBe(
       "Tooltip 1",
     );
-
-    // Advance time to bypass debounce
-    vi.advanceTimersByTime(301);
 
     target2.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(document.querySelector(".inspect-popover")?.textContent).toBe(
@@ -93,7 +85,7 @@ describe("TooltipManager", () => {
   });
 
   it("should dismiss tooltip when clicking outside", () => {
-    document.body.classList.add("mobile-touch");
+    document.documentElement.classList.add("mobile-touch");
     manager = new TooltipManager();
     const target = document.getElementById("target1")!;
     const outside = document.getElementById("no-tooltip")!;
@@ -101,21 +93,22 @@ describe("TooltipManager", () => {
     target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(document.querySelector(".inspect-popover")).not.toBeNull();
 
-    // Advance time to bypass debounce
-    vi.advanceTimersByTime(301);
-
     outside.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(document.querySelector(".inspect-popover")).toBeNull();
   });
 
-  it("should handle touchstart events", () => {
+  it("voidlock-ccpeb: leaves touchstart alone and dismisses an open tooltip on swipe", () => {
+    document.documentElement.classList.add("mobile-touch");
     manager = new TooltipManager();
     const target = document.getElementById("target1")!;
+    const touchStart = new TouchEvent("touchstart", { bubbles: true, cancelable: false });
+    target.dispatchEvent(touchStart);
+    expect(touchStart.defaultPrevented).toBe(false);
+    expect(document.querySelector(".inspect-popover")).toBeNull();
 
-    target.dispatchEvent(new TouchEvent("touchstart", { bubbles: true }));
-
-    const popover = document.querySelector(".inspect-popover");
-    expect(popover).not.toBeNull();
-    expect(popover?.textContent).toBe("Tooltip 1");
+    target.click();
+    expect(document.querySelector(".inspect-popover")).not.toBeNull();
+    target.dispatchEvent(new TouchEvent("touchmove", { bubbles: true }));
+    expect(document.querySelector(".inspect-popover")).toBeNull();
   });
 });

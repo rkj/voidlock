@@ -226,7 +226,7 @@ export class InputOrchestrator {
     const prevState = this.menuController.menuState;
     this.menuController.handleCanvasClick(clickedCell, state);
 
-    if (this.menuController.menuState !== prevState) {
+    if (prevState === "TARGET_SELECT" || this.menuController.menuState !== prevState) {
       this.missionRunner.updateUI(state);
       return;
     }

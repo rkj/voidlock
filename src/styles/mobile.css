@@ -303,17 +303,22 @@
     top: 48px;
     right: 0;
     bottom: 0;
-    width: 280px;
+    width: min(280px, 100%);
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
     z-index: 1000;
-    transform: translateX(100%);
-    transition: transform 0.3s ease-out;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
     box-shadow: -5px 0 15px var(--color-overlay-bg);
     border-left: 2px solid var(--color-primary);
     background: var(--color-bg);
   }
 
   .right-panel.active {
-    transform: translateX(0);
+    visibility: visible;
+    opacity: 1;
   }
 
   .soldier-panel,

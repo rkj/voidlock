@@ -959,7 +959,10 @@ export class TutorialManager {
     }
 
     if (eventId === "squad_selection_intro") {
-      if (this.completedSteps.has("squad_selection_intro")) return;
+      if (
+        this.completedSteps.has("squad_selection_intro") ||
+        this.campaignManager.getState()?.rules.skipPrologue
+      ) return;
       
       this.onMessage({
         id: "squad_selection_intro",

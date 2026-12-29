@@ -52,6 +52,7 @@ export const I18nKeys = {
     label_scanning: "menu.label_scanning",
     label_placing_mine: "menu.label_placing_mine",
     label_deploying_sentry: "menu.label_deploying_sentry",
+    label_escort_vip: "menu.label_escort_vip",
     label_collect_objective: "menu.label_collect_objective",
     label_pickup_item: "menu.label_pickup_item",
     label_dead_end: "menu.label_dead_end",
