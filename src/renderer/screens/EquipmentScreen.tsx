@@ -1,4 +1,3 @@
-import { deathLine } from "@src/renderer/utils/deathLine";
 import { campaignSectorLabel } from "@src/renderer/campaign/sectorNumber";
 import { isTouchScreen } from "@src/renderer/utils/isTouchScreen";
 import { UnitUtils } from "@src/shared/utils/UnitUtils";
@@ -17,6 +16,7 @@ import { SoldierInspector } from "@src/renderer/ui/SoldierInspector";
 import { NameGenerator } from "@src/shared/utils/NameGenerator";
 import { PRNG } from "@src/shared/PRNG";
 import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
+import { deathLine } from "@src/renderer/utils/deathLine";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import type { InputDispatcher } from "@src/renderer/InputDispatcher";
 import { FocusManager } from "@src/renderer/utils/FocusManager";
