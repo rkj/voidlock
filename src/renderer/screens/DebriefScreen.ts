@@ -290,6 +290,7 @@ export class DebriefScreen extends BaseScreen {
     continueBtn.textContent =
       this.getReturnLabel?.(this.report) ?? t(I18nKeys.screen.debrief.return);
     continueBtn.className = "debrief-button";
+    continueBtn.dataset.action = "debrief-return";
 
     continueBtn.addEventListener("click", () => this.onContinue());
     footer.appendChild(continueBtn);

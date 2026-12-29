@@ -162,8 +162,8 @@ describe("UI labels are rendered in Title Case", () => {
     console.log("Debrief header text:", debriefHeader);
     expect(debriefHeader).toBe(enCorporate[I18nKeys.screen.debrief.header_success]);
 
-    const returnBtn = await getText(".debrief-footer .debrief-button");
+    const returnBtn = await getText("button[data-action='debrief-return']");
     console.log("Return button text:", returnBtn);
-    expect(returnBtn).toBe("Return to Operational Terminal");
+    expect(returnBtn).toBe(enCorporate[I18nKeys.screen.debrief.return]);
   }, 60000);
 });

@@ -179,16 +179,7 @@ describe("Mobile Full Campaign Flow", () => {
       timeout: 10000,
     });
 
-    await page.evaluate(() => {
-      const buttons = Array.from(document.querySelectorAll(".debrief-button"));
-      const btn = buttons.find(
-        (b) =>
-          b.textContent?.includes("Return") ||
-          b.textContent?.includes("Continue"),
-      );
-      if (btn) (btn as HTMLElement).click();
-      else throw new Error("Continue button not found on Debrief Screen");
-    });
+    await page.click("button[data-action='debrief-return']");
 
     // 10. Should be back on Sector Map
     await page.waitForSelector("#screen-campaign-shell");

@@ -120,13 +120,13 @@ describe("Reproduction: Title Case labels in UI (voidlock-8ai79)", () => {
     await page.waitForSelector("#screen-debrief", { visible: true });
     // Wait for the debrief content the assertions read, not a fixed delay
     await page.waitForSelector("#screen-debrief h1", { visible: true });
-    await page.waitForSelector(".debrief-footer .debrief-button", { visible: true });
+    await page.waitForSelector("button[data-action='debrief-return']", { visible: true });
 
     // Debrief Header
     // A forced loss kills nobody, so it is no total loss (voidlock-pynjh)
     await checkIsTitleCase("#screen-debrief h1", "MISSION FAILED");
     
     // Return to Operational Terminal button
-    await checkIsTitleCase(".debrief-footer .debrief-button", "Return to Operational Terminal");
+    await checkIsTitleCase("button[data-action='debrief-return']", "Return to Operational Terminal");
   });
 });

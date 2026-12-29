@@ -85,16 +85,10 @@ describe("Memory Usage Regression", () => {
           if (btn) btn.click();
       });
 
-      // 7. Wait for Debrief Screen and click Continue
-      await page.waitForSelector(".debrief-screen .debrief-button", {
-        visible: true,
-      });
-      await new Promise((r) => setTimeout(r, 500)); // Allow UI to stabilize
-      await page.evaluate(() => {
-          const btns = Array.from(document.querySelectorAll(".debrief-screen .debrief-button"));
-          const btn = btns.find(b => b.textContent?.includes("Continue") || b.textContent?.includes("Return")) as HTMLElement;
-          if (btn) btn.click();
-      });
+      // 7. Return from the debrief.
+      const returnButton = "button[data-action='debrief-return']";
+      await page.waitForSelector(returnButton, { visible: true });
+      await page.click(returnButton);
 
       // 8. Wait for Main Menu
       await page.waitForSelector("#btn-menu-custom", { visible: true });

@@ -137,14 +137,13 @@ describe("Regression 1gudy: Tutorial Disabled Setting", () => {
     console.log("Waiting for debrief screen...");
     await page.waitForSelector('#screen-debrief', { visible: true, timeout: 30000 });
 
-    // Click "Return to Command Bridge". Find and click in the SAME poll:
+    // Find and click the debrief return button in the same poll:
     // the screen becomes visible before its buttons render, and state
     // updates re-render the debrief, detaching any previously-found handle
     // (a click on a detached node is a silent no-op).
     console.log("Clicking return to command bridge...");
     await page.waitForFunction(() => {
-        const buttons = Array.from(document.querySelectorAll('.debrief-button'));
-        const btn = buttons.find(b => b.textContent?.includes('Return'));
+        const btn = document.querySelector("button[data-action='debrief-return']");
         if (btn instanceof HTMLElement) { btn.click(); return true; }
         return false;
     }, { timeout: 10000 });

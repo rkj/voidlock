@@ -230,23 +230,25 @@ describe("Full Keyboard-Only Campaign Walkthrough", () => {
     console.log("Waiting for Debrief Screen...");
     await page.waitForSelector(".debrief-screen", { visible: true, timeout: 15000 });
     
-    // In Debrief, find "Continue" button
+    const returnButton = "button[data-action='debrief-return']";
+    await page.waitForSelector(returnButton, { visible: true });
     let foundContinue = false;
     for (let i = 0; i < 50; i++) {
-      const active = await getActiveElementInfo();
-      if (active?.textContent === "Return to Operational Terminal" || active?.textContent === "Continue") {
-        foundContinue = true;
-        break;
-      }
       await pressTab();
+      foundContinue = await page.$eval(returnButton, (button) =>
+        button === document.activeElement && button.matches(":focus-visible"),
+      );
+      if (foundContinue) break;
     }
-    expect(foundContinue, "Failed to find 'Continue' button on Debrief Screen").toBe(true);
+    expect(foundContinue, "Failed to focus the debrief return button with Tab").toBe(true);
     await pressEnter();
 
     // Back to Sector Map (or Equipment Screen if Mission 2 skip)
     console.log("Verifying return to Sector Map or Equipment Screen...");
     await page.waitForFunction(() => {
-        return !!document.querySelector(".campaign-screen") || !!document.querySelector(".equipment-screen");
+        return ["screen-campaign", "screen-equipment"].some((id) =>
+          document.getElementById(id)?.style.display === "flex",
+        );
     }, { timeout: 10000 });
     
     console.log("Full keyboard flow E2E test completed successfully!");
