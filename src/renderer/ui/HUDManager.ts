@@ -28,6 +28,7 @@ export interface HUDManagerConfig {
   onForceLose: () => void;
   onStartMission: () => void;
   onDeployUnit: (unitId: string, x: number, y: number) => void;
+  announceContact?: (text: string) => void;
   getAssetUrl?: (logicalName: string) => string | null;
   /** The mission belongs to an Ironman campaign, which has no pause. */
   isIronman?: () => boolean;
@@ -91,7 +92,7 @@ export class HUDManager {
     });
 
     this.objectivesPanel = new ObjectivesPanel();
-    this.enemyIntelPanel = new EnemyIntelPanel(config.getAssetUrl);
+    this.enemyIntelPanel = new EnemyIntelPanel(config.getAssetUrl, config.announceContact);
 
     this.soldierListPanel = new SoldierListPanel({
       onUnitClick: this.onUnitClick

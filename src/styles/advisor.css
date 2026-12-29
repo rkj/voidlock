@@ -223,3 +223,7 @@
     margin-bottom: 0;
   }
 }
+
+.advisor-overlay-container .advisor-toast {
+  pointer-events: none;
+}

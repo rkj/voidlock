@@ -1,3 +1,5 @@
+import { EnemyArchetypeLibrary } from "@src/content/libraries";
+import { enemyDescription, enemyName } from "@src/renderer/i18n/enemyName";
 import type { InputContext, ShortcutInfo } from "@src/renderer/types/input";
 import { InputPriority } from "@src/renderer/types/input";
 import type { InputDispatcher } from "@src/renderer/InputDispatcher";
@@ -25,7 +27,9 @@ export class KeyboardHelpOverlay implements InputContext {
     this.container.setAttribute("aria-modal", "true");
 
     this.backdrop.appendChild(this.container);
-    this.backdrop.addEventListener("click", () => this.hide());
+    this.backdrop.addEventListener("click", (event) => {
+      if (event.target === this.backdrop) this.hide();
+    });
     document.body.appendChild(this.backdrop);
   }
 
@@ -63,6 +67,24 @@ export class KeyboardHelpOverlay implements InputContext {
     title.textContent = t(I18nKeys.common.shortcuts.title);
     this.container.appendChild(title);
     this.container.setAttribute("aria-labelledby", "keyboard-help-title");
+
+    const guide = document.createElement("details");
+    guide.className = "help-enemy-guide";
+    const heading = document.createElement("summary");
+    heading.textContent = t(I18nKeys.enemy.guide);
+    guide.appendChild(heading);
+    const entries = document.createElement("dl");
+    const types = Object.values(EnemyArchetypeLibrary).map(({ type }) => type)
+      .sort((a, b) => enemyName(a).localeCompare(enemyName(b)));
+    for (const type of types) {
+      const name = document.createElement("dt");
+      name.textContent = enemyName(type);
+      const description = document.createElement("dd");
+      description.textContent = enemyDescription(type) ?? "";
+      entries.append(name, description);
+    }
+    guide.appendChild(entries);
+    this.container.appendChild(guide);
 
     const shortcuts = this.inputDispatcher.getActiveShortcuts();
 

@@ -307,3 +307,19 @@ svg.enemy-icon {
     flex-shrink: 0;
   }
 }
+
+.intel-box summary {
+  cursor: pointer;
+}
+
+.intel-title,
+.intel-description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.intel-description {
+  margin: 6px 0;
+  color: var(--color-text);
+  font-size: 0.85em;
+}

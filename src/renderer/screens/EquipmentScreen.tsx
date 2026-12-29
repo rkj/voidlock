@@ -1,3 +1,5 @@
+import { deathLine } from "@src/renderer/utils/deathLine";
+import { campaignSectorLabel } from "@src/renderer/campaign/sectorNumber";
 import { isTouchScreen } from "@src/renderer/utils/isTouchScreen";
 import { UnitUtils } from "@src/shared/utils/UnitUtils";
 import { toSquadSoldier } from "@src/renderer/utils/squadSoldier";
@@ -729,6 +731,22 @@ export class EquipmentScreen extends BaseScreen {
           this.render();
         },
       });
+      const lastReport = [...state.history].reverse().find((report) =>
+        report.soldierResults.some((result) => result.soldierId === soldier.id),
+      );
+      const result = lastReport?.soldierResults.find((entry) => entry.soldierId === soldier.id);
+      const node = state.nodes.find((entry) => entry.id === lastReport?.nodeId);
+      const cause = document.createElement("div");
+      cause.className = "roster-death-cause";
+      cause.textContent = result?.status === "Dead"
+        ? deathLine(result) ?? t(I18nKeys.screen.debrief.death_unrecorded)
+        : t(I18nKeys.screen.debrief.death_unrecorded);
+      if (result?.status === "Dead" && node) {
+        const sector = document.createElement("div");
+        sector.textContent = campaignSectorLabel(state, node);
+        cause.appendChild(sector);
+      }
+      item.appendChild(cause);
       item.setAttribute("data-focus-id", `revive-${soldier.id}`);
       if (state.scrap < cost) {
         item.classList.add("disabled");

@@ -410,3 +410,10 @@
   container-type: inline-size;
 }
 
+
+.roster-death-cause {
+  margin-top: 6px;
+  color: var(--color-text);
+  font-size: 0.8em;
+  overflow-wrap: anywhere;
+}

@@ -10,9 +10,9 @@ import { MathUtils } from "@src/shared/utils/MathUtils";
 import { MapUtils } from "@src/shared/utils/MapUtils";
 import { isCellVisible } from "@src/shared/VisibilityUtils";
 import type { UIBinder } from "@src/renderer/ui/UIBinder";
-import { t } from "@src/renderer/i18n";
+import { getCurrentLocale, t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
-import { enemyName } from "@src/renderer/i18n/enemyName";
+import { enemyDescription, enemyName } from "@src/renderer/i18n/enemyName";
 import { ConfigManager } from "@src/renderer/ConfigManager";
 import { enemyMapIcon } from "@src/renderer/visuals/enemyIcon";
 
@@ -448,11 +448,45 @@ export class ObjectivesPanel {
 }
 
 export class EnemyIntelPanel {
+  private seenTypes?: Set<string>;
   private lastHash: string | null = null;
 
   constructor(
     private getAssetUrl?: (logicalName: string) => string | null,
+    private announce?: (text: string) => void,
   ) {}
+
+  private announceNewTypes(types: string[]) {
+    if (!this.announce || !types.length) return;
+    const key = "voidlock_seen_enemy_types";
+    if (!this.seenTypes) {
+      this.seenTypes = new Set();
+      try {
+        const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+        if (Array.isArray(saved)) {
+          this.seenTypes = new Set(saved.filter((type): type is string => typeof type === "string"));
+        }
+      } catch {
+        // Storage can be unavailable. The session still remembers sightings.
+      }
+    }
+
+    const notices: string[] = [];
+    for (const type of types) {
+      if (this.seenTypes.has(type)) continue;
+      const description = enemyDescription(type);
+      if (!description) continue;
+      this.seenTypes.add(type);
+      notices.push(t(I18nKeys.enemy.new_contact, { name: enemyName(type), description }));
+    }
+    if (!notices.length) return;
+    try {
+      localStorage.setItem(key, JSON.stringify([...this.seenTypes]));
+    } catch {
+      // Keep the in-memory set when the profile cannot be written.
+    }
+    this.announce(notices.join("<br>"));
+  }
 
   public update(container: HTMLElement, state: GameState) {
     let intelDiv = container.querySelector(".enemy-intel") as HTMLElement;
@@ -466,10 +500,17 @@ export class EnemyIntelPanel {
       const cell = MathUtils.toCellCoord(e.pos);
       return isCellVisible(state, cell.x, cell.y);
     });
-    const hash = visibleEnemies.length === 0 ? "empty" : visibleEnemies.map(e => `${e.type}:${e.hp}`).sort().join("|");
-    
+    const hash = [
+      state.unitStyle,
+      getCurrentLocale(),
+      ...visibleEnemies.map((e) =>
+        [e.type, e.speed, e.accuracy, e.damage, e.fireRate, e.attackRange].join(":"),
+      ).sort(),
+    ].join("|");
+
     if (hash === this.lastHash) return;
     this.lastHash = hash;
+    const unitStyle = state.unitStyle ?? ConfigManager.loadGlobal().unitStyle;
 
     if (visibleEnemies.length === 0) {
       intelDiv.innerHTML = `<h3>${t(I18nKeys.hud.intel_title)}</h3><p class='intel-empty'>${t(I18nKeys.hud.no_hostiles)}</p>`;
@@ -478,17 +519,26 @@ export class EnemyIntelPanel {
     const groups: { [type: string]: number } = {};
     visibleEnemies.forEach((e) => { groups[e.type] = (groups[e.type] || 0) + 1; });
     const types = Object.keys(groups).sort((a, b) => enemyName(a).localeCompare(enemyName(b)));
-    const unitStyle = ConfigManager.loadGlobal().unitStyle;
-      intelDiv.innerHTML = `<h3>${t(I18nKeys.hud.intel_title)}</h3>${  types.map(type => {
+    this.announceNewTypes(types);
+    const openTypes = new Set(Array.from(
+      intelDiv.querySelectorAll("details[open]"),
+      (details) => details.closest<HTMLElement>("[data-type]")?.dataset.type,
+    ));
+    intelDiv.innerHTML = `<h3>${t(I18nKeys.hud.intel_title)}</h3>${  types.map(type => {
         const e = visibleEnemies.find(en => en.type === type);
         if (!e) return "";
         const fireRateVal = e.fireRate > 0 ? (1000 / e.fireRate).toFixed(1) : "0";
+        const description = enemyDescription(type);
+        const header = `
+          ${enemyMapIcon(type, { unitStyle, getAssetUrl: this.getAssetUrl, hiveImage: Icons.Hive })}
+          <strong class="intel-title">${enemyName(type)} x${groups[type]}</strong>`;
         return `
           <div class="intel-box" data-type="${type}">
-            <div class="intel-header">
-              ${enemyMapIcon(type, { unitStyle, getAssetUrl: this.getAssetUrl, hiveImage: Icons.Hive })}
-              <strong class="intel-title">${enemyName(type)} x${groups[type]}</strong>
-            </div>
+            ${description ? `
+              <details ${openTypes.has(type) ? "open" : ""}>
+                <summary class="intel-header">${header}</summary>
+                <p class="intel-description">${description}</p>
+              </details>` : `<div class="intel-header">${header}</div>` }
             <div class="intel-stats">
               ${StatDisplay.render(Icons.Speed, e.speed, t(I18nKeys.hud.stat.speed))}
               ${StatDisplay.render(Icons.Accuracy, e.accuracy, t(I18nKeys.hud.stat.accuracy))}
@@ -499,6 +549,11 @@ export class EnemyIntelPanel {
           </div>
         `;
       }).join("")}`;
+    for (const box of intelDiv.querySelectorAll<HTMLElement>(".intel-box")) {
+      const header = box.querySelector("summary");
+      const description = box.querySelector(".intel-description")?.textContent;
+      if (header && description) header.setAttribute("title", description);
+    }
   }
 }
 

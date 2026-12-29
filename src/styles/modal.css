@@ -325,3 +325,29 @@
     flex-wrap: wrap;
   }
 }
+
+.help-enemy-guide > summary {
+  cursor: pointer;
+  color: var(--color-accent);
+}
+
+.help-enemy-guide dt {
+  font-weight: bold;
+}
+
+.help-enemy-guide dd {
+  margin: 4px 0 12px;
+}
+
+@media (max-width: 767px) {
+  .help-overlay-window {
+    min-width: 0;
+    width: calc(100vw - 24px);
+    max-width: none;
+    padding: 16px;
+  }
+
+  .help-row {
+    flex-wrap: wrap;
+  }
+}

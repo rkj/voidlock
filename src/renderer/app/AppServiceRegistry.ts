@@ -66,6 +66,7 @@ export interface AppServiceRegistryConfig {
 }
 
 export class AppServiceRegistry {
+  private contactNoticeCount = 0;
   public gameClient!: GameClient;
   public campaignManager!: CampaignManager;
   public metaManager!: MetaManager;
@@ -204,6 +205,11 @@ export class AppServiceRegistry {
       onStartMission: config.onStartMission,
       onDeployUnit: config.onDeployUnit,
       getAssetUrl: (name) => this.themeManager.getAssetUrl(name),
+      announceContact: (text) => this.advisorOverlay.showMessage({
+        id: `new-contact-${++this.contactNoticeCount}`,
+        text,
+        duration: 6500,
+      }),
       isIronman: () =>
         !!this.missionSetupManager.currentCampaignNode &&
         this.campaignManager.getState()?.rules.difficulty === "Ironman",
