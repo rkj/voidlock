@@ -50,12 +50,24 @@ describe("voidlock-ypujs: keyboard return from the campaign debrief", () => {
     }
 
     expect(focused, "Tab should reach the return button with visible keyboard focus").toBe(true);
-    const outline = await page.$eval(returnButton, (button) => {
-      const style = getComputedStyle(button);
-      return { width: parseFloat(style.outlineWidth), style: style.outlineStyle };
-    });
-    expect(outline.width).toBeGreaterThan(0);
-    expect(outline.style).not.toBe("none");
+    try {
+      await page.waitForFunction((selector) => {
+        const button = document.querySelector(selector);
+        if (!button || button !== document.activeElement || !button.matches(":focus-visible")) {
+          return false;
+        }
+        const { outlineWidth, outlineStyle } = getComputedStyle(button);
+        return parseFloat(outlineWidth) > 0 && outlineStyle !== "none";
+      }, { timeout: 2000 }, returnButton);
+    } catch (error) {
+      const outline = await page.$eval(returnButton, (button) => {
+        const { outlineWidth, outlineStyle } = getComputedStyle(button);
+        return { outlineWidth, outlineStyle };
+      });
+      throw new Error(`The focused return outline did not appear: ${JSON.stringify(outline)}`, {
+        cause: error,
+      });
+    }
 
     await page.keyboard.press(key);
     await page.waitForSelector("#screen-campaign", { visible: true });
