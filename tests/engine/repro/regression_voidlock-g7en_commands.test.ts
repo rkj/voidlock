@@ -7,7 +7,6 @@ import {
   UnitState,
   MissionType,
   CellType,
-  AIProfile,
 } from "@src/shared/types";
 import { asWorldPos } from "@src/shared/types/geometry";
 
@@ -59,7 +58,7 @@ describe("New Command Logic: EXPLORE, OVERWATCH, and Agent Control", () => {
     );
   });
 
-  it("should implement OVERWATCH_POINT command and set STAND_GROUND", () => {
+  it("moves to the Overwatch point and holds without changing the unit profile", () => {
     const unit = engine.getState().units[0];
 
     engine.applyCommand({
@@ -71,8 +70,8 @@ describe("New Command Logic: EXPLORE, OVERWATCH, and Agent Control", () => {
     const updatedUnit = engine.getState().units[0];
     expect(updatedUnit.state).toBe(UnitState.Moving);
     expect(updatedUnit.targetPos).toBeDefined();
-    expect(updatedUnit.aiProfile).toBe(AIProfile.STAND_GROUND);
-    // Overwatch should probably also disable autonomous wandering (agent control)
+    expect(updatedUnit.aiProfile).toBe(unit.aiProfile);
+    expect(updatedUnit.activeCommand?.type).toBe(CommandType.OVERWATCH_POINT);
     expect(updatedUnit.aiEnabled).toBe(false);
   });
 

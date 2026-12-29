@@ -15,7 +15,6 @@ import {
   UnitState,
   Unit,
   GameState,
-  AIProfile,
   EngagementPolicy,
 } from "@src/shared/types";
 import { createMockGameState } from "@tests/helpers/MockFactory";
@@ -106,7 +105,7 @@ describe("Unit Command Handlers & Registry", () => {
   });
 
   describe("OverwatchPointHandler", () => {
-    it("should set AI profile stand ground and move towards overwatch target", () => {
+    it("moves toward the Overwatch target with autonomous movement disabled", () => {
       vi.spyOn(mockPathfinder, "findPath").mockReturnValue([{ x: 4, y: 4 }]);
       const cmd = {
         type: CommandType.OVERWATCH_POINT,
@@ -116,7 +115,8 @@ describe("Unit Command Handlers & Registry", () => {
 
       // @ts-ignore
       const result = registry.execute({ unit: testUnit, cmd, state, isManual: true });
-      expect(result.aiProfile).toBe(AIProfile.STAND_GROUND);
+      expect(result.aiProfile).toBe(testUnit.aiProfile);
+      expect(result.activeCommand?.type).toBe(CommandType.OVERWATCH_POINT);
       expect(result.aiEnabled).toBe(false);
       expect(result.state).toBe(UnitState.Moving);
     });
