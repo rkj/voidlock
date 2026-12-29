@@ -54,7 +54,8 @@ describe("Hidden Objectives", () => {
     // @ts-ignore
     engine.addUnit({
       id: asUnitId("u1"),
-      archetypeId: "vip",
+      archetypeId: "assault",
+      aiEnabled: false,
       pos: { x: 0.5, y: 0.5 },
       hp: 100,
       maxHp: 100,

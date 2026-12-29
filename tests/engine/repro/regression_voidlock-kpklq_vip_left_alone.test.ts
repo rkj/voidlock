@@ -12,15 +12,19 @@ const VIP = asUnitId("vip");
 
 /** A VIP at one end of a corridor and an alien beside it, no soldier near. */
 function setup(type: EnemyType, awaitingRescue: boolean, enemyAt: number) {
+  const map = makeFloorMap(12, 3, {
+    spawnPoints: [],
+    extraction: { x: 11, y: 0 },
+  });
+  // Keep a soldier on the mission in a separate room, out of the test fight.
+  map.cells = map.cells.filter((cell) => cell.y === 0 || (cell.x === 11 && cell.y === 2));
   const engine = makeEngine({
-    map: makeFloorMap(12, 1, {
-      spawnPoints: [],
-      extraction: { x: 11, y: 0 },
-    }),
+    map,
     missionType: MissionType.EscortVIP,
   });
   engine.clearUnits();
   engine.clearEnemies();
+  engine.addUnit(createMockUnit({ pos: { x: 11.5, y: 2.5 }, aiEnabled: false }));
   engine.addUnit(
     createMockUnit({
       id: VIP,
@@ -58,6 +62,7 @@ const run = (engine: ReturnType<typeof setup>) => {
       enemy.aim?.targetId === VIP ||
       enemy.ambush?.targetId === VIP;
   }
+  expect(engine.getState().status).toBe("Playing");
   return targeted;
 };
 

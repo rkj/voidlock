@@ -37,11 +37,17 @@ describe("Regression voidlock-9uzl: Escort mission failure when soldiers extract
     ],
   };
 
-  it("should not lose if a soldier extracts but a rescued VIP is still active", () => {
+  it("waits for the remaining soldier and loses if the VIP is still aboard at the end", () => {
     const engine = new CoreEngine({
       map: map,
       seed: 12345,
-      squadConfig: squadConfig,
+      squadConfig: {
+        ...squadConfig,
+        soldiers: [
+          ...squadConfig.soldiers,
+          { ...squadConfig.soldiers[0], id: "s2", name: "Soldier 2" },
+        ],
+      },
       agentControlEnabled: false,
       debugOverlayEnabled: false,
       missionType: MissionType.EscortVIP
@@ -52,7 +58,7 @@ describe("Regression voidlock-9uzl: Escort mission failure when soldiers extract
     const soldiers = state.units.filter((u) => u.archetypeId !== "vip");
 
     expect(vips.length).toBe(1);
-    expect(soldiers.length).toBe(1);
+    expect(soldiers.length).toBe(2);
     expect(state.status).toBe("Playing");
 
     // The VIP was reached and can walk out on its own
@@ -64,8 +70,11 @@ describe("Regression voidlock-9uzl: Escort mission failure when soldiers extract
     // Update the engine
     engine.update(16);
 
-    const newState = engine.getState();
-    expect(newState.status).toBe("Playing"); // Should still be playing because VIP is alive
+    expect(engine.getState().status).toBe("Playing");
+
+    engine.updateUnit(soldiers[1].id, { state: UnitState.Extracted });
+    engine.update(16);
+    expect(engine.getState().status).toBe("Lost");
   });
 
   it("should lose if the VIP dies", () => {
