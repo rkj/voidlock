@@ -22,7 +22,7 @@ import { UnitUtils } from "@src/shared/utils/UnitUtils";
 import { CAMPAIGN_DEFAULTS } from "@src/engine/config/CampaignDefaults";
 import { t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
-import { enemyName } from "@src/renderer/i18n/enemyName";
+import { enemyName, isEnemyType } from "@src/renderer/i18n/enemyName";
 import { unitActionName, unitStateName } from "@src/renderer/i18n/unitStateName";
 import { computeDisplayWeaponStats, getStatusDisplayInfo } from "./UIHelpers";
 
@@ -284,7 +284,10 @@ export function TacticalSoldier(props: {
 function causeName(cause: string): string {
   if (cause === "grenade") return t(I18nKeys.screen.debrief.cause_grenade);
   if (cause === "mine") return t(I18nKeys.screen.debrief.cause_mine);
-  return enemyName(cause);
+  // A report is stored as text: a value this build does not know is not shown.
+  return isEnemyType(cause)
+    ? enemyName(cause)
+    : t(I18nKeys.screen.debrief.cause_unrecognised);
 }
 
 /** Mission time in milliseconds as mm:ss. */
@@ -292,6 +295,27 @@ function missionClock(ms: number): string {
   const seconds = Math.floor(ms / 1000);
   const two = (n: number) => String(n).padStart(2, "0");
   return `${two(Math.floor(seconds / 60))}:${two(seconds % 60)}`;
+}
+
+/**
+ * How a soldier was lost, in words. Without a recorded killer the soldier
+ * either did not get out or the report does not say (voidlock-ilcs7).
+ */
+function deathLine(
+  res: SoldierMissionResult,
+  restoredAfter?: "killed" | "left",
+): string | null {
+  const debrief = I18nKeys.screen.debrief;
+  if (res.killedBy) {
+    return t(debrief.killed_by, {
+      cause: causeName(res.killedBy),
+      time: res.diedAt === undefined ? "--:--" : missionClock(res.diedAt),
+    });
+  }
+  if (res.status !== "Dead") return null;
+  if (res.extracted !== false) return t(debrief.death_unrecorded);
+  // The note on a restored squad already says so.
+  return restoredAfter === "left" ? null : t(debrief.not_extracted);
 }
 
 export function DebriefSoldier(props: {
@@ -309,6 +333,7 @@ export function DebriefSoldier(props: {
     : getSoldierStatusInfo(res);
   const status = statusInfo.label;
   const statusColor = statusInfo.colorVar;
+  const death = deathLine(res, restoredAfter);
 
   // Progress within the grade the soldier holds after this mission
   // (voidlock-eot8v).
@@ -338,14 +363,7 @@ export function DebriefSoldier(props: {
         </span>
       </div>
 
-      {res.killedBy && res.diedAt !== undefined && (
-        <div class="debrief-loss-note debrief-death">
-          {t(I18nKeys.screen.debrief.killed_by, {
-            cause: causeName(res.killedBy),
-            time: missionClock(res.diedAt),
-          })}
-        </div>
-      )}
+      {death && <div class="debrief-loss-note debrief-death">{death}</div>}
 
       {restoredAfter && (
         <div class="debrief-loss-note">

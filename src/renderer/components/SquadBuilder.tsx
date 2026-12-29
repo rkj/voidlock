@@ -206,7 +206,8 @@ export class SquadBuilder {
 
     const ui = (
       <Fragment>
-        <div id="squad-total-count" style={{ marginBottom: "10px", fontWeight: "bold", color: squadTotalColor }}>
+        {/* Padded, so that scrolled to the top it stands clear of the frame. */}
+        <div id="squad-total-count" style={{ padding: "12px 0 0", marginBottom: "10px", fontWeight: "bold", color: squadTotalColor }}>
           {t(I18nKeys.mission.setup.assigned_assets, { current: total, max: MAX_SQUAD_SIZE })}
         </div>
         <div class="squad-builder-container">

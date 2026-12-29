@@ -441,7 +441,9 @@ export class EquipmentScreen extends BaseScreen {
             class={`menu-item clickable ${activeClass} ${disabledClass}`}
             data-focus-id={`soldier-slot-${i}`}
             tabindex={locked ? -1 : 0}
-            style={{ marginBottom: "8px", padding: "8px 12px" }}
+            // A touch screen centres a menu item in a row, which ran the slot's
+            // name into its hint (voidlock-esce9).
+            style={{ marginBottom: "8px", padding: "8px 12px", flexDirection: "column" }}
             onClick={() => {
               if (locked) return;
               this.selectedSoldierIndex = i;

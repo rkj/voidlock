@@ -20,6 +20,10 @@ const NAME_KEYS: Record<EnemyType, I18nKey> = {
   [EnemyType.SignalLeech]: I18nKeys.enemy.name.signal_leech,
 };
 
+export function isEnemyType(type: string): boolean {
+  return Object.values<string>(EnemyType).includes(type);
+}
+
 /** The name a player reads for an enemy type; an unknown type keeps its id. */
 export function enemyName(type: string): string {
   const key = (NAME_KEYS as Partial<Record<string, I18nKey>>)[type];

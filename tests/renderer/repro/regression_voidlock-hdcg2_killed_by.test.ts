@@ -35,8 +35,9 @@ describe("voidlock-hdcg2: the debrief says what killed a soldier", () => {
     expect(line(result({ killedBy, diedAt: 5000 }))).toBe(text);
   });
 
-  it("says nothing for a report without the cause", () => {
-    expect(line(result({}))).toBeUndefined();
+  it("says so for a report without the cause, and nothing for the living", () => {
+    expect(line(result({}))).toBe("Cause of loss not recorded");
+    expect(line(result({ extracted: false }))).toBe("Not extracted before closure");
     expect(line(result({ status: "Healthy" }))).toBeUndefined();
   });
 });

@@ -231,7 +231,8 @@ export class DebriefScreen extends BaseScreen {
         const restoredAfter =
           isWon || !this.squadRestored
             ? undefined
-            : res.status === "Dead"
+            // An abort writes off those still inside, whom nothing killed.
+            : res.status === "Dead" && (res.killedBy || res.extracted !== false)
               ? "killed"
               : res.extracted === false
                 ? "left"
