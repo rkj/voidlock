@@ -235,6 +235,7 @@
 .advisor-contact-container .advisor-toast {
   animation: none;
   background: var(--color-surface);
+  color: var(--color-primary);
   padding: 8px 12px;
   flex-shrink: 0;
   font-size: 0.85em;
