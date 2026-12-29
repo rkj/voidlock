@@ -8,7 +8,7 @@
     },
     {
       "name": "carry-speed",
-      "overrides": ["item.artifact_heavy.speedBonus=-3"],
+      "overrides": [],
       "accept": [
         [
           {
@@ -33,7 +33,7 @@
     },
     {
       "name": "praetorian-rebased",
-      "overrides": ["constants.DIRECTOR.DIFFICULTY_HARD=5"],
+      "overrides": [],
       "accept": [
         [
           {
@@ -61,7 +61,7 @@
     },
     {
       "name": "return-relief-rebased",
-      "overrides": ["constants.DIRECTOR.SECURED_WAVE_POINT_CAP=1"],
+      "overrides": [],
       "accept": [
         [
           {

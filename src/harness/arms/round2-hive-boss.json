@@ -10,18 +10,10 @@
     {
       "name": "accepted",
       "overrides": [
-        "item.artifact_heavy.speedBonus=-3",
-        "constants.DIRECTOR.STARTING_POINTS_BY_MAP_WIDTH=1",
-        "rules.enemyGrowthPerMission=0.5",
         "rules.Simulation.baseEnemyCount=0",
         "rules.Clone.baseEnemyCount=1",
         "rules.Standard.baseEnemyCount=2",
-        "rules.Ironman.baseEnemyCount=3",
-        "constants.DIRECTOR.DIFFICULTY_HARD=5",
-        "constants.DIRECTOR.WAVE_BUDGET_DIVISOR=2",
-        "constants.DIRECTOR.WAVE_POINT_CAP=5",
-        "constants.DIRECTOR.SECURED_WAVE_POINT_CAP=1",
-        "constants.DIRECTOR.BOSS_HIVE_ENDS_WAVES=1"
+        "rules.Ironman.baseEnemyCount=3"
       ]
     },
     {

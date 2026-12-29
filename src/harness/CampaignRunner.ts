@@ -65,6 +65,8 @@ export interface Spending {
 export interface MissionAttempt {
   result: string;
   simMs: number;
+  deadMarines: number;
+  spawned?: Record<string, number>;
 }
 
 export interface NodeRecord {
@@ -72,6 +74,7 @@ export interface NodeRecord {
   rank: number;
   type: string;
   mission?: string;
+  eventAmbush?: boolean;
   creditsBefore: number;
   creditsAfter: number;
   /** Healthy soldiers when the squad was picked, after spending. */
@@ -365,6 +368,7 @@ export function playCampaign(
     if (squad.length === 0) break;
     const mission = node.missionType ?? MissionType.RecoverIntel;
     record.mission = mission;
+    record.eventAmbush = node.eventAmbush;
     record.missionAttempts = [];
     let outcome = "Retry";
     let run: MissionRun | null = null;
@@ -381,7 +385,7 @@ export function playCampaign(
           generator: state.rules.mapGeneratorType,
           baseEnemyCount: state.rules.baseEnemyCount,
           enemyGrowthPerMission: state.rules.enemyGrowthPerMission,
-          tuning: missionTuning(state.rules),
+          tuning: missionTuning(state.rules, node),
           bonusLootCount: node.bonusLootCount,
           ...overrides.mission,
           squad: squadFrom(squad, supplies),
@@ -395,6 +399,8 @@ export function playCampaign(
       record.missionAttempts.push({
         result: run.data.result,
         simMs: run.data.simMs,
+        deadMarines: run.data.deadMarines,
+        spawned: run.data.spawned,
       });
       if (run.data.result === "Exception") break;
       outcome = manager.reconcileMission(

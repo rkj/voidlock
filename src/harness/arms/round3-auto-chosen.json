@@ -9,32 +9,11 @@
     {
       "name": "chosen",
       "overrides": [
-        "item.artifact_heavy.speedBonus=-3",
-        "constants.DIRECTOR.STARTING_POINTS_BY_MAP_WIDTH=1",
-        "rules.enemyGrowthPerMission=0.5",
-        "rules.Simulation.baseEnemyCount=0",
         "rules.Clone.baseEnemyCount=1",
-        "rules.Standard.baseEnemyCount=2",
-        "rules.Ironman.baseEnemyCount=3",
-        "constants.DIRECTOR.DIFFICULTY_HARD=5",
-        "constants.DIRECTOR.WAVE_BUDGET_DIVISOR=2",
-        "constants.DIRECTOR.WAVE_POINT_CAP=5",
-        "constants.DIRECTOR.SECURED_WAVE_POINT_CAP=1",
-        "constants.DIRECTOR.BOSS_HIVE_ENDS_WAVES=1",
-        "constants.MISSION_SCALING.OBJECTIVE_COUNT_DEFAULT=2",
-        "player.rushHive=1",
-        "constants.MISSION_SCALING.SEARCH_PICKUPS_NEAR_EXTRACTION=1",
-        "rules.Simulation.baseEnemyCount=1",
-        "rules.Simulation.turnDurationMs=11500",
-        "rules.Clone.baseEnemyCount=1",
-        "rules.Clone.turnDurationMs=9000",
-        "rules.Clone.bossRoomMaxSteps=14",
         "rules.Standard.baseEnemyCount=7",
-        "rules.Standard.turnDurationMs=10000",
-        "rules.Standard.bossRoomMaxSteps=10",
-        "rules.Ironman.baseEnemyCount=9",
-        "rules.Ironman.turnDurationMs=10000",
-        "rules.Ironman.bossRoomMaxSteps=14"
+        "player.rushHive=1",
+        "rules.Clone.bossRoomMaxSteps=14",
+        "rules.Standard.bossRoomMaxSteps=10"
       ]
     }
   ]

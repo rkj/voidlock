@@ -10,7 +10,7 @@
     },
     {
       "name": "carry-speed",
-      "overrides": ["item.artifact_heavy.speedBonus=-3"],
+      "overrides": [],
       "accept": [
         [
           {

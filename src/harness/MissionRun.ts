@@ -63,6 +63,8 @@ export interface MissionOutcomeData extends Partial<TraceData> {
   marines: number;
   /** Dead soldiers; the VIP is not a marine. */
   deadMarines: number;
+  firstCasualtyMs?: number | null;
+  wipeMs?: number | null;
   extractedMarines: number;
   vipDied: boolean;
   objectivesCompleted: number;
@@ -121,6 +123,7 @@ export function runMission(
       spec.tactics,
     );
     engine.applyCommand({ type: CommandType.START_MISSION });
+    trace.observe(engine.getRawState());
     let nextDecision = 0;
     while (
       engine.getRawState().status === "Playing" &&
@@ -154,11 +157,20 @@ export function runMission(
   if (engineError !== undefined || !state || state.status === "Error")
     result = "Exception";
   const marines = state?.units.filter((u) => u.archetypeId !== "vip") ?? [];
+  const dead = marines.filter((u) => u.state === UnitState.Dead);
+  const deathTimes = dead.flatMap((u) =>
+    u.diedAt === undefined ? [] : [u.diedAt],
+  );
   const data: MissionOutcomeData = {
     result,
     simMs: state?.t ?? 0,
     marines: marines.length,
-    deadMarines: marines.filter((u) => u.state === UnitState.Dead).length,
+    deadMarines: dead.length,
+    firstCasualtyMs: deathTimes.length ? Math.min(...deathTimes) : null,
+    wipeMs:
+      marines.length > 0 && deathTimes.length === marines.length
+        ? Math.max(...deathTimes)
+        : null,
     extractedMarines: marines.filter((u) => u.state === UnitState.Extracted)
       .length,
     vipDied:

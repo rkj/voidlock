@@ -8,7 +8,7 @@
     },
     {
       "name": "carry-speed",
-      "overrides": ["item.artifact_heavy.speedBonus=-3"],
+      "overrides": [],
       "accept": [
         [
           {
@@ -34,8 +34,6 @@
     {
       "name": "starting-pressure",
       "overrides": [
-        "constants.DIRECTOR.STARTING_POINTS_BY_MAP_WIDTH=1",
-        "rules.enemyGrowthPerMission=0.5",
         "rules.Simulation.baseEnemyCount=0",
         "rules.Clone.baseEnemyCount=1",
         "rules.Standard.baseEnemyCount=2",
@@ -66,7 +64,7 @@
     },
     {
       "name": "praetorian",
-      "overrides": ["constants.DIRECTOR.DIFFICULTY_HARD=5"],
+      "overrides": [],
       "accept": [
         [
           {
@@ -94,10 +92,7 @@
     },
     {
       "name": "wave-budget",
-      "overrides": [
-        "constants.DIRECTOR.WAVE_BUDGET_DIVISOR=2",
-        "constants.DIRECTOR.WAVE_POINT_CAP=5"
-      ],
+      "overrides": [],
       "accept": [
         [
           {
@@ -128,7 +123,7 @@
     },
     {
       "name": "return-relief",
-      "overrides": ["constants.DIRECTOR.SECURED_WAVE_POINT_CAP=1"],
+      "overrides": [],
       "accept": [
         [
           {

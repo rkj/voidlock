@@ -32,6 +32,7 @@ export interface TraceData {
   deliveryMs: Record<string, number>;
   hiveKilledMs: number | null;
   /** When the squad first saw a hive, and when one was first hurt. */
+  firstEnemySeenMs: number | null;
   hiveSeenMs: number | null;
   hiveHurtMs: number | null;
 }
@@ -66,6 +67,7 @@ export class MissionTrace {
   private pickupMs: Record<string, number> = {};
   private deliveryMs: Record<string, number> = {};
   private hiveKilledMs: number | null = null;
+  private firstEnemySeenMs: number | null = null;
   private hiveSeenMs: number | null = null;
   private hiveHurtMs: number | null = null;
 
@@ -78,7 +80,7 @@ export class MissionTrace {
       this.firstSpawnMs[enemy.type] ??= state.t;
     }
     this.observeObjectives(state);
-    this.observeHives(state);
+    this.observeEnemyContact(state);
     ALIVE_AT_SECONDS.forEach((seconds, i) => {
       if (this.aliveAt[i] !== null || state.t < seconds * 1000) return;
       this.aliveAt[i] = state.enemies.filter((e) => e.hp > 0).length;
@@ -93,12 +95,17 @@ export class MissionTrace {
     }
   }
 
-  private observeHives(state: GameState): void {
+  private observeEnemyContact(state: GameState): void {
     for (const enemy of state.enemies) {
-      if (enemy.type !== EnemyType.Hive) continue;
+      const hive = enemy.type === EnemyType.Hive;
+      if (hive && enemy.hp < enemy.maxHp) this.hiveHurtMs ??= state.t;
+      const needFirstSighting = this.firstEnemySeenMs === null && enemy.hp > 0;
+      const needHiveSighting = hive && this.hiveSeenMs === null;
+      if (!needFirstSighting && !needHiveSighting) continue;
       const { x, y } = MathUtils.toCellCoord(enemy.pos);
-      if (isCellVisible(state, x, y)) this.hiveSeenMs ??= state.t;
-      if (enemy.hp < enemy.maxHp) this.hiveHurtMs ??= state.t;
+      if (!isCellVisible(state, x, y)) continue;
+      if (needFirstSighting) this.firstEnemySeenMs = state.t;
+      if (needHiveSighting) this.hiveSeenMs = state.t;
     }
   }
 
@@ -136,6 +143,7 @@ export class MissionTrace {
       pickupMs: this.pickupMs,
       deliveryMs: this.deliveryMs,
       hiveKilledMs: this.hiveKilledMs,
+      firstEnemySeenMs: this.firstEnemySeenMs,
       hiveSeenMs: this.hiveSeenMs,
       hiveHurtMs: this.hiveHurtMs,
     };

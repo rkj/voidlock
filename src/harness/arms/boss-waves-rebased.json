@@ -5,15 +5,11 @@
   "arms": [
     {
       "name": "accepted",
-      "overrides": [
-        "item.artifact_heavy.speedBonus=-3",
-        "constants.DIRECTOR.DIFFICULTY_HARD=5",
-        "constants.DIRECTOR.SECURED_WAVE_POINT_CAP=1"
-      ]
+      "overrides": []
     },
     {
       "name": "boss-waves-rebased",
-      "overrides": ["constants.DIRECTOR.BOSS_HIVE_ENDS_WAVES=1"],
+      "overrides": [],
       "accept": [
         [
           {

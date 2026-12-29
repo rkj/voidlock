@@ -21,13 +21,15 @@ describe("MissionTrace (voidlock-s803n)", () => {
       { id: "one", kind: "Recover", state: "Pending" },
       { id: "two", kind: "Recover", state: "Completed" },
     ];
-    const enemy = { id: "e1", type: "xeno-mite", hp: 10 };
+    const enemy = { id: "e1", type: "xeno-mite", hp: 10, pos: { x: 0, y: 0 } };
     const trace = new MissionTrace();
     trace.observe(
       state(1000, {
         objectives,
         units: [soldier("a"), soldier("b", true)],
         enemies: [enemy],
+        map: { width: 1, height: 1 },
+        gridState: new Uint8Array([1]),
       }),
     );
     expect(trace.data(null).progress).toBe("some");
@@ -36,6 +38,8 @@ describe("MissionTrace (voidlock-s803n)", () => {
         objectives,
         units: [soldier("a", false, "one"), soldier("b", true)],
         enemies: [enemy],
+        map: { width: 1, height: 1 },
+        gridState: new Uint8Array([1]),
       }),
     );
     const end = state(40000, {
@@ -54,6 +58,7 @@ describe("MissionTrace (voidlock-s803n)", () => {
       pickupMs: { one: 31000, two: 1000 },
       deliveryMs: {},
       hiveKilledMs: null,
+      firstEnemySeenMs: 1000,
       hiveSeenMs: null,
       hiveHurtMs: null,
     });
