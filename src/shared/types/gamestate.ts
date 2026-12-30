@@ -35,6 +35,8 @@ export type ReplayData = {
   nodeType?: CampaignNodeType;
   campaignNodeId?: string;
   missionDepth?: number;
+  /** Zero-based Director roster rank for custom missions (0 = Sector 1, 6 = Sector 7). */
+  enemyRosterRank?: number;
   baseEnemyCount?: number;
   enemyGrowthPerMission?: number;
   tuning?: MissionTuning;
@@ -151,6 +153,8 @@ export interface CoreEngineConfig {
   enemyGrowthPerMission?: number;
   tuning?: MissionTuning;
   missionDepth?: number;
+  /** Zero-based Director roster rank for custom missions (0 = Sector 1, 6 = Sector 7). */
+  enemyRosterRank?: number;
   startingPoints?: number;
   initialTimeScale?: number;
   startPaused?: boolean;

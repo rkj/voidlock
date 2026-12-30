@@ -140,6 +140,7 @@ export class CoreEngine {
       baseEnemyCount: cfg.baseEnemyCount ?? 3,
       enemyGrowthPerMission: cfg.enemyGrowthPerMission ?? 1,
       missionDepth: cfg.missionDepth ?? 0,
+      enemyRosterRank: cfg.enemyRosterRank,
       nodeType: cfg.nodeType,
       campaignNodeId: cfg.campaignNodeId,
       startingPoints: cfg.startingPoints,
@@ -236,6 +237,7 @@ export class CoreEngine {
     baseEnemyCount: number;
     enemyGrowthPerMission: number;
     missionDepth: number;
+    enemyRosterRank?: number;
     startingPoints?: number;
     campaignNodeId?: string;
     tuning?: MissionTuning;
@@ -264,7 +266,7 @@ export class CoreEngine {
       introductory,
       turnDurationMs: p.tuning?.turnDurationMs,
       missionType: p.missionType,
-      rank: p.missionDepth,
+      rank: p.enemyRosterRank ?? p.missionDepth,
       nodeType: this.state.nodeType,
       squadHasSentry: carriesSentry(this.state.squadInventory),
       // A custom mission is one with no campaign behind it

@@ -543,6 +543,11 @@ export const plCorporate = {
   [I18nKeys.screen.mission_setup.starting_threat]: "Początkowe zagrożenie",
   [I18nKeys.screen.mission_setup.base_wave]: "Bazowa wielkość fali",
   [I18nKeys.screen.mission_setup.wave_growth]: "Przyrost fali",
+  [I18nKeys.screen.mission_setup.campaign_depth]: "Głębokość kampanii",
+  [I18nKeys.screen.mission_setup.campaign_depth_sector]: "Sektor {sector}",
+  [I18nKeys.screen.mission_setup.campaign_depth_original_only]: "Tylko podstawowi przeciwnicy.",
+  [I18nKeys.screen.mission_setup.campaign_depth_adds]: "Dodaje: {enemies}.",
+  [I18nKeys.screen.mission_setup.campaign_depth_sentry_note]: "{enemy} pojawia się tylko, gdy oddział ma wieżyczkę.",
   [I18nKeys.screen.mission_setup.slot]: "Miejsce w oddziale {n}",
 
   [I18nKeys.hud.deployment_phase]: "Faza Rozmieszczenia Operacyjnego",

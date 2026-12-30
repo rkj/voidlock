@@ -388,6 +388,11 @@ export const I18nKeys = {
       starting_threat: "screen.mission_setup.starting_threat",
       base_wave: "screen.mission_setup.base_wave",
       wave_growth: "screen.mission_setup.wave_growth",
+      campaign_depth: "screen.mission_setup.campaign_depth",
+      campaign_depth_sector: "screen.mission_setup.campaign_depth_sector",
+      campaign_depth_original_only: "screen.mission_setup.campaign_depth_original_only",
+      campaign_depth_adds: "screen.mission_setup.campaign_depth_adds",
+      campaign_depth_sentry_note: "screen.mission_setup.campaign_depth_sentry_note",
       slot: "screen.mission_setup.slot",
     },
     inspector: {

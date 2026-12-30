@@ -1,4 +1,6 @@
 import { campaignSectorLabel } from "@src/renderer/campaign/sectorNumber";
+import { DIRECTOR_EXPANSION_ROSTER, EnemyIntroductionRules } from "@src/content/libraries";
+import { enemyName } from "@src/renderer/i18n/enemyName";
 import { toSquadSoldier } from "@src/renderer/utils/squadSoldier";
 import type {
   MapGeneratorType,
@@ -70,6 +72,7 @@ export class MissionSetupManager {
   public startingThreatLevel = 0;
   public baseEnemyCount = 3;
   public enemyGrowthPerMission = DEFAULT_CUSTOM_WAVE_GROWTH;
+  public enemyRosterRank = 0;
   public bonusLootCount = 0;
 
   private isAttached = false;
@@ -158,6 +161,11 @@ export class MissionSetupManager {
       this.startingThreatLevel = parseInt(el.value) || 0;
       this.syncUI();
     });
+    addListener("map-campaign-depth", "input", (el: HTMLInputElement) => {
+      const sector = parseInt(el.value, 10) || 1;
+      this.enemyRosterRank = Math.min(6, Math.max(0, sector - 1));
+      this.updateDepthInput();
+    });
 
     const addToggleListener = (id: string, prop: keyof this) => {
       addListener(id, "change", (el: HTMLInputElement) => {
@@ -237,6 +245,7 @@ export class MissionSetupManager {
       startingThreatLevel: this.startingThreatLevel,
       baseEnemyCount: this.baseEnemyCount,
       enemyGrowthPerMission: this.enemyGrowthPerMission,
+      enemyRosterRank: this.currentCampaignNode ? 0 : this.enemyRosterRank,
       debugSnapshotInterval: this.debugSnapshotInterval,
       campaignNodeId: this.currentCampaignNode?.id,
       bonusLootCount: this.currentCampaignNode?.bonusLootCount || 0,
@@ -303,6 +312,9 @@ export class MissionSetupManager {
     this.startingThreatLevel = config.startingThreatLevel || 0;
     this.baseEnemyCount = config.baseEnemyCount ?? 3;
     this.enemyGrowthPerMission = config.enemyGrowthPerMission ?? DEFAULT_CUSTOM_WAVE_GROWTH;
+    this.enemyRosterRank = isCampaign
+      ? 0
+      : Math.min(6, Math.max(0, Math.round(config.enemyRosterRank ?? 0)));
     this.bonusLootCount = config.bonusLootCount || 0;
     
     if (config.squadConfig) {
@@ -339,6 +351,7 @@ export class MissionSetupManager {
     this.startingThreatLevel = defaults.startingThreatLevel;
     this.baseEnemyCount = defaults.baseEnemyCount;
     this.enemyGrowthPerMission = defaults.enemyGrowthPerMission;
+    this.enemyRosterRank = 0;
     this.bonusLootCount = defaults.bonusLootCount;
     this.applyMapLimits();
   }
@@ -538,6 +551,47 @@ export class MissionSetupManager {
       const valDisp = document.getElementById("map-enemy-growth-value");
       if (valDisp) valDisp.textContent = growthInput.value;
     }
+    this.updateDepthInput();
+  }
+
+  public updateDepthInput() {
+    const rank = Math.min(6, Math.max(0, Math.round(this.enemyRosterRank ?? 0)));
+    const sector = rank + 1;
+    const sectorText = t(I18nKeys.screen.mission_setup.campaign_depth_sector, { sector });
+    const depthInput = document.getElementById("map-campaign-depth") as HTMLInputElement | null;
+    if (depthInput) {
+      depthInput.value = String(sector);
+      depthInput.setAttribute("aria-valuetext", sectorText);
+    }
+    const valDisp = document.getElementById("map-campaign-depth-value");
+    if (valDisp) valDisp.textContent = sectorText;
+    const help = document.getElementById("map-campaign-depth-help");
+    if (help) help.textContent = this.formatDepthHelp(rank);
+  }
+
+  private formatDepthHelp(rank: number): string {
+    const allowed = DIRECTOR_EXPANSION_ROSTER.filter((type) => {
+      const rule = EnemyIntroductionRules[type];
+      return rule && rank >= rule.minRank;
+    });
+    if (allowed.length === 0) {
+      return t(I18nKeys.screen.mission_setup.campaign_depth_original_only);
+    }
+    const parts = [
+      t(I18nKeys.screen.mission_setup.campaign_depth_adds, {
+        enemies: allowed.map(enemyName).join(", "),
+      }),
+    ];
+    for (const type of allowed) {
+      if (EnemyIntroductionRules[type]?.needsSentry) {
+        parts.push(
+          t(I18nKeys.screen.mission_setup.campaign_depth_sentry_note, {
+            enemy: enemyName(type),
+          }),
+        );
+      }
+    }
+    return parts.join(" ");
   }
 
   private updateToggleInputs() {

@@ -31,6 +31,7 @@ export class MissionSetupScreen extends BaseScreen {
 
   private localize() {
     applyLocale();
+    this.missionSetupManager.updateDepthInput?.();
 
     // Start Button (some special handling might be needed if it was btn-start-mission)
     const startBtn = this.container.querySelector("#btn-launch-mission");

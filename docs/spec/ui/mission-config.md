@@ -22,6 +22,7 @@ See [Tutorial & Prologue Flow](../tutorial.md) for details on the guided progres
 - Seed Input / Randomize.
 - Map Size (Width/Height).
 - Static Map Import (Text/File/ASCII).
+- **Campaign depth** (custom missions only): Slider from **Sector 1** to **Sector 7**, default **Sector 1**. A help line below the slider lists the expansion enemies allowed at the chosen sector, built from `DIRECTOR_EXPANSION_ROSTER`, `EnemyIntroductionRules`, and localized enemy names (noting when the squad must carry a sentry for the Signal Leech). It sets only the Director's enemy-type introduction rank (`enemyRosterRank = sector - 1`); custom wave counts, opening points, map size, starting threat, and spawn points are unchanged. Older saved custom configurations default to Sector 1. Replays and resumed in-progress missions preserve the chosen sector.
 
 ## Global Settings Override (Optional)
 

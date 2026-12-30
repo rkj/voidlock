@@ -63,6 +63,7 @@ export interface GameClientInitConfig {
   baseEnemyCount?: number;
   enemyGrowthPerMission?: number;
   missionDepth?: number;
+  enemyRosterRank?: number;
   nodeType?: CampaignNodeType;
   startingPoints?: number;
   tuning?: MissionTuning;
@@ -93,6 +94,7 @@ export interface MissionConfig {
   baseEnemyCount: number;
   enemyGrowthPerMission: number;
   missionDepth: number;
+  enemyRosterRank?: number;
   initialTimeScale: number;
   startPaused: boolean;
   allowTacticalPause: boolean;
@@ -152,6 +154,7 @@ export class GameClient {
   private initialNodeType?: CampaignNodeType;
   private initialCampaignNodeId?: string;
   private initialMissionDepth: number = 0;
+  private initialEnemyRosterRank?: number;
   private initialBaseEnemyCount: number = 3;
   private initialEnemyGrowthPerMission: number = 1;
   private initialStartingPoints?: number;
@@ -318,6 +321,7 @@ export class GameClient {
         spawnPointCount: p.spawnPointCount, losOverlayEnabled: p.losOverlayEnabled,
         startingThreatLevel: p.startingThreatLevel, baseEnemyCount: p.baseEnemyCount,
         enemyGrowthPerMission: p.enemyGrowthPerMission, missionDepth: p.missionDepth,
+        enemyRosterRank: p.enemyRosterRank,
         initialTimeScale: p.initialTimeScale, startPaused: p.startPaused,
         allowTacticalPause: p.allowTacticalPause, campaignNodeId: p.campaignNodeId,
         nodeType: p.nodeType, tuning: p.tuning, bonusLootCount: p.bonusLootCount, skipDeployment: p.skipDeployment,
@@ -357,6 +361,7 @@ export class GameClient {
       baseEnemyCount: cfg.baseEnemyCount ?? 3,
       enemyGrowthPerMission: cfg.enemyGrowthPerMission ?? 1,
       missionDepth: cfg.missionDepth ?? 0,
+      enemyRosterRank: cfg.enemyRosterRank,
       nodeType: cfg.nodeType,
       startingPoints: cfg.startingPoints,
       tuning: cfg.tuning,
@@ -376,6 +381,7 @@ export class GameClient {
     nodeType?: CampaignNodeType;
     campaignNodeId?: string;
     missionDepth: number;
+    enemyRosterRank?: number;
     baseEnemyCount: number;
     enemyGrowthPerMission: number;
     startingPoints?: number;
@@ -395,6 +401,7 @@ export class GameClient {
     this.initialNodeType = p.nodeType;
     this.initialCampaignNodeId = p.campaignNodeId;
     this.initialMissionDepth = p.missionDepth;
+    this.initialEnemyRosterRank = p.enemyRosterRank;
     this.initialBaseEnemyCount = p.baseEnemyCount;
     this.initialEnemyGrowthPerMission = p.enemyGrowthPerMission;
     this.initialStartingPoints = p.startingPoints;
@@ -669,6 +676,7 @@ export class GameClient {
       nodeType: this.initialNodeType,
       campaignNodeId: this.initialCampaignNodeId,
       missionDepth: this.initialMissionDepth,
+      enemyRosterRank: this.initialEnemyRosterRank,
       baseEnemyCount: this.initialBaseEnemyCount,
       enemyGrowthPerMission: this.initialEnemyGrowthPerMission,
       startingPoints: this.initialStartingPoints,
@@ -721,6 +729,7 @@ export class GameClient {
       baseEnemyCount: data.baseEnemyCount ?? 3,
       enemyGrowthPerMission: data.enemyGrowthPerMission ?? 1,
       missionDepth: data.missionDepth ?? 0,
+      enemyRosterRank: data.enemyRosterRank,
       nodeType: data.nodeType,
       startingPoints: data.startingPoints,
       tuning: data.tuning,

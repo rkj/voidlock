@@ -209,13 +209,17 @@ export class ConfigManager {
       "startingThreatLevel",
       "baseEnemyCount",
       "enemyGrowthPerMission",
+      "enemyRosterRank",
       "bonusLootCount",
       "debugSnapshotInterval",
     ];
     for (const field of numericFields) {
       const val = loaded[field];
       if (typeof val === "number" && !isNaN(val)) {
-        (result as Record<string, unknown>)[field] = val;
+        (result as Record<string, unknown>)[field] =
+          field === "enemyRosterRank"
+            ? Math.min(6, Math.max(0, Math.round(val)))
+            : val;
       }
     }
 
@@ -301,6 +305,7 @@ export class ConfigManager {
       startingThreatLevel: 0,
       baseEnemyCount: 3,
       enemyGrowthPerMission: DEFAULT_CUSTOM_WAVE_GROWTH,
+      enemyRosterRank: 0,
       bonusLootCount: 0,
       debugSnapshotInterval: 0,
       manualDeployment: true,

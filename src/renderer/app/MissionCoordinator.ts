@@ -110,6 +110,7 @@ export class MissionCoordinator {
       startingThreatLevel: number;
       baseEnemyCount: number;
       enemyGrowthPerMission: number;
+      enemyRosterRank?: number;
       allowTacticalPause: boolean;
       campaignNode?: CampaignNode;
       skipDeployment: boolean;
@@ -161,6 +162,9 @@ export class MissionCoordinator {
       baseEnemyCount: config.baseEnemyCount,
       enemyGrowthPerMission: config.enemyGrowthPerMission,
       missionDepth,
+      enemyRosterRank: config.campaignNode
+        ? undefined
+        : Math.min(6, Math.max(0, Math.round(config.enemyRosterRank ?? 0))),
       nodeType: config.campaignNode?.type,
       startingPoints: undefined,
       tuning: config.campaignNode
@@ -314,6 +318,9 @@ export class MissionCoordinator {
         baseEnemyCount,
         enemyGrowthPerMission,
         missionDepth,
+        enemyRosterRank: config.campaignNodeId
+          ? undefined
+          : Math.min(6, Math.max(0, Math.round(config.enemyRosterRank ?? 0))),
         nodeType: config.nodeType,
         startingPoints: undefined,
         tuning: config.tuning,

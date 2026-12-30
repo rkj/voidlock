@@ -543,6 +543,11 @@ export const pl = {
   [I18nKeys.screen.mission_setup.starting_threat]: "Początkowe zagrożenie",
   [I18nKeys.screen.mission_setup.base_wave]: "Wielkość fali",
   [I18nKeys.screen.mission_setup.wave_growth]: "Wzrost fal",
+  [I18nKeys.screen.mission_setup.campaign_depth]: "Głębokość kampanii",
+  [I18nKeys.screen.mission_setup.campaign_depth_sector]: "Sektor {sector}",
+  [I18nKeys.screen.mission_setup.campaign_depth_original_only]: "Tylko podstawowi przeciwnicy.",
+  [I18nKeys.screen.mission_setup.campaign_depth_adds]: "Dodaje: {enemies}.",
+  [I18nKeys.screen.mission_setup.campaign_depth_sentry_note]: "{enemy} pojawia się tylko, gdy drużyna ma wieżyczkę.",
   [I18nKeys.screen.mission_setup.slot]: "Miejsce w drużynie {n}",
 
   [I18nKeys.hud.deployment_phase]: "Faza Rozmieszczania",

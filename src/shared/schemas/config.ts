@@ -17,6 +17,7 @@ export const GameConfigSchema = z.object({
   startingThreatLevel: z.number(),
   baseEnemyCount: z.number(),
   enemyGrowthPerMission: z.number(),
+  enemyRosterRank: z.number().int().min(0).max(6).default(0),
   bonusLootCount: z.number(),
   debugSnapshotInterval: z.number().int().min(0),
   manualDeployment: z.boolean(),

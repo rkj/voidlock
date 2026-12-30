@@ -543,6 +543,11 @@ export const enCorporate = {
   [I18nKeys.screen.mission_setup.starting_threat]: "Starting Threat",
   [I18nKeys.screen.mission_setup.base_wave]: "Base Wave Size",
   [I18nKeys.screen.mission_setup.wave_growth]: "Wave Growth",
+  [I18nKeys.screen.mission_setup.campaign_depth]: "Campaign depth",
+  [I18nKeys.screen.mission_setup.campaign_depth_sector]: "Sector {sector}",
+  [I18nKeys.screen.mission_setup.campaign_depth_original_only]: "Original enemies only.",
+  [I18nKeys.screen.mission_setup.campaign_depth_adds]: "Adds: {enemies}.",
+  [I18nKeys.screen.mission_setup.campaign_depth_sentry_note]: "{enemy} appears only when the squad carries a sentry.",
   [I18nKeys.screen.mission_setup.slot]: "Deployment Slot {n}",
 
   [I18nKeys.hud.deployment_phase]: "Asset Deployment Phase",
