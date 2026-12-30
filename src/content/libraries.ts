@@ -586,13 +586,13 @@ export const EnemyIntroductionRules: {
     minRank: 5,
     minThreat: 60,
     maxAlive: 1,
-    elite: true,
+    elite: false,
   },
   [EnemyType.SignalLeech]: {
     cost: 2,
     minRank: 5,
     minThreat: 60,
-    maxAlive: 2,
+    maxAlive: 1,
     needsSentry: true,
   },
 };
@@ -612,6 +612,8 @@ export const DIRECTOR_STANDARD_ROSTER = [
 export const DIRECTOR_EXPANSION_ROSTER: readonly EnemyType[] = [
   EnemyType.Lurker,
   EnemyType.AcidMarksman,
+  EnemyType.Breacher,
+  EnemyType.SignalLeech,
 ];
 
 export const ItemLibrary = rawItemLibrary as { [id: string]: Item };

@@ -203,7 +203,7 @@ The round-three candidate is the campaign default. The existing numerical overri
 
 | Key | Effect when enabled |
 | --- | --- |
-| `constants.MISSION_SCALING.SEARCH_PICKUPS_WITHIN_MAP_WIDTH` | Set to 1 to prefer Search pickups within the map width in steps from extraction. The default margin is two steps. |
+| `constants.MISSION_SCALING.SEARCH_PICKUPS_WITHIN_MAP_WIDTH` | Defaults to 1, preferring pickups within one map width in walking steps from extraction. Set to 0 to restore the legacy width-plus-two preference. Both settings fall back to other reachable cells. |
 | `constants.DIRECTOR.EVENT_AMBUSH_OPENING_REDUCTION` | Set to 2 to subtract two opening points from a rescue-beacon ambush. |
 | `constants.DIRECTOR.OPENING_CONTACT_MIN_STEPS` | Set to N to prefer opening enemies and hives more than N steps from each deployment cell and out of sight. Falls back to the farthest eligible cells. |
 
@@ -799,11 +799,11 @@ Stage win percentages against the target bands. Bold values are outside their ba
 
 ### Shipped expansion enemies
 
-The Lurker and Acid Marksman each cost 3 points from the shared wave budget, with at most one of each alive. The Lurker enters the draw at campaign rank 2 and threat 30. The Acid Marksman enters at rank 3 and threat 40. The rank floors also apply on Elite nodes, and neither enemy requires a sentry. The Search & Recover map-width pickup limit remains disabled.
+The Lurker and Acid Marksman each cost 3 points from the shared wave budget, with at most one of each alive. The Lurker enters the draw at campaign rank 2 and threat 30. The Acid Marksman enters at rank 3 and threat 40. The Breacher costs 4 points and enters at rank 5 and threat 60, with at most one alive. The Signal Leech costs 2 points and enters at rank 5 and threat 60, with at most one alive and only when the squad carries a sentry. The rank floors also apply on Elite nodes. Set `introduction.breacher.elite=1` to restore the former Elite exception in a balance run. The Brood Tender remains excluded.
 
 ### Fresh Search pickup confirmation
 
-**Recommendation.** Set
+The shipped default is
 `constants.MISSION_SCALING.SEARCH_PICKUPS_WITHIN_MAP_WIDTH=1`. The fresh
 paired comparison on `ab92713b` held Lurker cost 3 and Acid Marksman cost 3
 constant and measured 128 late Search missions per preset. The control

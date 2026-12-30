@@ -5,6 +5,7 @@ import { Pathfinder } from "@src/engine/Pathfinder";
 import { missionTuning } from "@src/engine/campaign/DifficultyPresets";
 import { EventManager } from "@src/engine/campaign/EventManager";
 import { DIRECTOR, MISSION_SCALING } from "@src/engine/config/GameConstants";
+import { applyOverrides, resetOverrides } from "@src/harness/overrides";
 import { CampaignNodeSchema } from "@src/shared/schemas/campaign";
 import { PRNG } from "@src/shared/PRNG";
 import { EnemyType, MissionType } from "@src/shared/types";
@@ -16,6 +17,7 @@ import { makeFloorMap } from "@tests/helpers/MapFactory";
 const director = { ...DIRECTOR };
 const scaling = { ...MISSION_SCALING };
 afterEach(() => {
+  resetOverrides();
   Object.assign(DIRECTOR, director);
   Object.assign(MISSION_SCALING, scaling);
 });
@@ -30,10 +32,9 @@ function roomMap(width: number, height: number) {
   return map;
 }
 
-it("prefers a walking distance of map width instead of width plus two when enabled", () => {
+it("prefers one map width by default and supports the legacy width-plus-two override", () => {
   const map = roomMap(8, 8);
-  const run = (seed: number, enabled: boolean) => {
-    Object.assign(MISSION_SCALING, { SEARCH_PICKUPS_WITHIN_MAP_WIDTH: Number(enabled) });
+  const run = (seed: number) => {
     return makeEngine({
       map, seed, campaignNodeId: "node-3-0", missionType: MissionType.ExtractArtifacts,
       startingPoints: 0,
@@ -43,12 +44,17 @@ it("prefers a walking distance of map width instead of width plus two when enabl
     );
   };
   const seeds = Array.from({ length: 16 }, (_, index) => index + 1);
-  expect(seeds.some((seed) => run(seed, false).some((steps) => steps > 8))).toBe(true);
+  expect(MISSION_SCALING.SEARCH_PICKUPS_WITHIN_MAP_WIDTH).toBe(1);
   for (const seed of seeds) {
-    const distances = run(seed, true);
+    const distances = run(seed);
     expect(distances).toHaveLength(2);
     expect(Math.max(...distances)).toBeLessThanOrEqual(8);
   }
+
+  applyOverrides(["constants.MISSION_SCALING.SEARCH_PICKUPS_WITHIN_MAP_WIDTH=0"]);
+  const legacy = seeds.flatMap(run);
+  expect(Math.max(...legacy)).toBeGreaterThan(8);
+  expect(Math.max(...legacy)).toBeLessThanOrEqual(10);
 });
 
 it("reduces only the point budget of a proven event ambush", () => {

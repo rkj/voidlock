@@ -260,6 +260,18 @@ export class MissionManager {
       candidates = this.nearExtractionFirst(candidates, extraction, ctx);
     }
 
+    // An empty preferred pool must still yield an artifact on a cramped map.
+    if (
+      missionType === MissionType.ExtractArtifacts &&
+      candidates.length === 0 &&
+      !result.some((objective) => objective.carryRequired)
+    ) {
+      const walks = ctx.graph && this.pathfinder(ctx.graph, map).walkingSteps([extraction]);
+      const reachable = walks ? floors.filter((cell) => walks.has(`${cell.x},${cell.y}`)) : floors;
+      const fallback = this.fallbackObjectiveCell(reachable, extraction, validator);
+      if (fallback) candidates.push(fallback);
+    }
+
     const idPrefix = this.getObjectiveIdPrefix(missionType, nodeType);
     const targetCount = this.getTargetCount(
       result, missionType, nodeType, candidates.length, !!ctx.state.campaignNodeId,
@@ -330,9 +342,9 @@ export class MissionManager {
   }
 
   /**
-   * The shuffled candidates within map width + 2 walking steps of extraction,
-   * then the other reachable ones, each group still in shuffled order. Draws
-   * nothing from the PRNG.
+   * The shuffled candidates within one map width in walking steps from
+   * extraction, then the other reachable ones. The legacy setting adds two
+   * steps to the preferred distance. Each group keeps its shuffled order.
    */
   private nearExtractionFirst(
     candidates: MapDefinition["cells"],

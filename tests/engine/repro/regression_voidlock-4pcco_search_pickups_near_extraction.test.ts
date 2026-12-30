@@ -25,7 +25,7 @@ function artifactWalks(seed: number) {
   ]);
   const walk = (c: { x: number; y: number }) => steps.get(`${c.x},${c.y}`)!;
   return {
-    limit: map.width + 2,
+    limit: map.width,
     artifacts: engine
       .getState()
       .objectives.filter((o) => o.id.startsWith("artifact"))
@@ -43,7 +43,7 @@ describe("voidlock-4pcco: Search pickups near extraction, a switch", () => {
     expect(far.length).toBeGreaterThan(0);
   });
 
-  it("when on, keeps every artifact within map width + 2 steps, same count", () => {
+  it("when on, keeps every artifact within one map width in steps, same count", () => {
     expect(defaultPreference).toBe(1);
     tune.SEARCH_PICKUPS_NEAR_EXTRACTION = 0;
     const counts = SEEDS.map((seed) => artifactWalks(seed).artifacts.length);

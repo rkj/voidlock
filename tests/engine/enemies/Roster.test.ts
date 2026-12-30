@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect } from "vitest";
 import { Director } from "@src/engine/Director";
 import { PRNG } from "@src/shared/PRNG";
 import { EnemyType, MissionType } from "@src/shared/types";
@@ -7,6 +7,7 @@ import type { CampaignNodeType } from "@src/shared/campaign_types";
 import {
   EnemyIntroductionRules,
 } from "@src/content/libraries";
+import { applyOverrides, resetOverrides } from "@src/harness/overrides";
 import { DIRECTOR } from "@src/engine/config/GameConstants";
 
 /** Runs the Director for `waves` turns and returns everything it spawned. */
@@ -99,11 +100,11 @@ const describeRoster = (type: EnemyType) => {
 
 describeRoster(EnemyType.Lurker);
 
-it("ships the two accepted expansion enemies at their own rank floors", () => {
+it("ships the accepted expansion enemies at their own rank floors", () => {
   const expansionTypes = Object.keys(EnemyIntroductionRules);
-  const draw = (rank: number) =>
+  const draw = (rank: number, squadHasSentry = false) =>
     Array.from({ length: 30 }, (_, i) =>
-      spawns({ rank, seed: i + 1, nodeType: "Elite", squadHasSentry: false }),
+      spawns({ rank, seed: i + 1, nodeType: "Elite", squadHasSentry }),
     ).flat().filter(({ enemy }) => expansionTypes.includes(enemy.type));
 
   expect(draw(0)).toEqual([]);
@@ -125,12 +126,37 @@ it("ships the two accepted expansion enemies at their own rank floors", () => {
       enemy.type === EnemyType.AcidMarksman ? 40 : 30,
     );
   }
+  expect(draw(4, true).some(({ enemy }) => enemy.type === EnemyType.Breacher)).toBe(false);
+  expect(draw(4, true).some(({ enemy }) => enemy.type === EnemyType.SignalLeech)).toBe(false);
+  const late = draw(5, false);
+  expect(new Set(late.map(({ enemy }) => enemy.type))).toEqual(
+    new Set([EnemyType.Lurker, EnemyType.AcidMarksman, EnemyType.Breacher]),
+  );
+  for (const { enemy, turn } of late.filter(({ enemy }) => enemy.type === EnemyType.Breacher)) {
+    expect(enemy.difficulty).toBe(4);
+    expect(turn * DIRECTOR.THREAT_PER_TURN).toBeGreaterThanOrEqual(60);
+  }
+  const withSentry = draw(5, true);
+  expect(new Set(withSentry.map(({ enemy }) => enemy.type))).toEqual(
+    new Set([
+      EnemyType.Lurker,
+      EnemyType.AcidMarksman,
+      EnemyType.Breacher,
+      EnemyType.SignalLeech,
+    ]),
+  );
+  for (const { enemy, turn } of withSentry.filter(({ enemy }) => enemy.type === EnemyType.SignalLeech)) {
+    expect(enemy.difficulty).toBe(2);
+    expect(turn * DIRECTOR.THREAT_PER_TURN).toBeGreaterThanOrEqual(60);
+  }
+  expect(EnemyIntroductionRules[EnemyType.SignalLeech]?.maxAlive).toBe(1);
 });
 describeRoster(EnemyType.AcidMarksman);
 describeRoster(EnemyType.BroodTender);
 describeRoster(EnemyType.Breacher);
 
 describe("Director roster: the Breacher at Elite nodes", () => {
+  afterEach(resetOverrides);
   const breachers = (nodeType: CampaignNodeType) =>
     Array.from({ length: 30 }, (_, i) =>
       spawns({
@@ -143,7 +169,12 @@ describe("Director roster: the Breacher at Elite nodes", () => {
       .flat()
       .filter((s) => s.enemy.type === EnemyType.Breacher);
 
-  it("is there whatever the rank", () => {
+  it("requires rank five by default, even at Elite nodes", () => {
+    expect(breachers("Elite")).toEqual([]);
+  });
+
+  it("allows early Elite introductions through the legacy override", () => {
+    applyOverrides(["introduction.breacher.elite=1"]);
     const found = breachers("Elite");
     expect(found.length).toBeGreaterThan(0);
     for (const s of found) {

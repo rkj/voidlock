@@ -59,7 +59,7 @@ export const GAMEPLAY_CONSTANTS = {
      * of extraction where it can.
      */
     SEARCH_PICKUPS_NEAR_EXTRACTION: 1,
-    SEARCH_PICKUPS_WITHIN_MAP_WIDTH: 0,
+    SEARCH_PICKUPS_WITHIN_MAP_WIDTH: 1,
   },
 
   // Costs

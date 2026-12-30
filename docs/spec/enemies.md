@@ -18,17 +18,17 @@ The values below are the ones in `EnemyArchetypeLibrary` (`src/content/libraries
 
 ### 1.2 Newer enemies
 
-These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_ROSTER`, which currently contains the Lurker and Acid Marksman. Listed, they share the wave budget with the types above: nothing is added on top of it. Each has a first campaign rank (zero-based), a first threat level and a cap on how many may be alive (`EnemyIntroductionRules`). None of them appears in the prologue. The Lurker requires rank 2 and the Acid Marksman requires rank 3, including on Elite nodes. Neither requires a sentry. Ordinary custom missions use rank 0, below both introduction thresholds.
+These join the Director's draw only when they are listed in `DIRECTOR_EXPANSION_ROSTER`, which currently contains the Lurker, Acid Marksman, Breacher and Signal Leech. Listed, they share the wave budget with the types above: nothing is added on top of it. Each has a first campaign rank (zero-based), a first threat level and a cap on how many may be alive (`EnemyIntroductionRules`). None of them appears in the prologue. The Lurker requires rank 2, the Acid Marksman rank 3, and the Breacher and Signal Leech rank 5, including on Elite nodes. Only the Signal Leech requires a sentry. Ordinary custom missions use rank 0, below all four introduction thresholds.
 
 | Type          | Cost | HP | Speed | Damage | Interval (ms) | Accuracy | Range | From rank | From threat | Max alive |
 | :------------ | :--- | :- | :---- | :----- | :------------ | :------- | :---- | :-------- | :---------- | :-------- |
 | Lurker        | 3    | 70 | 36    | 25     | 900           | 75       | 1     | 2         | 30          | 1         |
 | Acid Marksman | 3    | 90 | 20    | 45     | 2200          | 85       | 8     | 3         | 40          | 1         |
 | Brood Tender  | 3    | 80 | 25    | 10     | 1200          | 60       | 3     | 4         | 50          | 1         |
-| Breacher      | 4    | 220 | 20   | 40     | 1400          | 80       | 1     | 5, or Elite | 60        | 1         |
-| Signal Leech  | 2    | 65  | 34    | 12     | 700           | 70       | 2     | 5         | 60          | 2         |
+| Breacher      | 4    | 220 | 20   | 40     | 1400          | 80       | 1     | 5         | 60        | 1         |
+| Signal Leech  | 2    | 65  | 34    | 12     | 700           | 70       | 2     | 5         | 60          | 1         |
 
-The Breacher also appears at an Elite node of any rank. The Signal Leech comes only when the squad set out with a sentry, and its hits take 35 off a sentry instead of 12.
+The Breacher follows the same rank floor at Elite nodes. The Signal Leech comes only when the squad set out with a sentry, and its hits take 35 off a sentry instead of 12. The Brood Tender stays out of the shipped roster.
 
 ### 1.3 Placed by missions, or not spawned
 
