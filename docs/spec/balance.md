@@ -823,3 +823,39 @@ picked up in 366 and 401 missions respectively. Full wipes after a pickup fell
 from 61 to 50. The four late Search cells finished within 10 points of their
 respective stage means. The evidence and raw arms accompany
 `round4-a0ac2470/accepted.md`.
+
+## Round-four closeout on the accepted release settings
+
+The accepted release configuration uses Lurker, Acid Marksman, Breacher and Signal Leech. Brood Tender stays out because both tested costs crossed the Standard campaign completion floor on fresh paired seeds (32/64 control, 31/64 treatment). Search uses one map width as the preferred pickup radius. The shared wave budget, ambush reduction and opening-contact minimum stay at their existing settings.
+
+These flags reproduce the release settings on the measurement build `ab92713b`. The Lurker, Acid Marksman, Breacher and Signal Leech enter at strict campaign ranks 2, 3, 5 and 5, with minimum threats 30, 40, 60 and 60. Their costs are 3, 3, 4 and 2. Each has a cap of one alive. Signal Leech requires a sentry.
+
+```text
+constants.MISSION_SCALING.SEARCH_PICKUPS_WITHIN_MAP_WIDTH=1
+roster.lurker=1
+introduction.lurker.cost=3
+roster.acid-marksman=1
+roster.breacher=1
+introduction.breacher.elite=0
+roster.signal-leech=1
+introduction.signal-leech.maxAlive=1
+```
+
+The fresh Search pair won 358/512 with map width and 330/512 with the old radius (+5.5 points, 95% paired seed interval +1.2 to +9.8). Both pickups rose from 366 to 401. Wipes after a pickup fell from 61 to 50. Signal Leech appeared in 105/512 sentry bosses, changed wins by −0.59 points and changed marine deaths by 0.0000 per attempt. All 512 no-sentry boss results matched control with zero Leech spawns.
+
+## Tactical results
+
+Same-build tactical samples use `player.rushHive=1` and the ordinary kit or shop policy without sentries. Strict rank floors make the earlier arms equivalent to the release roster at their measured ranks. Middle uses Lurker, late uses Lurker and Acid Marksman, and boss uses the full no-sentry arm. Campaigns use the Lurker, Acid Marksman and Breacher arm. Middle uses 64 per type in each preset with 128 additional fresh cases per type in Standard. Late pools 192 per type. Bold parentheses measure the miss from the target boundary in percentage points.
+
+| Preset | Opening | Middle | Late | Boss | Short campaign |
+| --- | --- | --- | --- | --- | --- |
+| Simulation | Unmeasured | 308/320 (96.2%) | 898/960 (93.5%) | 105/128 (82.0%) | 64/64 (100.0%) |
+| Clone | Unmeasured | 304/320 (95.0%) **(+2.0 pp)** | 770/960 (80.2%) **(-0.8 pp)** | 111/128 (86.7%) **(+1.7 pp)** | 54/64 (84.4%) |
+| Standard | Unmeasured | 801/960 (83.4%) | 673/960 (70.1%) **(-3.9 pp)** | 74/128 (57.8%) **(-8.2 pp)** | 32/64 (50.0%) |
+| Ironman | Unmeasured | 249/320 (77.8%) | 621/960 (64.7%) **(-1.3 pp)** | 51/128 (39.8%) **(-18.2 pp)** | 2/64 (3.1%) **(-11.9 pp)** |
+
+**Mission-type misses**, in points beyond the allowed 10-point spread. Clone late Search 1.5 below and Escort 2.5 above. Standard middle Destroy Hive 1.0 below. Standard late Recover Intel 4.4 below and Escort 9.5 above. Ironman middle Destroy Hive 2.2 below and Escort 1.2 above. Ironman late Escort 3.4 above. Clone boss wins exceeded Simulation by 4.7 points. Standard wipe wins were 57/1,548 (3.7%) across the measured stages.
+
+**Unmeasured.** Opening on the release roster, full-stage casualty rates and Standard wipe-win rate, a no-orders comparison on the release roster, rank-5 sentry campaign exposure, and a fresh full-roster confirmation.
+
+Evidence is indexed in `round4-a0ac2470/report.md`.
