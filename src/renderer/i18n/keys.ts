@@ -658,6 +658,7 @@ export const I18nKeys = {
       idle: "units.state.idle",
       moving: "units.state.moving",
       holding_fire: "units.state.holding_fire",
+      extraction_risk: "units.state.extraction_risk",
       attacking: "units.state.attacking",
       waiting_for_door: "units.state.waiting_for_door",
       channeling: "units.state.channeling",

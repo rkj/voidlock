@@ -458,6 +458,7 @@ export const plCorporate = {
   [I18nKeys.units.state.idle]: "Gotowość",
   [I18nKeys.units.state.moving]: "Przemieszczanie",
   [I18nKeys.units.state.holding_fire]: "Wstrzymuje ogień",
+  [I18nKeys.units.state.extraction_risk]: "Wróg w pobliżu — zleć ewakuację na własne ryzyko",
   [I18nKeys.units.state.attacking]: "Neutralizacja",
   [I18nKeys.units.state.waiting_for_door]: "Oczekiwanie na drzwi",
   [I18nKeys.units.state.channeling]: "Procedura w toku",

@@ -1,15 +1,30 @@
 import type {
   Vector2,
   GameState,
+  Enemy,
   Unit,
   Door} from "@src/shared/types";
 import {
   UnitState
 } from "@src/shared/types";
 import type { GameGrid } from "@src/engine/GameGrid";
-import { isCellDiscovered } from "@src/shared/VisibilityUtils";
+import { isCellDiscovered, isCellVisible } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
-import { SPEED_NORMALIZATION_CONST } from "@src/engine/config/GameConstants";
+import { AI, SPEED_NORMALIZATION_CONST } from "@src/engine/config/GameConstants";
+
+/** An alien behind a wall must never delay a timed action (voidlock-9yy6r). */
+export function isNearbyThreat(enemy: Enemy, unit: Unit, state: GameState): boolean {
+  return (
+    enemy.state !== UnitState.Dead &&
+    MathUtils.getDistance(enemy.pos, unit.pos) < AI.CHANNEL_THREAT_RADIUS &&
+    isCellVisible(state, Math.floor(enemy.pos.x), Math.floor(enemy.pos.y))
+  );
+}
+
+export function hasExtractionThreat(unit: Unit, state: GameState): boolean {
+  // A kill can precede enemy cleanup within the same tick.
+  return state.enemies.some((enemy) => enemy.hp > 0 && isNearbyThreat(enemy, unit, state));
+}
 
 /**
  * The floor cells that can be walked to from `start`, nearest (in steps)

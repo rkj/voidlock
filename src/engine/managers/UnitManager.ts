@@ -30,6 +30,7 @@ import { MapUtils } from "@src/shared/utils/MapUtils";
 import { MOVEMENT } from "@src/engine/config/GameConstants";
 import {
   isMapFullyDiscovered,
+  hasExtractionThreat,
   walkableFrom,
   canCollect,
 } from "@src/engine/ai/behaviors/BehaviorUtils";
@@ -780,6 +781,7 @@ export class UnitManager {
           ...unit,
           state: UnitState.Dead,
           carriedObjectiveId: undefined,
+          extractionBlockedByThreat: undefined,
         };
 
         if (unit.carriedObjectiveId) {
@@ -795,6 +797,11 @@ export class UnitManager {
           );
         }
         return updatedUnit;
+      }
+      // Later units can kill the threat, and enemies can move out of sight
+      // between the decision and the state sent to the HUD.
+      if (unit.extractionBlockedByThreat && (unit.targetPos || !hasExtractionThreat(unit, state))) {
+        return { ...unit, extractionBlockedByThreat: undefined };
       }
       return unit;
     });

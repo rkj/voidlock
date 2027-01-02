@@ -89,12 +89,22 @@
 }
 
 .soldier-status-row {
+  /* A wrapped warning should leave the squad's health bars aligned. */
+  flex-grow: 1;
   font-size: 0.75em;
   color: var(--color-text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   margin-top: 2px;
+}
+
+.soldier-status-row.extraction-warning {
+  color: var(--color-warning);
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.25;
+  font-weight: bold;
 }
 
 /* Debrief Specific */

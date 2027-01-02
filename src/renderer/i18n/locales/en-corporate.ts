@@ -458,6 +458,7 @@ export const enCorporate = {
   [I18nKeys.units.state.idle]: "Idle",
   [I18nKeys.units.state.moving]: "Moving",
   [I18nKeys.units.state.holding_fire]: "Holding fire",
+  [I18nKeys.units.state.extraction_risk]: "Hostile nearby — order extraction at your own risk",
   [I18nKeys.units.state.attacking]: "Attacking",
   [I18nKeys.units.state.waiting_for_door]: "Waiting for Door",
   [I18nKeys.units.state.channeling]: "Channeling",

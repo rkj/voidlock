@@ -118,6 +118,8 @@ export type Unit = Entity & EquipmentState & {
   awaitingRescue?: boolean;
   activeCommand?: Command;
   channeling?: ChannelingState;
+  /** This tick the soldier would have started extracting, but saw a threat. */
+  extractionBlockedByThreat?: boolean;
   archetypeId: string;
   innateMaxHp: number; // Max HP including level bonuses, excluding equipment
   // The campaign soldier's rank and experience, for the screens.
