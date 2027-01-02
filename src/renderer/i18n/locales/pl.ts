@@ -458,6 +458,7 @@ export const pl = {
   [I18nKeys.units.state.idle]: "Czeka",
   [I18nKeys.units.state.moving]: "Idzie",
   [I18nKeys.units.state.holding_fire]: "Wstrzymuje ogień",
+  [I18nKeys.units.state.extraction_risk]: "Wróg w pobliżu — rozkaż ewakuację mimo ryzyka",
   [I18nKeys.units.state.attacking]: "Atakuje",
   [I18nKeys.units.state.waiting_for_door]: "Czeka na drzwi",
   [I18nKeys.units.state.channeling]: "Zabezpiecza",

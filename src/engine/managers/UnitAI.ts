@@ -71,6 +71,8 @@ export class UnitAI {
       return unit;
 
     let currentUnit = { ...unit };
+    // Interaction renews the warning only if this decision still applies.
+    delete currentUnit.extractionBlockedByThreat;
 
     // 1. VIP Specific AI
     const vipResult = this.vipBehavior.evaluate({

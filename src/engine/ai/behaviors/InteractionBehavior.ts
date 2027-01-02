@@ -5,14 +5,13 @@ import {
 } from "@src/shared/types";
 import type { Unit, GameState, AIPlan } from "@src/shared/types";
 import type { BehaviorContext } from "@src/engine/interfaces/AIContext";
-import { isCellVisible } from "@src/shared/VisibilityUtils";
 import { MathUtils } from "@src/shared/utils/MathUtils";
 import type { Behavior, BehaviorEvalParams, BehaviorResult } from "./Behavior";
 import { SPEED_NORMALIZATION_CONST, ITEMS, AI } from "@src/engine/config/GameConstants";
 import { Logger } from "@src/shared/Logger";
 import type { GameGrid } from "@src/engine/GameGrid";
 import { mayFetch } from "@src/engine/ai/carryDuty";
-import { allObjectivesReady, canCollect } from "./BehaviorUtils";
+import { allObjectivesReady, canCollect, hasExtractionThreat, isNearbyThreat } from "./BehaviorUtils";
 
 function calcChannelDuration(unit: Unit, baseTime: number): number {
   return baseTime * (SPEED_NORMALIZATION_CONST / unit.stats.speed);
@@ -61,19 +60,6 @@ function handleLootInteraction(unit: Unit, state: GameState): BehaviorResult | n
   return { unit: updated, handled: true };
 }
 
-// A channelling soldier cannot move away: never start a non-explicit channel
-// with a live enemy in threat range — fight (or flee) first, channel after
-// (voidlock-9yy6r). Explicit player orders override this.
-function hasThreatNearby(unit: Unit, state: GameState): boolean {
-  return state.enemies.some(
-    (e) =>
-      e.state !== UnitState.Dead &&
-      MathUtils.getDistance(e.pos, unit.pos) < AI.CHANNEL_THREAT_RADIUS &&
-      // One behind a wall is no threat, and waiting for it may never end
-      isCellVisible(state, Math.floor(e.pos.x), Math.floor(e.pos.y)),
-  );
-}
-
 function isUnitAtObjectiveTarget(unit: Unit, obj: { targetCell?: { x: number; y: number } }): boolean {
   return !!(
     obj.targetCell &&
@@ -117,7 +103,7 @@ function handleObjectiveInteraction(
     // A pickup the AI ordered for itself still waits for the area to clear;
     // a player's order (manual orders switch the AI off) does not
     const playerOrdered = hasExplicitPickup && unit.aiEnabled === false;
-    if (!playerOrdered && hasThreatNearby(unit, state)) continue;
+    if (!playerOrdered && state.enemies.some((e) => isNearbyThreat(e, unit, state))) continue;
     if (!hasExplicitPickup && !mayFetch(unit, obj, state)) continue;
 
     Logger.info(`InteractionBehavior: Unit ${unit.id} at target for objective ${obj.id}. Starting Pickup/Collect.`);
@@ -136,46 +122,42 @@ function handleObjectiveInteraction(
   return null;
 }
 
+function readyToExtract(unit: Unit, state: GameState, context: BehaviorContext): boolean {
+  const command = unit.activeCommand;
+  return (
+    unit.archetypeId === "vip" ||
+    command?.type === CommandType.EXTRACT ||
+    command?.label === "Extracting" ||
+    unit.hp < unit.maxHp * AI.LOW_HP_THRESHOLD ||
+    (allObjectivesReady(state) && (context.isMapFullyDiscovered || !unit.aiEnabled))
+  );
+}
+
 function handleExtractionInteraction(
   unit: Unit,
   state: GameState,
   context: BehaviorContext,
 ): BehaviorResult | null {
-  if (!state.map.extraction) return null;
-
   const ext = state.map.extraction;
-  const objectivesReady = allObjectivesReady(state);
+  if (!ext || !MathUtils.sameCellPosition(unit.pos, ext)) return null;
+  if (!readyToExtract(unit, state, context)) return null;
 
-  const isAtExtraction = MathUtils.sameCellPosition(unit.pos, ext);
-  const isVipAtExtraction = unit.archetypeId === "vip" && isAtExtraction;
-  const isExplicitExtract =
-    unit.activeCommand?.type === CommandType.EXTRACT ||
-    unit.activeCommand?.label === "Extracting";
-  const isLowHP = unit.hp < unit.maxHp * AI.LOW_HP_THRESHOLD;
-  
-  const isMapDiscovered = context.isMapFullyDiscovered;
-
-  const shouldExtract =
-    isAtExtraction &&
-    ((objectivesReady && (isMapDiscovered || !unit.aiEnabled)) ||
-     isVipAtExtraction || isExplicitExtract || isLowHP);
-
-  if (!shouldExtract) return null;
-  // Autonomous extraction waits until the immediate area is clear; explicit
-  // orders and VIPs extract regardless (voidlock-9yy6r).
-  if (!isExplicitExtract && !isVipAtExtraction && hasThreatNearby(unit, state)) {
-    return null;
+  // The AI also issues EXTRACT to walk here. Only a player's order takes
+  // manual control and accepts the risk (voidlock-tw4g9).
+  const command = unit.activeCommand;
+  const playerOrdered =
+    unit.aiEnabled === false && command?.type === CommandType.EXTRACT;
+  if (!playerOrdered && unit.archetypeId !== "vip" && hasExtractionThreat(unit, state)) {
+    if (!context.agentControlEnabled || unit.aiEnabled === false) return null;
+    // Still let the soldier fight or move away.
+    return { unit: { ...unit, extractionBlockedByThreat: true }, handled: false };
   }
 
   const duration = calcChannelDuration(unit, ITEMS.BASE_EXTRACT_TIME);
   const updated = startChanneling(unit, "Extract", duration);
   // An individual player's order can finish ahead of the VIP.
-  if (
-    unit.aiEnabled === false &&
-    unit.activeCommand?.type === CommandType.EXTRACT &&
-    unit.activeCommand.unitIds.length === 1
-  ) {
-    updated.activeCommand = unit.activeCommand;
+  if (playerOrdered && command.unitIds.length === 1) {
+    updated.activeCommand = command;
   }
   return { unit: updated, handled: true };
 }
@@ -210,7 +192,7 @@ export class InteractionBehavior implements Behavior<BehaviorContext> {
     if (objResult) return objResult;
 
     const extResult = handleExtractionInteraction(currentUnit, state, context);
-    if (extResult) return extResult;
+    if (extResult?.handled) return extResult;
 
     if (currentUnit.activeCommand?.type === CommandType.USE_ITEM) {
       currentUnit = context.executeCommand({
@@ -223,6 +205,6 @@ export class InteractionBehavior implements Behavior<BehaviorContext> {
       return { unit: currentUnit, handled: true };
     }
 
-    return { unit: currentUnit, handled: false };
+    return extResult ?? { unit: currentUnit, handled: false };
   }
 }

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SoldierWidget } from "@src/renderer/ui/SoldierWidget";
-import { t } from "@src/renderer/i18n";
+import { getAvailableLocales, getCurrentLocale, setLocale, t } from "@src/renderer/i18n";
 import { I18nKeys } from "@src/renderer/i18n/keys";
+import { createMockUnit } from "@tests/helpers/MockFactory";
 
 // Mock dependencies
 vi.mock("@src/renderer/ConfigManager", () => ({
@@ -16,6 +17,26 @@ vi.mock("@src/renderer/ConfigManager", () => ({
 }));
 
 describe("SoldierWidget", () => {
+  it("updates a waiting soldier's status when only the extraction warning changes", () => {
+    const originalLocale = getCurrentLocale();
+    const unit = createMockUnit();
+    const card = SoldierWidget.render(unit, { context: "tactical" });
+    const status = () => card.querySelector(".u-status-text")?.textContent;
+    try {
+      for (const locale of getAvailableLocales()) {
+        setLocale(locale);
+        SoldierWidget.update(card, { ...unit, extractionBlockedByThreat: true }, { context: "tactical" });
+        expect(status()).toBe(t(I18nKeys.units.state.extraction_risk));
+        expect(card.querySelector(".extraction-warning")).not.toBeNull();
+        SoldierWidget.update(card, unit, { context: "tactical" });
+        expect(status()).toBe(t(I18nKeys.units.state.idle));
+        expect(card.querySelector(".extraction-warning")).toBeNull();
+      }
+    } finally {
+      setLocale(originalLocale);
+    }
+  });
+
   const mockUnit: any = {
     id: "u1",
     name: "John Doe",

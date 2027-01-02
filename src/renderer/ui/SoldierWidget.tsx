@@ -136,13 +136,9 @@ function getWeaponStats(unit: Unit, weaponId?: string): WeaponHUDStats | null {
 
 // --- Components ---
 
-export function TacticalSoldier(props: {
-  unit: Unit;
-  displayName: string;
-}) {
-  const { unit, displayName } = props;
-  const policyIcon = unit.engagementPolicy === "IGNORE" ? "🏃" : "⚔️";
-  const burdenIcon = unit.carriedObjectiveId ? " 📦" : "";
+function tacticalStatus(unit: Unit): string {
+  if (unit.state === UnitState.Dead) return t(I18nKeys.units.status.dead);
+  if (unit.extractionBlockedByThreat) return t(I18nKeys.units.state.extraction_risk);
 
   // In the player's language (voidlock-2yhpq).
   let statusText = unit.engagementPolicy === "IGNORE" && unit.state === UnitState.Attacking
@@ -156,10 +152,16 @@ export function TacticalSoldier(props: {
   if (unit.commandQueue && unit.commandQueue.length > 0) {
     statusText += ` (+${unit.commandQueue.length})`;
   }
-  // The dead have no orders.
-  if (unit.state === UnitState.Dead) {
-    statusText = t(I18nKeys.units.status.dead);
-  }
+  return statusText;
+}
+
+export function TacticalSoldier(props: {
+  unit: Unit;
+  displayName: string;
+}) {
+  const { unit, displayName } = props;
+  const policyIcon = unit.engagementPolicy === "IGNORE" ? "🏃" : "⚔️";
+  const burdenIcon = unit.carriedObjectiveId ? " 📦" : "";
   // Damage can take the engine's hit points below zero.
   const hp = Math.max(0, unit.hp);
 
@@ -266,8 +268,8 @@ export function TacticalSoldier(props: {
           </span>
         </div>
       </div>
-      <div class="soldier-status-row">
-        <span class="u-status-text">{statusText}</span>
+      <div class={unit.extractionBlockedByThreat ? "soldier-status-row extraction-warning" : "soldier-status-row"}>
+        <span class="u-status-text">{tacticalStatus(unit)}</span>
       </div>
       <div
         class="hp-bar"
@@ -679,6 +681,9 @@ export class SoldierWidget {
     }
     if ("commandQueue" in data && data.commandQueue) {
       parts.push(String(data.commandQueue.length));
+    }
+    if ("extractionBlockedByThreat" in data && data.extractionBlockedByThreat) {
+      parts.push(t(I18nKeys.units.state.extraction_risk));
     }
     if ("leftHand" in data && typeof data.leftHand === "string") {
       parts.push(data.leftHand);

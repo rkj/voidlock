@@ -49,6 +49,7 @@ The UI is optimized for information density, utilizing full screen width.
   Horizontal strip displaying all soldiers. Each soldier card:
 
   - **Content**: HP bar, Name, Status indicator, Tactical Number (mission-only, based on deployment order).
+  - When a visible, living enemy less than three cells away is the reason a soldier waits at extraction, the status line warns of the risk. Ordering **Extract** starts the timed action on arrival without an extra prompt. The normal status returns when the soldier stops waiting.
   - **Stats**: All stat labels (SPD, ACC, DMG, FR, ASP, Range) MUST be graphical icons, not text. Every icon has a `title` tooltip with the full stat name.
   - **Speed (SPD)**: Displays the raw `speed` stat (e.g., "25"), NOT derived tiles-per-second.
   - **Weapons**: RH (Ranged): Weapon Icon + Damage/FR/Range values. LH (Melee): Weapon Icon + Damage/ASP values.

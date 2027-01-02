@@ -80,6 +80,8 @@ export class CommandExecutor {
     if (isManual && !isPolicy) {
       currentUnit.activePlan = undefined;
       currentUnit.explorationTarget = undefined;
+      // Orders can arrive while the simulation is paused.
+      delete currentUnit.extractionBlockedByThreat;
       // The AI held fire to get away; its walk is over (voidlock-fxg8l)
       Object.assign(currentUnit, releaseHoldFire(currentUnit));
     }
